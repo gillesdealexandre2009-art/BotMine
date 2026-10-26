@@ -2,7 +2,7 @@
 // Caçada: recompensa (em Caudas) na cabeça de alguém. Quem põe paga o valor + a taxa na hora; quem der o
 // golpe final em PvP leva tudo, menos se for do mesmo clã da vítima, de clã aliado ou um dos pagadores.
 // Anti-farm: a vítima precisa estar viva há cacadaVidaMin e cada matador coleta da mesma vítima 1 vez a cada
-// cacadaRecargaHoras. Cada parte expira em cacadaDuracaoDias e volta para quem pagou (sem a taxa), até offline.
+// cacadaRecargaHoras. A recompensa não expira: fica na cabeça até alguém caçar ou a staff tirar.
 // Quem matou: o jogador do golpe, o dono do projétil ou do bicho domesticado e, se a morte veio de fogo, queda,
 // lava ou explosão, quem feriu a vítima nos últimos CREDITO_MS. Morte com recompensa que não paga diz o motivo
 // a quem matou (chat e actionbar), à vítima (ao renascer) e fica no log da staff.
@@ -10,7 +10,7 @@
 // Dados no mundo: vulpus:cacada:c:<id da vítima> (uma cabeça), vulpus:cacada (mortes e coletas recentes),
 // vulpus:cacada:rank (caçadores) e vulpus:cacada:log. Toda mudança confere tudo de novo e grava antes de
 // mexer no saldo, sem await no meio (clique duplo, formulário velho e /reload não duplicam nem perdem Caudas).
-import { Player, system, world } from "@minecraft/server";
+import { Player, world } from "@minecraft/server";
 import { ICONES, SONS } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { config, dadosJogador, lerMundo, salvarMundo, temDadosSalvos, todosJogadores } from "../core/db.js";
@@ -24,7 +24,7 @@ import * as geral from "../textos/geral.js";
 import * as textos from "../textos/cacada.js";
 import { adicionarCaudas, saldo } from "./caudas.js";
 import { claDe } from "./cla_dados.js";
-import { atualizarIdentidade, registrarMarcaNome } from "./identidade.js";
+import { atualizarIdentidade, registrarMarcaNome, registrarRecompensaCanal } from "./identidade.js";
 
 /** @typedef {{ id: string, nome: string, v: number, t: number }} Pagador  t = ms da última vez que pôs (o prazo da parte conta daí) */
 /**
@@ -66,10 +66,8 @@ export const LIMITES = Object.freeze({
 });
 const MIN_MS = 60 * 1000;
 const HORA_MS = 60 * MIN_MS;
-const DIA_MS = 24 * HORA_MS;
 /** Mortes mais velhas que isso não interessam (cacadaVidaMin vai até 120). */
 const MORTE_GUARDA_MS = 3 * HORA_MS;
-const TICKS_EXPIRAR = 600;
 /** Golpe de jogador que ainda conta como abate se a vítima morrer de fogo, queda, lava ou explosão. */
 const CREDITO_MS = 10 * 1000;
 /** Quem causa dano sem ser bicho (o abate fica com quem feriu antes); monstro de verdade leva o abate. */
@@ -285,18 +283,6 @@ export function ativasDe(id) {
 export function custoDe(valor) {
   const taxa = Math.ceil((valor * Math.max(0, num(config().cacadaTaxaPct))) / 100);
   return { taxa, custo: valor + taxa };
-}
-
-/** ms de duração de cada parte. */
-const duracaoMs = () => Math.max(1, num(config().cacadaDuracaoDias)) * DIA_MS;
-
-/**
- * Quanto falta para a parte mais antiga voltar para quem pagou.
- * @param {Cabeca} c
- * @param {number} [agora]
- */
-export function msAteExpirar(c, agora = Date.now()) {
-  return Math.max(0, Math.min(...c.pagadores.map((p) => p.t)) + duracaoMs() - agora);
 }
 
 /**
@@ -661,31 +647,7 @@ function efeitoCacada(vitima, matador) {
   }
 }
 
-// ---------------------------------------------------------------- expirar e staff
-
-/**
- * Devolve (sem a taxa) as partes que passaram do prazo. Grava a cabeça antes de devolver.
- * @param {number} [agora]
- * @returns {number} quantas partes voltaram
- */
-export function expirar(agora = Date.now()) {
-  const prazo = duracaoMs();
-  let n = 0;
-  for (const c of cabecasAtivas()) {
-    const vencidas = c.pagadores.filter((p) => agora - p.t >= prazo);
-    if (!vencidas.length) continue;
-    const nova = copiar(c);
-    nova.pagadores = nova.pagadores.filter((p) => agora - p.t < prazo);
-    if (totalDe(nova) < Math.max(0, Math.floor(config().cacadaAnuncio))) nova.anunciada = false;
-    if (!gravar(c.id, nova.pagadores.length ? nova : undefined)) continue;
-    for (const p of vencidas) {
-      adicionarCaudas(p.id, p.v, textos.MOTIVO_EXPIROU);
-      registrar("expirou", p.nome, c.nome, p.v);
-      n++;
-    }
-  }
-  return n;
-}
+// ---------------------------------------------------------------- staff
 
 /**
  * Staff tira a cabeça do mural e devolve tudo a quem pagou (sem a taxa).
@@ -717,7 +679,6 @@ export async function menuCacada(player, voltar) {
   const cfg = config();
   const ativas = cabecasAtivas();
   const conectados = new Set(online().map((p) => p.id));
-  const agora = Date.now();
   const lista = new Lista(textos.TITULO).texto(
     textos.CORPO({
       minha: valorCabeca(player.id),
@@ -741,7 +702,6 @@ export async function menuCacada(player, voltar) {
         total: totalDe(c),
         online: conectados.has(id),
         voce: id === player.id,
-        msExpira: msAteExpirar(c, agora),
       }),
       ICONES.cabeca,
       (p) => menuCabeca(p, id, aqui),
@@ -769,7 +729,6 @@ async function menuCabeca(player, id, voltar) {
       total: totalDe(c),
       pagadores: c.pagadores.length,
       criada: c.criada,
-      msExpira: msAteExpirar(c),
       minha: c.pagadores.find((p) => p.id === player.id)?.v ?? 0,
       online: !!porId(id),
       voce: id === player.id,
@@ -847,10 +806,9 @@ async function confirmarRecompensa(player, alvo, valor, fluxo) {
   const problema = problemaColocar(player, alvo, valor);
   if (problema) return falhar(player, problema);
   const { taxa, custo } = custoDe(valor);
-  const dias = Math.max(1, num(config().cacadaDuracaoDias));
   const certo = await confirmar(player, {
     titulo: textos.TITULO_CONFIRMAR,
-    texto: textos.CONFIRMAR({ nome: alvo.nome, valor, taxa, custo, saldo: saldo(player), dias }),
+    texto: textos.CONFIRMAR({ nome: alvo.nome, valor, taxa, custo, saldo: saldo(player) }),
     sim: textos.BOTAO_PAGAR,
   });
   if (!certo) return false;
@@ -927,6 +885,8 @@ registrarMarcaNome((player) => {
   return valor > 0 ? `${textos.CAVEIRA} §c${textos.curto(valor)}` : "";
 });
 
+registrarRecompensaCanal((player) => valorCabeca(player.id));
+
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
   try {
     if (deadEntity instanceof Player) aoMorrer(deadEntity, matadorDe(damageSource, deadEntity, Date.now()));
@@ -966,14 +926,6 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   fluxos.delete(playerId);
   golpes.delete(playerId);
 });
-
-system.runInterval(() => {
-  try {
-    expirar();
-  } catch (e) {
-    registrarErro("Caçada: prazo", e);
-  }
-}, TICKS_EXPIRAR);
 
 registrarComando({ nome: "cacada", descricao: textos.DESC_CACADA }, (p) => menuCacada(p));
 registrarComando(

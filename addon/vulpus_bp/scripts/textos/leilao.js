@@ -527,5 +527,5 @@ export const QUANDO = (ms) => {
 
 export const NO_MINIGAME = "§cO leilão e a caixa ficam fechados durante os minigames. Saia da partida para usar.";
 export const DESC_LEILAO = "Abre o leilão";
-export const DESC_VENDER = "Anuncia no leilão o item da mão";
+export const DESC_VENDER = "Sem preço: vende o item da mão para a Loja. Com preço: anuncia no leilão";
 export const DESC_CAIXA = "Abre a caixa de retirada do leilão";

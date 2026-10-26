@@ -55,24 +55,24 @@ export const BOTAO_HISTORICO = "Últimas caçadas";
 export const BOTAO_COMO = "Como funciona";
 /**
  * Botão de uma cabeça no mural.
- * @param {{ nome: string, total: number, online: boolean, voce: boolean, msExpira: number }} c
+ * @param {{ nome: string, total: number, online: boolean, voce: boolean }} c
  */
-export const BOTAO_CABECA = ({ nome, total, online, voce, msExpira }) =>
-  `${online ? "§a•" : "§8•"} ${voce ? "§c" : "§f"}${nome} §8» §6${formatarNumero(total)}\n§7some em ${prazo(msExpira)}`;
+export const BOTAO_CABECA = ({ nome, total, online, voce }) =>
+  `${online ? "§a•" : "§8•"} ${voce ? "§c" : "§f"}${nome} §8» §6${formatarNumero(total)}`;
 
 // Ficha de uma cabeça
 /** @param {string} nome */
 export const TITULO_CABECA = (nome) => `Cabeça de ${nome}`;
 /**
- * @param {{ nome: string, total: number, pagadores: number, criada: number, msExpira: number, minha: number, online: boolean, voce: boolean }} c
+ * @param {{ nome: string, total: number, pagadores: number, criada: number, minha: number, online: boolean, voce: boolean }} c
  */
-export const CORPO_CABECA = ({ nome, total, pagadores, criada, msExpira, minha, online, voce }) =>
+export const CORPO_CABECA = ({ nome, total, pagadores, criada, minha, online, voce }) =>
   [
     `${CAVEIRA} §f${nome} ${online ? "§a(online)" : "§8(offline)"}`,
     `§7Vale: ${CAUDAS(total)}`,
     `§7Quem pagou: §f${pagadores} ${pagadores === 1 ? "pessoa" : "pessoas"} §8(segredo meu)`,
     `§7A prêmio desde §f${formatarData(criada)}`,
-    `§7A parte mais antiga volta para quem pagou em §e${prazo(msExpira)}`,
+    "§7Fica no mural até alguém caçar.",
     ...(minha > 0 ? [`§7Sua parte: ${CAUDAS(minha)}`] : []),
     ...(voce ? ["", "§cÉ a sua cabeça! Fica de olho em quem chega perto."] : []),
   ].join("\n");
@@ -93,16 +93,16 @@ export const TITULO_VALOR = (nome) => `Recompensa: ${nome}`;
 export const ROTULO_VALOR = (taxaPct) => `Quantas Caudas na cabeça? (+${taxaPct}% de taxa)`;
 export const TITULO_CONFIRMAR = "Confirmar recompensa";
 /**
- * @param {{ nome: string, valor: number, taxa: number, custo: number, saldo: number, dias: number }} c
+ * @param {{ nome: string, valor: number, taxa: number, custo: number, saldo: number }} c
  */
-export const CONFIRMAR = ({ nome, valor, taxa, custo, saldo, dias }) =>
+export const CONFIRMAR = ({ nome, valor, taxa, custo, saldo }) =>
   [
     `§7Na cabeça de §f${nome}§7: ${CAUDAS(valor)}`,
     `§7Taxa da toca: ${CAUDAS(taxa)} §8(não volta)`,
     `§7Sai do seu saldo agora: ${CAUDAS(custo)}`,
     `§7Seu saldo: ${CAUDAS(saldo)}`,
     "",
-    `§7Se ninguém caçar em ${dias} ${dias === 1 ? "dia" : "dias"}, devolvo o valor (sem a taxa).`,
+    "§7Sem prazo: a recompensa fica até alguém caçar a cabeça.",
   ].join("\n");
 export const BOTAO_PAGAR = "Pagar e pôr no mural";
 
@@ -199,8 +199,7 @@ export const VITIMA_CONTINUA = (total, motivo, vidaMin) =>
   (vidaMin > 0 ? ` §8Nos próximos ${vidaMin} min ela não paga.` : "");
 export const MOTIVO_PROPRIA = "recompensa na própria cabeça";
 
-// Expiração e staff
-export const MOTIVO_EXPIROU = "recompensa sem caçador";
+// Staff
 export const MOTIVO_REMOVIDA = "recompensa tirada pela staff";
 
 // Ranking e histórico
@@ -224,7 +223,7 @@ export const HISTORICO_VAZIO = "§7Ninguém caçou cabeça nenhuma ainda.";
 export const HISTORICO_LINHA = (r) => `§8${formatarData(r.t)} §e${r.a}§7 caçou §f${r.v}§7: ${CAUDAS(r.n)}`;
 
 /**
- * @param {{ cacadaMinimo: number, cacadaMaximo: number, cacadaTaxaPct: number, cacadaLimite: number, cacadaVidaMin: number, cacadaRecargaHoras: number, cacadaDuracaoDias: number, cacadaAnuncio: number }} cfg
+ * @param {{ cacadaMinimo: number, cacadaMaximo: number, cacadaTaxaPct: number, cacadaLimite: number, cacadaVidaMin: number, cacadaRecargaHoras: number, cacadaAnuncio: number }} cfg
  */
 export const COMO = (cfg) =>
   [
@@ -239,7 +238,7 @@ export const COMO = (cfg) =>
     `§7A vítima precisa estar viva há §f${cfg.cacadaVidaMin} min§7 (toda morte zera a conta), e cada pessoa caça a mesma cabeça 1 vez a cada §f${cfg.cacadaRecargaHoras} h§7.`,
     "",
     `${CAVEIRA} §6Prazo`,
-    `§fCada parte vale por §e${cfg.cacadaDuracaoDias} ${cfg.cacadaDuracaoDias === 1 ? "dia" : "dias"}§f. Sem caçador, volta para quem pagou (sem a taxa), até offline.`,
+    "§fNão tem. A recompensa fica na cabeça até alguém caçar, e o valor aparece em vermelho no chat, ao lado do nível.",
     cfg.cacadaAnuncio > 0 ? `§7Cabeça que passa de ${formatarNumero(cfg.cacadaAnuncio)} eu anuncio para a toca toda.` : "",
   ]
     .filter((linha) => linha !== "")

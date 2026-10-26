@@ -63,6 +63,22 @@ export const AVISO_ENCANTADO =
 /** @param {string} nome @param {number} qtd @param {number} total */
 export const VENDEU = (nome, qtd, total) => `§a✔ §fVendeu §e${qtd}x ${nome}§f por §6${total} Caudas§f!`;
 
+// ── Vender tudo (/ultravender)
+export const TITULO_VENDER_TUDO = "Vender inventário";
+export const NADA_PARA_VENDER = "Nada no seu inventário é aceito pela Loja (encantados e com nome não entram).";
+/** @param {number} pilhas @param {number} unidades @param {number} total @param {number} ignorados */
+export const CONFIRMAR_VENDA_TUDO = (pilhas, unidades, total, ignorados) =>
+  `§fVender §e${unidades} itens§f (${pilhas} ${pilhas === 1 ? "pilha" : "pilhas"}) por §6${total} Caudas§f?` +
+  (ignorados > 0
+    ? `\n\n§7${ignorados} ${ignorados === 1 ? "item encantado ou com nome fica" : "itens encantados ou com nome ficam"} com você, sem vender.`
+    : "");
+/** @param {number} unidades @param {number} total */
+export const VENDEU_TUDO = (unidades, total) => `§a✔ §fVendeu §e${unidades} itens§f por §6${total} Caudas§f!`;
+export const MUDOU_INVENTARIO = "Seu inventário mudou durante a venda. Nada foi vendido.";
+
+// ── Comandos
+export const DESC_ULTRAVENDER = "Vende o inventário todo para a Loja (menos encantados e itens com nome)";
+
 // ── Geral
 export const LOJA_FECHADA = "A loja está fechada no momento.";
 export const NADA_NA_CATEGORIA = "§7Nenhum item nessa categoria.";

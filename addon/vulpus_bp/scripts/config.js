@@ -263,7 +263,6 @@ export const PADROES = {
   cacadaLimite: 5,
   cacadaVidaMin: 5,
   cacadaRecargaHoras: 24,
-  cacadaDuracaoDias: 7,
   cacadaAnuncio: 500,
   // Spleef (editados em Staff > Minigames > Spleef > Configurações, não nos grupos do painel)
   spleefLigado: true,

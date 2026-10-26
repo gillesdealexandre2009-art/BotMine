@@ -355,7 +355,6 @@ export const CAMPOS = {
   tiroBonusMovel: "Tiro: multiplicador de pontos no alvo móvel 1 (cada número seguinte soma +1)",
   tiroAlvoVelocidade: "Tiro: velocidade do alvo móvel 1 (os outros são mais rápidos), blocos/s",
   cacadaRecargaHoras: "Caçada: a mesma pessoa caça a mesma cabeça a cada (h)",
-  cacadaDuracaoDias: "Caçada: cada parte volta para quem pagou em (dias)",
   cacadaAnuncio: "Caçada: anunciar cabeça que passa de (0 = não)",
 };
 export const DICA_LINK = "discord.gg/convite";

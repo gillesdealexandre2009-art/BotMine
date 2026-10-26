@@ -12,6 +12,7 @@ const TAG_KITSUNE = "vulpus:kitsune";
 const NIVEL_MAXIMO = 1000;
 const RANK_MAXIMO = 4;
 const CARGO_MAXIMO = 3;
+const RECOMPENSA_MAXIMA = 100_000_000;
 /** "vulpus:cla:ABC:6" ou "vulpus:cla:ABC:6:pordosol" */
 const TAG_CLA = /^vulpus:cla:([A-Z0-9]{3}):([0-9a-g])(?::([a-z]{1,16}))?$/;
 const TAG_NOME = "vulpus:nome:";
@@ -27,7 +28,8 @@ const LETRAS_APELIDO = /^[A-Za-z0-9À-ÖØ-öø-ÿ _.-]+$/;
 /**
  * cla = tag, cor e tema do clã (null sem clã); o tema do nome e o apelido valem quando o addon pôs a tag (selo Kitsune, tema de evento
  * ou tema liberado para todos, ou apelido de um dono; "" = nenhum); msgCor = cor da mensagem (só com o selo; "" = branco).
- * @typedef {{ nivel: number, rank: number, cargo: number, kitsune: boolean,
+ * recompensa = Caudas na cabeça (Caçada; 0 = nenhuma).
+ * @typedef {{ nivel: number, rank: number, cargo: number, recompensa: number, kitsune: boolean,
  *   cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string }} Identidade
  */
 
@@ -72,6 +74,7 @@ export function lerIdentidade(player) {
     nivel: scoreDe(scoreboard.getObjective("vulpus_nivel"), player, NIVEL_MAXIMO),
     rank: scoreDe(scoreboard.getObjective("vulpus_rank"), player, RANK_MAXIMO),
     cargo: scoreDe(scoreboard.getObjective("vulpus_cargo"), player, CARGO_MAXIMO),
+    recompensa: scoreDe(scoreboard.getObjective("vulpus_recompensa"), player, RECOMPENSA_MAXIMA),
     kitsune,
     ...lerTags(player.getTags(), kitsune),
   };

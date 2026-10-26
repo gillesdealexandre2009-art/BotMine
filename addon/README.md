@@ -442,7 +442,8 @@ Os comandos funcionam com o `vulpus:` na frente e, na maioria, também sem ele (
 | `/vulpus:recompensa <jogador> <valor>` | põe Caudas na cabeça de alguém (online ou offline) |
 | `/vulpus:spleef [ação]` | abre o Spleef; `entrar`, `sair` (sai da fila ou desiste da partida), `ranking`, `como` |
 | `/vulpus:leilao` | abre o leilão |
-| `/vulpus:vender <preço>` | anuncia no leilão o item da mão por esse preço |
+| `/vulpus:vender [preço]` | sem preço, vende o item da mão para a Loja; com preço, anuncia no leilão |
+| `/vulpus:ultravender` | vende o inventário todo para a Loja (encantados e itens com nome ficam) |
 | `/vulpus:caixa` | abre a caixa de retirada do leilão |
 | `/vulpus:perfil [jogador]` | abre o seu perfil (ou o de outra pessoa online) |
 | `/vulpus:nivel [jogador]` | mostra o nível (o seu ou o de alguém online) |

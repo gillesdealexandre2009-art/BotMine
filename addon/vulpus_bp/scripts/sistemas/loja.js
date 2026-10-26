@@ -3,6 +3,7 @@
 // Compra e venda pelo menu; encantados pedem confirmação extra antes de vender.
 import { ItemStack } from "@minecraft/server";
 import { ICONES } from "../config.js";
+import { registrarComando } from "../core/comandos.js";
 import { lerMundo, salvarMundo } from "../core/db.js";
 import { confirmar, Lista, perguntar } from "../core/forms.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
@@ -42,13 +43,13 @@ function estoque(id) {
   return carregar().get(id) ?? 0;
 }
 
-/** @param {string} id @param {number} delta */
-function alterarEstoque(id, delta) {
+/** @param {string} id @param {number} delta @param {boolean} [gravar]  false: quem chama grava depois (venda em lote) */
+function alterarEstoque(id, delta, gravar = true) {
   const m = carregar();
   const atual = m.get(id) ?? 0;
   m.set(id, Math.max(0, atual + delta));
   sujo = true;
-  salvar();
+  if (gravar) salvar();
 }
 
 // ───────────────────────────── ícones por categoria ─────────────────────────────
@@ -246,3 +247,63 @@ async function fluxoVenda(player, voltar) {
   som(player, "random.orb", { volume: 0.7 });
   voltar();
 }
+
+/** Encantado ou com nome: nunca entra na venda em lote (perderia o valor extra). @param {import("@minecraft/server").ItemStack} item */
+function ehEspecial(item) {
+  return Boolean(item.nameTag) || (item.getComponent("enchantable")?.getEnchantments() ?? []).length > 0;
+}
+
+/** Vende o inventário todo (menos encantados e com nome), com uma confirmação só. @param {Player} player */
+async function fluxoVendaTudo(player) {
+  const container = player.getComponent("inventory")?.container;
+  if (!container) return;
+
+  /** @type {{ slot: number, tipo: string, qtd: number, dado: import("../textos/loja_catalogo.js").ItemLoja }[]} */
+  const pilhas = [];
+  let ignorados = 0;
+  for (let slot = 0; slot < container.size; slot++) {
+    const item = container.getItem(slot);
+    if (!item) continue;
+    const dado = POR_ID.get(item.typeId);
+    if (!dado) continue;
+    if (ehEspecial(item)) {
+      ignorados++;
+      continue;
+    }
+    pilhas.push({ slot, tipo: item.typeId, qtd: item.amount, dado });
+  }
+  if (!pilhas.length) {
+    erro(player, textos.NADA_PARA_VENDER);
+    return;
+  }
+
+  const unidades = pilhas.reduce((s, p) => s + p.qtd, 0);
+  const total = pilhas.reduce((s, p) => s + p.qtd * p.dado.venda, 0);
+  const aceito = await confirmar(player, {
+    titulo: textos.TITULO_VENDER_TUDO,
+    texto: textos.CONFIRMAR_VENDA_TUDO(pilhas.length, unidades, total, ignorados),
+  });
+  if (!aceito) return;
+
+  for (const p of pilhas) {
+    const agora = container.getItem(p.slot);
+    if (!agora || agora.typeId !== p.tipo || agora.amount !== p.qtd || ehEspecial(agora)) {
+      erro(player, textos.MUDOU_INVENTARIO);
+      return;
+    }
+  }
+  for (const p of pilhas) {
+    container.setItem(p.slot, undefined);
+    alterarEstoque(p.dado.id, p.qtd, false);
+  }
+  salvar();
+  adicionarCaudas(player, total);
+
+  ok(player, textos.VENDEU_TUDO(unidades, total));
+  som(player, "random.orb", { volume: 0.7 });
+}
+
+/** /vender sem preço (o comando fica no leilao.js, que também aceita o preço do anúncio). @param {Player} player */
+export const venderItemDaMao = (player) => fluxoVenda(player, () => {});
+
+registrarComando({ nome: "ultravender", descricao: textos.DESC_ULTRAVENDER }, (p) => fluxoVendaTudo(p));

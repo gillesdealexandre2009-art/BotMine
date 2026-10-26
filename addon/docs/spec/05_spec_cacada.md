@@ -6,7 +6,7 @@ Estende as specs 01 a 04, que continuam valendo. Versão: continua **0.2.0**. Ex
 
 | Arquivo | Conteúdo |
 |---|---|
-| `scripts/sistemas/cacada.js` | dados, regras (pôr, coletar, expirar, staff tirar), menus, eventos e os 3 comandos |
+| `scripts/sistemas/cacada.js` | dados, regras (pôr, coletar, staff tirar), menus, eventos e os 3 comandos |
 | `scripts/textos/cacada.js` | textos e `curto(n)` ("1,2k") |
 | `config.js` | 9 chaves `cacada*` em `PADROES`, `ICONES.cacada/mural/cabeca`, `SONS.cacada/cacou` |
 | `glyphs.js`, `tools/gerar_glyphs.py` | `\uE236` CAVEIRA (folha E2, linha 3, coluna 6; 9x9 com o contorno, linhas 11..19 da célula, coluna 0) |
@@ -39,7 +39,7 @@ Leitura: as cabeças são carregadas uma vez num `Map` (fonte da verdade: o mund
 - **Coletar** (`entityDie`): toda morte de jogador grava a hora (vale para a vida mínima: **toda** morte zera a conta, até a que não pagou). Não paga (`porQueNaoPaga` → `{ motivo, ms }`): mesmo clã (`cla`), clã aliado (`aliado`; `aliados` de qualquer um dos dois lados, via `claDe`), pagador daquela cabeça (`pagador`), vítima com menos de `cacadaVidaMin` (5 min) de vida (`recente`), o mesmo matador com a mesma vítima há menos de `cacadaRecargaHoras` (24 h) (`recarga`); sem matador e a própria vítima também não pagam. Paga: apaga a cabeça (no mundo e na memória) e depois dá o total ao matador; registra a coleta, o ranking e o log; anúncio global com som, título e partículas. Não lê nem escreve guerra ou CTF.
 - **Quando não paga** (cabeça com recompensa): quem matou recebe o motivo no chat (`NAO_PAGOU`; em `recente` diz há quanto tempo a vítima renasceu e que volta a valer em `cacadaVidaMin` a partir de agora, porque esta morte zera a conta) e na actionbar (`BARRA_NAO_PAGOU`); a vítima recebe `VITIMA_CONTINUA` ("Sua cabeça continua valendo X: <motivo>. Nos próximos N min ela não paga.") **quando renasce** (`playerSpawn`; na tela de morte o chat passa despercebido), também nas mortes sem matador (`pve`) ou por ela mesma (`propria`); e o log da staff ganha `negou` (só com matador; a mesma recusa, mesmo matador e vítima, dentro de 1 min vira uma linha).
 - **Id novo da mesma conta** (`trazerCabecaAntiga`, no primeiro spawn): se a pessoa não tem cabeça no id dela e existe uma cabeça com o mesmo nome num id que não está online e cujo registro (`vulpus:j:`) tem esse mesmo nome, a cabeça passa para o id novo (parte que ela mesma tinha posto volta para ela). `acharPessoa` com dois registros do mesmo nome escolhe o de `ultimaVez` mais recente.
-- **Expirar** (a cada 600 ticks): cada parte com `agora - t ≥ cacadaDuracaoDias` (7) volta a quem pagou **sem a taxa** (`adicionarCaudas` pelo id: funciona offline). Grava a cabeça sem essas partes antes de devolver.
+- **Sem expirar:** a recompensa fica até alguém caçar ou a staff tirar (não há `cacadaDuracaoDias` nem rotina de expirar). O log antigo ainda pode ter linhas `expirou`. O valor total vai ao chat pelo objective `vulpus_recompensa` (por jogador, 0 = nenhuma), gravado em `atualizarIdentidade`.
 - **Staff tirar** (`removerRecompensa`, menu ou `/vulpus:tirarrecompensa`): confere `ehStaff`, apaga a cabeça e devolve cada parte sem a taxa; tirar de novo responde "já saiu do mural".
 
 ## 4. Visual e menus

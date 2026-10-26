@@ -442,6 +442,7 @@ nameTag = linha1 + "\n" + linha2
 | `vulpus_nivel` | a entidade Player | nível (0..1000) |
 | `vulpus_rank` | a entidade Player | índice do rank (0..4) |
 | `vulpus_cargo` | a entidade Player | 0 nenhum, 1 helper, 2 staff, 3 admin |
+| `vulpus_recompensa` | a entidade Player | Caudas na cabeça (Caçada), 0 = nenhuma; o chat mostra `[14k]` em vermelho |
 | tag `vulpus:kitsune` | a entidade Player | booster ativo |
 
 - **Criação:** `identidade.js` cria os objectives no `world.afterEvents.worldLoad`, com `getObjective(id) ?? addObjective(id, nome)`. Nomes de exibição: "Vulpus canal", "Vulpus nível", "Vulpus rank" e "Vulpus cargo". Também grava `#versao = 1`.
@@ -933,7 +934,7 @@ Proibido:
 ### `textos/regras.js`
 `COMANDOS` ganha:
 - `/vulpus:leilao` (abre o leilão);
-- `/vulpus:vender <preço>` (anuncia o item da mão);
+- `/vulpus:vender <preço>` (anuncia o item da mão; sem o preço, vende o item da mão para a Loja de preço fixo);
 - `/vulpus:caixa` (abre a caixa de retirada);
 - `/vulpus:nivel [jogador]` (mostra o nível);
 - `/vulpus:hud` (liga/desliga o placar do lado).

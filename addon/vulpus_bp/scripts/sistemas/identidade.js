@@ -48,6 +48,7 @@ const CANAL = Object.freeze({ id: "vulpus_canal", nome: "Vulpus canal" });
 const OBJ_NIVEL = Object.freeze({ id: "vulpus_nivel", nome: "Vulpus nível" });
 const OBJ_RANK = Object.freeze({ id: "vulpus_rank", nome: "Vulpus rank" });
 const OBJ_CARGO = Object.freeze({ id: "vulpus_cargo", nome: "Vulpus cargo" });
+const OBJ_RECOMPENSA = Object.freeze({ id: "vulpus_recompensa", nome: "Vulpus recompensa" });
 const VERSAO_CANAL = 1;
 const PARTICIPANTE_VERSAO = "#versao";
 /** Raio do chat local em blocos (0 = desligado), lido pelo pack do chat. */
@@ -61,9 +62,11 @@ const TAG_TEMA = "vulpus:tema:";
 const TICKS_PRIMEIRA = 20;
 const TICKS_VARREDURA = 600;
 
-/** @type {{ versao: ScoreboardObjective, nivel: ScoreboardObjective, rank: ScoreboardObjective, cargo: ScoreboardObjective } | undefined} */
+/** @type {{ versao: ScoreboardObjective, nivel: ScoreboardObjective, rank: ScoreboardObjective, cargo: ScoreboardObjective, recompensa: ScoreboardObjective } | undefined} */
 let canal;
 let mundoCarregado = false;
+/** @type {(player: Player) => number} Valor da recompensa na cabeça (a Caçada registra); 0 = sem recompensa. */
+let valorRecompensa = () => 0;
 /** @type {((player: Player) => string)[]} Linhas extras em cima do nameTag (ex.: a caveira da Caçada); "" = sem linha. */
 const marcasNome = [];
 
@@ -79,7 +82,7 @@ function objetivo(def) {
 function garantirCanal() {
   const versao = objetivo(CANAL);
   gravarScore(versao, PARTICIPANTE_VERSAO, VERSAO_CANAL);
-  canal = { versao, nivel: objetivo(OBJ_NIVEL), rank: objetivo(OBJ_RANK), cargo: objetivo(OBJ_CARGO) };
+  canal = { versao, nivel: objetivo(OBJ_NIVEL), rank: objetivo(OBJ_RANK), cargo: objetivo(OBJ_CARGO), recompensa: objetivo(OBJ_RECOMPENSA) };
 }
 
 /** Canal pronto para escrever (recria se alguém apagou um objective com /scoreboard; sem o vulpus_canal o chat fica vanilla). */
@@ -155,6 +158,14 @@ export function registrarMarcaNome(fn) {
 }
 
 /**
+ * Quem sabe o valor da recompensa na cabeça (Caçada) o informa aqui; o chat mostra em vermelho ao lado do nível.
+ * @param {(player: Player) => number} fn
+ */
+export function registrarRecompensaCanal(fn) {
+  valorRecompensa = fn;
+}
+
+/**
  * Linhas extras do nameTag (uma marca que falha só fica de fora).
  * @param {Player} player
  */
@@ -203,6 +214,7 @@ export function atualizarIdentidade(player) {
   gravarScore(c.nivel, player, info.nivel);
   gravarScore(c.rank, player, info.rank.indice);
   gravarScore(c.cargo, player, cargo ? CARGOS[cargo].codigo : 0);
+  gravarScore(c.recompensa, player, Math.max(0, Math.floor(valorRecompensa(player))));
   gravarScore(c.versao, PARTICIPANTE_CHAT_RAIO, config().chatLocalRaio);
 }
 

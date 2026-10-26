@@ -96,6 +96,19 @@ export function pintar(texto, temaId, fase = 0) {
 }
 
 /**
+ * Valor curto da recompensa (cópia de curto() em vulpus_bp/scripts/textos/cacada.js): 950, "1,2k", "14k", "1,5M".
+ * @param {number} n
+ */
+export function curto(n) {
+  const v = Math.max(0, Math.floor(n));
+  if (v < 1000) return String(v);
+  const [divisor, sufixo] = v < 1_000_000 ? [1000, "k"] : [1_000_000, "M"];
+  const x = v / divisor;
+  const texto = x < 10 ? (Math.floor(x * 10) / 10).toFixed(1).replace(".", ",").replace(",0", "") : String(Math.floor(x));
+  return texto + sufixo;
+}
+
+/**
  * Tira glyphs colados, códigos de cor (§) e quebras de linha. Devolve "" se não sobrou nada além de espaço.
  * @param {string} mensagem
  */
@@ -105,7 +118,8 @@ export function sanear(mensagem) {
 }
 
 /**
- * "{selo}[ {kitsune}] §8[§e{nivel}§8] [§8[{TAG}§8] ]{nome}§8 » §f{mensagem}" (spec 03 §10.2 + spec 04).
+ * "{selo}[ {kitsune}] §8[§e{nivel}§8] [§8[§c{recompensa}§8] ][§8[{TAG}§8] ]{nome}§8 » §f{mensagem}" (spec 03 §10.2 + spec 04).
+ * A recompensa (Caçada) só aparece com cabeça a prêmio.
  * O cargo substitui o rank no selo e pinta o nome; sem cargo, o nome fica branco. O apelido e o tema
  * Kitsune trocam o nome e a cor dele; a tag do clã vem com a cor (ou o tema) do clã. A cor da mensagem
  * (só Kitsune) é uma das 8 fixas do canal; o texto da mensagem não passa por nenhum código de cor.
@@ -125,5 +139,6 @@ export function montarLinha(nome, identidade, mensagem, marca = "") {
     ? `§8[${pintar(identidade.cla.tag, identidade.cla.tema) ?? `§${identidade.cla.cor}${identidade.cla.tag}`}§8] `
     : "";
   const corMensagem = identidade.msgCor ? `§${identidade.msgCor}` : "§f";
-  return `${marca}${selo}${kitsune} §8[§e${identidade.nivel}§8] ${cla}${nomeFinal}§8 » ${corMensagem}${mensagem}`;
+  const recompensa = identidade.recompensa > 0 ? `§8[§c${curto(identidade.recompensa)}§8] ` : "";
+  return `${marca}${selo}${kitsune} §8[§e${identidade.nivel}§8] ${recompensa}${cla}${nomeFinal}§8 » ${corMensagem}${mensagem}`;
 }

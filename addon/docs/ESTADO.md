@@ -101,7 +101,7 @@ Pedido do dono: pôr recompensa na cabeça de alguém, que só vale se quem mata
 
 **Decisões**
 - **Taxa por fora:** quem põe 100 paga 110 (a taxa arredonda para cima e some); a cabeça vale 100 e o reembolso devolve 100.
-- **Prazo por parte:** cada pagador tem o próprio prazo de 7 dias, contado da última vez que pôs naquela cabeça (pôr mais renova a parte dele). Quem pôs depois não perde o prazo por causa de quem pôs antes.
+- **Sem prazo:** a recompensa não expira (o `cacadaDuracaoDias` e o `expirar` saíram). Fica na cabeça até alguém caçar ou a staff tirar. O valor aparece em vermelho no chat (`[12] [14k] Nome » ...`) pelo objective `vulpus_recompensa`, escrito pelo pack principal e lido pelo pack do chat (0.2.3).
 - **Pagadores em segredo** para o público (o mural mostra quantos); a staff vê os nomes. A vítima é avisada sem saber quem.
 - **Vida mínima** conta da última morte de qualquer tipo (monstro, queda, PvP que não pagou), guardada no mundo (sobrevive a reinício).
 - **Caçada fechada** (configuração): ninguém põe recompensa nova; as existentes continuam valendo, sendo caçadas e expirando.

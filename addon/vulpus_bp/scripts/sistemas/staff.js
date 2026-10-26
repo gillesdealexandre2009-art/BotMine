@@ -255,7 +255,6 @@ const FAIXAS = {
   tiroBonusMovel: [1, 10],
   tiroAlvoVelocidade: [1, 20],
   cacadaRecargaHoras: [0, 168],
-  cacadaDuracaoDias: [1, 30],
   cacadaAnuncio: [0, 1000000],
 };
 const LINK_MAXIMO = 100;
@@ -342,7 +341,7 @@ const GRUPOS = [
     cat: textos.BOTAO_CLAS_GUERRAS,
     titulo: textos.GRUPO_CACADA,
     icone: ICONES.cacada,
-    chaves: ["cacadaLigada", "cacadaMinimo", "cacadaMaximo", "cacadaTaxaPct", "cacadaLimite", "cacadaVidaMin", "cacadaRecargaHoras", "cacadaDuracaoDias", "cacadaAnuncio"],
+    chaves: ["cacadaLigada", "cacadaMinimo", "cacadaMaximo", "cacadaTaxaPct", "cacadaLimite", "cacadaVidaMin", "cacadaRecargaHoras", "cacadaAnuncio"],
   },
   {
     id: "moeda",

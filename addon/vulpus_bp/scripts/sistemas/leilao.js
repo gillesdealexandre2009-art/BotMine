@@ -14,6 +14,7 @@ import * as geral from "../textos/geral.js";
 import * as textos from "../textos/leilao.js";
 import { bonusVendaEra } from "../core/eras_modificadores.js";
 import { adicionarCaudas, saldo } from "./caudas.js";
+import { venderItemDaMao } from "./loja.js";
 import { emMinigame } from "./mg_estado.js";
 import {
   aoFicarPronto,
@@ -1382,7 +1383,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 
 registrarComando({ nome: "leilao", descricao: textos.DESC_LEILAO }, (p) => menuLeilao(p));
 registrarComando(
-  { nome: "vender", descricao: textos.DESC_VENDER, parametros: [{ nome: "preco", tipo: "inteiro" }] },
-  (p, [preco]) => menuVender(p, undefined, preco),
+  { nome: "vender", descricao: textos.DESC_VENDER, parametros: [{ nome: "preco", tipo: "inteiro", opcional: true }] },
+  (p, [preco]) => (preco === undefined ? venderItemDaMao(p) : menuVender(p, undefined, preco)),
 );
 registrarComando({ nome: "caixa", descricao: textos.DESC_CAIXA }, (p) => menuCaixa(p));
