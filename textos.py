@@ -114,7 +114,7 @@ TICKET_SO_STAFF_ASSUMIR = "🦊 Só a staff (cargo Staff ou acima) pode assumir 
 TICKET_ASSUMIDO = "🙋 {staff} assumiu este ticket!"  # {staff}
 TICKET_JA_ASSUMIDO = "🦊 Este ticket já foi assumido por {staff}."  # {staff}
 TICKET_NAO_ENCONTRADO = "🦊 Não encontrei esse ticket (talvez já tenha sido fechado)."
-TICKET_SEM_PERM_FECHAR = "🦊 Só quem abriu o ticket ou a staff pode fechá-lo."
+TICKET_SEM_PERM_FECHAR = "🦊 Só a staff pode fechar o ticket. Quando seu assunto acabar, é só avisar aqui que alguém da equipe fecha."
 TICKET_CONFIRMAR_FECHAR = "Tem certeza de que quer **fechar** este ticket? O canal será apagado e a conversa salva no canal de logs."
 TICKET_SEM_LOGS = (
     "\n\n⚠️ **Não há canal de logs configurado**: a transcrição **não será salva** e a conversa será perdida. "

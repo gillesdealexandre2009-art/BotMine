@@ -263,7 +263,7 @@ class Tickets(commands.Cog):
         if ticket is None or ticket["status"] != "aberto":
             await responder(interaction, textos.TICKET_NAO_ENCONTRADO)
             return
-        if membro.id != ticket["autor_id"] and await nivel_do_membro(self.bot, membro) < config.NIVEL_STAFF:
+        if await nivel_do_membro(self.bot, membro) < config.NIVEL_STAFF:  # só a staff fecha (quem abriu não)
             await responder(interaction, textos.TICKET_SEM_PERM_FECHAR)
             return
         texto = textos.TICKET_CONFIRMAR_FECHAR
