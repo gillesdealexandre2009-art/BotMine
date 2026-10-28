@@ -9,7 +9,7 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 🛒 A **Loja** foi reorganizada e ganhou ícone próprio em cada item.
 
 • **Categorias novas:** Minérios (antes ficavam em "Outros"), Plantações e Drops de monstros, além das que já existiam.
-• **Estoque limitado:** cada item mostra `×12/64`. Quando a Loja enche de um item, ela para de comprar dele até alguém comprar. Os itens valiosos têm limite pequeno (diamante 12) e os baratos, maior.
+• **Estoque limitado:** cada item mostra `×12/64`. Quando a Loja enche de um item, ela para de comprar dele até alguém comprar. Os valiosos têm limite menor (diamante 150) e os comuns, bem maior (ex.: carvão 640).
 • **Itens infinitos:** pedra, terra, areia, madeira, vidro, lã, flechas e afins a Loja só **vende** (sempre tem) e não compra, porque dá para farmar sem fim.
 • **Preços revistos:** comprar e revender sempre dá prejuízo, e fabricar algo não rende mais que vender os ingredientes. Minérios, drops e comida pagam bem menos que antes.
 • **Limite diário:** cada pessoa pode ganhar até **300 Caudas por dia** vendendo para a Loja (a staff muda o valor em Configurações). O que passar disso fica com você.

@@ -59,7 +59,7 @@ def test_item_infinito_so_vende_e_o_resto_tem_teto(loja):
         if i.get("infinito"):
             assert i["venda"] == 0, f"{i['id']}: a Loja não pode comprar item infinito"
         else:
-            assert i["venda"] > 0 and 1 <= i.get("limite", loja["padrao"]) <= 64, i
+            assert i["venda"] > 0 and 1 <= i.get("limite", loja["padrao"]) <= 1024, i
 
 
 def test_revender_sempre_perde(loja):
@@ -76,6 +76,6 @@ def test_fabricar_nao_da_lucro(loja):
 
 
 def test_valores_do_teto_total_ficam_baixos(loja):
-    """O que dá para tirar da Loja de uma vez (estoque cheio) não passa de uns poucos dias de ganho normal de um jogador ativo."""
+    """O que dá para tirar da Loja de uma vez (estoque cheio) tem um teto finito (o freio de verdade é o limite diário por pessoa, lojaVendaMaxDia)."""
     total = sum(i["venda"] * i.get("limite", loja["padrao"]) for i in loja["catalogo"] if not i.get("infinito"))
-    assert total <= 12000, total
+    assert total <= 60000, total
