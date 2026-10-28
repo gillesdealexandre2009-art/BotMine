@@ -11,6 +11,10 @@ export const CONQUISTAS = Object.freeze({
   ecos_guardar: { nome: "Ecos dos Ausentes: Memória", cor: "§d" },
   ecos_lutar: { nome: "Ecos dos Ausentes: Vigília", cor: "§c" },
   passos: { nome: "Raposinha Esperta", cor: "§6" },
+  // Caçada: cabeça a prêmio alta (faixas configuráveis, sistemas/cacada.js)
+  procurado_1: { nome: "Procurado", cor: "§c" },
+  procurado_2: { nome: "Muito Procurado", cor: "§6" },
+  procurado_3: { nome: "Cabeça Lendária", cor: "§e" },
 });
 
 /** @param {string} id */

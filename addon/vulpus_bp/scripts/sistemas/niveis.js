@@ -2,6 +2,7 @@
 // Níveis e ranks, iguais aos do Discord: XP total guardado, nível calculado (5n² + 50n + 100 por nível).
 // XP vem do minuto ativo e da diária (ganchos em caudas.js). Não importa caudas, hud nem identidade.
 import { multiplicadorXpEra } from "../core/eras_modificadores.js";
+import { bonusProcurado } from "../core/procurado.js";
 import { multiplicadorXp } from "./pets_bonus.js";
 import { Player, world } from "@minecraft/server";
 import { ICONES, SONS } from "../config.js";
@@ -167,7 +168,8 @@ export function ganharXp(alvo, quantidade) {
  * @param {Player} player
  */
 export function ganharXpMinutoAtivo(player) {
-  ganharXp(player, config().xpPorMinuto);
+  const base = config().xpPorMinuto;
+  ganharXp(player, base + bonusProcurado(player, base, "xp"));
 }
 
 /**

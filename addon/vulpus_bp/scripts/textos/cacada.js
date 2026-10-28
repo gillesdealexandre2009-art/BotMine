@@ -149,14 +149,15 @@ export const MOTIVO_CACOU = "caçada";
 /** @param {string} vitima */
 export const PAGADOR_CACOU = (vitima) => `§7A cabeça de §f${vitima}§7 que você pagou foi caçada.`;
 // Por que não pagou: quem matou (chat e actionbar), a vítima (ao renascer) e o log da staff
-/** @typedef {"cla" | "aliado" | "pagador" | "recente" | "recarga" | "pve" | "propria"} MotivoNegou */
+/** @typedef {"cla" | "aliado" | "pagador" | "recente" | "recarga" | "limite_dia" | "pve" | "propria"} MotivoNegou */
 /** Rótulo curto (actionbar e log da staff). @type {Record<MotivoNegou, string>} */
 export const MOTIVO_CURTO = {
-  cla: "mesmo clã",
+  cla: "mesmo clã (ou saiu dele há pouco)",
   aliado: "clã aliado",
   pagador: "quem matou pagou por ela",
   recente: "renasceu há pouco",
   recarga: "já caçou há pouco",
+  limite_dia: "limite de caçadas do dia",
   pve: "não foi PvP",
   propria: "morreu sozinho",
 };
@@ -167,22 +168,24 @@ const VISTO_DA_VITIMA = {
   pagador: "quem te derrubou pagou por ela",
   recente: "você tinha renascido há pouco",
   recarga: "quem te derrubou já caçou ela há pouco",
+  limite_dia: "quem te derrubou já caçou o máximo de cabeças hoje",
   pve: "não foi PvP (ninguém te derrubou)",
   propria: "foi você mesmo",
 };
 /**
  * Para quem matou, no chat.
- * @param {{ motivo: MotivoNegou, vitima: string, total: number, ms: number, vidaMin: number }} n
+ * @param {{ motivo: MotivoNegou, vitima: string, total: number, ms: number, vidaMin: number, limiteDia?: number }} n
  *   ms: há quanto tempo a vítima tinha renascido (recente) ou quanto falta da recarga (recarga)
  */
-export const NAO_PAGOU = ({ motivo, vitima, total, ms, vidaMin }) => {
+export const NAO_PAGOU = ({ motivo, vitima, total, ms, vidaMin, limiteDia = 0 }) => {
   /** @type {Partial<Record<MotivoNegou, string>>} */
   const razoes = {
-    cla: "vocês são do mesmo clã.",
+    cla: "vocês são do mesmo clã (ou você saiu dele há pouco).",
     aliado: "os clãs de vocês são aliados.",
     pagador: "você pagou por essa cabeça, e quem paga não caça.",
     recente: `${vitima} acabou de renascer (tinha só §e${formatarTempo(ms / 1000)}§c de vida) e a cabeça só vale com §e${vidaMin} min§c de vida. Volta a valer em §e${vidaMin} min§c.`,
     recarga: `você já caçou essa cabeça há pouco. Pode de novo em §e${prazo(ms)}§c.`,
+    limite_dia: `você já caçou o máximo de §e${limiteDia}§c cabeças hoje. Volta a valer amanhã.`,
   };
   return `${CAVEIRA} §cA cabeça de §e${vitima}§c (${CAUDAS(total)}§c) não pagou: ${razoes[motivo] ?? MOTIVO_CURTO[motivo]}`;
 };
@@ -233,8 +236,9 @@ export const COMO = (cfg) =>
     "",
     `${CAVEIRA} §6Caçar`,
     "§fQuem der o golpe final em PvP leva tudo (flecha e tridente contam para quem atirou; lobo domesticado, para o dono).",
-    "§fFogo, queda, lava ou explosão até 10 s depois de um golpe seu também contam para você.",
-    "§7Não vale: mesmo clã, clã aliado, quem pagou por aquela cabeça, monstro, queda ou lava sem ninguém por perto.",
+    "§fFogo, queda, lava ou explosão até 30 s depois de um golpe seu também contam para você.",
+    "§7Não vale: mesmo clã (quem saiu dele há pouco ainda conta como do clã), clã aliado, quem pagou por aquela cabeça, monstro, queda ou lava sem ninguém por perto.",
+    "§7Cada pessoa também tem um limite de cabeças caçadas por dia.",
     `§7A vítima precisa estar viva há §f${cfg.cacadaVidaMin} min§7 (toda morte zera a conta), e cada pessoa caça a mesma cabeça 1 vez a cada §f${cfg.cacadaRecargaHoras} h§7.`,
     "",
     `${CAVEIRA} §6Prazo`,

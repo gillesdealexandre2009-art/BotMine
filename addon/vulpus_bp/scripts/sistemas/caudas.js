@@ -12,6 +12,7 @@ import { diaAnterior, diaBrasilia, erro, msAteMeiaNoiteBrasilia, msg, ok, regist
 import * as geral from "../textos/geral.js";
 import * as textos from "../textos/caudas.js";
 import { hudLigada } from "./ajustes.js";
+import { bonusProcurado } from "../core/procurado.js";
 import { ganharXpDiaria, ganharXpMinutoAtivo } from "./niveis.js";
 
 /** @typedef {import("../core/db.js").DadosJogador} DadosJogador */
@@ -311,7 +312,8 @@ function checarPresenca(player) {
   const base = Math.max(0, Math.floor(cfg.caudasPorIntervalo));
   if (base === 0) return;
   // a Era em curso pode render um pouco mais por tempo online (eras_mecanicas.js)
-  const ganho = Math.floor(base * multiplicadorCaudasMinutoEra(player));
+  const normal = Math.floor(base * multiplicadorCaudasMinutoEra(player));
+  const ganho = normal + bonusProcurado(player, normal, "caudas"); // Procurado: um pouco mais, proporcional ao que já ganha
   adicionarCaudas(player, ganho);
   // Com a HUD ligada o "+N" aparece nela; sem HUD, avisa direto na actionbar (menos na contagem do teleporte).
   if (!hudLigada(player) && !emEspera(player)) player.onScreenDisplay.setActionBar(textos.GANHO_TEMPO_BARRA(ganho));

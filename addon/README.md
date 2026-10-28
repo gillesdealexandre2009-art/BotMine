@@ -284,6 +284,14 @@ Toda base de clã tem uma **bandeira** num pedestal. Na guerra, além dos abates
 - Quem pode: Admin, Header Staff, Staff e Header Helper (Helper comum não).
 - Arquivos: `sistemas/modo_staff.js`, `textos/modo_staff.js`; o HUD esconde a posição em `sistemas/hud.js`.
 
+## Caçada: proteções e "Procurado"
+
+- **Sair do clã, matar e voltar não vale:** quem saiu de um clã há menos de `cacadaExClaHoras` (72) ainda conta como dele, contra o clã e os aliados.
+- **Fugir morrendo (lava, queda, fogo):** quem feriu por último nos 30 s anteriores leva o crédito (antes eram 10 s).
+- **Limite diário:** cada pessoa coleta no máximo `cacadaMaxColetasDia` (5; 0 = sem limite) cabeças por dia. O que passa disso não paga e a cabeça continua valendo.
+- **Procurado (3 faixas):** com a cabeça a prêmio em `procuradoFaixa1/2/3` (500, 2.000 e 10.000 Caudas) a pessoa ganha partículas leves em cima da cabeça, uma conquista por faixa (Procurado, Muito Procurado, Cabeça Lendária) e um bônus de **`procuradoBonusPct` % (5) por faixa** no XP e nas Caudas do tempo ativo. É porcentagem do que ela já ganha jogando (não um valor fixo por hora), então um amigo pagando a recompensa não gera dinheiro parado. Tudo em Staff › Configurações › Caçada.
+- Não implementado de propósito: pagar o agressor quando alguém cai do jogo no meio da luta (decisão pendente do Dono). Armação entre amigos não dá para provar; o limite diário e a vida mínima reduzem o lucro.
+
 ## Denúncias, detectores e histórico de blocos
 
 Tudo isso só **junta informação para a equipe investigar**: nada bane, apaga item ou pune sozinho. O bot guarda os incidentes e avisa no Discord (veja `docs/spec/06_spec_incidentes.md`). Precisa da ponte (servidor dedicado com o pack Vulpus Ponte).

@@ -10,20 +10,22 @@
 // Dados no mundo: vulpus:cacada:c:<id da vítima> (uma cabeça), vulpus:cacada (mortes e coletas recentes),
 // vulpus:cacada:rank (caçadores) e vulpus:cacada:log. Toda mudança confere tudo de novo e grava antes de
 // mexer no saldo, sem await no meio (clique duplo, formulário velho e /reload não duplicam nem perdem Caudas).
-import { Player, world } from "@minecraft/server";
+import { Player, system, world } from "@minecraft/server";
 import { ICONES, SONS } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { config, dadosJogador, lerMundo, salvarMundo, temDadosSalvos, todosJogadores } from "../core/db.js";
 import { anel, emitir, nuvem } from "../core/efeitos.js";
 import { confirmar, Lista, perguntar } from "../core/forms.js";
-import { online, porId, porNome } from "../core/jogadores.js";
+import { online, porId, porNome, TAG_SUMIDO } from "../core/jogadores.js";
 import { ehStaff } from "../core/permissoes.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
 import * as geral from "../textos/geral.js";
 import * as textos from "../textos/cacada.js";
 import { adicionarCaudas, saldo } from "./caudas.js";
-import { claDe } from "./cla_dados.js";
+import { aoMudarCla, claDe, claPorId, todosClas } from "./cla_dados.js";
+import { darConquista } from "./conquistas.js";
+import { faixaDeProcurado, registrarBonusProcurado, esquecerProcurado } from "../core/procurado.js";
 import { atualizarIdentidade, registrarMarcaNome, registrarRecompensaCanal } from "./identidade.js";
 
 /** @typedef {{ id: string, nome: string, v: number, t: number }} Pagador  t = ms da última vez que pôs (o prazo da parte conta daí) */
@@ -36,7 +38,7 @@ import { atualizarIdentidade, registrarMarcaNome, registrarRecompensaCanal } fro
  * @property {Pagador[]} pagadores
  * @property {boolean} anunciada  já anunciei que passou de cacadaAnuncio
  */
-/** @typedef {{ mortes: Record<string, number>, coletas: Record<string, number> }} Meta  coletas: "matador|vítima" → ms */
+/** @typedef {{ mortes: Record<string, number>, coletas: Record<string, number>, exclas: Record<string, { cla: string, t: number }> }} Meta  coletas: "matador|vítima" → ms; exclas: id → clã de onde saiu e quando */
 /** @typedef {Record<string, { nome: string, total: number, n: number }>} Ranking */
 /**
  * @typedef {{ t: number, k: "colocou" | "coletou" | "expirou" | "removeu" | "negou", a: string, v: string, n: number, m?: string }} Registro
@@ -69,7 +71,7 @@ const HORA_MS = 60 * MIN_MS;
 /** Mortes mais velhas que isso não interessam (cacadaVidaMin vai até 120). */
 const MORTE_GUARDA_MS = 3 * HORA_MS;
 /** Golpe de jogador que ainda conta como abate se a vítima morrer de fogo, queda, lava ou explosão. */
-const CREDITO_MS = 10 * 1000;
+const CREDITO_MS = 30 * 1000;
 /** Quem causa dano sem ser bicho (o abate fica com quem feriu antes); monstro de verdade leva o abate. */
 const SEM_DONO = new Set([
   "minecraft:tnt",
@@ -164,7 +166,14 @@ function lerMeta() {
     }
     return saida;
   };
-  meta = { mortes: mapa(lido?.mortes), coletas: mapa(lido?.coletas) };
+  /** @type {Record<string, { cla: string, t: number }>} */
+  const exclas = {};
+  if (lido?.exclas && typeof lido.exclas === "object" && !Array.isArray(lido.exclas)) {
+    for (const [k, v] of Object.entries(lido.exclas)) {
+      if (v && typeof v === "object" && typeof v.cla === "string" && v.cla && typeof v.t === "number" && Number.isFinite(v.t)) exclas[k] = { cla: v.cla, t: v.t };
+    }
+  }
+  meta = { mortes: mapa(lido?.mortes), coletas: mapa(lido?.coletas), exclas };
   return meta;
 }
 
@@ -186,7 +195,9 @@ function salvarMeta() {
   const m = lerMeta();
   const agora = Date.now();
   m.mortes = podar(m.mortes, agora - MORTE_GUARDA_MS, LIMITES.mortes);
-  m.coletas = podar(m.coletas, agora - Math.max(0, num(config().cacadaRecargaHoras)) * HORA_MS, LIMITES.coletas);
+  m.coletas = podar(m.coletas, agora - Math.max(24, num(config().cacadaRecargaHoras)) * HORA_MS, LIMITES.coletas);
+  const exMs = Math.max(0, num(config().cacadaExClaHoras)) * HORA_MS;
+  m.exclas = Object.fromEntries(Object.entries(m.exclas).filter(([, e]) => agora - e.t < exMs).slice(0, 150));
   salvarMundo(CHAVE_META, m);
 }
 
@@ -513,11 +524,14 @@ function matadorDe(fonte, vitima, agora) {
  * @returns {{ motivo: MotivoNegou, ms: number } | undefined}
  */
 function porQueNaoPaga(c, vitima, matador, morteAnterior, agora) {
-  const claV = claDe(vitima.id);
-  const claM = claDe(matador.id);
-  if (claV && claM && claV.id === claM.id) return { motivo: "cla", ms: 0 };
-  if (claV && claM && (claV.aliados.includes(claM.id) || claM.aliados.includes(claV.id))) return { motivo: "aliado", ms: 0 };
+  // Quem saiu de um clã há pouco ainda conta como dele (cacadaExClaHoras): sair, matar e voltar não vale.
+  const clasV = clasEfetivos(vitima.id, agora);
+  const clasM = clasEfetivos(matador.id, agora);
+  if (clasV.some((a) => clasM.some((b) => a.id === b.id))) return { motivo: "cla", ms: 0 };
+  if (clasV.some((a) => clasM.some((b) => a.aliados.includes(b.id) || b.aliados.includes(a.id)))) return { motivo: "aliado", ms: 0 };
   if (c.pagadores.some((p) => p.id === matador.id)) return { motivo: "pagador", ms: 0 };
+  const limiteDia = Math.max(0, Math.floor(num(config().cacadaMaxColetasDia)));
+  if (limiteDia > 0 && coletasDoDia(matador.id, agora) >= limiteDia) return { motivo: "limite_dia", ms: 0 };
   const cfg = config();
   const vida = Math.max(0, num(cfg.cacadaVidaMin)) * MIN_MS;
   if (morteAnterior !== undefined && agora - morteAnterior < vida) return { motivo: "recente", ms: agora - morteAnterior };
@@ -525,6 +539,34 @@ function porQueNaoPaga(c, vitima, matador, morteAnterior, agora) {
   const ultima = lerMeta().coletas[`${matador.id}|${vitima.id}`];
   if (ultima !== undefined && agora - ultima < recarga) return { motivo: "recarga", ms: recarga - (agora - ultima) };
   return undefined;
+}
+
+/**
+ * Clãs que contam para a pessoa nas regras da Caçada: o atual e, se saiu há menos de cacadaExClaHoras, o de onde saiu.
+ * @param {string} id
+ * @param {number} agora
+ */
+function clasEfetivos(id, agora) {
+  /** @type {NonNullable<ReturnType<typeof claDe>>[]} */
+  const saida = [];
+  const atual = claDe(id);
+  if (atual) saida.push(atual);
+  const ex = lerMeta().exclas[id];
+  if (ex && agora - ex.t < Math.max(0, num(config().cacadaExClaHoras)) * HORA_MS) {
+    const antigo = claPorId(ex.cla);
+    if (antigo && !saida.some((c) => c.id === antigo.id)) saida.push(antigo);
+  }
+  return saida;
+}
+
+/**
+ * Quantas cabeças a pessoa coletou nas últimas 24 h.
+ * @param {string} id
+ * @param {number} agora
+ */
+function coletasDoDia(id, agora) {
+  const prefixo = `${id}|`;
+  return Object.entries(lerMeta().coletas).filter(([k, t]) => k.startsWith(prefixo) && agora - t < 24 * HORA_MS).length;
 }
 
 /** Minutos de vida mínima (a configuração). */
@@ -540,7 +582,7 @@ const vidaMin = () => Math.max(0, num(config().cacadaVidaMin));
  */
 function avisarNegou(c, vitima, matador, negou) {
   const total = totalDe(c);
-  erro(matador, textos.NAO_PAGOU({ motivo: negou.motivo, vitima: vitima.name, total, ms: negou.ms, vidaMin: vidaMin() }));
+  erro(matador, textos.NAO_PAGOU({ motivo: negou.motivo, vitima: vitima.name, total, ms: negou.ms, vidaMin: vidaMin(), limiteDia: Math.floor(num(config().cacadaMaxColetasDia)) }));
   try {
     if (matador.isValid) matador.onScreenDisplay.setActionBar(textos.BARRA_NAO_PAGOU(negou.motivo));
   } catch (e) {
@@ -886,6 +928,67 @@ registrarMarcaNome((player) => {
 });
 
 registrarRecompensaCanal((player) => valorCabeca(player.id));
+
+// ---------------------------------------------------------------- ex-membros de clã
+/** @type {Map<string, string>} id → clã em que a pessoa estava na última vez que vi (para saber de onde saiu quem mudou) */
+const claVisto = new Map();
+
+function fotografarClas() {
+  claVisto.clear();
+  for (const c of todosClas()) for (const m of c.membros) claVisto.set(m.id, c.id);
+}
+system.runTimeout(fotografarClas, 100);
+
+aoMudarCla((ids) => {
+  try {
+    const agora = Date.now();
+    const m = lerMeta();
+    let mudou = false;
+    for (const id of ids) {
+      const antes = claVisto.get(id);
+      const depois = claDe(id)?.id;
+      if (antes && antes !== depois) {
+        m.exclas[id] = { cla: antes, t: agora };
+        mudou = true;
+      }
+      if (depois) claVisto.set(id, depois);
+      else claVisto.delete(id);
+    }
+    if (mudou) salvarMeta();
+  } catch (e) {
+    registrarErro("Caçada: ex-clã", e);
+  }
+});
+
+// ---------------------------------------------------------------- Procurado (cabeça a prêmio alta)
+/** @param {Player} player @returns {0 | 1 | 2 | 3} */
+export const faixaProcurado = (player) => faixaDeProcurado(valorCabeca(player.id), config());
+
+registrarBonusProcurado((p) => faixaProcurado(p) * Math.max(0, num(config().procuradoBonusPct)));
+
+// Visibilidade e prêmios: partículas leves em cima da cabeça (cada faixa tem a sua) e a conquista da faixa. Barato: só quem está a prêmio.
+system.runInterval(() => {
+  try {
+    if (!config().procuradoLigado) return;
+    for (const p of online()) {
+      const faixa = faixaProcurado(p);
+      if (faixa === 0 || p.hasTag(TAG_SUMIDO) || p.dimension.id.startsWith("vulpus:")) continue;
+      for (let i = 1; i <= faixa; i++) darConquista(p, `procurado_${i}`);
+      const l = p.location;
+      const topo = { x: l.x, y: l.y + 2.4, z: l.z };
+      if (faixa === 1) emitir(p.dimension, P.FAISCA, topo);
+      else if (faixa === 2) anel(p.dimension, topo, { raio: 0.5, n: 6, y: 0 }, P.CHAMA, [VERMELHO]);
+      else {
+        anel(p.dimension, topo, { raio: 0.6, n: 8, y: 0 }, P.CHAMA, [DOURADO]);
+        emitir(p.dimension, P.FAISCA, { x: l.x, y: l.y + 2.9, z: l.z });
+      }
+    }
+  } catch (e) {
+    registrarErro("Caçada: procurado", e);
+  }
+}, 40);
+
+world.afterEvents.playerLeave.subscribe(({ playerId }) => esquecerProcurado(playerId));
 
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
   try {
