@@ -642,6 +642,16 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.15.0",
+        "Incidentes e denúncias do Minecraft",
+        [
+            "🚨 As denúncias feitas **dentro do jogo** chegam à equipe num canal privado, com estados (pendente, em análise, concluída) e botões",
+            "📜 Toda decisão da equipe fica registrada com a **justificativa**, e quem denunciou recebe um aviso de que o caso foi analisado (sem os detalhes)",
+            "🛡️ Alertas de trapaça viram incidentes para a equipe investigar: nada é punido automaticamente",
+            "🚫 Há limite de denúncias por hora e a equipe vê tentativas de abuso do sistema",
+        ],
+    ),
+    (
         "1.14.0",
         "Administração da equipe",
         [
@@ -822,6 +832,16 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_10_28_denuncias_dentro_do_jogo",
+        "🚨 Minecraft · 28/10/2026: Denúncias dentro do jogo",
+        "🚨 Agora você pode denunciar sem sair do Minecraft! Use **/vulpus:denunciar** (ou Menu → Servidor → **Denunciar**):\n\n• Escolha o jogador (entre quem está online), o motivo e conte o que aconteceu, com o máximo de detalhes.\n• Confirme e pronto: você recebe o número da denúncia e a equipe é avisada.\n• Depois que a equipe analisar, você recebe um aviso de que ela foi **analisada**. Os detalhes da investigação ficam privados.\n\n⚖️ Denúncia **não é punição**: é um aviso para a equipe investigar com provas. Denúncia falsa ou em excesso é infração, e por isso tem limite de frequência.\n\n🛡️ A equipe também ganhou novos registros e alertas para investigar trapaças (como X-ray e dupe). Nenhum alerta pune sozinho: toda decisão é da equipe, com provas e justificativa registradas.",
+    ),
+    (
+        "mc_2026_10_28_cacada_procurado_e_regras_ma",
+        "🏹 Minecraft · 28/10/2026: Caçada: Procurado e regras mais firmes",
+        "🏹 Cabeça a prêmio alta agora dá fama! Quem passa de certos valores vira **Procurado**:\n\n• **3 faixas** (500, 2.000 e 10.000 Caudas), cada uma com um efeito leve de partículas sobre a cabeça e uma **conquista** (Procurado, Muito Procurado e Cabeça Lendária).\n• Quanto mais alta a faixa, um **bônus pequeno de XP e Caudas** pelo tempo ativo (5% por faixa). É uma porcentagem do que você já ganha jogando.\n\n🔒 A Caçada também ficou mais justa:\n\n• **Sair do clã, matar e voltar não vale**: quem saiu de um clã há pouco ainda conta como dele (72 h), contra o clã e os aliados.\n• Quem fere e a vítima morre de fogo, queda ou lava até **30 s** depois leva o crédito (antes eram 10 s).\n• Cada pessoa pode caçar no máximo **5 cabeças por dia**.",
+    ),
     (
         "mc_2026_10_28_time_anubis_lideres_selos_e_",
         "🐺 Minecraft · 28/10/2026: Time ANÚBIS: líderes, selos e modo Staff",

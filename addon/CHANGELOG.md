@@ -4,6 +4,35 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 28/10/2026: Denúncias dentro do jogo
+
+🚨 Agora você pode denunciar sem sair do Minecraft! Use **/vulpus:denunciar** (ou Menu → Servidor → **Denunciar**):
+
+• Escolha o jogador (entre quem está online), o motivo e conte o que aconteceu, com o máximo de detalhes.
+• Confirme e pronto: você recebe o número da denúncia e a equipe é avisada.
+• Depois que a equipe analisar, você recebe um aviso de que ela foi **analisada**. Os detalhes da investigação ficam privados.
+
+⚖️ Denúncia **não é punição**: é um aviso para a equipe investigar com provas. Denúncia falsa ou em excesso é infração, e por isso tem limite de frequência.
+
+🛡️ A equipe também ganhou novos registros e alertas para investigar trapaças (como X-ray e dupe). Nenhum alerta pune sozinho: toda decisão é da equipe, com provas e justificativa registradas.
+
+---
+
+## 28/10/2026: Caçada: Procurado e regras mais firmes
+
+🏹 Cabeça a prêmio alta agora dá fama! Quem passa de certos valores vira **Procurado**:
+
+• **3 faixas** (500, 2.000 e 10.000 Caudas), cada uma com um efeito leve de partículas sobre a cabeça e uma **conquista** (Procurado, Muito Procurado e Cabeça Lendária).
+• Quanto mais alta a faixa, um **bônus pequeno de XP e Caudas** pelo tempo ativo (5% por faixa). É uma porcentagem do que você já ganha jogando.
+
+🔒 A Caçada também ficou mais justa:
+
+• **Sair do clã, matar e voltar não vale**: quem saiu de um clã há pouco ainda conta como dele (72 h), contra o clã e os aliados.
+• Quem fere e a vítima morre de fogo, queda ou lava até **30 s** depois leva o crédito (antes eram 10 s).
+• Cada pessoa pode caçar no máximo **5 cabeças por dia**.
+
+---
+
 ## 28/10/2026: Time ANÚBIS: líderes, selos e modo Staff
 
 🐺 O **Time ANÚBIS** chegou! A equipe agora tem líderes e selos novos:
