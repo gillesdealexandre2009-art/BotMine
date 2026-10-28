@@ -84,6 +84,7 @@ import "./sistemas/ecos_marcadores.js";
 import "./sistemas/limpeza.js";
 import "./sistemas/regras.js";
 import "./sistemas/staff.js";
+import "./sistemas/achar_container.js";
 import "./sistemas/dono.js";
 import "./sistemas/boas_vindas.js";
 import "./sistemas/ponte_chat.js";
