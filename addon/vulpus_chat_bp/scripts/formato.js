@@ -9,6 +9,7 @@
 const G = Object.freeze({
   BROTO: "\uE200", RAPOSA: "\uE201", FOLHA: "\uE202", LUA: "\uE203", BRILHO: "\uE204",
   ADMIN: "\uE205", STAFF: "\uE206", HELPER: "\uE207", KITSUNE: "\uE208",
+  CAVEIRA: "\uE236",
 });
 
 /** Glyph do rank pelo índice (tabela 8.1): Filhote, Raposinha, Raposa Andarilha, Raposa Lunar, Raposa de Nove Caudas. */
@@ -120,7 +121,7 @@ export function sanear(mensagem) {
 }
 
 /**
- * "{selo}[ {kitsune}] §8[§e{nivel}§8] [§8[§c{recompensa}§8] ][§8[{TAG}§8] ]{nome}§8 » §f{mensagem}" (spec 03 §10.2 + spec 04).
+ * "{selo}[ {kitsune}] [§8[{caveira}§c{recompensa}§8] ][§8[{TAG}§8] ]{nome}§8 » §f{mensagem}" (spec 03 §10.2 + spec 04).
  * A recompensa (Caçada) só aparece com cabeça a prêmio.
  * O cargo substitui o rank no selo e pinta o nome; sem cargo, o nome fica branco. O apelido e o tema
  * Kitsune trocam o nome e a cor dele; a tag do clã vem com a cor (ou o tema) do clã. A cor da mensagem
@@ -141,6 +142,6 @@ export function montarLinha(nome, identidade, mensagem, marca = "") {
     ? `§8[${pintar(identidade.cla.tag, identidade.cla.tema) ?? `§${identidade.cla.cor}${identidade.cla.tag}`}§8] `
     : "";
   const corMensagem = identidade.msgCor ? `§${identidade.msgCor}` : "§f";
-  const recompensa = identidade.recompensa > 0 ? `§8[§c${curto(identidade.recompensa)}§8] ` : "";
-  return `${marca}${selo}${kitsune} §8[§e${identidade.nivel}§8] ${recompensa}${cla}${nomeFinal}§8 » ${corMensagem}${mensagem}`;
+  const recompensa = identidade.recompensa > 0 ? `§8[${glyph(G.CAVEIRA)}§c${curto(identidade.recompensa)}§8] ` : "";
+  return `${marca}${selo}${kitsune} ${recompensa}${cla}${nomeFinal}§8 » ${corMensagem}${mensagem}`;
 }

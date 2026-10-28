@@ -8,6 +8,7 @@ import { aoEvento } from "../core/eventos.js";
 import { chamar, ponteViva } from "../core/ponte_cliente.js";
 import { travados } from "../core/ponte_estado.js";
 import { porId } from "../core/jogadores.js";
+import { tagDe } from "./cla_dados.js";
 import { registrarErro } from "../core/util.js";
 import * as textos from "../textos/vinculo.js";
 
@@ -47,6 +48,24 @@ export function anunciar(tipo, nome, texto) {
   anunciarEvento({ t: tipo, nome, texto });
 }
 
+/**
+ * Clã (tag, texto puro) e valor da recompensa na cabeça, para o nome da mensagem no Discord: [Clã][Recompensa] NICK.
+ * @param {import("@minecraft/server").Player} jogador
+ * @returns {{ cla?: string, recompensa?: number }}
+ */
+function marcasDoDiscord(jogador) {
+  const marcas = {};
+  try {
+    const tag = (tagDe(jogador)?.tag ?? "").replace(/§./g, "").trim().toUpperCase().slice(0, 8);
+    if (tag) marcas.cla = tag;
+    const valor = world.scoreboard.getObjective("vulpus_recompensa")?.getScore(jogador) ?? 0;
+    if (Number.isInteger(valor) && valor > 0) marcas.recompensa = valor;
+  } catch (e) {
+    registrarErro("Ponte do chat (clã e recompensa)", e);
+  }
+  return marcas;
+}
+
 /** @param {EventoChat} ev */
 function anunciarEvento(ev) {
   if (!config().ponteChatLigada || !TIPOS.has(ev.t)) return;
@@ -75,7 +94,7 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
       registradas++;
       console.warn(`[Vulpus] Ponte do chat: mensagem de ${jogador.name} (${registradas}/5 no log)`);
     }
-    anunciar("msg", jogador.name, texto);
+    anunciarEvento({ t: "msg", nome: jogador.name, texto, ...marcasDoDiscord(jogador) });
   } catch (e) {
     registrarErro("Ponte do chat (mensagem)", e);
   }

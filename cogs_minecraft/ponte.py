@@ -77,6 +77,17 @@ def novo_codigo() -> str:
     return "".join(secrets.choice(ALFABETO_CODIGO) for _ in range(TAMANHO_CODIGO))
 
 
+def valor_curto(n: int) -> str:
+    """950, 1,2k, 14k, 1,5M (igual ao curto() do jogo)."""
+    v = max(0, int(n))
+    if v < 1000:
+        return str(v)
+    divisor, sufixo = (1000, "k") if v < 1_000_000 else (1_000_000, "M")
+    x = v / divisor
+    texto = f"{int(x * 10) / 10:.1f}".replace(".", ",").replace(",0", "") if x < 10 else str(int(x))
+    return texto + sufixo
+
+
 def _inteiro(valor: Any, limite: int = LIMITE_DELTA) -> Optional[int]:
     if isinstance(valor, bool) or not isinstance(valor, (int, float)) or valor != valor:
         return None
@@ -100,6 +111,8 @@ def validar_evento(bruto: Any) -> Optional[dict[str, Any]]:
         ev["texto"] = limpar_texto(bruto.get("texto", ""), MAX_TEXTO_JOGO)
         if not ev["texto"]:
             return None
+        ev["cla"] = re.sub(r"[^\w]", "", txt("cla", 8)).upper()[:8]
+        ev["recompensa"] = num("recompensa")
     elif t == "entrada":
         ev["novo"] = bruto.get("novo") is True
     elif t == "saida":
@@ -370,6 +383,16 @@ class Ponte(commands.Cog):
         return criado
 
     @staticmethod
+    def nome_com_marcas(ev: dict[str, Any]) -> str:
+        """`[CLÃ][💀1,5k] Nome` (só o que existe): o nome da mensagem do jogo no Discord, em até 80 letras."""
+        marcas = ""
+        if ev.get("cla"):
+            marcas += f"[{ev['cla']}]"
+        if ev.get("recompensa", 0) > 0:
+            marcas += f"[💀{valor_curto(int(ev['recompensa']))}]"
+        return f"{marcas} {ev['nome']}" if marcas else ev["nome"]
+
+    @staticmethod
     def nome_de_exibicao(nome: str) -> str:
         """O Discord recusa nomes de webhook com "discord" ou "clyde" e exige de 1 a 80 letras: um espaço sem largura quebra a palavra."""
         limpo = nome.strip()[:80] or "?"
@@ -391,7 +414,7 @@ class Ponte(commands.Cog):
         try:
             await webhook.send(
                 content=discord.utils.escape_mentions(ev["texto"]),
-                username=self.nome_de_exibicao(ev["nome"]),
+                username=self.nome_de_exibicao(self.nome_com_marcas(ev)),
                 avatar_url=avatar,
                 allowed_mentions=discord.AllowedMentions.none(),
             )
