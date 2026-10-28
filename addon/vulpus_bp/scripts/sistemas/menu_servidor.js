@@ -5,6 +5,8 @@ import { Lista } from "../core/forms.js";
 import { menuEra } from "./eras.js";
 import { menuRegras } from "./regras.js";
 import { resgatarCodigoSeguro } from "./codigo.js";
+import { menuDenunciar } from "./denuncias.js";
+import * as textosDenuncias from "../textos/denuncias.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
@@ -19,6 +21,7 @@ export async function menuServidor(player, voltar) {
     .botao("Era da semana", ICONES.tempo, (p) => menuEra(p, aqui))
     .botao("Regras", ICONES.regras, (p) => menuRegras(p, aqui))
     .botao("Resgatar código", ICONES.caudas, (p) => resgatarCodigoSeguro(p))
+    .botao(textosDenuncias.BOTAO_MENU, ICONES.regras, (p) => menuDenunciar(p, aqui))
     .voltar(voltar)
     .abrir(player);
 }

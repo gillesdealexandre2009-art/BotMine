@@ -3,6 +3,7 @@
 Rode com:  pytest -q
 (Cada teste roda seu cenário com asyncio.run: não precisa de pytest-asyncio.)
 """
+from migrations import MIGRACOES
 import asyncio
 import sqlite3
 
@@ -32,7 +33,7 @@ def test_migracoes_idempotentes(tmp_path):
         await b.fechar()
         return [linha["versao"] for linha in linhas]
 
-    assert rodar(cenario) == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    assert rodar(cenario) == [v for v, _ in MIGRACOES]
 
 
 def test_backup_consistente(tmp_path):

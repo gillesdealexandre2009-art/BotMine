@@ -284,6 +284,17 @@ Toda base de clã tem uma **bandeira** num pedestal. Na guerra, além dos abates
 - Quem pode: Admin, Header Staff, Staff e Header Helper (Helper comum não).
 - Arquivos: `sistemas/modo_staff.js`, `textos/modo_staff.js`; o HUD esconde a posição em `sistemas/hud.js`.
 
+## Denúncias, detectores e histórico de blocos
+
+Tudo isso só **junta informação para a equipe investigar**: nada bane, apaga item ou pune sozinho. O bot guarda os incidentes e avisa no Discord (veja `docs/spec/06_spec_incidentes.md`). Precisa da ponte (servidor dedicado com o pack Vulpus Ponte).
+
+- **Denunciar:** `/vulpus:denunciar` ou Menu › Servidor › **Denunciar**. Escolhe um jogador online, a categoria e descreve (10 a 300 letras), confirma e recebe "registrada #N". Limites contra spam (60 s entre denúncias no jogo; por hora e repetidas no bot). Depois recebe um aviso de que foi **analisada** (sem o resultado).
+- **Equipe:** Painel da Staff › **Incidentes (abertos)** (só leitura; assumir, concluir e consultar blocos é no Discord, `/incidente`). A Staff online também vê um aviso curto no chat a cada denúncia.
+- **Anti-xray (`xray.js`):** não impede o X-ray (o servidor manda os blocos reais ao cliente). Compara a proporção de minérios raros e quantos estavam sem ar natural ao lado (descontando o túnel que a pessoa cavou). Uma evidência = indício; duas = padrão suspeito. Config: Staff › Configurações › Detecção de xray (`xrayOcultosMin` novo).
+- **Anti-dupe nativo (`antidupe.js`):** `antiDupeLigado` avisa pilhas ilegais (só registra); `antiDupePlantaPistao` é **experimental e fica desligado** até confirmar o dupe num mundo de teste. Não bloqueia redstone, hoppers, pistões nem fazendas. Config: Staff › Configurações › Denúncias e detectores.
+- **Histórico de blocos (`blocos_log.js`, `blocosLogLigado`):** baús, hoppers, droppers, dispensers, pistões, TNT, placas, caixas de shulker e minérios raros (colocou, quebrou, abriu, interagiu), em lotes para o bot, com retenção de 30 dias. Pistão, hopper e TNT ficam com autor desconhecido.
+- **Pack da Ponte 0.1.4:** liberou os caminhos `/mc/incidentes`, `/mc/incidentes/avisos`, `/mc/incidentes/abertos` e `/mc/blocos`. **Suba o pack da Ponte junto**, senão denúncias e histórico não chegam ao bot.
+
 ## Painel de Dono
 
 Painel só do **dono do servidor**, separado do da staff (staff comum e operador não são dono). "Time" aqui é o clã.

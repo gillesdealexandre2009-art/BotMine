@@ -35,6 +35,12 @@ Os canais vêm do `/setup` (`canal_<chave>`) ou, sem isso, de `config.MC_CANAIS_
 | `GET /mc/saude` | `{ok: true}` |
 | `POST /pix/webhook` | aviso do Mercado Pago (sem o token da ponte): manda o cog `apoio` conferir o pagamento na API. Veja o README da raiz, seção 8.1 |
 
+**Incidentes e histórico de blocos** (migrações 21 e 22; spec em `addon/docs/spec/06_spec_incidentes.md`):
+- `POST /mc/incidentes`: denúncia (`origem: denuncia`, com `denunciante`, `alvo`, `categoria`, `descricao`, `contexto`) ou alerta de detector (`antidupe` / `antixray`, com `confianca` indicio|padrao, `grupo`, `motivo`, `dados`). Responde `{ok, id, novo}` ou `{ok: false, erro}` (`limite_hora`, `intervalo`, `repetida`, `desligado`, `descricao_curta`, `propria`...). Valida tudo, aplica os limites (ajustes `denuncia_*`) e registra tentativas de abuso. Alertas do mesmo `grupo` com incidente aberto viram evidência dele.
+- `POST /mc/incidentes/avisos` `{id}`: números das denúncias do jogador já analisadas e ainda não avisadas (**sem o resultado**).
+- `GET /mc/incidentes/abertos`: os 10 incidentes abertos mais novos (a equipe vê no jogo; quem decide é o Discord).
+- `POST /mc/blocos` `{itens: [...]}` (até 200 por pedido; o pack da Ponte limita o corpo a 8.000 caracteres, então o jogo manda 40): histórico seletivo de blocos. Autoria vazia = desconhecida.
+
 `POST /mc/sync` também devolve `cargo`: o cargo do jogo que o Discord diz que a pessoa tem (`staff_header`, `staff`, `helper_header`, `helper`) ou `null` se nenhum.
 O campo só vem se o `/setup` já definiu algum cargo de Helper, Staff ou Header e a pessoa está no servidor; sem ele, o jogo não mexe em nada. O jogo (`sistemas/cargos_discord.js`)
 só tira o que a própria ponte pôs (tag `vulpus:cargo_discord`), nunca rebaixa um cargo dado à mão e nunca mexe em Admin. Quem decide é `utils/permissoes.cargo_do_jogo`.

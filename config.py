@@ -94,6 +94,7 @@ COGS_PADRAO = [
     "feedback",
     "seguranca",
     "administracao",
+    "incidentes",
 ]
 _desativados = {c.strip() for c in os.getenv("COGS_DESATIVADOS", "").split(",") if c.strip()}
 COGS = [c for c in COGS_PADRAO if c not in _desativados]
@@ -353,6 +354,11 @@ AJUSTES = {
     "convite_teto_mes": (10, 1, 1000, "Máximo de convites premiados por pessoa por mês"),
     "convite_exige_mc": (1, 0, 1, "1 = o amigo também precisa ligar a conta do Minecraft"),
     "prox_ligada": (1, 0, 1, "1 = chat de voz por proximidade do Minecraft ligado"),
+    "denuncia_ligada": (1, 0, 1, "1 = denúncias dentro do Minecraft ligadas"),
+    "denuncia_limite_hora": (5, 1, 50, "Denúncias do Minecraft por jogador por hora"),
+    "denuncia_intervalo_seg": (60, 0, 3600, "Segundos mínimos entre duas denúncias do mesmo jogador"),
+    "blocos_retencao_dias": (30, 1, 365, "Dias que o histórico de blocos fica guardado"),
+    "incidente_retencao_dias": (365, 30, 3650, "Dias até anonimizar incidentes encerrados (apaga denunciante e descrição)"),
     "prox_entrar": (48, 4, 128, "Blocos de distância para entrar na mesma sala de voz"),
     "prox_sair": (64, 4, 160, "Blocos de distância para sair da sala (maior que o de entrar, para ninguém ficar trocando)"),
     "prox_espera_seg": (6, 1, 120, "Segundos mínimos entre dois movimentos da mesma pessoa de sala"),

@@ -309,7 +309,7 @@ def test_os_comandos_do_jogo_citados_existem_no_manual_do_jogo():
     discord_texto = "\n".join(d for m in textos_admin.manual_do("staff") for _, d in m)
     assert "/vulpus:modostaff" in discord_texto and "/vulpus:manual" in discord_texto
     jogo = "\n".join(open(f, encoding="utf-8").read() for f in glob.glob("addon/vulpus_bp/scripts/sistemas/*.js"))
-    for cmd in ("modostaff", "manual", "darcaudas", "tirarrecompensa", "kitsune", "resetapelido", "clabypass", "definirspawn", "ruas", "comecar"):
+    for cmd in ("modostaff", "manual", "darcaudas", "tirarrecompensa", "kitsune", "resetapelido", "clabypass", "definirspawn", "ruas", "comecar", "denunciar"):
         assert re.search(rf'nome:\s*"{cmd}"', jogo), f"o jogo não registra /vulpus:{cmd}"
 
 

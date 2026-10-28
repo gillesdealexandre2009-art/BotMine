@@ -38,6 +38,7 @@ from cogs_minecraft import embeds
 from cogs_minecraft.embeds import Contexto
 from cogs_minecraft.proximidade import validar_pontos
 from database.codigos import normalizar_codigo
+from utils import incidentes as inc_regras
 from utils import permissoes
 from utils.helpers import arquivo_banner, formatar_moeda, formatar_numero, nivel_por_xp, publicar_ou_editar, responder
 from utils.permissoes import checar_membro, exigir_nivel
@@ -256,6 +257,10 @@ class Ponte(commands.Cog):
                 web.post("/mc/status", self.rota_status),
                 web.post("/mc/prox", self.rota_prox),
                 web.post("/mc/codigo", self.rota_codigo),
+                web.post("/mc/incidentes", self.rota_incidente),
+                web.post("/mc/incidentes/avisos", self.rota_incidente_avisos),
+                web.get("/mc/incidentes/abertos", self.rota_incidentes_abertos),
+                web.post("/mc/blocos", self.rota_blocos),
                 web.get("/mc/chat", self.rota_chat),
                 web.post("/pix/webhook", self.rota_pix),
                 web.get("/site/resumo", self.rota_site_resumo),
@@ -546,6 +551,103 @@ class Ponte(commands.Cog):
         return web.json_response(
             {"ok": r.ok, "status": r.status, "caudas": r.caudas, "saldo": r.saldo, "mensagem": mensagem_do_resultado(r)}
         )
+
+    # ------------------------------------------------------------------ incidentes e histórico de blocos
+    async def rota_incidente(self, request: web.Request) -> web.Response:
+        """Denúncia de jogador ou alerta de detector. Valida tudo (o jogo é cliente não confiável), aplica os limites de frequência e anti-spam,
+        grava e avisa a equipe no Discord. Nunca pune nada. Responde {ok, id, novo} ou {ok: false, erro}."""
+        corpo = await self._json(request)
+        gid = self.guild_id()
+        if gid is None:
+            return web.json_response({"ok": False, "erro": "sem_servidor"}, status=503)
+        inc, motivo = inc_regras.validar_incidente(corpo)
+        if inc is None:
+            return web.json_response({"ok": False, "erro": motivo})
+        banco = self.bot.banco
+        if inc["origem"] == "denuncia":
+            if not await banco.ajuste(gid, "denuncia_ligada"):
+                return web.json_response({"ok": False, "erro": "desligado"})
+            agora_s = int(time.time())
+            den, nome = inc["denunciante_id"], inc["denunciante_nome"]
+            ultimo = await banco.inc_ultima_denuncia(gid, den)
+            intervalo = await banco.ajuste(gid, "denuncia_intervalo_seg")
+            if ultimo and agora_s - ultimo < intervalo:
+                await banco.inc_registrar_abuso(gid, den, nome, "intervalo")
+                return web.json_response({"ok": False, "erro": "intervalo", "espera": intervalo - (agora_s - ultimo)})
+            if await banco.inc_contar_denuncias(gid, den, agora_s - 3600) >= await banco.ajuste(gid, "denuncia_limite_hora"):
+                await banco.inc_registrar_abuso(gid, den, nome, "limite_hora")
+                return web.json_response({"ok": False, "erro": "limite_hora"})
+            repetida = await banco.inc_denuncia_repetida(gid, den, inc["alvo_id"], inc["categoria"], agora_s - 600) if inc["alvo_id"] else None
+            if repetida:
+                await banco.inc_registrar_abuso(gid, den, nome, "repetida")
+                return web.json_response({"ok": False, "erro": "repetida", "id": repetida})
+        incidente_id, novo = await banco.inc_criar(
+            gid,
+            inc["origem"],
+            inc["categoria"],
+            denunciante_id=inc["denunciante_id"],
+            denunciante_nome=inc["denunciante_nome"],
+            alvo_id=inc["alvo_id"],
+            alvo_nome=inc["alvo_nome"],
+            descricao=inc["descricao"],
+            dados=inc["dados"],
+            confianca=inc["confianca"],
+            grupo=inc["grupo"],
+        )
+        cog = self.bot.get_cog("Incidentes")
+        if cog is not None:
+            try:
+                await cog.anunciar(gid, incidente_id, novo)  # type: ignore[attr-defined]
+            except Exception:
+                log.exception("Erro ao anunciar o incidente %s", incidente_id)
+        return web.json_response({"ok": True, "id": incidente_id, "novo": novo})
+
+    async def rota_incidente_avisos(self, request: web.Request) -> web.Response:
+        """{id} -> {avisos: [{id}]}: denúncias do jogador que a equipe já analisou e que ele ainda não soube. Só o número: o resultado e os detalhes
+        da investigação não vão para o denunciante."""
+        corpo = await self._json(request)
+        gid = self.guild_id()
+        if gid is None:
+            return web.json_response({"ok": False, "erro": "sem_servidor"}, status=503)
+        jid = corpo.get("id")
+        if not isinstance(jid, str) or not jid or len(jid) > 64:
+            return web.json_response({"ok": False, "erro": "dados_invalidos"}, status=400)
+        pendentes = await self.bot.banco.inc_avisos_pendentes(gid, jid)
+        await self.bot.banco.inc_marcar_avisados(int(p["id"]) for p in pendentes)
+        return web.json_response({"ok": True, "avisos": [{"id": int(p["id"])} for p in pendentes]})
+
+    async def rota_incidentes_abertos(self, request: web.Request) -> web.Response:
+        """Os incidentes abertos mais novos (para a equipe ver dentro do jogo; quem decide é o Discord)."""
+        gid = self.guild_id()
+        if gid is None:
+            return web.json_response({"ok": False, "erro": "sem_servidor"}, status=503)
+        linhas = await self.bot.banco.inc_listar(gid, estados=inc_regras.ESTADOS_ABERTOS, limite=10)
+        return web.json_response(
+            {
+                "ok": True,
+                "incidentes": [
+                    {
+                        "id": int(r["id"]),
+                        "origem": r["origem"],
+                        "categoria": inc_regras.CATEGORIAS.get(r["categoria"], r["categoria"]),
+                        "alvo": r["alvo_nome"],
+                        "estado": inc_regras.ESTADOS[r["estado"]],
+                        "confianca": inc_regras.CONFIANCAS.get(r["confianca"], ""),
+                    }
+                    for r in linhas
+                ],
+            }
+        )
+
+    async def rota_blocos(self, request: web.Request) -> web.Response:
+        """Lote do histórico de blocos: {itens: [...]} (até 200). Item ruim é descartado; o que sobra é gravado."""
+        corpo = await self._json(request)
+        gid = self.guild_id()
+        if gid is None:
+            return web.json_response({"ok": False, "erro": "sem_servidor"}, status=503)
+        itens = inc_regras.validar_lote_blocos(corpo)
+        gravados = await self.bot.banco.blocos_registrar(gid, itens)
+        return web.json_response({"ok": True, "gravados": gravados})
 
     async def rota_pix(self, request: web.Request) -> web.Response:
         """Aviso do Mercado Pago ("pagamento mudou"). Não credita nada por conta própria: manda o cog de apoio conferir na API."""

@@ -623,3 +623,106 @@ CREATE TABLE adm_atividade (
 CREATE INDEX idx_adm_atividade ON adm_atividade (guild_id, criado_em);
 """,
 ))
+
+
+# Incidentes: denúncias dos jogadores (in-game), alertas automáticos (anti-dupe, anti-xray) e investigações da equipe, no mesmo modelo.
+# Um incidente é informação para investigar, não prova. `descricao` é o que o denunciante escreveu; `dados` é o que o SERVIDOR coletou (JSON).
+# `grupo` agrupa alertas repetidos do mesmo caso (um incidente aberto por grupo). Nada aqui pune sozinho.
+MIGRACOES.append((
+    21,
+    """
+CREATE TABLE incidentes (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id         INTEGER NOT NULL,
+    origem           TEXT    NOT NULL CHECK (origem IN ('denuncia', 'antidupe', 'antixray', 'manual')),
+    categoria        TEXT    NOT NULL,
+    estado           TEXT    NOT NULL DEFAULT 'pendente'
+                     CHECK (estado IN ('pendente', 'em_analise', 'evidencia_insuficiente', 'confirmada', 'nao_confirmada', 'encerrada')),
+    confianca        TEXT    NOT NULL DEFAULT '' CHECK (confianca IN ('', 'indicio', 'padrao', 'confirmada')),
+    denunciante_id   TEXT    NOT NULL DEFAULT '',
+    denunciante_nome TEXT    NOT NULL DEFAULT '',
+    alvo_id          TEXT    NOT NULL DEFAULT '',
+    alvo_nome        TEXT    NOT NULL DEFAULT '',
+    alvo_norm        TEXT    NOT NULL DEFAULT '',
+    descricao        TEXT    NOT NULL DEFAULT '',
+    dados            TEXT    NOT NULL DEFAULT '{}',
+    grupo            TEXT    NOT NULL DEFAULT '',
+    responsavel_id   INTEGER NOT NULL DEFAULT 0,
+    duplicado_de     INTEGER NOT NULL DEFAULT 0,
+    canal_id         INTEGER NOT NULL DEFAULT 0,
+    mensagem_id      INTEGER NOT NULL DEFAULT 0,
+    avisado          INTEGER NOT NULL DEFAULT 0 CHECK (avisado IN (0, 1)),
+    criado_em        INTEGER NOT NULL,
+    atualizado_em    INTEGER NOT NULL
+);
+CREATE INDEX idx_inc_estado  ON incidentes (guild_id, estado, criado_em);
+CREATE INDEX idx_inc_alvo    ON incidentes (guild_id, alvo_norm, criado_em);
+CREATE INDEX idx_inc_autor   ON incidentes (guild_id, denunciante_id, criado_em);
+CREATE INDEX idx_inc_grupo   ON incidentes (guild_id, grupo);
+
+CREATE TABLE incidente_historico (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    incidente_id INTEGER NOT NULL REFERENCES incidentes (id) ON DELETE CASCADE,
+    quando       INTEGER NOT NULL,
+    ator         TEXT    NOT NULL,
+    acao         TEXT    NOT NULL,
+    de           TEXT    NOT NULL DEFAULT '',
+    para         TEXT    NOT NULL DEFAULT '',
+    nota         TEXT    NOT NULL DEFAULT ''
+);
+CREATE INDEX idx_inc_hist ON incidente_historico (incidente_id, quando);
+
+CREATE TABLE incidente_evidencias (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    incidente_id INTEGER NOT NULL REFERENCES incidentes (id) ON DELETE CASCADE,
+    quando       INTEGER NOT NULL,
+    fonte        TEXT    NOT NULL CHECK (fonte IN ('denunciante', 'servidor', 'equipe')),
+    tipo         TEXT    NOT NULL,
+    conteudo     TEXT    NOT NULL
+);
+CREATE INDEX idx_inc_evid ON incidente_evidencias (incidente_id, quando);
+
+CREATE TABLE incidente_relacoes (
+    a    INTEGER NOT NULL REFERENCES incidentes (id) ON DELETE CASCADE,
+    b    INTEGER NOT NULL REFERENCES incidentes (id) ON DELETE CASCADE,
+    tipo TEXT    NOT NULL DEFAULT 'relacionada' CHECK (tipo IN ('relacionada', 'duplicada')),
+    PRIMARY KEY (a, b)
+);
+
+CREATE TABLE incidente_abusos (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id   INTEGER NOT NULL,
+    jogador_id TEXT    NOT NULL,
+    nome       TEXT    NOT NULL DEFAULT '',
+    motivo     TEXT    NOT NULL,
+    criado_em  INTEGER NOT NULL
+);
+CREATE INDEX idx_inc_abuso ON incidente_abusos (guild_id, jogador_id, criado_em);
+""",
+))
+
+
+# Histórico seletivo de blocos (baús, hoppers, pistões, TNT, minérios raros, placas...): quem fez o quê, onde e quando. Autoria vazia = desconhecida
+# (pistão, hopper e TNT não dizem quem os usou). Retenção configurável (ajuste blocos_retencao_dias): o bot apaga os registros velhos.
+MIGRACOES.append((
+    22,
+    """
+CREATE TABLE acoes_bloco (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id     INTEGER NOT NULL,
+    ts           INTEGER NOT NULL,
+    jogador_id   TEXT    NOT NULL DEFAULT '',
+    jogador_nome TEXT    NOT NULL DEFAULT '',
+    acao         TEXT    NOT NULL,
+    bloco        TEXT    NOT NULL,
+    dim          TEXT    NOT NULL,
+    x            INTEGER NOT NULL,
+    y            INTEGER NOT NULL,
+    z            INTEGER NOT NULL,
+    extra        TEXT    NOT NULL DEFAULT ''
+);
+CREATE INDEX idx_blocos_jogador ON acoes_bloco (guild_id, jogador_id, ts);
+CREATE INDEX idx_blocos_area    ON acoes_bloco (guild_id, dim, x, z, ts);
+CREATE INDEX idx_blocos_ts      ON acoes_bloco (ts);
+""",
+))

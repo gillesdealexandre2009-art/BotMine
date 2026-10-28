@@ -64,6 +64,7 @@ export const GRUPO_AVENTURA = "Quests da Yuki";
 export const GRUPO_PETS = "Pets e cápsulas";
 export const GRUPO_MINIGAMES = "Minigames (Skywars e Bedwars)";
 export const GRUPO_XRAY = "Detecção de xray";
+export const GRUPO_SEGURANCA = "Denúncias e detectores";
 export const GRUPO_MUSICA = "Música e sons de ambiente";
 export const GRUPO_FLOR = "Flor dourada";
 export const GRUPO_DURABILIDADE = "Durabilidade no HUD";
@@ -185,6 +186,12 @@ export const CAMPOS = {
   xrayMinerios: "Xray: minérios raros (diamante, esmeralda, detritos) na janela para avisar",
   xrayJanelaMin: "Xray: janela de tempo observada (min)",
   xrayPct: "Xray: % mínima de minérios raros entre os blocos quebrados",
+  xrayOcultosMin: "Xray: minérios raros sem ar natural ao lado na janela para valer como evidência de ocultos",
+  denunciasLigadas: "Denúncias dentro do jogo ligadas (/vulpus:denunciar; só com a ponte)",
+  denunciaIntervaloSeg: "Denúncias: segundos mínimos entre duas do mesmo jogador (o limite por hora é do bot)",
+  blocosLogLigado: "Histórico de blocos ligado (baús, hoppers, pistões, TNT, placas e minérios raros; vai para o bot)",
+  antiDupeLigado: "Anti-dupe: avisa pilhas ilegais (só registra evidência, não apaga nada)",
+  antiDupePlantaPistao: "Anti-dupe EXPERIMENTAL: pistão ao lado de planta alta (só registra; confirme o dupe num mundo de teste antes)",
   portalEsperaSeg: "Portais da masmorra: espera entre dois usos do mesmo portal (s; a staff não espera)",
   masmLigada: "Masmorra de 5 andares ligada (inimigos, loot, ranking)",
   paineisLigados: "Painéis flutuantes do lobby (rankings, guia, avisos) ligados",

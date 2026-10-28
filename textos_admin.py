@@ -22,6 +22,7 @@ CATEGORIAS = (
             {"chave": "midias", "nome": "🎞️・midias", "tipo": "texto", "escreve": None, "tema": "Provas (prints e vídeos), registros e achados da Staff."},
             {"chave": "call", "nome": "📞 Call Staff", "tipo": "voz", "escreve": None, "tema": ""},
             {"chave": "modo_log", "nome": "📜・log-modo-staff", "tipo": "texto", "escreve": "admin", "tema": "A Kiza registra aqui quem entrou, saiu e visitou alguém no modo Staff do jogo."},
+            {"chave": "incidentes", "nome": "🚨・incidentes", "tipo": "texto", "escreve": "admin", "tema": "Denúncias do jogo, alertas dos detectores e investigações. Use os botões e /incidente."},
         ),
     },
     {
@@ -130,6 +131,20 @@ MANUAIS = {
         ],
         [
             (
+                "🚨 Incidentes e denúncias",
+                "Toda denúncia feita no jogo (`/vulpus:denunciar`), todo alerta dos detectores (X-ray e dupe) e toda investigação sua viram um **incidente** no canal **🚨・incidentes**.\n\n"
+                "**Regra de ouro: um incidente é informação para investigar, não prova.** Uma denúncia, um alerta ou várias denúncias sobre a mesma pessoa **não bastam** para punir. "
+                "Junte evidência (vídeo, histórico de blocos, conversa) e só então decida.\n\n"
+                "**Estados:** Pendente › Em análise › Evidência insuficiente / Confirmada / Não confirmada › Encerrada. Use os botões do incidente. **Conclusões pedem justificativa**, que fica no histórico.\n\n"
+                "**Nível do alerta (detectores):** *indício* (um sinal), *padrão suspeito* (dois sinais juntos). Só a equipe **confirma**.\n\n"
+                "**Comandos:** `/incidente ver`, `/incidente listar`, `/incidente historico`, `/incidente nota`, `/incidente relacionar`, `/incidente duplicada`, "
+                "`/incidente abrir` (investigação sua), `/incidente blocos` (quem colocou, quebrou ou abriu o quê, onde e quando; autor desconhecido quando a ação não diz quem foi) e `/incidente abusos` (quem tentou abusar das denúncias).\n\n"
+                "**No jogo:** Painel da Staff › **Incidentes (abertos)** (só leitura; quem decide é o Discord). O denunciante recebe um aviso de que a denúncia foi **analisada**, sem o resultado.\n\n"
+                "Não divulgue detalhes dos detectores nem do que está sendo investigado.",
+            ),
+        ],
+        [
+            (
                 "⚖️ Moderar com justiça",
                 "Siga a **escada**: comece pelo mais leve que resolve.\n"
                 "1. **Conversar**: muita coisa se resolve com uma mensagem educada.\n"
@@ -164,6 +179,8 @@ MANUAIS = {
                 "• **Ajudar**: responder dúvidas no Discord e no jogo, com gentileza.\n"
                 "• **Orientar**: indicar o botão **Dúvidas** do menu do jogo (são 50 respostas), as **Regras** (Menu › Servidor) e `/vulpus:comecar` para quem é novo.\n"
                 "• **Avisar**: ver algo errado? Chame a **Staff** e, se for grave, abra um tíquete **Denúncia** com prova.\n\n"
+                "**Denúncias:** quem precisa denunciar alguém usa **/vulpus:denunciar** dentro do jogo (ou o tíquete **Denúncia** no Discord). A Staff analisa. "
+                "O Helper **não** investiga nem confirma nada, mas pode orientar e pedir **prova** (print ou vídeo).\n\n"
                 "**O Helper não** pune sozinho no jogo, não mexe em Caudas de ninguém e não divulga o que viu nos canais da equipe.",
             ),
         ],

@@ -22,6 +22,8 @@ import { menuClasStaff } from "./clas.js";
 import { menuDono } from "./dono.js";
 import { cargoDe, menuCargos } from "./identidade.js";
 import { menuLogEquipe, menuModoStaff } from "./modo_staff.js";
+import { menuIncidentesAbertos } from "./denuncias.js";
+import * as textosDenuncias from "../textos/denuncias.js";
 import { menuLeilaoStaff } from "./leilao.js";
 import { definirSpawn } from "./spawn.js";
 import { editarConfig as editarConfigSpleef } from "./spleef_staff.js";
@@ -192,6 +194,8 @@ const FAIXAS = {
   xrayMinerios: [2, 50],
   xrayJanelaMin: [2, 60],
   xrayPct: [1, 100],
+  xrayOcultosMin: [1, 50],
+  denunciaIntervaloSeg: [0, 3600],
   florRaio: [1, 16],
   florEsperaSeg: [0, 3600],
   limpezaIntervaloMin: [5, 120],
@@ -419,7 +423,8 @@ const GRUPOS = [
   { id: "painel_lobby", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_PAINEL_LOBBY, icone: ICONES.ajustes, chaves: ["paineisLigados", "textoAlcance", "ambienteLobby", "ambienteDensidade"] },
   { id: "portais", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_PORTAIS, icone: ICONES.ajustes, chaves: ["portalEsperaSeg", "masmLigada", "masmCaudasDia", "masmDanoPct", "masmRaioCredito", "masmCreditoSeg"] },
   { id: "abate", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_ABATE, icone: ICONES.ajustes, chaves: ["abateLigado", "abateMaxSimultaneos", "abateEsperaSeg"] },
-  { id: "xray", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_XRAY, icone: ICONES.ajustes, chaves: [], abrir: (p) => menuXrayStaff(p, (j) => editarConfig(j, textos.GRUPO_XRAY, ["xrayLigado", "xrayMinerios", "xrayJanelaMin", "xrayPct"])) },
+  { id: "xray", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_XRAY, icone: ICONES.ajustes, chaves: [], abrir: (p) => menuXrayStaff(p, (j) => editarConfig(j, textos.GRUPO_XRAY, ["xrayLigado", "xrayMinerios", "xrayJanelaMin", "xrayPct", "xrayOcultosMin"])) },
+  { id: "seguranca", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_SEGURANCA, icone: ICONES.ajustes, chaves: ["denunciasLigadas", "denunciaIntervaloSeg", "blocosLogLigado", "antiDupeLigado", "antiDupePlantaPistao"] },
   { id: "pegadinhas", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_PEGADINHAS, icone: ICONES.ajustes, chaves: ["pegadinhasLigadas", "pegadinhaHerobrineSeg"] },
   { id: "musica", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_MUSICA, icone: ICONES.ajustes, chaves: ["musicaLigada", "musicaVolume", "musicaFadeSeg", "musicaPontuaisLigados", "musicaPontuaisVolume"] },
   { id: "flor", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_FLOR, icone: ICONES.ajustes, chaves: ["florLigada", "florRaio", "florEsperaSeg", "florFalas"] },
@@ -554,6 +559,7 @@ export async function menuStaff(player, voltar) {
       }),
     )
     .botao(textosModo.TITULO, ICONES.jogador, (p) => menuModoStaff(p, aqui))
+    .botao(textosDenuncias.BOTAO_ABERTOS, ICONES.historico, (p) => menuIncidentesAbertos(p, aqui))
     .botao(textos.BOTAO_CARGOS, ICONES.cargos, (p) => menuCargos(p, aqui))
     .botao(textos.BOTAO_ECONOMIA, ICONES.caudas, (p) => menuEconomia(p, aqui))
     .botao(textos.BOTAO_FEIRA, ICONES.minigames, (p) => menuFeiraStaff(p, aqui, abrirConfig))

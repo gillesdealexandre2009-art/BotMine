@@ -61,6 +61,13 @@ Se os canais e cargos já existem, preencher o `/setup` cargo a cargo é tedioso
 - **Ponte de cargos:** o Discord manda. O `/mc/sync` devolve `cargo` (`staff_header`, `staff`, `helper_header`, `helper` ou `null`) e o jogo põe a tag. Admin e Dono nunca vêm do Discord. Detalhes em `cogs_minecraft/README.md`.
 - Os textos dos manuais ficam em `textos_admin.py` (e o resumo de dentro do jogo em `addon/vulpus_bp/scripts/textos/manual_equipe.js`): `tests/test_administracao.py` confere que todo comando citado existe.
 
+### 5.2 Incidentes, denúncias e histórico de blocos (cog `incidentes`)
+Denúncias do jogo (`/vulpus:denunciar`), alertas dos detectores (X-ray, dupe) e investigações da equipe são **incidentes**: informação para investigar, **nunca prova nem punição automática**. Cada um vira um embed em **🚨・incidentes** (criado por `/administracao setup`) com botões (Assumir, Em análise, Evidência insuficiente, Confirmada, Não confirmada, Encerrar; conclusões exigem justificativa) e fica no SQLite com histórico de decisões.
+- Comandos (Staff): `/incidente ver|listar|historico|nota|relacionar|duplicada|abrir|blocos|abusos`. `/incidente blocos` consulta quem colocou, quebrou ou abriu o quê, onde e quando.
+- Ajustes (`/ajustes`): `denuncia_ligada`, `denuncia_limite_hora` (5), `denuncia_intervalo_seg` (60), `blocos_retencao_dias` (30), `incidente_retencao_dias` (365, depois disso o denunciante e a descrição são apagados).
+- O denunciante recebe "registrada" e depois "analisada" (sem o resultado). Rotas da ponte: veja `cogs_minecraft/README.md`.
+- Spec completa, limitações e procedimento de investigação: `addon/docs/spec/06_spec_incidentes.md`.
+
 ## 6. Padrões que eu decidi (ajuste quando quiser)
 Tudo numérico abaixo muda em **`/ajustes`**; textos em **`textos.py`**; moeda e cores em **`config.py`**.
 
