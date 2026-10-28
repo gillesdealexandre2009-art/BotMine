@@ -19,6 +19,9 @@ O que faz:
   * com --chat, ativa também o "Vulpus Chat". O mundo precisa do experimento APIs Beta, que
     não dá para desligar depois: teste primeiro num mundo novo.
 
+  * se o jogo deste computador já recusou uma beta do manifest (log "requested invalid version ... Current [beta]
+    version is ..."), a cópia instalada do chat recebe a beta que ele aceita; o projeto não muda.
+
 Pode rodar com o jogo aberto, mas o mundo precisa ser fechado e aberto de novo. Saída: 0 = certo, 1 = algo deu errado (a mensagem diz o quê).
 """
 from __future__ import annotations
@@ -26,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -99,6 +103,38 @@ def esvaziar(pasta: Path) -> None:
                 pass
 
 
+RE_BETA = re.compile(r"invalid version \[[^\]]+\] of \[([^\]]+)\]\.\s*Current \[beta\] version is \[([^\]]+)\]")
+
+
+def betas_do_jogo() -> dict[str, str]:
+    """Versão beta de cada módulo que este Minecraft aceita hoje, lida do ContentLog mais recente que a citou
+    (o jogo só diz isso quando um pack pede uma beta que não existe mais). Vazio se nunca falhou."""
+    appdata = os.environ.get("APPDATA")
+    if not appdata:
+        return {}
+    logs = sorted((Path(appdata) / "Minecraft Bedrock" / "logs").glob("ContentLog*.txt"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for log in logs[:20]:
+        achados = RE_BETA.findall(log.read_text(encoding="utf-8", errors="replace"))
+        if achados:
+            return dict(achados)
+    return {}
+
+
+def ajustar_beta(manifest: Path) -> None:
+    """Na CÓPIA instalada, troca a beta pedida pela que o jogo deste computador aceita (o projeto fica com a do servidor)."""
+    betas = betas_do_jogo()
+    dados = json.loads(manifest.read_text(encoding="utf-8-sig"))
+    mudou = False
+    for dep in dados.get("dependencies", []):
+        novo = betas.get(dep.get("module_name", ""))
+        if novo and dep.get("version", "").endswith("-beta") and dep["version"] != novo:
+            print(f"    ! {dep['module_name']}: beta {dep['version']} -> {novo} (só nesta cópia)")
+            dep["version"] = novo
+            mudou = True
+    if mudou:
+        manifest.write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def copiar_packs(mojang: Path, simular: bool) -> None:
     for origem, tipo, nome, _ in (*PACKS, CHAT):
         destino = mojang / tipo / nome
@@ -111,6 +147,7 @@ def copiar_packs(mojang: Path, simular: bool) -> None:
             esvaziar(destino)
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(origem, destino, ignore=IGNORAR, dirs_exist_ok=True)
+        ajustar_beta(destino / "manifest.json")
 
 
 def ativar_no_mundo(mundo: Path, simular: bool, chat: bool) -> None:

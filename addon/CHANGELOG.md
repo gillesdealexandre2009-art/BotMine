@@ -4,6 +4,54 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 28/10/2026: Menu novo, mais fácil de achar tudo
+
+🧭 O menu foi reorganizado! Em vez de uma pilha de botões, agora tem **grupos**, cada um com o seu ícone:
+
+• **Spawn**: vai direto para o spawn.
+• **Teleportes**: Spawn, Casas, TPA e Retornar (a lápide leva ao lugar da sua última morte).
+• **Perfil**: seus números e agora também as **Caudas**.
+• **Mercado**: a nova Loja e o Leilão.
+• **Atividades**: **Caçada** (agora a 2 cliques!), Minigames e Meus pets.
+• **Clã**, **Servidor** (Era da semana, Regras e resgatar código) e **Ajustes**.
+• **Dúvidas** e **Retornar**.
+
+A Miscelânea saiu, e o que tinha nela foi para o lugar certo. O código que você ganha ao dar feedback agora é resgatado em **Menu → Servidor**.
+
+---
+
+## 28/10/2026: Loja de preço fixo, /vender e /ultravender
+
+🛒 Chegou a **Loja**, em Menu → Mercado! São mais de 50 itens do dia a dia (blocos, minérios, ferramentas, armas, armaduras, comida e poções), todos com preço fixo de compra e de venda. O estoque é de todo mundo: o que um jogador vende passa a estar disponível para os outros comprarem.
+
+• **Comprar**: escolha a categoria, o item e a quantidade. Você confirma antes de pagar.
+• **Vender**: segure o item e venda. Se ele estiver **encantado**, o jogo avisa que você recebe só o preço base e pede mais uma confirmação, para ninguém perder um item bom sem querer.
+• O **Leilão** continua para o que é especial: kits e equipamentos encantados.
+
+⚡ Atalhos novos:
+• **/vender** vende o item da sua mão para a Loja (com preço, como **/vender 500**, continua anunciando no Leilão).
+• **/ultravender** vende o inventário todo de uma vez, com uma confirmação só. Itens encantados e itens com nome **ficam com você**.
+
+---
+
+## 28/10/2026: Recompensas sem prazo e valor no chat
+
+💀 As recompensas da Caçada **não vencem mais**! A recompensa fica na cabeça até alguém caçar (ou a staff tirar), sem devolução automática depois de uns dias.
+
+E tem mais: quem está com a cabeça a prêmio agora aparece no chat com o valor em vermelho ao lado do nível, assim: **[14k] Nome » mensagem**. Todo mundo vê quem é o alvo da vez. 😈
+
+---
+
+## 28/10/2026: Dúvidas, Nether e End, e a masmorra
+
+❓ Novo botão **Dúvidas** no menu: 50 perguntas e respostas em 10 categorias, com as mais comuns no topo (onde começar, como pegar XP, pet, Caudas e muito mais).
+
+🌑 O Nether e o End ganharam novidades sombrias. Vá com cuidado e preste atenção ao que anda por lá.
+
+🛠️ **Corrigido**: dava para quebrar os blocos do chão de um dos andares da masmorra, porque ele ficava fora da proteção do lobby. Agora quebrar e colocar blocos é bloqueado em todos os andares.
+
+---
+
 ## 25/10/2026: Ruas mais bonitas a caminho
 
 🛣️ A staff ganhou uma ferramenta nova para decorar as ruas da vila! Ela copia o estilo das ruas que já foram decoradas à mão (arbustos, grama alta, flores, lanternas e barris nas bordas) e aplica nas ruas que ainda estão peladas, sem mexer no terreno nem nas construções. Daqui para frente você vai ver as ruas ganhando vida aos poucos. E, no futuro, cada Era vai poder ter o seu próprio visual de rua. 🍂
