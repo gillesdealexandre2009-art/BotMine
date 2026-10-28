@@ -10,4 +10,4 @@ Regras deste diretório:
 
 | Caso | Situação |
 |---|---|
-| [Toxeque/Toshek (out/2026)](2026-10_toxeque_toshek.md) | sem punição por falta de provas concretas; dados a completar |
+| [Toxeque/Toshek (out/2026)](2026-10_toxeque_toshek.md) | banimento temporário preventivo até os sistemas entrarem no ar; sem punição definitiva; dados a completar |
