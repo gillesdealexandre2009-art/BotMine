@@ -32,7 +32,7 @@ from utils.helpers import (
     responder,
     sem_acento,
 )
-from utils.permissoes import checar_membro, eh_membro, exigir_nivel, nivel_do_membro
+from utils.permissoes import checar_membro, eh_membro, exigir_nivel, nivel_do_membro, tipo_de_header
 from utils.views import BaseView
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -542,8 +542,10 @@ class Fidelidade(commands.Cog):
             await responder(interaction, textos.TICKET_NAO_ENCONTRADO)
             return None
         if await nivel_do_membro(self.bot, membro) < config.NIVEL_STAFF:
-            await responder(interaction, so_staff)
-            return None
+            # o Header Helper lidera os Helpers: também decide os pedidos de rank
+            if not (categoria == "rank" and await tipo_de_header(self.bot, membro) == "helper"):
+                await responder(interaction, so_staff)
+                return None
         if membro.id == ticket["autor_id"]:
             await responder(interaction, proprio)
             return None

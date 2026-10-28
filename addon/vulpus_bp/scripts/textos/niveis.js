@@ -9,7 +9,7 @@ import { barra, glyph } from "../glyphs.js";
 
 /** Nomes na ordem da tabela de ranks (iguais aos do Discord). */
 export const NOMES_RANK = Object.freeze(["Filhote", "Raposinha", "Raposa Andarilha", "Raposa Lunar", "Raposa de Nove Caudas"]);
-export const NOMES_CARGO = Object.freeze({ admin: "Admin", staff: "Staff", helper: "Helper" });
+export const NOMES_CARGO = Object.freeze({ admin: "Admin", staff_header: "Header Staff", staff: "Staff", helper_header: "Header Helper", helper: "Helper" });
 
 export const TITULO = "Nível";
 /** @param {string} nome */
@@ -97,7 +97,7 @@ export const COMO_GANHAR = (cfg) =>
   ].join("\n");
 
 export const DESC_NIVEL = "Mostra o seu nível (ou o de alguém online)";
-export const DESC_CARGO = "Muda o cargo de alguém: admin, staff, helper ou nenhum (admin)";
+export const DESC_CARGO = "Muda o cargo de alguém: admin, header staff, staff, header helper, helper ou nenhum (admin)";
 export const DESC_KITSUNE = "Liga ou desliga o selo Kitsune de alguém (staff)";
 
 // Cargos e Kitsune (staff)
@@ -134,7 +134,7 @@ export const BOTAO_KITSUNE = (ligado) => `Kitsune: ${ligado ? "§dligado" : "§8
 export const BOTAO_RESETAR_VISUAL = "Tirar apelido e cor do nome";
 
 export const CARGO_SO_ADMIN = "Cargo só admin muda.";
-export const CARGO_INVALIDO = "Cargo desconhecido. Use §eadmin§c, §estaff§c, §ehelper§c ou §enenhum§c.";
+export const CARGO_INVALIDO = "Cargo desconhecido. Use §eadmin§c, §estaff_header§c, §estaff§c, §ehelper_header§c, §ehelper§c ou §enenhum§c.";
 export const CARGO_PROPRIO_ADMIN = "Tirar o próprio admin não dá. Pede para outra pessoa admin.";
 /** @param {string} nome @param {string | null} cargo */
 export const CARGO_OK = (nome, cargo) => (cargo ? `Pronto! §e${nome}§r agora é §6${cargo}§r.` : `Pronto! §e${nome}§r ficou sem cargo.`);

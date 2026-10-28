@@ -603,3 +603,23 @@ CREATE TABLE nick_sinc (
 );
 """,
 ))
+
+
+# Atividade da equipe no jogo (modo Staff): cada entrada, saída e teleporte, para o /equipe mostrar o que cada pessoa fez na semana.
+# O nome do jogador é a chave (o jogo manda só o nome); alvo e duracao_s só valem em "tp" e "saiu".
+MIGRACOES.append((
+    20,
+    """
+CREATE TABLE adm_atividade (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id    INTEGER NOT NULL,
+    mc_nome     TEXT    NOT NULL,
+    mc_nome_norm TEXT   NOT NULL,
+    acao        TEXT    NOT NULL CHECK (acao IN ('entrou', 'saiu', 'tp')),
+    alvo        TEXT    NOT NULL DEFAULT '',
+    duracao_s   INTEGER NOT NULL DEFAULT 0,
+    criado_em   INTEGER NOT NULL
+);
+CREATE INDEX idx_adm_atividade ON adm_atividade (guild_id, criado_em);
+""",
+))

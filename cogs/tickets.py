@@ -15,7 +15,7 @@ import config
 import textos
 from database import agora
 from utils.helpers import TZ, com_banner, embed, enviar_log, publicar_ou_editar, responder, slug
-from utils.permissoes import eh_membro, nivel_do_membro
+from utils.permissoes import eh_membro, ids_header, nivel_do_membro
 from utils.views import BaseView, DonoView
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -97,9 +97,16 @@ class Tickets(commands.Cog):
     def views_persistentes(self) -> list[discord.ui.View]:
         return [PainelTicketsView(), ControlesTicketView()]
 
-    async def _cargos_staff(self, guild: discord.Guild) -> list[discord.Role]:
+    async def _cargos_staff(self, guild: discord.Guild, categoria: str = "") -> list[discord.Role]:
+        """Cargos que veem o tíquete: os de Staff para cima e o Header Staff. O Header Helper só vê "Solicitar rank"."""
         mapa = await self.bot.banco.mapa_niveis(guild.id)
-        return [r for r in (guild.get_role(i) for i, n in mapa.items() if n >= 2) if r is not None]
+        ids = {i for i, n in mapa.items() if n >= 2}
+        header_staff, header_helper = await ids_header(self.bot, guild.id)
+        if header_staff:
+            ids.add(header_staff)
+        if header_helper and categoria == "rank":
+            ids.add(header_helper)
+        return [r for r in (guild.get_role(i) for i in ids) if r is not None]
 
     # ------------------------------------------------------------------ painel
     async def publicar_painel(self, guild: discord.Guild) -> tuple[bool, str]:
@@ -157,7 +164,7 @@ class Tickets(commands.Cog):
                     return
                 await banco.fechar_ticket(existente["canal_id"])  # canal sumiu: limpa o registro
 
-            staff = await self._cargos_staff(guild)
+            staff = await self._cargos_staff(guild, categoria)
             leitura = discord.PermissionOverwrite(
                 view_channel=True, send_messages=True, attach_files=True, embed_links=True, read_message_history=True
             )

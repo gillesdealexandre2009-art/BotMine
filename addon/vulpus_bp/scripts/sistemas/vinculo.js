@@ -22,6 +22,7 @@ import { emitir } from "../core/eventos.js";
 import { concederPorCompra, expiracaoDe } from "./kitsune_tempo.js";
 import { apelidoDe, temSelo } from "./kitsune.js";
 import { claDe } from "./cla_dados.js";
+import { aplicarCargoDiscord } from "./cargos_discord.js";
 
 /**
  * @typedef {object} Estado
@@ -314,6 +315,8 @@ async function somar(id, nome) {
         if (!lista.includes(c.id)) comprasAplicadas.set(id, [...lista, c.id]);
       }
     }
+    // Cargo do jogo que o Discord diz que a pessoa tem (ausente = o bot não sabe: não mexe)
+    if ("cargo" in r.corpo) aplicarCargoDiscord(id, r.corpo.cargo);
     editarJa(id, (x) => {
       // o que o jogador ganhou ou gastou enquanto a resposta vinha continua valendo, por cima do total do Discord
       x.caudas = Math.max(0, saldo + (x.caudas - envio.sc));

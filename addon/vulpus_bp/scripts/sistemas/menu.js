@@ -6,18 +6,19 @@ import { registrarComando } from "../core/comandos.js";
 import { Hub } from "../core/forms.js";
 import { online } from "../core/jogadores.js";
 import { ehDono } from "../core/dono.js";
-import { ehStaff } from "../core/permissoes.js";
+import { ehStaff, emModoStaff } from "../core/permissoes.js";
 import { formatarNumero, rodarSeguro } from "../core/util.js";
 import * as textos from "../textos/menu.js";
 import { menuAjustes } from "./ajustes.js";
 import { saldo } from "./caudas.js";
 import { menuCla, rotuloHub } from "./clas.js";
 import { menuDono } from "./dono.js";
-import { selo } from "./identidade.js";
+import { cargoDe, selo } from "./identidade.js";
 import { nomeVisivel } from "./kitsune.js";
 import { infoNivel } from "./niveis.js";
 import { marcarMenu, ehNovato } from "./novato.js";
 import { menuStaff } from "./staff.js";
+import { menuModoStaff } from "./modo_staff.js";
 import { menuTeleportes } from "./menu_teleportes.js";
 import { menuMercado } from "./menu_mercado.js";
 import { menuAtividades } from "./menu_atividades.js";
@@ -55,6 +56,7 @@ function corpo(player) {
 function cantoHub(player, volta) {
   if (ehStaff(player)) return { texto: textos.STAFF, icone: ICONES.staff, acao: (p) => menuStaff(p, volta) };
   if (ehDono(player)) return { texto: textos.DONO, icone: ICONES.dono, acao: (p) => menuDono(p, volta) };
+  if (cargoDe(player) === "helper_header") return { texto: textos.EQUIPE, icone: ICONES.cargos, acao: (p) => menuModoStaff(p, volta) };
   return undefined;
 }
 
@@ -63,6 +65,10 @@ function cantoHub(player, volta) {
  * @param {Player} player
  */
 export async function abrirMenu(player) {
+  if (emModoStaff(player)) {
+    await menuModoStaff(player);
+    return;
+  }
   const volta = () => abrirMenu(player);
   marcarMenu(player);
   await new Hub()

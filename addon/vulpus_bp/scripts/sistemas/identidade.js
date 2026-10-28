@@ -2,7 +2,7 @@
 // Identidade: cargo (Admin/Staff/Helper), selo Kitsune, tag do clã, apelido, nameTag de 2 linhas e o canal
 // que o pack "Vulpus Chat" lê (scoreboard da spec 03, §8.5, e as tags de entidade da spec 04). Só escreve o que mudou.
 import { CommandPermissionLevel, Player, PlayerPermissionLevel, system, world } from "@minecraft/server";
-import { ICONES, TAG_ADMIN, TAG_HELPER, TAG_KITSUNE, TAG_STAFF } from "../config.js";
+import { ICONES, TAG_ADMIN, TAG_HELPER, TAG_HELPER_HEADER, TAG_KITSUNE, TAG_STAFF, TAG_STAFF_HEADER } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { Lista } from "../core/forms.js";
 import { online, porId, TAG_SUMIDO } from "../core/jogadores.js";
@@ -25,21 +25,25 @@ const INTERVALO_ANIMACAO = 10;
 /** @type {Map<string, string>} id → as linhas do nameTag acima do nome (marcas + selo/nível), da última atualização completa */
 const linhasFixas = new Map();
 
-/** @typedef {"admin" | "staff" | "helper"} Cargo */
+/** @typedef {"admin" | "staff_header" | "staff" | "helper_header" | "helper"} Cargo */
 /** @typedef {{ nome: string, glyph: string, cor: string, codigo: number }} InfoCargo */
 /** @typedef {import("@minecraft/server").ScoreboardObjective} ScoreboardObjective */
 
 /** @type {Readonly<Record<Cargo, Readonly<InfoCargo>>>} */
 export const CARGOS = Object.freeze({
   admin: Object.freeze({ nome: textos.NOMES_CARGO.admin, glyph: G.ADMIN, cor: "§c", codigo: 3 }),
+  staff_header: Object.freeze({ nome: textos.NOMES_CARGO.staff_header, glyph: G.STAFF, cor: "§e", codigo: 5 }),
   staff: Object.freeze({ nome: textos.NOMES_CARGO.staff, glyph: G.STAFF, cor: "§6", codigo: 2 }),
+  helper_header: Object.freeze({ nome: textos.NOMES_CARGO.helper_header, glyph: G.HELPER, cor: "§2", codigo: 4 }),
   helper: Object.freeze({ nome: textos.NOMES_CARGO.helper, glyph: G.HELPER, cor: "§a", codigo: 1 }),
 });
 
 /** Tag de cada cargo (o cargo mexe só nessas três). */
 const TAGS_CARGO = /** @type {const} */ ([
   ["admin", TAG_ADMIN],
+  ["staff_header", TAG_STAFF_HEADER],
   ["staff", TAG_STAFF],
+  ["helper_header", TAG_HELPER_HEADER],
   ["helper", TAG_HELPER],
 ]);
 
@@ -100,7 +104,9 @@ function canalValido() {
 export function cargoDe(player) {
   try {
     if (player.playerPermissionLevel === PlayerPermissionLevel.Operator || player.hasTag(TAG_ADMIN)) return "admin";
+    if (player.hasTag(TAG_STAFF_HEADER)) return "staff_header";
     if (player.hasTag(TAG_STAFF) || player.commandPermissionLevel >= CommandPermissionLevel.GameDirectors) return "staff";
+    if (player.hasTag(TAG_HELPER_HEADER)) return "helper_header";
     if (player.hasTag(TAG_HELPER)) return "helper";
   } catch {
     return null;
@@ -359,7 +365,9 @@ async function menuPessoa(player, alvoId, voltar) {
     /** @type {[Cargo | null, string, string][]} */
     const opcoes = [
       ["admin", CARGOS.admin.nome, ICONES.staff],
+      ["staff_header", CARGOS.staff_header.nome, ICONES.cargos],
       ["staff", CARGOS.staff.nome, ICONES.cargos],
+      ["helper_header", CARGOS.helper_header.nome, ICONES.cargos],
       ["helper", CARGOS.helper.nome, ICONES.cargos],
       [null, textos.NENHUM, ICONES.nao],
     ];
@@ -387,8 +395,11 @@ async function menuPessoa(player, alvoId, voltar) {
   await lista.voltar(voltar).abrir(player);
 }
 
+const ALIAS_CARGO = /** @type {Record<string, Cargo>} */ ({ header_staff: "staff_header", header_helper: "helper_header" });
+
 /**
- * "admin", "staff", "helper" ou "nenhum" (sem acento nem maiúscula) → cargo; undefined se não for nenhum desses.
+ * "admin", "staff_header", "staff", "helper_header", "helper" ou "nenhum" (sem acento nem maiúscula; espaço e hífen valem como _) → cargo;
+ * undefined se não for nenhum desses.
  * @param {unknown} texto
  * @returns {Cargo | null | undefined}
  */
@@ -399,7 +410,9 @@ function lerCargo(texto) {
     .trim()
     .toLowerCase();
   if (limpo === "nenhum") return null;
-  return limpo === "admin" || limpo === "staff" || limpo === "helper" ? limpo : undefined;
+  const chave = limpo.replace(/[\s-]+/g, "_");
+  if (ALIAS_CARGO[chave]) return ALIAS_CARGO[chave];
+  return chave === "admin" || chave === "staff" || chave === "helper" || chave === "staff_header" || chave === "helper_header" ? chave : undefined;
 }
 
 aoSubirNivel((player) => atualizarIdentidade(player));

@@ -38,6 +38,7 @@ from cogs_minecraft import embeds
 from cogs_minecraft.embeds import Contexto
 from cogs_minecraft.proximidade import validar_pontos
 from database.codigos import normalizar_codigo
+from utils import permissoes
 from utils.helpers import arquivo_banner, formatar_moeda, formatar_numero, nivel_por_xp, publicar_ou_editar, responder
 from utils.permissoes import checar_membro, exigir_nivel
 from utils.pix import assinatura_valida
@@ -137,6 +138,13 @@ def validar_evento(bruto: Any) -> Optional[dict[str, Any]]:
             ev["fundador"] = txt("fundador")
         else:
             ev["dias"], ev["membros"] = num("dias", 100_000), num("membros", 1000)
+    elif t == "staff_modo":
+        ev["nome"], ev["alvo"] = txt("nome"), txt("alvo")
+        ev["acao"] = bruto.get("acao") if bruto.get("acao") in {"entrou", "saiu", "tp"} else ""
+        ev["cargo"] = bruto.get("cargo") if bruto.get("cargo") in textos.ADM_CARGOS_NOME else ""
+        ev["dur"] = num("dur", 7 * 24 * 3600)
+        if not ev["nome"] or not ev["acao"] or (ev["acao"] == "tp" and not ev["alvo"]):
+            return None
     elif t == "guerra_inicio":
         ev["a"], ev["b"] = txt("a", 8), txt("b", 8)
         if not ev["a"] or not ev["b"]:
@@ -506,6 +514,12 @@ class Ponte(commands.Cog):
         resposta: dict[str, Any] = {"ok": True, "saldo": resultado["saldo"], "xp": resultado["xp"]}
         if conceder:
             resposta["kitsune_conceder"] = conceder
+        # Cargo do jogo (staff_header, staff, helper_header, helper) que o Discord diz que a pessoa tem; null = nenhum.
+        # Sem o campo, o jogo não mexe em nada (cargos não configurados no /setup, ou a pessoa nem está no servidor).
+        guild = self.bot.get_guild(gid)
+        membro = guild.get_member(vinculo["user_id"]) if guild else None
+        if membro is not None and await permissoes.cargos_do_jogo_configurados(self.bot, gid):
+            resposta["cargo"] = await permissoes.cargo_do_jogo(self.bot, membro)
         return web.json_response(resposta)
 
     async def rota_codigo(self, request: web.Request) -> web.Response:
@@ -572,6 +586,8 @@ class Ponte(commands.Cog):
             ev = validar_evento(bruto)
             if ev is None:
                 continue
+            if ev["t"] == "staff_modo":
+                await self.bot.banco.adm_registrar(gid, ev["nome"], ev["acao"], ev.get("alvo", ""), ev.get("dur", 0))
             ctx = await self.contexto_de(gid, ev["nome"], com_perfil=ev["t"] == "entrada") if "nome" in ev else Contexto()
             if ev["t"] == "hollow_conclusao" and not await self.receber_hollow(gid, ev):
                 continue  # conclusão repetida: não avisa de novo

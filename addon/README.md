@@ -84,7 +84,8 @@ Ao importar uma versão nova com o mesmo número, o jogo pode manter a antiga. N
 
 - Ao subir de nível aparece uma mensagem; ao trocar de rank aparece um título na tela e um aviso para todo mundo.
 - **Sobre a cabeça** (nameTag) ficam 2 linhas: o selo com o cargo ou o rank e o nível, e embaixo o nome.
-- **Cargos:** Admin (operador ou tag `vulpus:admin`), Staff (tag `vulpus:staff`) e Helper (tag `vulpus:helper`). O cargo aparece no lugar do rank. Helper é só selo: não abre o painel da staff.
+- **Cargos:** Admin (operador ou tag `vulpus:admin`), Header Staff (`vulpus:staff_header`), Staff (`vulpus:staff`), Header Helper (`vulpus:helper_header`) e Helper (`vulpus:helper`). O cargo aparece no lugar do rank. Header Staff conta como Staff (abre o painel); Helper e Header Helper são selo e não abrem o painel. Ordem: Dono › Admin › Header Staff › Staff › Header Helper › Helper.
+- **Ponte de cargos (Discord manda):** com o vínculo feito, o bot diz a cada soma qual cargo a pessoa tem no Discord e o jogo põe a tag (`sistemas/cargos_discord.js`; liga e desliga em Staff › Configurações › Vínculo). Admin nunca vem do Discord; a ponte só tira o que ela mesma pôs (`vulpus:cargo_discord`) e nunca rebaixa um cargo dado à mão.
 - **Kitsune:** a tag `vulpus:kitsune` põe o selo Kitsune. É só enfeite.
 - Em **Perfil > Nível e ranks** (ou `/vulpus:nivel`) aparecem o seu nível, os ranks, o ranking e como ganhar XP. O lugar do antigo botão Nível no menu agora é do **Clã**.
 
@@ -271,6 +272,17 @@ Toda base de clã tem uma **bandeira** num pedestal. Na guerra, além dos abates
   | Sombra | fumaça roxa andando e olhos de raposa acesos | eclipse roxo; fumaça roxa e fiapos de portal |
 - **Valores** (Staff > Configurações > Clãs e guerras): captura (10), devolver (2), derrubar quem leva (3), distância máxima do centro (64) e espera para mover (1 h). Os 2 min de recarga e os 30 s de volta sozinha são fixos (`sistemas/ctf.js`).
 - **Reiniciar o servidor:** bandeira roubada ou caída volta para o pedestal e quem levava perde a bandeira; o placar, as capturas e a recarga continuam.
+
+## Modo Staff (Staff, Headers e Admin)
+
+`/vulpus:modostaff` (ou Painel da Staff › Modo Staff; Header Helper: botão **Equipe** no canto do menu). Todos da equipe jogam como jogadores comuns, sem OP (só Admin e Dono têm).
+
+- **Entrar:** vira espectador e guarda o lugar, a dimensão, a rotação e o modo de jogo de antes (no mundo, `vulpus:modostaff`: sobrevive a reinício). Não entra quem está num minigame.
+- **Dentro:** as **coordenadas somem** do placar (que mostra "MODO STAFF"), só o menu do modo abre (o menu principal e os painéis da Staff e do Dono mandam para ele) e a pessoa vai até um jogador online escolhendo o **nome**, sem ver onde ele está.
+- **Sair:** volta ao lugar e ao modo de jogo de antes. Se o lugar sumiu, vai ao spawn do mundo. Perdeu o cargo? O vigia tira a pessoa do modo sozinho; caiu do jogo dentro do modo? Ao voltar continua nele.
+- **Registro:** cada entrada, saída (com o tempo) e visita (com o nome do alvo) vai para o **Log da equipe** (Painel da Staff, só Header Staff e Admin; `sistemas/log_equipe.js`, as últimas 150) e, pelo evento `staff_modo`, para o canal de log do Discord e o `/equipe`.
+- Quem pode: Admin, Header Staff, Staff e Header Helper (Helper comum não).
+- Arquivos: `sistemas/modo_staff.js`, `textos/modo_staff.js`; o HUD esconde a posição em `sistemas/hud.js`.
 
 ## Painel de Dono
 
@@ -464,7 +476,9 @@ Só para a staff:
 | `/vulpus:staff` | abre o menu da staff |
 | `/vulpus:definirspawn` | define o spawn onde você está |
 | `/vulpus:darcaudas <jogador> <valor>` | dá Caudas (valor negativo tira) |
-| `/vulpus:cargo <jogador> <cargo>` | muda o cargo: `admin`, `staff`, `helper` ou `nenhum` (só Admin consegue) |
+| `/vulpus:cargo <jogador> <cargo>` | muda o cargo: `admin`, `staff_header`, `staff`, `helper_header`, `helper` ou `nenhum` (só Admin consegue; com a ponte ligada, quem tem cargo no Discord é ajustado por lá) |
+| `/vulpus:modostaff` | modo Staff (veja abaixo): espectador sem coordenadas e teleporte por nome |
+| `/vulpus:manual` | o manual da equipe dentro do jogo (cada cargo vê o da sua categoria e os de baixo) |
 | `/vulpus:kitsune <jogador>` | liga ou desliga o selo Kitsune |
 | `/vulpus:resetapelido <jogador>` | tira o apelido e a cor do nome de alguém |
 | `/vulpus:clabypass` | liga ou desliga o bypass da proteção dos clãs (fica no log) |

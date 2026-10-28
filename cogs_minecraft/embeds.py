@@ -26,6 +26,7 @@ COR_CLA_NASCE = 0x2ECC71
 COR_CLA_MORRE = 0x7F8C8D
 COR_GUERRA = 0xE74C3C
 COR_GUERRA_FIM = 0xF39C12
+COR_STAFF_MODO = 0x5865F2
 COR_LOGIN = 0x3498DB
 COR_ONLINE = 0x57F287
 COR_OFFLINE = 0xED4245
@@ -248,9 +249,32 @@ def montar_codigo_recusado(ctx: Contexto) -> discord.Embed:
     return _base(textos.MC_LOGIN_FALHA_TITULO, desc, COR_STREAK_FIM, ctx.discord_nome, ctx)
 
 
+def montar_staff_modo(ev: dict[str, Any], ctx: Contexto) -> discord.Embed:
+    """Registro do modo Staff (entrou, saiu, foi até alguém) para o canal de logs da equipe."""
+    acao = ev["acao"]
+    cargo = textos.ADM_CARGOS_NOME.get(ev.get("cargo", ""), "")
+    quem = f"**{esc(ev['nome'])}**" + (f" ({cargo})" if cargo else "")
+    if acao == "entrou":
+        desc = textos.ADM_MODO_ENTROU.format(quem=quem)
+    elif acao == "saiu":
+        desc = textos.ADM_MODO_SAIU.format(quem=quem, tempo=tempo_curto(ev.get("dur", 0)))
+    else:
+        desc = textos.ADM_MODO_TP.format(quem=quem, alvo=esc(ev.get("alvo", "?")))
+    return _base(textos.ADM_MODO_TITULO, desc, COR_STAFF_MODO, ev["nome"], ctx)
+
+
+def tempo_curto(segundos: int) -> str:
+    """"45s", "12min" ou "1h 05min"."""
+    segundos = max(0, int(segundos))
+    if segundos < 60:
+        return f"{segundos}s"
+    minutos = segundos // 60
+    return f"{minutos}min" if minutos < 60 else f"{minutos // 60}h {minutos % 60:02d}min"
+
+
 # ------------------------------------------------------------------ despacho
 TIPOS_EVENTO = frozenset(
-    {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "hollow_conclusao", "hollow_inicio"}
+    {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "hollow_conclusao", "hollow_inicio", "staff_modo"}
 )
 
 
@@ -285,6 +309,8 @@ def montar_evento(ev: dict[str, Any], ctx: Contexto, sorteio: random.Random = ra
         return [("mc_chat", None, montar_hollow_conclusao(ev, ctx))]
     if t == "hollow_inicio":
         return [("mc_chat", None, montar_hollow_inicio())]
+    if t == "staff_modo":
+        return [("adm_modo", None, montar_staff_modo(ev, ctx))]
     return []
 
 

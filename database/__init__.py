@@ -29,6 +29,7 @@ from .comunidade import ComunidadeMixin
 from .configuracao import ConfigMixin
 from .convites import ConvitesMixin
 from .economia import EconomiaMixin
+from .administracao import AdministracaoMixin
 from .apoio import ApoioMixin
 from .halloween import HalloweenMixin
 from .kitsune_extras import KitsuneExtrasMixin
@@ -44,7 +45,7 @@ log = logging.getLogger("kiza.db")
 __all__ = ["Banco", "agora"]
 
 
-class Banco(ConfigMixin, EconomiaMixin, ModeracaoMixin, ComunidadeMixin, MinecraftMixin, ApoioMixin, ConvitesMixin, PlacaresMixin, KitsuneExtrasMixin, HalloweenMixin, CodigosMixin, NickSincMixin):
+class Banco(ConfigMixin, EconomiaMixin, ModeracaoMixin, ComunidadeMixin, MinecraftMixin, ApoioMixin, ConvitesMixin, PlacaresMixin, KitsuneExtrasMixin, HalloweenMixin, CodigosMixin, NickSincMixin, AdministracaoMixin):
     def __init__(self, caminho: str) -> None:
         self.caminho = caminho
         self._conn: Optional[aiosqlite.Connection] = None

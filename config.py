@@ -93,6 +93,7 @@ COGS_PADRAO = [
     "engajamento",
     "feedback",
     "seguranca",
+    "administracao",
 ]
 _desativados = {c.strip() for c in os.getenv("COGS_DESATIVADOS", "").split(",") if c.strip()}
 COGS = [c for c in COGS_PADRAO if c not in _desativados]
@@ -153,7 +154,10 @@ NIVEL_MEMBRO = 0
 NIVEL_HELPER = 1
 NIVEL_STAFF = 2
 NIVEL_ADMIN = 3
-NOMES_NIVEL = {0: "Membro", 1: "Helper", 2: "Staff", 3: "Admin"}
+# Os Headers (líder da Staff e líder dos Helpers) não são um nível novo: contam como Staff e Helper, com extras de líder
+# (comandos como /equipe). NIVEL_HEADER só existe para a mensagem de "sem permissão".
+NIVEL_HEADER = 10
+NOMES_NIVEL = {0: "Membro", 1: "Helper", 2: "Staff", 3: "Admin", NIVEL_HEADER: "Header (ou Admin)"}
 
 # --------------------------------------------------------------------------- funções configuráveis
 CANAIS_CONFIG = {
@@ -219,6 +223,8 @@ CARGOS_BASE = {
     "bump": "Avisos de bump (mencionado quando dá para dar /bump de novo)",
     "porteiro": "Porteiro (marcado nas boas-vindas para a equipe receber quem chega)",
     "helper": "Helper (dado pela staff no tíquete Solicitar rank)",
+    "header_staff": "Header Staff (líder da Staff: leva o cargo Staff e os extras de líder, no Discord e no jogo)",
+    "header_helper": "Header Helper (líder dos Helpers: leva o cargo Helper e os extras de líder, no Discord e no jogo)",
     "apoiador": "Apoiador (quem já doou por PIX; a Kiza dá sozinha)",
     "halloween": "Halloween (quem concluiu O Último Outono de Hollow; a Kiza dá sozinha)",
 }

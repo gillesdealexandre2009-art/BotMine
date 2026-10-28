@@ -49,7 +49,17 @@ Se os canais e cargos já existem, preencher o `/setup` cargo a cargo é tedioso
 | Membro | `/perfil` `/rank` `/ranking` `/fidelidade` `/daily` `/saldo` `/pagar` `/mines jogar` `/casamento …` + painel de cargos e tickets |
 | 1 Helper | `/warn` `/avisos` `/caso` |
 | 2 Staff | `/timeout` `/remover-timeout` `/kick` `/limpar` `/remover-aviso` `/fidelidade-ranking`, atender tickets, aprovar denúncias e pedidos de rank, ver logs |
-| 3 Admin | `/ban` `/unban` `/setup` `/configuracao` `/ajustes` `/raid` `/canal-regra` `/economia-admin` `/backup` `/fidelidade-ajustar` |
+| 3 Admin | `/ban` `/unban` `/setup` `/configuracao` `/ajustes` `/raid` `/canal-regra` `/economia-admin` `/backup` `/fidelidade-ajustar` `/administracao setup` `/administracao manuais` |
+| Header | `/equipe` (e Admin). **Header Staff** conta como Staff e **Header Helper** como Helper, com extras de líder: o Header Staff vê todos os tíquetes e o Header Helper vê e decide os de *Solicitar rank*. Os cargos se definem em `/setup` (cargos base). |
+
+**Hierarquia:** Dono › Admin › Header Staff › Staff › Header Helper › Helper. O Header não é um nível novo (os níveis 1 a 3 continuam iguais): é Staff ou Helper com cargo extra.
+
+### 5.1 Administração da equipe (cog `administracao`)
+- `/administracao setup [header_staff] [header_helper]` (Admin): mostra uma prévia e, com **Criar agora**, cria as categorias **Cantinho STAFF**, **Cantinho HELPER** e **Cantinho HEADERS** (manual, chat, mídias, call e, na Staff, o log do modo Staff), cada uma visível só para os cargos certos, e posta os manuais em embed. Pode rodar de novo sem duplicar (os ids ficam em `config_guild`).
+- `/administracao manuais` (Admin): atualiza os manuais depois de mudar `textos_admin.py`.
+- `/equipe` (Header ou Admin): quem está na equipe, quem ligou a conta do jogo e o uso do modo Staff nos últimos 7 dias (tabela `adm_atividade`, migração 20).
+- **Ponte de cargos:** o Discord manda. O `/mc/sync` devolve `cargo` (`staff_header`, `staff`, `helper_header`, `helper` ou `null`) e o jogo põe a tag. Admin e Dono nunca vêm do Discord. Detalhes em `cogs_minecraft/README.md`.
+- Os textos dos manuais ficam em `textos_admin.py` (e o resumo de dentro do jogo em `addon/vulpus_bp/scripts/textos/manual_equipe.js`): `tests/test_administracao.py` confere que todo comando citado existe.
 
 ## 6. Padrões que eu decidi (ajuste quando quiser)
 Tudo numérico abaixo muda em **`/ajustes`**; textos em **`textos.py`**; moeda e cores em **`config.py`**.

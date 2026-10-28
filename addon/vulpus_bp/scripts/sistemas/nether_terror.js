@@ -67,6 +67,8 @@ function novoEstado() {
     observadorTick: 0,
     peregrinoTick: 0,
     intrusoTick: 0,
+    peregrinoFim: 0,
+    intrusoFim: 0,
     observadorOlhou: 0,
   };
 }

@@ -29,11 +29,15 @@ Os canais vêm do `/setup` (`canal_<chave>`) ou, sem isso, de `config.MC_CANAIS_
 |---|---|
 | `POST /mc/vinculo` `{id, nome}` | diz se a conta está ligada ou devolve o código |
 | `POST /mc/sync` `{id, nome, chave, caudas, xp}` | soma a diferença e devolve `{saldo, xp}` |
-| `POST /mc/eventos` `{eventos: [...]}` | posta nos canais (tipos em `embeds.TIPOS_EVENTO`, campos em `ponte.validar_evento`) |
+| `POST /mc/eventos` `{eventos: [...]}` | posta nos canais (tipos em `embeds.TIPOS_EVENTO`, campos em `ponte.validar_evento`). `staff_modo` `{nome, acao: entrou|saiu|tp, cargo, alvo, dur}` vai para o canal `canal_adm_modo` (criado por `/administracao setup`) e para a tabela `adm_atividade` |
 | `POST /mc/status` `{online: [...]}` | atualiza o painel do ip-e-porta |
 | `GET /mc/chat?desde=N` | mensagens do chat-bridge depois de N (`-1` = só o marcador) |
 | `GET /mc/saude` | `{ok: true}` |
 | `POST /pix/webhook` | aviso do Mercado Pago (sem o token da ponte): manda o cog `apoio` conferir o pagamento na API. Veja o README da raiz, seção 8.1 |
+
+`POST /mc/sync` também devolve `cargo`: o cargo do jogo que o Discord diz que a pessoa tem (`staff_header`, `staff`, `helper_header`, `helper`) ou `null` se nenhum.
+O campo só vem se o `/setup` já definiu algum cargo de Helper, Staff ou Header e a pessoa está no servidor; sem ele, o jogo não mexe em nada. O jogo (`sistemas/cargos_discord.js`)
+só tira o que a própria ponte pôs (tag `vulpus:cargo_discord`), nunca rebaixa um cargo dado à mão e nunca mexe em Admin. Quem decide é `utils/permissoes.cargo_do_jogo`.
 
 `POST /mc/sync` também aceita `kitsune_ok: [ids]` (compras de Kitsune que o jogo já aplicou) e devolve `kitsune_conceder: [{id, ate}]` com as que faltam.
 

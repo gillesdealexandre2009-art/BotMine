@@ -1972,3 +1972,11 @@ NICK_APLICAR_TODOS_OK = "Na fila: **{n}** pessoas. Vou mudando aos poucos para n
 NICK_SETUP_TITULO = "🏷️ Apelido do Discord"
 NICK_SETUP_RODAPE = "1) escolha o ajuste  2) mude o valor. Precisa da permissão Gerenciar Apelidos."
 NICK_SETUP_SECAO_DESC = "Apelido igual ao do jogo, com o clã"
+
+
+# --------------------------------------------------------------------------- administração (modo Staff, cargos do jogo)
+ADM_CARGOS_NOME = {"staff_header": "Header Staff", "staff": "Staff", "helper_header": "Header Helper", "helper": "Helper"}
+ADM_MODO_TITULO = "🛡️ Modo Staff"
+ADM_MODO_ENTROU = "{quem} entrou no modo Staff (espectador, sem coordenadas)."
+ADM_MODO_SAIU = "{quem} saiu do modo Staff e voltou ao lugar de antes. Ficou **{tempo}**."
+ADM_MODO_TP = "{quem} foi até **{alvo}**."

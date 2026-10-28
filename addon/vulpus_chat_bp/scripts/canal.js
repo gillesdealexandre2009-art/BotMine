@@ -11,7 +11,7 @@ const VERSAO_CANAL = 1;
 const TAG_KITSUNE = "vulpus:kitsune";
 const NIVEL_MAXIMO = 1000;
 const RANK_MAXIMO = 4;
-const CARGO_MAXIMO = 3;
+const CARGO_MAXIMO = 5;
 const RECOMPENSA_MAXIMA = 100_000_000;
 /** "vulpus:cla:ABC:6" ou "vulpus:cla:ABC:6:pordosol" */
 const TAG_CLA = /^vulpus:cla:([A-Z0-9]{3}):([0-9a-g])(?::([a-z]{1,16}))?$/;

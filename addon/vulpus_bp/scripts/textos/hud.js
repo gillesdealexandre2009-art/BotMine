@@ -24,10 +24,11 @@ import { barra, G, glyph } from "../glyphs.js";
  * @property {number} online
  * @property {string[]} [durabilidade]  linhas de durabilidade (as que o jogador escolheu); ausente = sem elas
  * @property {string[]} [era]  linhas da Era (sistemas/eras_hud.js): 0, 1 ou 2; ausente = sem a linha
- * @property {number} x
- * @property {number} y
- * @property {number} z
+ * @property {number} [x]  ausente (modo Staff) = sem a linha de posição
+ * @property {number} [y]
+ * @property {number} [z]
  * @property {string} direcao  "N", "NE"...
+ * @property {boolean} [modoStaff]  em modo Staff: mostra o aviso do modo e esconde a posição
  */
 
 /**
@@ -158,9 +159,10 @@ export const LINHAS_ECOS = (e, g) => [
  * @param {InfoSidebar} info
  * @returns {string[]}
  */
-export const LINHAS = ({ nome, cla, guerra, ctf, cabeca, minigame, durabilidade, era, rank, cargo, kitsune, nivel, fracao, caudas, mudanca, online, x, y, z, direcao }) => [
+export const LINHAS = ({ nome, cla, guerra, ctf, cabeca, minigame, durabilidade, era, rank, cargo, kitsune, nivel, fracao, caudas, mudanca, online, x, y, z, direcao, modoStaff }) => [
   ...(nome ? [nome] : []),
   ...(cargo ? [`${glyph(cargo.glyph)} ${cargo.cor}${cargo.nome}${KITSUNE(kitsune)}`] : []),
+  ...(modoStaff ? ["§9✦ §fMODO STAFF"] : []),
   `${glyph(rank.glyph)} ${rank.cor}${rank.nome}${cargo ? "" : KITSUNE(kitsune)}`,
   `§7Nível §f${formatarNumero(nivel)} §8• §7${Math.floor(limitar(fracao, 0, 1) * 100)}%`,
   barra(fracao, 10),
@@ -170,7 +172,7 @@ export const LINHAS = ({ nome, cla, guerra, ctf, cabeca, minigame, durabilidade,
   ...(era ?? []),
   ...(minigame ? [minigame] : []),
   ...(durabilidade ?? []),
-  LINHA_LOCAL(x, y, z, direcao),
+  ...(typeof x === "number" && typeof y === "number" && typeof z === "number" ? [LINHA_LOCAL(x, y, z, direcao)] : []),
   ...(cla ? [LINHA_CLA(cla)] : []),
   ...(guerra ? [LINHA_GUERRA(guerra)] : []),
   ...(ctf ? LINHAS_CTF(ctf) : []),

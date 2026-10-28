@@ -6,6 +6,7 @@ import { online, TAG_SUMIDO } from "../core/jogadores.js";
 import { filtroLigadoPara } from "../core/filtro_tela.js";
 import { tituloLivre } from "../core/tela.js";
 import { dadosJogador } from "../core/db.js";
+import { emModoStaff } from "../core/permissoes.js";
 import { direcao, registrarErro } from "../core/util.js";
 import * as textos from "../textos/hud.js";
 import { hudLigada } from "./ajustes.js";
@@ -105,6 +106,7 @@ function montar(player, caudas, mudanca, quantosOnline) {
   const { x, y, z } = player.location;
   const rumo = direcao(player.getRotation().y);
   const cargo = cargoDe(player);
+  const modoStaff = emModoStaff(player);
   const cla = claDe(player);
   const guerra = cla ? guerraDe(cla.id) : undefined;
   const lado = guerra && cla ? ladoDe(guerra, cla.id) : undefined;
@@ -138,13 +140,14 @@ function montar(player, caudas, mudanca, quantosOnline) {
     mudanca,
     online: quantosOnline,
     era: linhasEra(),
-    x,
-    y,
-    z,
+    x: modoStaff ? undefined : x,
+    y: modoStaff ? undefined : y,
+    z: modoStaff ? undefined : z,
     direcao: rumo,
+    modoStaff,
   });
   const finais = glitchHudIntervalo(player, glitchHud(player, linhas));
-  const local = textos.LINHA_LOCAL(x, y, z, rumo);
+  const local = modoStaff ? "" : textos.LINHA_LOCAL(x, y, z, rumo);
   return { texto: marcasDe(player) + finais.join("\n"), chave: finais.filter((l) => l !== local).join("\n") };
 }
 

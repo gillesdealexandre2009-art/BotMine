@@ -14,12 +14,14 @@ const G = Object.freeze({
 /** Glyph do rank pelo índice (tabela 8.1): Filhote, Raposinha, Raposa Andarilha, Raposa Lunar, Raposa de Nove Caudas. */
 const GLYPH_RANK = Object.freeze([G.BROTO, G.RAPOSA, G.FOLHA, G.LUA, G.BRILHO]);
 
-/** Cargos pelo código do canal (tabela 8.2): 1 helper, 2 staff, 3 admin. */
+/** Cargos pelo código do canal (tabela 8.2): 1 helper, 2 staff, 3 admin, 4 header helper, 5 header staff. */
 /** @type {Readonly<Record<number, { glyph: string, cor: string }>>} */
 const CARGOS = Object.freeze({
   1: { glyph: G.HELPER, cor: "§a" },
   2: { glyph: G.STAFF, cor: "§6" },
   3: { glyph: G.ADMIN, cor: "§c" },
+  4: { glyph: G.HELPER, cor: "§2" },
+  5: { glyph: G.STAFF, cor: "§e" },
 });
 
 /** Faixa de uso privado do BMP, onde moram os glyphs (ninguém falsifica selo pelo chat). */

@@ -6,15 +6,18 @@ import { DONOS, ICONES, NIVEIS_CLA } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { donosRegistrados, ehDono, logDono, registrarLogDono } from "../core/dono.js";
 import { confirmar, Lista, perguntar } from "../core/forms.js";
+import { emModoStaff } from "../core/permissoes.js";
 import { erro, msg } from "../core/util.js";
 import * as textosCla from "../textos/clas.js";
 import * as textos from "../textos/dono.js";
+import * as textosModo from "../textos/modo_staff.js";
 import * as textosKT from "../textos/kitsune_tempo.js";
 import * as textosAntecipado from "../textos/antecipado.js";
 import { menuAntecipado } from "./cosmetico_antecipado.js";
 import * as textosArg from "../textos/arg.js";
 import * as textosEras from "../textos/eras.js";
 import * as textosPegadinhas from "../textos/pegadinhas.js";
+import { menuModoStaff } from "./modo_staff.js";
 import { claPorId, CORES_CLA, defNivel, membroDe, todosClas } from "./cla_dados.js";
 import { guerraDe, lerEstado } from "./cla_guerra.js";
 import * as acoes from "./dono_acoes.js";
@@ -57,6 +60,11 @@ const timesOrdenados = () => [...todosClas()].sort((a, b) => a.tag.localeCompare
  */
 export async function menuDono(player, voltar) {
   if (!podeAbrir(player, "painel")) return;
+  if (emModoStaff(player)) {
+    msg(player, textosModo.BLOQUEADO);
+    await menuModoStaff(player);
+    return;
+  }
   const aqui = () => menuDono(player, voltar);
   await new Lista(textos.TITULO)
     .texto(textos.CORPO(todosClas().length, lerEstado().guerras.length, donosRegistrados().length + DONOS.length))

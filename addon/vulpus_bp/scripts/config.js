@@ -6,6 +6,13 @@ export const ITEM_MENU = "vulpus:menu";
 export const TAG_STAFF = "vulpus:staff";
 export const TAG_ADMIN = "vulpus:admin";
 export const TAG_HELPER = "vulpus:helper";
+/** Header = líder da categoria (Staff ou Helpers). Conta como Staff/Helper e tem selo próprio. */
+export const TAG_STAFF_HEADER = "vulpus:staff_header";
+export const TAG_HELPER_HEADER = "vulpus:helper_header";
+/** Marca de quem recebeu o cargo do Discord (ponte de cargos): só essas tags a ponte tira quando o cargo some lá. */
+export const TAG_CARGO_DISCORD = "vulpus:cargo_discord";
+/** Modo Staff ligado (espectador, sem coordenadas): sistemas/modo_staff.js. */
+export const TAG_MODO_STAFF = "vulpus:modo_staff";
 /** Selo Kitsune (comprado por PIX no Discord, dado por um dono ou por tempo limitado): só enfeite, nenhuma vantagem no jogo. */
 export const TAG_KITSUNE = "vulpus:kitsune";
 /** Prefixo da propriedade dinâmica do MUNDO com os dados de cada jogador (+ player.id). */
@@ -125,6 +132,7 @@ export const PADROES = {
   vinculoSyncSeg: 30,
   ponteChatLigada: true,
   proximidadeLigada: true,
+  cargosDiscordLigado: true,
   masmCaudasDia: 600,
   masmDanoPct: 60,
   masmRaioCredito: 20,

@@ -8,18 +8,20 @@ import { config, lerMundo, salvarConfig, todosJogadores } from "../core/db.js";
 import { ehDono } from "../core/dono.js";
 import { Lista, perguntar } from "../core/forms.js";
 import { online } from "../core/jogadores.js";
-import { ehStaff } from "../core/permissoes.js";
+import { ehStaff, emModoStaff } from "../core/permissoes.js";
 import { erro, msg, ok } from "../core/util.js";
 import * as geral from "../textos/geral.js";
 import * as textosSpleef from "../textos/spleef.js";
 import * as textosMusica from "../textos/musica.js";
 import * as textos from "../textos/staff.js";
+import * as textosModo from "../textos/modo_staff.js";
 import { garantirItem } from "./boas_vindas.js";
 import { menuCacadaStaff } from "./cacada.js";
 import { DAR_MAXIMO, darCaudas } from "./caudas.js";
 import { menuClasStaff } from "./clas.js";
 import { menuDono } from "./dono.js";
-import { menuCargos } from "./identidade.js";
+import { cargoDe, menuCargos } from "./identidade.js";
+import { menuLogEquipe, menuModoStaff } from "./modo_staff.js";
 import { menuLeilaoStaff } from "./leilao.js";
 import { definirSpawn } from "./spawn.js";
 import { editarConfig as editarConfigSpleef } from "./spleef_staff.js";
@@ -408,7 +410,7 @@ const GRUPOS = [
     chaves: ["mesasLigadas", "mesasDecoracao", "textoAlcance", "mesasVelhaSeg", "mesasXadrezMin", "mesasContagemSeg", "mesasAssentoAlturaCm"],
   },
   { id: "quiosque", cat: textos.BOTAO_FEIRA, titulo: textos.GRUPO_QUIOSQUE, icone: ICONES.ajustes, chaves: ["quiosqueLigado", "quiosqueFalaSeg"] },
-  { id: "vinculo", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_VINCULO, icone: ICONES.ajustes, chaves: ["vinculoObrigatorio", "vinculoSyncSeg", "ponteChatLigada", "proximidadeLigada"] },
+  { id: "vinculo", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_VINCULO, icone: ICONES.ajustes, chaves: ["vinculoObrigatorio", "vinculoSyncSeg", "ponteChatLigada", "proximidadeLigada", "cargosDiscordLigado"] },
   { id: "arg", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_ARG, icone: ICONES.ajustes, chaves: ["argLigado", "argTentativas", "argEsperaMin", "argGlitchPct"] },
   { id: "minigames", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_MINIGAMES, icone: ICONES.ajustes, chaves: ["mgLigado", "mgMinJogadores", "mgMaxJogadores", "mgContagemSeg", "mgCheioSeg", "mgRefillSeg", "mgBwCamasSeg", "mgPilaresSeg", "mgPilaresLavaSeg", "mgBridgeRespawnSeg", "mgBordaInicioSeg", "mgBordaDuracaoSeg", "mgDanoBorda", "mgLimiteSeg", "mgPremioVitoria", "mgPremioKill", "mgPremioCama", "mgMinPremio", "mgCaudasDia", "mgRecargaPremioSeg", "mgEsperaSaidaSeg"] },
   { id: "pets", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_PETS, icone: ICONES.ajustes, chaves: ["petsLigados", "petCusto", "petEsperaSeg", "petMaxDia", "petPityRaro", "petPityLendario", "petBonusPct", "petMaxAtivos", "petKitsuneLote"] },
@@ -536,6 +538,11 @@ export async function menuStaff(player, voltar) {
     erro(player, geral.SO_STAFF);
     return;
   }
+  if (emModoStaff(player)) {
+    msg(player, textosModo.BLOQUEADO);
+    await menuModoStaff(player);
+    return;
+  }
   const aqui = () => menuStaff(player, voltar);
   const lista = new Lista(textos.TITULO)
     .texto(
@@ -546,6 +553,7 @@ export async function menuStaff(player, voltar) {
         spawnDefinido: lerMundo(CHAVE_SPAWN) !== undefined,
       }),
     )
+    .botao(textosModo.TITULO, ICONES.jogador, (p) => menuModoStaff(p, aqui))
     .botao(textos.BOTAO_CARGOS, ICONES.cargos, (p) => menuCargos(p, aqui))
     .botao(textos.BOTAO_ECONOMIA, ICONES.caudas, (p) => menuEconomia(p, aqui))
     .botao(textos.BOTAO_FEIRA, ICONES.minigames, (p) => menuFeiraStaff(p, aqui, abrirConfig))
@@ -559,6 +567,9 @@ export async function menuStaff(player, voltar) {
     .botao(textos.BOTAO_ITEM, ICONES.nova, (p) => {
       if (garantirItem(p) === "tinha") msg(p, textos.ITEM_JA_TEM);
     });
+  // Log da equipe: só o Header Staff e o Admin (menuLogEquipe confere de novo).
+  const cargo = cargoDe(player);
+  if (cargo === "admin" || cargo === "staff_header" || ehDono(player)) lista.botao(textosModo.BOTAO_LOG, ICONES.historico, (p) => menuLogEquipe(p, aqui));
   // Painel de Dono: separado do da staff, o botão só aparece para quem é dono (staff comum não é).
   if (ehDono(player)) lista.botao(textos.BOTAO_DONO, ICONES.dono, (p) => menuDono(p, aqui));
   await lista.voltar(voltar).abrir(player);
