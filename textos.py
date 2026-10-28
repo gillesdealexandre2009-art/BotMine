@@ -833,6 +833,16 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_10_28_loja_nova_categorias_icones_",
+        "🛒 Minecraft · 28/10/2026: Loja nova: categorias, ícones e preços justos",
+        "🛒 A **Loja** foi reorganizada e ganhou ícone próprio em cada item.\n\n• **Categorias novas:** Minérios (antes ficavam em \"Outros\"), Plantações e Drops de monstros, além das que já existiam.\n• **Estoque limitado:** cada item mostra `×12/64`. Quando a Loja enche de um item, ela para de comprar dele até alguém comprar. Os itens valiosos têm limite pequeno (diamante 12) e os baratos, maior.\n• **Itens infinitos:** pedra, terra, areia, madeira, vidro, lã, flechas e afins a Loja só **vende** (sempre tem) e não compra, porque dá para farmar sem fim.\n• **Preços revistos:** comprar e revender sempre dá prejuízo, e fabricar algo não rende mais que vender os ingredientes. Minérios, drops e comida pagam bem menos que antes.\n• **Limite diário:** cada pessoa pode ganhar até **300 Caudas por dia** vendendo para a Loja (a staff muda o valor em Configurações). O que passar disso fica com você.\n• Vendendo mais do que cabe, a Loja aceita só até o limite e avisa quanto sobra. O `/ultravender` segue as mesmas regras.",
+    ),
+    (
+        "mc_2026_10_28_limpeza_avisa_mais_cedo",
+        "🧹 Minecraft · 28/10/2026: Limpeza avisa mais cedo",
+        "🧹 A limpeza automática agora avisa com **60 segundos** de antecedência e de novo aos **30 segundos**. O aviso de 10 s e a contagem final continuam como antes.",
+    ),
+    (
         "mc_2026_10_28_efeitos_especiais_e_chat_mai",
         "✨ Minecraft · 28/10/2026: Efeitos especiais e chat mais limpo",
         "✨ Novo em **Ajustes**: **Efeitos especiais**. Desligando, as partículas somem **só da sua tela** e os seus pets deixam de aparecer, para aliviar o lag. Quem não desligou continua vendo tudo normalmente.\n\n• Vale para as partículas do servidor (teleportes, Ecos, minigames, flores e outras).\n• Quem está no **modo Staff** também não vê efeitos nem pets.\n• Os sons continuam no ajuste **Sons**.\n\n💬 O chat ficou mais enxuto: o **nível** saiu da linha e a recompensa da Caçada ganhou uma caveira antes do valor, tipo `[💀1,5k]`. No Discord, as mensagens do jogo aparecem como `[CLÃ][💀1,5k] Nick`.",

@@ -78,6 +78,7 @@ const FAIXAS = {
   xpDiaria: [0, 10000],
   taxaAnuncioPct: [0, 50],
   taxaVendaPct: [0, 50],
+  lojaVendaMaxDia: [0, 1000000],
   precoMinimo: [1, 1000000],
   precoMaximo: [1, 1000000],
   anunciosPorJogador: [0, 50],
@@ -287,6 +288,13 @@ const GRUPOS = [
     titulo: textos.GRUPO_CAUDAS,
     icone: ICONES.caudas,
     chaves: ["caudasPorIntervalo", "intervaloCaudasMin", "diariaBase", "diariaBonusDia", "diariaBonusMax", "xpPorMinuto", "xpDiaria", "temaAnimadoNivel"],
+  },
+  {
+    id: "loja",
+    cat: textos.BOTAO_ECONOMIA,
+    titulo: textos.GRUPO_LOJA,
+    icone: ICONES.comprar,
+    chaves: ["lojaVendaMaxDia"],
   },
   {
     id: "leilao",

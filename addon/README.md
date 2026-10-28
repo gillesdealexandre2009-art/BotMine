@@ -410,7 +410,7 @@ Na torre redonda da ilha de minigames: todo mundo começa na camada de neve mais
 
 ## Limpeza automática
 
-Reduz lag: a cada 30 min (5 a 120, configurável) nas horas cheias de Brasília (:00 e :30), não por tempo desde o boot. Avisa no chat e na actionbar (30 s, 10 s, contagem lenta 5 a 0 com 1,5 s entre números) e remove os **itens soltos** e os **mobs hostis** (família `monster`) do mundo normal, Nether e End, em lotes de 40 por tick. No fim: "Limpeza feita: N itens e M mobs removidos."
+Reduz lag: a cada 30 min (5 a 120, configurável) nas horas cheias de Brasília (:00 e :30), não por tempo desde o boot. Avisa no chat e na actionbar (60 s, 30 s, 10 s, contagem lenta 5 a 0 com 1,5 s entre números) e remove os **itens soltos** e os **mobs hostis** (família `monster`) do mundo normal, Nether e End, em lotes de 40 por tick. No fim: "Limpeza feita: N itens e M mobs removidos."
 
 - **Nunca** mexe em dimensões `vulpus:*` (lobby, minigames, Intervalo, Masmorra), em entidades `vulpus:*`, em item com nome, lore, trava ou `vulpus:*`, em mob nomeado, domesticado, com tag `vulpus*`, chefe (dragão, wither, warden, elder guardian) ou a menos de 8 blocos de uma pessoa, nem em zona do mistério (ARG) ou a 16 blocos do armazém do leilão. Item ilegível é pulado. A idade do item não é lida pela API, então item recém-largado não é poupado.
 - Sem jogadores online: adia 5 min, sem aviso. Limpezas que cairiam entre HH:55 e HH:05 de 23/00 e 11/12 (reinício às 00:00 e 12:00) são puladas; o aviso do reinício é da hospedagem.

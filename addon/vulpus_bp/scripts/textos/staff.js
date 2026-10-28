@@ -50,6 +50,7 @@ export const CONFIG_ESCOLHA = "§7O que você quer ajustar? (cada categoria tamb
 export const GRUPO_TELEPORTE = "Teleporte e casas";
 export const GRUPO_CAUDAS = "Caudas e XP";
 export const GRUPO_LEILAO = "Leilão";
+export const GRUPO_LOJA = "Loja";
 export const GRUPO_CLAS = "Clãs e guerras";
 export const GRUPO_CACADA = "Caçada";
 export const GRUPO_QUIOSQUE = "Quiosque da Kiza";
@@ -118,6 +119,7 @@ export const CAMPOS = {
   leilaoLigado: "Leilão aberto",
   taxaAnuncioPct: "Leilão: taxa para anunciar (%)",
   taxaVendaPct: "Leilão: taxa da venda (%)",
+  lojaVendaMaxDia: "Loja: máximo que cada pessoa ganha vendendo por dia (Caudas; 0 = sem limite)",
   precoMinimo: "Leilão: preço mínimo",
   precoMaximo: "Leilão: preço máximo",
   anunciosPorJogador: "Leilão: anúncios por pessoa",

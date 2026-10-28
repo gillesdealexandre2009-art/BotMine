@@ -11,10 +11,13 @@ export const BOTAO_VENDER = "Vender item da mão";
 /** @type {Record<string, string>} */
 export const NOMES_CAT = {
   blocos: "Blocos",
+  minerios: "Minérios",
   ferramentas: "Ferramentas",
   armas: "Armas",
   armaduras: "Armaduras",
   comida: "Comida",
+  plantacoes: "Plantações",
+  drops: "Drops de monstros",
   pocoes: "Poções",
   outros: "Outros",
 };
@@ -28,8 +31,8 @@ export const TITULO_CAT = (cat) => `Comprar — ${cat}`;
 /** @param {string} cat */
 export const CORPO_CAT = (cat) => `§7Itens disponíveis em §f${cat}§7. O preço é por unidade.`;
 
-/** @param {string} nome @param {number} preco @param {number} estoque */
-export const BOTAO_ITEM = (nome, preco, estoque) => `${nome}\n§6${preco} ★§r  §7×${estoque}`;
+/** @param {string} nome @param {number} preco @param {number} estoque @param {number} limite */
+export const BOTAO_ITEM = (nome, preco, estoque, limite) => `${nome}\n§6${preco} ★§r  §7${limite < 0 ? "sempre tem" : `×${estoque}§8/${limite}`}`;
 
 export const TITULO_QUANTIDADE = "Quantidade";
 export const ROTULO_QUANTIDADE = "Quantas unidades?";
@@ -45,6 +48,19 @@ export const COMPROU = (nome, qtd) => `§a✔ §fComprou §e${qtd}x ${nome}§f!`
 export const SEM_ESTOQUE = "Esse item está fora de estoque.";
 /** @param {number} tem @param {number} pediu */
 export const ESTOQUE_INSUFICIENTE = (tem, pediu) => `Só tem §f${tem}§c em estoque (você pediu ${pediu}).`;
+/** @param {string} nome @param {number} limite */
+export const LOJA_CHEIA = (nome, limite) => `A Loja já está cheia de ${nome} (limite de ${limite}). Volte quando alguém comprar.`;
+export const LOJA_CHEIA_TUDO = "A Loja está cheia de tudo o que você tem. Volte quando alguém comprar.";
+/** @param {string} nome @param {number} limite @param {number} sobra */
+export const AVISO_LIMITE = (nome, limite, sobra) => `\n\n§e⚠ A Loja só aceita até ${limite} de ${nome}: §f${sobra}§e ficam com você.`;
+/** @param {number} excesso @param {number} cheios */
+export const AVISO_LIMITE_TUDO = (excesso, cheios) =>
+  `\n\n§e⚠ O estoque da Loja tem teto por item: ${excesso > 0 ? `§f${excesso}§e unidades` : ""}${excesso > 0 && cheios > 0 ? " e " : ""}${cheios > 0 ? `§f${cheios}§e pilha(s) inteira(s)` : ""} ficam com você.`;
+export const SO_VENDE = "Esse item a Loja só vende, não compra."
+export const TETO_DIA_CHEIO = (/** @type {number} */ teto) => `Você já vendeu o máximo de hoje para a Loja (${teto} Caudas). Volte amanhã.`;
+export const AVISO_TETO_DIA = (/** @type {number} */ teto, /** @type {number} */ sobra) => `\n\n§e⚠ Limite diário da Loja: ${teto} Caudas por pessoa. §f${sobra}§e unidade(s) ficam com você.`;
+/** @param {number} teto */
+export const AVISO_TETO_DIA_TUDO = (teto) => `\n\n§e⚠ Limite diário da Loja: ${teto} Caudas por pessoa. O que passar disso fica com você.`;
 export const SEM_SALDO = "Você não tem Caudas suficientes.";
 export const INVENTARIO_CHEIO = "§eSeu inventário está cheio — os itens caíram no chão.";
 

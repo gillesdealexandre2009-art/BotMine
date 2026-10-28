@@ -1,6 +1,6 @@
 // @ts-check
 // Limpeza automática: de tempos em tempos (padrão 30 min, nas horas cheias de Brasília) avisa no chat e na actionbar
-// (30 s, 10 s e uma contagem lenta de 5 a 0) e remove os itens soltos no chão e os mobs hostis das dimensões vanilla.
+// (60 s, 30 s, 10 s e uma contagem lenta de 5 a 0) e remove os itens soltos no chão e os mobs hostis das dimensões vanilla.
 // Nunca mexe em dimensões vulpus:*, em entidades vulpus:*, em itens com nome/lore/trava, em mobs nomeados, domesticados,
 // chefes, nem em quem está a menos de 8 blocos de uma pessoa. O trabalho sai em lotes para não dar pico.
 // Painel: Staff > Configurações > Limpeza automática (limpeza_staff.js). Textos em textos/limpeza.js.
@@ -25,12 +25,13 @@ const CHAVE_ULTIMA = "vulpus:limpeza:ultima";
 const MINUTO = 60 * 1000;
 const FUSO_BRASILIA_MS = -3 * 60 * MINUTO;
 const DIA_MS = 24 * 60 * MINUTO;
-/** Linha do tempo (em ticks desde o aviso de 30 s): 10 s aos 400, "5" aos 500, depois um número a cada 30 ticks, 0 aos 650. */
-const TICK_AVISO_10 = 400;
-const TICK_CONTAGEM_5 = 500;
+/** Linha do tempo (em ticks desde o aviso de 60 s): 30 s aos 600, 10 s aos 1000, "5" aos 1100, depois um número a cada 30 ticks, 0 aos 1250. */
+const TICK_AVISO_30 = 600;
+const TICK_AVISO_10 = 1000;
+const TICK_CONTAGEM_5 = 1100;
 const PASSO_CONTAGEM = 30;
 const TICK_FIM = TICK_CONTAGEM_5 + 5 * PASSO_CONTAGEM;
-/** A limpeza acontece na hora marcada: o aviso de 30 s começa tantos ms antes. */
+/** A limpeza acontece na hora marcada: o aviso de 60 s começa tantos ms antes. */
 const ANTECEDENCIA_MS = (TICK_FIM / 20) * 1000;
 const ESPERA_SEM_JOGADORES_MS = 5 * MINUTO;
 const LOTE = 40;
@@ -301,6 +302,9 @@ function comecar(inicio, cancelavel) {
         return;
       }
       if (n === 0) {
+        avisarChat(textos.AVISO_60);
+        mostrar(textos.AVISO_60, "note.hat");
+      } else if (n === TICK_AVISO_30) {
         avisarChat(textos.AVISO_30);
         mostrar(textos.AVISO_30, "note.hat");
       } else if (n === TICK_AVISO_10) {

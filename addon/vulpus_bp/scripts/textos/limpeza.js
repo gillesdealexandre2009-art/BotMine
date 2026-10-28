@@ -5,7 +5,8 @@ import { G, glyph } from "../glyphs.js";
 
 const V = glyph(G.VASSOURA);
 
-export const AVISO_30 = `§e${V}§e Limpeza do servidor em §f30 segundos§e: itens soltos e mobs hostis serão removidos.`;
+export const AVISO_60 = `§e${V}§e Limpeza do servidor em §f60 segundos§e: itens soltos e mobs hostis serão removidos.`;
+export const AVISO_30 = `§e${V}§e Limpeza em §f30 segundos§e. Guarde o que estiver no chão!`;
 export const AVISO_10 = `§e${V}§e Limpeza em §f10 segundos§e. Guarde o que estiver no chão!`;
 /** @param {number} n */
 export const CONTAGEM = (n) => (n > 0 ? `§e${V}§e Limpeza em §f${n}` : `§a${V}§a Limpando...`);

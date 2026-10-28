@@ -63,6 +63,8 @@ export const PADROES = {
   taxaAnuncioPct: 1,
   taxaVendaPct: 5,
   precoMinimo: 1,
+  // Loja: quanto cada pessoa pode ganhar vendendo para a Loja por dia (0 = sem limite). Freia o farm de item.
+  lojaVendaMaxDia: 300,
   precoMaximo: 1000000,
   anunciosPorJogador: 5,
   duracaoAnuncioHoras: 48,
@@ -434,6 +436,9 @@ export const ICONES = {
   catLivros: "textures/items/book_enchanted",
   catShulkers: "textures/blocks/shulker_top_undyed",
   catOutros: "textures/items/stick",
+  catMinerios: "textures/items/diamond",
+  catPlantacoes: "textures/items/wheat",
+  catDrops: "textures/items/bone",
   // Clãs
   cla: "textures/items/banner_pattern",
   membros: "textures/ui/FriendsIcon",
