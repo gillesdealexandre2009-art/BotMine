@@ -4,6 +4,17 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 28/10/2026: Time ANÚBIS: líderes, selos e modo Staff
+
+🐺 O **Time ANÚBIS** chegou! A equipe agora tem líderes e selos novos:
+
+• **Header Staff** e **Header Helper**: os líderes da Staff e dos Helpers, com selo e nome próprios no chat, no placar e acima da cabeça.
+• Os cargos do **Discord** agora valem no jogo sozinhos. É só ligar a conta com `/minecraft vincular`.
+
+🛡️ A equipe passa a acompanhar o servidor em **modo espectador**, **sem ver coordenadas**, e cada acompanhamento fica **registrado**. Ninguém da equipe está acima das regras.
+
+---
+
 ## 28/10/2026: Menu novo, mais fácil de achar tudo
 
 🧭 O menu foi reorganizado! Em vez de uma pilha de botões, agora tem **grupos**, cada um com o seu ícone:

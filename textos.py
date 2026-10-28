@@ -642,6 +642,19 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.14.0",
+        "Administração da equipe",
+        [
+            "🛡️ `/administracao setup` (admin) cria as categorias da equipe (**Cantinho STAFF**, **HELPER** e **HEADERS**) com manual, chat, mídias e call, cada uma visível só para os cargos certos, e já posta os manuais",
+            "📖 `/administracao manuais` atualiza os manuais da equipe sem duplicar",
+            "👑 Dois cargos novos no `/setup`: **Header Staff** e **Header Helper**, os líderes de cada categoria. Eles contam como Staff e Helper, com extras",
+            "👥 `/equipe` (Header ou admin) mostra quem está na equipe, quem ligou a conta do jogo e o uso do modo Staff nos últimos 7 dias",
+            "🎫 Tíquetes: o Header Staff vê todos, e o Header Helper vê e decide os de **Solicitar rank**",
+            "🔗 O cargo do Discord vira o cargo no jogo **sozinho** (com a conta ligada). Admin e dono nunca vêm do Discord",
+            "📜 O modo Staff do jogo é registrado: quem entrou, saiu e visitou alguém aparece no log da equipe",
+        ],
+    ),
+    (
         "1.13.0",
         "Engajamento e XP por voz",
         [
@@ -809,6 +822,31 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_10_28_time_anubis_lideres_selos_e_",
+        "🐺 Minecraft · 28/10/2026: Time ANÚBIS: líderes, selos e modo Staff",
+        "🐺 O **Time ANÚBIS** chegou! A equipe agora tem líderes e selos novos:\n\n• **Header Staff** e **Header Helper**: os líderes da Staff e dos Helpers, com selo e nome próprios no chat, no placar e acima da cabeça.\n• Os cargos do **Discord** agora valem no jogo sozinhos. É só ligar a conta com `/minecraft vincular`.\n\n🛡️ A equipe passa a acompanhar o servidor em **modo espectador**, **sem ver coordenadas**, e cada acompanhamento fica **registrado**. Ninguém da equipe está acima das regras.",
+    ),
+    (
+        "mc_2026_10_28_menu_novo_mais_facil_de_acha",
+        "🧭 Minecraft · 28/10/2026: Menu novo, mais fácil de achar tudo",
+        "🧭 O menu foi reorganizado! Em vez de uma pilha de botões, agora tem **grupos**, cada um com o seu ícone:\n\n• **Spawn**: vai direto para o spawn.\n• **Teleportes**: Spawn, Casas, TPA e Retornar (a lápide leva ao lugar da sua última morte).\n• **Perfil**: seus números e agora também as **Caudas**.\n• **Mercado**: a nova Loja e o Leilão.\n• **Atividades**: **Caçada** (agora a 2 cliques!), Minigames e Meus pets.\n• **Clã**, **Servidor** (Era da semana, Regras e resgatar código) e **Ajustes**.\n• **Dúvidas** e **Retornar**.\n\nA Miscelânea saiu, e o que tinha nela foi para o lugar certo. O código que você ganha ao dar feedback agora é resgatado em **Menu → Servidor**.",
+    ),
+    (
+        "mc_2026_10_28_loja_de_preco_fixo_vender_e_",
+        "🛒 Minecraft · 28/10/2026: Loja de preço fixo, /vender e /ultravender",
+        "🛒 Chegou a **Loja**, em Menu → Mercado! São mais de 50 itens do dia a dia (blocos, minérios, ferramentas, armas, armaduras, comida e poções), todos com preço fixo de compra e de venda. O estoque é de todo mundo: o que um jogador vende passa a estar disponível para os outros comprarem.\n\n• **Comprar**: escolha a categoria, o item e a quantidade. Você confirma antes de pagar.\n• **Vender**: segure o item e venda. Se ele estiver **encantado**, o jogo avisa que você recebe só o preço base e pede mais uma confirmação, para ninguém perder um item bom sem querer.\n• O **Leilão** continua para o que é especial: kits e equipamentos encantados.\n\n⚡ Atalhos novos:\n• **/vender** vende o item da sua mão para a Loja (com preço, como **/vender 500**, continua anunciando no Leilão).\n• **/ultravender** vende o inventário todo de uma vez, com uma confirmação só. Itens encantados e itens com nome **ficam com você**.",
+    ),
+    (
+        "mc_2026_10_28_recompensas_sem_prazo_e_valo",
+        "💀 Minecraft · 28/10/2026: Recompensas sem prazo e valor no chat",
+        "💀 As recompensas da Caçada **não vencem mais**! A recompensa fica na cabeça até alguém caçar (ou a staff tirar), sem devolução automática depois de uns dias.\n\nE tem mais: quem está com a cabeça a prêmio agora aparece no chat com o valor em vermelho ao lado do nível, assim: **[14k] Nome » mensagem**. Todo mundo vê quem é o alvo da vez. 😈",
+    ),
+    (
+        "mc_2026_10_28_duvidas_nether_e_end_e_a_mas",
+        "❓ Minecraft · 28/10/2026: Dúvidas, Nether e End, e a masmorra",
+        "❓ Novo botão **Dúvidas** no menu: 50 perguntas e respostas em 10 categorias, com as mais comuns no topo (onde começar, como pegar XP, pet, Caudas e muito mais).\n\n🌑 O Nether e o End ganharam novidades sombrias. Vá com cuidado e preste atenção ao que anda por lá.\n\n🛠️ **Corrigido**: dava para quebrar os blocos do chão de um dos andares da masmorra, porque ele ficava fora da proteção do lobby. Agora quebrar e colocar blocos é bloqueado em todos os andares.",
+    ),
     (
         'mc_2026_10_25_ruas',
         '🛣️ Minecraft · 25/10/2026: Ruas mais bonitas a caminho',
