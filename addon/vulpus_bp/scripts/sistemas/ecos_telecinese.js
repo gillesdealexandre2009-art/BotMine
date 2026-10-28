@@ -19,6 +19,7 @@ import { emMinigame } from "./mg_estado.js";
 import { indiceTextura, blocoPegavel } from "./ecos_bloco_mapa.js";
 import { localSpawn } from "./spawn.js";
 import { lerArena, naZona } from "./spleef_arena.js";
+import { particula } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("@minecraft/server").Entity} Entity */
@@ -449,7 +450,7 @@ function voarJogador(id, l, agora) {
     e.teleport(q);
     l.pos = q;
     semQueda.set(id, agora + 40);
-    if (agora % 3 === 0) e.dimension.spawnParticle("minecraft:endrod", q);
+    if (agora % 3 === 0) particula(e.dimension, "minecraft:endrod", q);
     if (l.v.y < 0 && agora - l.desde > 4) {
       const abaixo = e.dimension.getBlock({ x: Math.floor(q.x), y: Math.floor(q.y - 0.3), z: Math.floor(q.z) });
       if (abaixo && barra(abaixo)) lancados.delete(id);
@@ -553,7 +554,7 @@ function fio(p, o, d, alvo) {
     const dim = p.dimension;
     const ini = { x: o.x + d.x * 0.8, y: o.y - 0.25 + d.y * 0.8, z: o.z + d.z * 0.8 };
     for (const t of [0.3, 0.6, 0.9]) {
-      dim.spawnParticle("minecraft:endrod", { x: ini.x + (alvo.x - ini.x) * t, y: ini.y + (alvo.y + 0.5 - ini.y) * t, z: ini.z + (alvo.z - ini.z) * t });
+      particula(dim, "minecraft:endrod", { x: ini.x + (alvo.x - ini.x) * t, y: ini.y + (alvo.y + 0.5 - ini.y) * t, z: ini.z + (alvo.z - ini.z) * t });
     }
   } catch {
     // partícula é só enfeite

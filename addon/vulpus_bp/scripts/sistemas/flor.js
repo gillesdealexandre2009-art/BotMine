@@ -10,6 +10,7 @@ import { registrarErro, som } from "../core/util.js";
 import * as textos from "../textos/flor.js";
 import { INDICE_FLOR_DOURADA } from "../textos/props_modelos.js";
 import { propsDoModelo } from "./props.js";
+import { particula } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
@@ -54,7 +55,7 @@ function brilhar(flor) {
           const local = { x: flor.x + (Math.random() - 0.5) * 0.8, y: flor.y + altura + Math.random() * 0.3, z: flor.z + (Math.random() - 0.5) * 0.8 };
           for (const id of PARTICULAS) {
             try {
-              dim.spawnParticle(id, local);
+              particula(dim, id, local);
               break;
             } catch {
               // partícula que esta versão não conhece: tenta a próxima

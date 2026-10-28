@@ -14,6 +14,7 @@ import { erro, formatarCoords, msg, ok, registrarErro, som } from "../core/util.
 import * as textos from "../textos/clas.js";
 import { aoMudarCla, claDe, claPorId, defNivel, editarCla, moverBanco, pode, problemaBandeira, registrarLog, todosClas } from "./cla_dados.js";
 import { emGuerraAtiva, guerraDe } from "./cla_guerra.js";
+import { particula } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Vector3} Vector3 */
 /** @typedef {import("@minecraft/server").ItemStack} ItemStack */
@@ -454,7 +455,7 @@ function desenharBorda(player, base) {
   for (const p of pontos) {
     if (Math.abs(p.x - px) > ALCANCE_LIMITES || Math.abs(p.z - pz) > ALCANCE_LIMITES) continue;
     try {
-      player.dimension.spawnParticle(PARTICULA_LIMITE, { x: p.x, y: py + 1, z: p.z });
+      particula(player.dimension, PARTICULA_LIMITE, { x: p.x, y: py + 1, z: p.z });
     } catch {
       // Trecho num chunk que não carregou: só não desenha.
     }

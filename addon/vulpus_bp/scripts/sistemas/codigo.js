@@ -3,6 +3,7 @@
 // (vínculo, validade, dono, uso único) e credita no saldo do Discord. O jogo NÃO soma nada por conta própria: pede uma soma
 // imediata e o saldo novo chega pelo sync normal (somar em dobro seria bug). Sem a ponte, nada acontece.
 import { Player, system } from "@minecraft/server";
+import { ehDono } from "../core/dono.js";
 import { perguntar } from "../core/forms.js";
 import { chamar, ponteViva } from "../core/ponte_cliente.js";
 import { erro, formatarNumero, msg, ok, registrarErro } from "../core/util.js";
@@ -47,6 +48,46 @@ export async function resgatarCodigo(player) {
   if (resp.corpo.status === "nao_existe") (errosPorJogador.get(player.id) ?? errosPorJogador.set(player.id, []).get(player.id))?.push(Date.now());
   const texto = typeof resp.corpo.mensagem === "string" && resp.corpo.mensagem ? resp.corpo.mensagem : textos.FALHA.replace(/^§c/, "");
   erro(player, texto.slice(0, 200));
+}
+
+/**
+ * Painel do dono: cria um código de resgate no bot (que confere o vínculo e o cargo e guarda no mesmo banco do Discord).
+ * @param {Player} player
+ */
+export async function criarCodigo(player) {
+  if (!ehDono(player)) return erro(player, textos.CRIAR_SO_DONO.replace(/^§c/, ""));
+  if (!ponteViva()) return erro(player, textos.SEM_PONTE.replace(/^§c/, ""));
+  const r = await perguntar(player, textos.TITULO_CRIAR, [
+    { tipo: "numero", rotulo: textos.CRIAR_CAUDAS, min: 1, max: 1_000_000, padrao: 1000 },
+    { tipo: "numero", rotulo: textos.CRIAR_USOS, min: 0, max: 10_000, padrao: 1 },
+    { tipo: "numero", rotulo: textos.CRIAR_DIAS, min: 0, max: 365, padrao: 0 },
+    { tipo: "texto", rotulo: textos.CRIAR_CODIGO, dica: textos.DICA },
+    { tipo: "texto", rotulo: textos.CRIAR_MOTIVO },
+  ]);
+  if (!r) return;
+  const [caudas, usos, dias] = [r[0], r[1], r[2]].map((n) => (Number.isFinite(n) ? Math.floor(n) : 0));
+  const resp = await chamar("POST", "/mc/codigo", {
+    acao: "criar",
+    id: player.id,
+    nome: player.name,
+    caudas,
+    usos_max: usos,
+    dias,
+    codigo: String(r[3] ?? "").slice(0, 40),
+    motivo: String(r[4] ?? "").slice(0, 120),
+  });
+  if (!player.isValid) return;
+  if (resp.corpo?.ok === true && typeof resp.corpo.codigo === "string") {
+    msg(player, textos.CRIADO(resp.corpo.codigo, textos.RESUMO(formatarNumero(caudas), usos, dias)));
+    return;
+  }
+  const texto = typeof resp.corpo?.mensagem === "string" && resp.corpo.mensagem ? resp.corpo.mensagem : textos.CRIAR_FALHA.replace(/^§c/, "");
+  erro(player, texto.slice(0, 200));
+}
+
+/** @param {Player} player */
+export function criarCodigoSeguro(player) {
+  return criarCodigo(player).catch((e) => registrarErro("Criar código", e));
 }
 
 /** @param {Player} player */

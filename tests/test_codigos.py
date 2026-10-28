@@ -479,3 +479,46 @@ def test_secoes_do_setup_montam_os_menus_nas_linhas_certas(tmp_path):
     from cogs.configuracao import dividir_linhas
 
     assert all(len(x) < 4096 for x in dividir_linhas(texto.split("\n"), 3800, 3800))  # /ajustes ver divide em mensagens
+
+
+# ------------------------------------------------------------------ criar código pelo painel do dono (jogo)
+def test_rota_criar_codigo_so_para_admin_vinculado(tmp_path):
+    from test_ponte_minecraft import AUTH, MembroFalso, montar, vincular
+
+    def membro(admin: bool):
+        m = MembroFalso(A, "Raposa")
+        m.guild = SimpleNamespace(id=G, owner_id=0)
+        m.guild_permissions = SimpleNamespace(administrator=admin)
+        m.roles = []
+        return m
+
+    async def cenario(admin: bool):
+        pasta = tmp_path / ("admin" if admin else "comum")
+        pasta.mkdir()
+        banco, ponte, cliente, _ = await montar(pasta, membros=(membro(admin),))
+        try:
+            corpo = {"acao": "criar", "id": "mc-1", "nome": "Raposa", "caudas": 500, "usos_max": 2, "dias": 7, "codigo": "evento-teste", "motivo": "evento"}
+            sem_vinculo = await cliente.post("/mc/codigo", json=corpo, headers=AUTH)
+            await vincular(banco, cliente, A)
+            r = await cliente.post("/mc/codigo", json=corpo, headers=AUTH)
+            dados = await r.json()
+            repetido = await (await cliente.post("/mc/codigo", json=corpo, headers=AUTH)).json()
+            sorteado = await (await cliente.post("/mc/codigo", json={**corpo, "codigo": ""}, headers=AUTH)).json()
+            ruim = await (await cliente.post("/mc/codigo", json={**corpo, "codigo": "a b!"}, headers=AUTH)).json()
+            zero = await (await cliente.post("/mc/codigo", json={**corpo, "caudas": 0, "codigo": "outro"}, headers=AUTH)).json()
+            linha = await banco.codigo_obter("EVENTO-TESTE")
+            return sem_vinculo.status, r.status, dados, repetido, sorteado, ruim, zero, linha
+        finally:
+            await cliente.close()
+            await banco.fechar()
+
+    sem_vinculo, status, dados, repetido, sorteado, ruim, zero, linha = rodar(lambda: cenario(True))
+    assert sem_vinculo == 403 and status == 200
+    assert dados["ok"] is True and dados["codigo"] == "EVENTO-TESTE" and dados["caudas"] == 500
+    assert linha["caudas"] == 500 and linha["usos_max"] == 2 and linha["expira_em"] > 0 and "Raposa" in linha["motivo"]
+    assert repetido["ok"] is False and repetido["erro"] == "ja_existe"
+    assert sorteado["ok"] is True and sorteado["codigo"].startswith("VULPUS-")
+    assert ruim["ok"] is False and zero["ok"] is False
+
+    negado = rodar(lambda: cenario(False))
+    assert negado[1] == 403 and negado[2]["ok"] is False and negado[2]["erro"] == "sem_permissao"

@@ -5,6 +5,7 @@
 import { system, world } from "@minecraft/server";
 import { registrarErro } from "../core/util.js";
 import * as T from "../textos/end_misterio.js";
+import { particula } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("@minecraft/server").Entity} Entity */
@@ -218,7 +219,7 @@ function eventoRealidadeFalha(/** @type {Player} */ player) {
     const particulas = ["minecraft:basic_flame_particle", "minecraft:lava_particle", "minecraft:falling_dust_scaffolding_particle"];
     const tipo = particulas[inteiro(0, particulas.length - 1)];
     for (let i = 0; i < inteiro(4, 6); i++) {
-      dim.spawnParticle(tipo, {
+      particula(dim, tipo, {
         x: loc.x + aleatorio(-3, 3),
         y: loc.y + aleatorio(0.5, 3),
         z: loc.z + aleatorio(-3, 3),

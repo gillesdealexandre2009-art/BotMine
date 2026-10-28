@@ -4,6 +4,7 @@
 import { system } from "@minecraft/server";
 import { registrarErro } from "../core/util.js";
 import { ESPECIAIS, chaveEspecial } from "./mg_itens.js";
+import { particula } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
@@ -49,7 +50,7 @@ export function usarEspecial(p, item, ctx) {
       const h = Math.hypot(d.x, d.z) || 1;
       p.applyKnockback({ x: (d.x / h) * 1.6, z: (d.z / h) * 1.6 }, 0.9);
       gastar(p);
-      p.dimension.spawnParticle("minecraft:cloud", p.location);
+      particula(p.dimension, "minecraft:cloud", p.location);
     } else if (chave === "ponte") {
       const e = eixo(p);
       const base = { x: Math.floor(p.location.x), y: Math.floor(p.location.y) - 1, z: Math.floor(p.location.z) };

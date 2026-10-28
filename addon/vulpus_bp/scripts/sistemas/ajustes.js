@@ -18,6 +18,7 @@ import { alternarEsconderPets, menuColecao, menuVitrine, petsEscondidos, vitrine
 import { menuChat, modoChat } from "./chat_modo.js";
 import { MODOS } from "./durabilidade.js";
 import { alternarMusica } from "./musica.js";
+import { alternarEfeitos } from "../core/visual.js";
 import { alternarPegadinhas } from "./pegadinhas.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -92,7 +93,7 @@ export async function menuTemas(player, voltar) {
  * @param {() => any} [voltar]
  */
 export async function menuAjustes(player, voltar) {
-  const { tpa, sons, cla, pegadinhas, musica, durabilidade } = dadosJogador(player).ajustes;
+  const { tpa, sons, cla, pegadinhas, musica, efeitos, durabilidade } = dadosJogador(player).ajustes;
   const tema = temaDoPainel(player);
   const hud = hudLigada(player);
   /** @param {(p: Player) => void} trocar */
@@ -138,6 +139,13 @@ export async function menuAjustes(player, voltar) {
       icone(musica),
       eReabrir((p) => {
         ok(p, textos.MUSICA_MUDOU(alternarMusica(p)));
+      }),
+    )
+    .botao(
+      textos.BOTAO_EFEITOS(efeitos),
+      icone(efeitos),
+      eReabrir((p) => {
+        ok(p, textos.EFEITOS_MUDOU(alternarEfeitos(p)));
       }),
     )
     .botao(

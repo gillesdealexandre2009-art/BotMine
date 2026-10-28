@@ -27,6 +27,8 @@ import { menuEras } from "./eras.js";
 import { menuHollowVencedores } from "./hollow_staff.js";
 import { BOTAO_PAINEL_DONO as BOTAO_HOLLOW_DONO } from "../textos/hollow.js";
 import { menuPegadinhas } from "./pegadinhas.js";
+import * as textosCodigo from "../textos/codigo.js";
+import { criarCodigoSeguro } from "./codigo.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("./cla_dados.js").Cla} Cla */
@@ -92,6 +94,11 @@ export async function menuDono(player, voltar) {
     .botao(textosArg.BOTAO_PAINEL, ICONES.spawn, (p) => menuArg(p, aqui))
     .cabecalho(textos.SECAO_ADMIN)
     .botao(textosEras.BOTAO_PAINEL, ICONES.tempo, (p) => menuEras(p, aqui))
+    .botao(textosCodigo.BOTAO_CRIAR, ICONES.caudas, async (p) => {
+      if (!podeAbrir(p, "criar código")) return;
+      await criarCodigoSeguro(p);
+      await aqui();
+    })
     .botao(BOTAO_HOLLOW_DONO, ICONES.dono, (p) => menuHollowVencedores(p, aqui))
     .botao(textos.BOTAO_DONOS, ICONES.dono, (p) => menuDonos(p, aqui))
     .botao(textos.BOTAO_LOG, ICONES.historico, (p) => menuLog(p, aqui))

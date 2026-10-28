@@ -18,6 +18,7 @@ import * as textos from "../textos/ecos.js";
 import { estadoEcos, lerCriaturas, lerPontos, lerPortais, ouvintesMarcas } from "./ecos.js";
 import { DIM_ECOS, jogadoresNosEcos, origemEcos } from "./ecos_dimensao.js";
 import { PALCOS } from "./ecos_mapa_novo.js";
+import { semEfeitos } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
@@ -107,6 +108,7 @@ system.runInterval(() => {
 // ------------------------------------------------------------------------------------ partículas
 /** @param {Player} p @param {string} id @param {{ x: number, y: number, z: number }} loc */
 function particula(p, id, loc) {
+  if (semEfeitos(p)) return;
   try {
     p.spawnParticle(id, loc);
   } catch {

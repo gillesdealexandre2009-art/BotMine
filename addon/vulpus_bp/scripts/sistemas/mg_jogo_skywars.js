@@ -11,6 +11,7 @@ import { criar, criarSorteado, especial, frasco, sortearBau } from "./mg_itens.j
 import { usarEspecial } from "./mg_especiais.js";
 import { MAPAS_SKYWARS, construirSkywars } from "./mg_mapas_skywars.js";
 import { PincelMundo } from "./obras_pincel.js";
+import { particula } from "../core/visual.js";
 
 /** Kit de partida: o suficiente para fazer a primeira ponte. */
 export const KIT = Object.freeze([["minecraft:stone_sword", 1], ["minecraft:stone_pickaxe", 1], ["minecraft:oak_planks", 32], ["minecraft:cooked_beef", 8]]);
@@ -144,7 +145,7 @@ function cintilar(P, api) {
     if (!perto.some((l) => Math.abs(l.x - b.x) < 12 && Math.abs(l.z - b.z) < 12 && Math.abs(l.y - b.y) < 14)) continue;
     try {
       if (dim.getBlock(b)?.typeId !== "minecraft:chest") continue;
-      dim.spawnParticle("minecraft:endrod", { x: b.x + 0.5, y: (b.topo ?? b.y + 2) + 0.4, z: b.z + 0.5 });
+      particula(dim, "minecraft:endrod", { x: b.x + 0.5, y: (b.topo ?? b.y + 2) + 0.4, z: b.z + 0.5 });
     } catch {
       // chunk descarregado: sem brilho agora
     }

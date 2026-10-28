@@ -11,6 +11,7 @@ import {
 import * as textos from "../textos/geral.js";
 import { mostrarTitulo } from "./tela.js";
 import { registrarErro, som } from "./util.js";
+import { particula } from "./visual.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
@@ -161,7 +162,7 @@ export function emitir(dim, id, pos, cor) {
   if (gastos >= LIMITE_POR_TICK) return false;
   gastos++;
   try {
-    dim.spawnParticle(id, pos, cor ? mapaCor(cor) : undefined);
+    particula(dim, id, pos, cor ? mapaCor(cor) : undefined);
     return true;
   } catch (e) {
     // Chunk ainda não carregado (comum na chegada) ou fora do mundo não é erro; o resto é aviso.

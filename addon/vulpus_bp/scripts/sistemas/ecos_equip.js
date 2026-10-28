@@ -10,6 +10,7 @@ import * as textos from "../textos/ecos_equip.js";
 import { emMinigame } from "./mg_estado.js";
 import * as telecinese from "./ecos_telecinese.js";
 import * as textosTele from "../textos/ecos_telecinese.js";
+import { particula } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
@@ -113,7 +114,7 @@ export function usarVarinha(p) {
   const alcance = alvo ? alvo.distance : ALCANCE;
   try {
     for (let d = 1.5; d <= alcance; d += 1) {
-      dim.spawnParticle("minecraft:endrod", { x: origem.x + dir.x * d, y: origem.y - 0.15 + dir.y * d, z: origem.z + dir.z * d });
+      particula(dim, "minecraft:endrod", { x: origem.x + dir.x * d, y: origem.y - 0.15 + dir.y * d, z: origem.z + dir.z * d });
     }
     dim.playSound("mob.vex.charge", origem, { volume: 0.8, pitch: 1.4 });
   } catch (e) {
@@ -124,7 +125,7 @@ export function usarVarinha(p) {
     try {
       alvo.entity.applyDamage(c.ecosVaraDano, { cause: EntityDamageCause.magic, damagingEntity: p });
       const l = alvo.entity.location;
-      dim.spawnParticle("minecraft:basic_crit_particle", { x: l.x, y: l.y + 1, z: l.z });
+      particula(dim, "minecraft:basic_crit_particle", { x: l.x, y: l.y + 1, z: l.z });
     } catch (e) {
       registrarErro("Ecos: dano da varinha", e);
     }
@@ -203,7 +204,7 @@ system.runInterval(() => {
     for (const p of online()) {
       if (!p.isValid || !bonusAtivo(p)) continue;
       const l = p.location;
-      p.dimension.spawnParticle("minecraft:endrod", { x: l.x + (Math.random() - 0.5) * 0.8, y: l.y + 0.2 + Math.random() * 1.4, z: l.z + (Math.random() - 0.5) * 0.8 });
+      particula(p.dimension, "minecraft:endrod", { x: l.x + (Math.random() - 0.5) * 0.8, y: l.y + 0.2 + Math.random() * 1.4, z: l.z + (Math.random() - 0.5) * 0.8 });
     }
   } catch (e) {
     registrarErro("Ecos: brilho do conjunto", e);

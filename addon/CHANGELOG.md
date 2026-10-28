@@ -4,6 +4,18 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 28/10/2026: Efeitos especiais e chat mais limpo
+
+✨ Novo em **Ajustes**: **Efeitos especiais**. Desligando, as partículas somem **só da sua tela** e os seus pets deixam de aparecer, para aliviar o lag. Quem não desligou continua vendo tudo normalmente.
+
+• Vale para as partículas do servidor (teleportes, Ecos, minigames, flores e outras).
+• Quem está no **modo Staff** também não vê efeitos nem pets.
+• Os sons continuam no ajuste **Sons**.
+
+💬 O chat ficou mais enxuto: o **nível** saiu da linha e a recompensa da Caçada ganhou uma caveira antes do valor, tipo `[💀1,5k]`. No Discord, as mensagens do jogo aparecem como `[CLÃ][💀1,5k] Nick`.
+
+---
+
 ## 28/10/2026: Denúncias dentro do jogo
 
 🚨 Agora você pode denunciar sem sair do Minecraft! Use **/vulpus:denunciar** (ou Menu → Servidor → **Denunciar**):

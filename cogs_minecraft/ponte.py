@@ -555,6 +555,8 @@ class Ponte(commands.Cog):
         e chegam ao jogo no próximo sync."""
         corpo = await self._json(request)
         mc_id, nome = self._jogador(corpo)
+        if corpo.get("acao") == "criar":
+            return await self._criar_codigo(corpo, mc_id, nome)
         codigo = limpar_texto(corpo.get("codigo", ""), 40)
         if not codigo:
             return web.json_response({"ok": False, "mensagem": textos.CODIGO_RESPOSTAS["nao_existe"]})
@@ -574,6 +576,36 @@ class Ponte(commands.Cog):
         return web.json_response(
             {"ok": r.ok, "status": r.status, "caudas": r.caudas, "saldo": r.saldo, "mensagem": mensagem_do_resultado(r)}
         )
+
+    async def _criar_codigo(self, corpo: dict[str, Any], mc_id: str, nome: str) -> web.Response:
+        """Painel do dono no jogo: {acao: "criar", id, nome, caudas, usos_max, dias, codigo?, motivo?}. Só quem tem a conta vinculada a um
+        membro Admin (ou dono do Discord) cria; o bot confere, o jogo não é confiável. Responde {ok, codigo, ...} ou {ok: false, mensagem}."""
+        gid = self.guild_id()
+        guild = self.bot.get_guild(gid) if gid is not None else None
+        if gid is None or guild is None:
+            return web.json_response({"ok": False, "erro": "sem_servidor", "mensagem": "O bot não está no servidor agora."}, status=503)
+        banco = self.bot.banco
+        vinculo = await banco.mc_vinculo_de_jogador(gid, mc_id, nome)
+        membro = guild.get_member(vinculo["user_id"]) if vinculo is not None else None
+        if membro is None or await permissoes.nivel_do_membro(self.bot, membro) < config.NIVEL_ADMIN:
+            return web.json_response({"ok": False, "erro": "sem_permissao", "mensagem": "Só Admin ou Dono com a conta vinculada cria códigos."}, status=403)
+        caudas = _inteiro(corpo.get("caudas"), 1_000_000) or 0
+        usos = max(0, _inteiro(corpo.get("usos_max"), 10_000) or 0)
+        dias = max(0, _inteiro(corpo.get("dias"), 365) or 0)
+        if caudas <= 0:
+            return web.json_response({"ok": False, "erro": "dados_invalidos", "mensagem": "Caudas deve ser de 1 a 1.000.000."})
+        pedido = normalizar_codigo(limpar_texto(corpo.get("codigo", ""), 40))
+        if pedido and not re.fullmatch(r"[A-Z0-9-]{4,40}", pedido):
+            return web.json_response({"ok": False, "erro": "dados_invalidos", "mensagem": "O código só pode ter letras, números e hífen (4 a 40)."})
+        motivo = limpar_texto(corpo.get("motivo", ""), 120)
+        criado = await banco.codigo_criar(
+            gid, caudas, codigo=pedido or None, usos_max=usos, dias_validade=dias, criado_por=membro.id,
+            motivo=f"Criado no jogo por {vinculo['mc_nome']}" + (f": {motivo}" if motivo else ""),
+        )
+        if criado is None:
+            return web.json_response({"ok": False, "erro": "ja_existe", "mensagem": "Esse código já existe. Escolha outro ou deixe vazio."})
+        log.info("Código %s (%s Caudas, %s usos, %s dias) criado no jogo por %s", criado, caudas, usos, dias, vinculo["mc_nome"])
+        return web.json_response({"ok": True, "codigo": criado, "caudas": caudas, "usos_max": usos, "dias": dias})
 
     # ------------------------------------------------------------------ incidentes e histórico de blocos
     async def rota_incidente(self, request: web.Request) -> web.Response:

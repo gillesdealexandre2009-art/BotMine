@@ -9,6 +9,7 @@ import { CAIXA, CHEGADA, construir, FASES_MAPA, MAPA_INTERNO, REG } from "./ecos
 import { PincelMundo, PincelRecortado } from "./obras_pincel.js";
 import { localSpawn } from "./spawn.js";
 import * as textos from "../textos/ecos.js";
+import { particula } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
@@ -654,13 +655,13 @@ function particulasLeves() {
       const reg = regiaoDoJogador(player);
       const id = reg?.id === "arena" && faseFinal ? "minecraft:basic_flame_particle" : "minecraft:endrod";
       for (let i = 0; i < 2; i++) {
-        player.dimension.spawnParticle(id, { x: l.x + (Math.random() - 0.5) * 10, y: l.y + 0.5 + Math.random() * 2.5, z: l.z + (Math.random() - 0.5) * 10 });
+        particula(player.dimension, id, { x: l.x + (Math.random() - 0.5) * 10, y: l.y + 0.5 + Math.random() * 2.5, z: l.z + (Math.random() - 0.5) * 10 });
       }
       // camada baixa por região (poucas partículas, perto do chão): alma rasteira no Limiar, vaga-lumes na Vila, pó roxo no Arquivo
       const baixa = { limiar: "minecraft:sculk_soul_particle", vila: "minecraft:firefly_particle", arquivo: "minecraft:obsidian_glow_dust_particle" }[reg?.id ?? ""];
       if (baixa) {
         for (let i = 0; i < 2; i++) {
-          player.dimension.spawnParticle(baixa, { x: l.x + (Math.random() - 0.5) * 16, y: l.y + 0.1 + Math.random() * 1.2, z: l.z + (Math.random() - 0.5) * 16 });
+          particula(player.dimension, baixa, { x: l.x + (Math.random() - 0.5) * 16, y: l.y + 0.1 + Math.random() * 1.2, z: l.z + (Math.random() - 0.5) * 16 });
         }
       }
     } catch {

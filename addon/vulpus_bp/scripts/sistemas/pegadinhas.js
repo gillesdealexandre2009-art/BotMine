@@ -14,6 +14,7 @@ import { erro, msg, ok, registrarErro } from "../core/util.js";
 import { ICONES } from "../config.js";
 import * as textos from "../textos/pegadinhas.js";
 import { alternarSumico, estaSumido } from "./sumico.js";
+import { particula as particulaVisual } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Entity} Entity */
 /** @typedef {{ x: number, y: number, z: number }} Pos */
@@ -273,7 +274,7 @@ function tnt(alvo) {
     tocar(alvo, "random.explode", p, 2, 1);
     tremer(alvo, 0.5);
     try {
-      alvo.dimension.spawnParticle("minecraft:huge_explosion_emitter", p);
+      particulaVisual(alvo.dimension, "minecraft:huge_explosion_emitter", p);
     } catch {
       // partícula não existe: fica o estrondo
     }
@@ -343,7 +344,7 @@ function sumir(id, alvo, quieto = false) {
       if (alvo?.isValid && !quieto) tocar(alvo, h.tipo === "olhos" ? "mob.vex.ambient" : "mob.endermen.portal", h.ent.location, 0.8, 0.5);
       if (!quieto && h.tipo !== "olhos") {
         try {
-          h.ent.dimension.spawnParticle("minecraft:large_explosion", h.ent.location);
+          particulaVisual(h.ent.dimension, "minecraft:large_explosion", h.ent.location);
         } catch {
           // sem partícula
         }
@@ -912,7 +913,7 @@ function vidroQuebrando(alvo) {
 function particula(alvo, ids, pos) {
   for (const id of ids) {
     try {
-      alvo.dimension.spawnParticle(id, pos);
+      particulaVisual(alvo.dimension, id, pos);
       return;
     } catch {
       // esse id não existe: tenta o seguinte

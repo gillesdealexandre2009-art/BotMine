@@ -109,6 +109,11 @@ export const SONS_MUDOU = (ligados) => (ligados ? "Sons ligados. Pi-pi-pi!" : "S
 export const BOTAO_PEGADINHAS = (ligadas) => `Pegadinhas do dono: ${ligadas ? "§aligadas" : "§cdesligadas"}`;
 /** @param {boolean} ligadas */
 export const PEGADINHAS_MUDOU = (ligadas) => (ligadas ? "Pegadinhas ligadas. Cuidado com o Herobrine!" : "Pegadinhas desligadas e paradas. Ninguém te assusta mais.");
+/** @param {boolean} ligados */
+export const BOTAO_EFEITOS = (ligados) => `Efeitos especiais: ${ligados ? "§aligados" : "§cdesligados"}`;
+/** @param {boolean} ligados */
+export const EFEITOS_MUDOU = (ligados) =>
+  ligados ? "Efeitos especiais ligados." : "Efeitos especiais desligados: sem partículas na sua tela e sem os seus pets, para aliviar o lag. Os outros jogadores não mudam nada.";
 /** @param {boolean} ligada */
 export const BOTAO_MUSICA = (ligada) => `Música e sons de ambiente: ${ligada ? "§aligada" : "§cdesligada"}`;
 /** @param {boolean} ligada */

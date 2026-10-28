@@ -22,6 +22,7 @@ import { darConquista } from "./conquistas.js";
 import { chegadaEcos, definirFaseFinal, DIM_ECOS, dimEcos, ecosConstruido, emFaseFinal, iniciarLoopsEcos, jogadoresNosEcos, mandarParaSpawn, regiaoDoJogador } from "./ecos_dimensao.js";
 import { blocoOlhado } from "./hollow.js";
 import { emMinigame } from "./mg_estado.js";
+import { particula } from "../core/visual.js";
 
 /** @typedef {{ d: string, x: number, y: number, z: number }} Ponto */
 /** @typedef {{ t: string, d: string, x: number, y: number, z: number, max: number, obj?: string }} PontoCriatura */
@@ -792,7 +793,7 @@ function cicloCriaturas() {
       const k = Math.floor(Math.random() * FORMAS_MEMORIA.length);
       v.entidade.nameTag = FORMAS_MEMORIA[k];
       const l = v.entidade.location;
-      dim.spawnParticle(PARTICULAS_MEMORIA[k], { x: l.x, y: l.y + 1, z: l.z });
+      particula(dim, PARTICULAS_MEMORIA[k], { x: l.x, y: l.y + 1, z: l.z });
     } catch {
       // descarregada
     }
@@ -834,7 +835,7 @@ function entrarFase2(v) {
     }
   }
   try {
-    for (let k = 0; k < 16; k++) dim.spawnParticle("minecraft:basic_flame_particle", { x: l.x + (Math.random() - 0.5) * 4, y: l.y + Math.random() * 3, z: l.z + (Math.random() - 0.5) * 4 });
+    for (let k = 0; k < 16; k++) particula(dim, "minecraft:basic_flame_particle", { x: l.x + (Math.random() - 0.5) * 4, y: l.y + Math.random() * 3, z: l.z + (Math.random() - 0.5) * 4 });
   } catch {
     // ok
   }

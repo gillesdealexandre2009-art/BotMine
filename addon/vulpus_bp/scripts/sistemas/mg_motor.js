@@ -25,6 +25,7 @@ import { SKYWARS } from "./mg_jogo_skywars.js";
 import { MARCA_HUB, chaveDoFrasco, chaveDoHub, FRASCOS, itemDoHub } from "./mg_itens.js";
 import { DIM_ID, admitir, dimensaoMg, esperarCarga, ganchos, infoRegistro, liberar, pontoHub, prepararAreas, soltarAreas } from "./mg.js";
 import { PincelMundo } from "./obras_pincel.js";
+import { particula } from "../core/visual.js";
 
 /**
  * @typedef {{ x: number, y: number, z: number }} Ponto
@@ -1085,7 +1086,7 @@ function foguete(p) {
   try {
     if (!p.isValid) return;
     const l = p.location;
-    for (let i = 0; i < 12; i++) p.dimension.spawnParticle("minecraft:totem_particle", { x: l.x + (Math.random() - 0.5) * 3, y: l.y + 1 + Math.random() * 2, z: l.z + (Math.random() - 0.5) * 3 });
+    for (let i = 0; i < 12; i++) particula(p.dimension, "minecraft:totem_particle", { x: l.x + (Math.random() - 0.5) * 3, y: l.y + 1 + Math.random() * 2, z: l.z + (Math.random() - 0.5) * 3 });
   } catch {
     // sem partícula: segue
   }

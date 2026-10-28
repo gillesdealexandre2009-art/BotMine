@@ -12,6 +12,7 @@ import { TAG_SUMIDO, online, posicoesOnline } from "../core/jogadores.js";
 import { ehStaff } from "../core/permissoes.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { teleportar } from "../core/teleporte.js";
+import { semEfeitos } from "../core/visual.js";
 import { erro, formatarCoords, msg, ok, registrarErro, rodarSeguro, som } from "../core/util.js";
 import { SO_STAFF } from "../textos/geral.js";
 import { INDICE_PRIMEIRO_VIVO, MODELOS as NOMES_MODELOS } from "../textos/props_modelos.js";
@@ -676,7 +677,7 @@ system.runInterval(() => {
     const ligado = config().petsLigados;
     for (const j of posicoesOnline()) {
       const player = j.p;
-      const escondido = dadosPet(player).esconder && temSelo(player);
+      const escondido = (dadosPet(player).esconder && temSelo(player)) || semEfeitos(player);
       // a mesma condição vale para os pets e para o de vitrine: confere uma vez só por pessoa
       const mostra = ligado && !escondido && !player.hasTag(TAG_SUMIDO) && !emMinigame(player) && !player.dimension.id.startsWith("vulpus:");
       const ativos = mostra ? petsAtivos(player) : [];

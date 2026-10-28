@@ -12,6 +12,7 @@ import { criarSorteado, dar } from "./mg_itens.js";
 import { MAPAS_PILARES, VAGAS_PILARES, construirPilares } from "./mg_mapas_pilares.js";
 import { nomeDoItem, sortearItem } from "./mg_pilares_itens.js";
 import { PincelMundo } from "./obras_pincel.js";
+import { particula } from "../core/visual.js";
 
 /** Intervalos fixos (segundos). */
 const EMBARALHA_SEG = 20;
@@ -132,7 +133,7 @@ function fragilizar(P, api) {
     const n = antes?.chave === chave ? antes.n + 1 : 1;
     if (n >= FRAGIL_PASSOS) {
       pincel.set(x, y, z, "minecraft:air");
-      dim.spawnParticle?.("minecraft:large_explosion", { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
+      particula(dim, "minecraft:large_explosion", { x: x + 0.5, y: y + 0.5, z: z + 0.5 });
       api.som(p, "dig.gravel", { volume: 0.6, pitch: 0.8 });
       P.extra.parado.delete(j.id);
       return;

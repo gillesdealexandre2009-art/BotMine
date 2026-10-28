@@ -833,6 +833,11 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_10_28_efeitos_especiais_e_chat_mai",
+        "✨ Minecraft · 28/10/2026: Efeitos especiais e chat mais limpo",
+        "✨ Novo em **Ajustes**: **Efeitos especiais**. Desligando, as partículas somem **só da sua tela** e os seus pets deixam de aparecer, para aliviar o lag. Quem não desligou continua vendo tudo normalmente.\n\n• Vale para as partículas do servidor (teleportes, Ecos, minigames, flores e outras).\n• Quem está no **modo Staff** também não vê efeitos nem pets.\n• Os sons continuam no ajuste **Sons**.\n\n💬 O chat ficou mais enxuto: o **nível** saiu da linha e a recompensa da Caçada ganhou uma caveira antes do valor, tipo `[💀1,5k]`. No Discord, as mensagens do jogo aparecem como `[CLÃ][💀1,5k] Nick`.",
+    ),
+    (
         "mc_2026_10_28_denuncias_dentro_do_jogo",
         "🚨 Minecraft · 28/10/2026: Denúncias dentro do jogo",
         "🚨 Agora você pode denunciar sem sair do Minecraft! Use **/vulpus:denunciar** (ou Menu → Servidor → **Denunciar**):\n\n• Escolha o jogador (entre quem está online), o motivo e conte o que aconteceu, com o máximo de detalhes.\n• Confirme e pronto: você recebe o número da denúncia e a equipe é avisada.\n• Depois que a equipe analisar, você recebe um aviso de que ela foi **analisada**. Os detalhes da investigação ficam privados.\n\n⚖️ Denúncia **não é punição**: é um aviso para a equipe investigar com provas. Denúncia falsa ou em excesso é infração, e por isso tem limite de frequência.\n\n🛡️ A equipe também ganhou novos registros e alertas para investigar trapaças (como X-ray e dupe). Nenhum alerta pune sozinho: toda decisão é da equipe, com provas e justificativa registradas.",
