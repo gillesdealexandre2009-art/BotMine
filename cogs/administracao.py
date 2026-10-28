@@ -174,7 +174,7 @@ class Administracao(commands.Cog):
         return saida
 
     # ------------------------------------------------------------------ setup
-    @grupo.command(name="setup", description="(Admin) Cria as categorias da equipe (Staff, Helper e Headers) com canais, manuais e log do modo Staff.")
+    @grupo.command(name="setup", description="(Admin) Cria as categorias da equipe, com canais, manuais e o log do modo Staff.")
     @app_commands.describe(header_staff="Cargo do Header Staff", header_helper="Cargo do Header Helper")
     @exigir_nivel(config.NIVEL_ADMIN)
     async def setup(self, interaction: discord.Interaction, header_staff: Optional[discord.Role] = None, header_helper: Optional[discord.Role] = None) -> None:

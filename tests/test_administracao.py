@@ -394,3 +394,44 @@ def test_exigir_header_deixa_header_e_admin_e_barra_o_resto():
         ]
 
     assert rodar(c) == [True, True, False, True, False]
+
+
+# ------------------------------------------------------------------ limites do Discord para comandos de barra
+def test_descricoes_dos_comandos_cabem_no_limite_do_discord():
+    """O Discord recusa o sync INTEIRO se uma descrição passar de 100 caracteres (nome do comando e dos parâmetros: 32)."""
+    estouros = []
+    for arquivo in glob.glob("cogs/*.py") + glob.glob("cogs_minecraft/*.py"):
+        arvore = ast.parse(open(arquivo, encoding="utf-8").read())
+        for no in ast.walk(arvore):
+            if not isinstance(no, ast.Call):
+                continue
+            nome_func = getattr(no.func, "attr", getattr(no.func, "id", ""))
+            if nome_func in {"command", "Group"}:
+                for k in no.keywords:
+                    if k.arg == "description" and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) and len(k.value.value) > 100:
+                        estouros.append((arquivo, len(k.value.value), k.value.value[:50]))
+                    if k.arg == "name" and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) and len(k.value.value) > 32:
+                        estouros.append((arquivo, "nome", k.value.value))
+            elif nome_func == "describe":
+                for k in no.keywords:
+                    if isinstance(k.value, ast.Constant) and isinstance(k.value.value, str) and len(k.value.value) > 100:
+                        estouros.append((arquivo, f"parâmetro {k.arg}", len(k.value.value)))
+    assert not estouros, estouros
+
+
+def test_os_comandos_novos_serializam_para_o_discord():
+    from discord.ext import commands
+
+    async def c():
+        bot = commands.Bot(command_prefix="!", intents=discord.Intents.none())
+        await bot.load_extension("cogs.administracao")
+        saida = {}
+        for cmd in bot.tree.get_commands():
+            d = cmd.to_dict(bot.tree)
+            assert len(d["description"]) <= 100
+            saida[d["name"]] = d
+        for cmd in bot.tree.walk_commands():
+            assert len(cmd.to_dict(bot.tree)["description"]) <= 100, cmd.qualified_name
+        return saida
+
+    assert set(rodar(c)) == {"administracao", "equipe"}
