@@ -8,6 +8,7 @@ import { aoEvento } from "../core/eventos.js";
 import { chamar, ponteViva } from "../core/ponte_cliente.js";
 import { travados } from "../core/ponte_estado.js";
 import { porId } from "../core/jogadores.js";
+import { aoFalarNoChat } from "./boas_vindas.js";
 import { tagDe } from "./cla_dados.js";
 import { registrarErro } from "../core/util.js";
 import * as textos from "../textos/vinculo.js";
@@ -94,6 +95,7 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
       registradas++;
       console.warn(`[Vulpus] Ponte do chat: mensagem de ${jogador.name} (${registradas}/5 no log)`);
     }
+    aoFalarNoChat(jogador);
     anunciarEvento({ t: "msg", nome: jogador.name, texto, ...marcasDoDiscord(jogador) });
   } catch (e) {
     registrarErro("Ponte do chat (mensagem)", e);

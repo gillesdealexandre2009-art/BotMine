@@ -152,6 +152,12 @@ export const PADROES = {
   novatoCaudas: 20,
   novatoBonus: 100,
   novatoDias: 14,
+  // Primeira entrada: cena de chegada, kit, aviso no chat e bônus para quem cumprimenta (sistemas/boas_vindas.js)
+  boasVindasLigada: true,
+  boasVindasSeg: 120,
+  boasVindasCaudas: 5,
+  boasVindasMax: 3,
+  kitBoasVindas: true,
   questLigada: true,
   questCaudas: 30,
   questXp: 40,

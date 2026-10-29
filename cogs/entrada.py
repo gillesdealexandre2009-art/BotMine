@@ -1,11 +1,13 @@
 """Boas-vindas (marcando o Porteiro), adeus, autorole (Visitante), marcação na verificação, regras e verificação."""
 from __future__ import annotations
 
+import asyncio
 import logging
+from datetime import timedelta
 from typing import TYPE_CHECKING, Optional
 
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 import config
 import textos
@@ -61,6 +63,12 @@ class Entrada(commands.Cog):
     def __init__(self, bot: "Kiza") -> None:
         self.bot = bot
 
+    async def cog_load(self) -> None:
+        self.tirar_novatos.start()
+
+    async def cog_unload(self) -> None:
+        self.tirar_novatos.cancel()
+
     def views_persistentes(self) -> list[discord.ui.View]:
         return [VerificacaoView()]
 
@@ -90,9 +98,74 @@ class Entrada(commands.Cog):
             else:
                 log.warning("Não consigo gerenciar o cargo Visitante em %s (hierarquia)", guild.id)
 
+        await self._dar_novato(membro)
+
         # boas-vindas primeiro: com muita gente entrando, a marcação da verificação não atrasa o aviso ao Porteiro
         await self._boas_vindas(membro)
         await self._ping_verificacao(membro)
+
+    async def _cargo_novato(self, guild: discord.Guild) -> Optional[discord.Role]:
+        id_novato = await self.bot.banco.get_config_int(guild.id, "cargo_novato")
+        cargo = guild.get_role(id_novato) if id_novato else None
+        if cargo is None or not pode_gerenciar_cargo(guild, cargo):
+            return None
+        return cargo
+
+    async def _dar_novato(self, membro: discord.Member) -> None:
+        """Cargo Novato por alguns dias (ajuste novato_dias; 0 desliga): a equipe e a galera reconhecem quem acabou de chegar."""
+        if await self.bot.banco.ajuste(membro.guild.id, "novato_dias") <= 0:
+            return
+        cargo = await self._cargo_novato(membro.guild)
+        if cargo is None:
+            return
+        try:
+            await membro.add_roles(cargo, reason="Kiza: novato")
+        except discord.HTTPException:
+            log.warning("Falha ao dar o cargo Novato a %s", membro.id, exc_info=True)
+
+    @tasks.loop(minutes=30)
+    async def tirar_novatos(self) -> None:
+        """Tira o cargo Novato de quem já passou do prazo (a cada 30 min, devagar para não bater no limite do Discord)."""
+        try:
+            for guild in self.bot.guilds:
+                dias = await self.bot.banco.ajuste(guild.id, "novato_dias")
+                cargo = await self._cargo_novato(guild)
+                if cargo is None:
+                    continue
+                limite = discord.utils.utcnow() - timedelta(days=max(dias, 0))
+                for membro in list(cargo.members)[:200]:
+                    if dias > 0 and membro.joined_at is not None and membro.joined_at > limite:
+                        continue
+                    try:
+                        await membro.remove_roles(cargo, reason="Kiza: acabou o prazo de novato")
+                    except discord.HTTPException:
+                        log.warning("Falha ao tirar o cargo Novato de %s", membro.id, exc_info=True)
+                    await asyncio.sleep(1.5)
+        except Exception:
+            log.exception("Erro ao tirar o cargo Novato")
+
+    @tirar_novatos.before_loop
+    async def _antes_de_tirar_novatos(self) -> None:
+        await self.bot.wait_until_ready()
+
+    async def celebrar_vinculo(self, guild: discord.Guild, membro: discord.Member, nome_mc: str) -> None:
+        """Primeira vez que a pessoa vincula a conta do jogo: avisa no canal de boas-vindas e deixa a reação 🦊 para a galera."""
+        banco = self.bot.banco
+        chave = f"festa_vinculo_{membro.id}"
+        if await banco.get_config(guild.id, chave):
+            return  # só a primeira vez (desvincular e vincular de novo não repete a festa)
+        canal = await self._canal(guild, "boas_vindas")
+        if canal is None:
+            return
+        await banco.set_config(guild.id, chave, "1")
+        e = embed(textos.VINCULO_FESTA_TITULO, textos.VINCULO_FESTA_DESC.format(mencao=membro.mention, nome=discord.utils.escape_markdown(nome_mc)))
+        e.set_thumbnail(url=membro.display_avatar.url)
+        e.set_footer(text=textos.VINCULO_FESTA_RODAPE)
+        try:
+            msg = await canal.send(embed=e, allowed_mentions=discord.AllowedMentions(everyone=False, roles=False, users=[membro]))
+            await msg.add_reaction("🦊")
+        except discord.HTTPException:
+            log.warning("Falha ao celebrar o vínculo de %s", membro.id, exc_info=True)
 
     async def _boas_vindas(self, membro: discord.Member) -> None:
         """Marca o novato e o Porteiro, para a equipe receber quem chegou."""

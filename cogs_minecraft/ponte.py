@@ -924,6 +924,9 @@ class Ponte(commands.Cog):
         ctx = await self._ctx_membro(guild.id, membro)
         if resultado == "ok":
             await self._enviar(guild.id, "mc_log", embed=embeds.montar_vinculado(nome or "", ctx))
+            entrada = self.bot.get_cog("Entrada")
+            if entrada is not None:
+                await entrada.celebrar_vinculo(guild, membro, nome or "")  # type: ignore[attr-defined]
         elif resultado == "codigo_invalido":
             self._falhas.setdefault(membro.id, []).append(time.monotonic())
             agora = time.monotonic()

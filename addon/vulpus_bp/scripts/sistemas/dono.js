@@ -27,6 +27,8 @@ import { menuEras } from "./eras.js";
 import { menuHollowVencedores } from "./hollow_staff.js";
 import { BOTAO_PAINEL_DONO as BOTAO_HOLLOW_DONO } from "../textos/hollow.js";
 import { menuPegadinhas } from "./pegadinhas.js";
+import * as textosBoasVindas from "../textos/boas_vindas.js";
+import { simularChegada } from "./boas_vindas.js";
 import * as textosCodigo from "../textos/codigo.js";
 import { criarCodigoSeguro } from "./codigo.js";
 
@@ -91,6 +93,9 @@ export async function menuDono(player, voltar) {
     .botao(textosKT.BOTAO_PAINEL, ICONES.apelido, (p) => menuKitsuneTempo(p, aqui))
     .botao(textosAntecipado.BOTAO_PAINEL, ICONES.tema, (p) => menuAntecipado(p, aqui))
     .botao(textosPegadinhas.BOTAO_PAINEL, ICONES.spawn, (p) => menuPegadinhas(p, aqui))
+    .botao(textosBoasVindas.BOTAO_TESTE, ICONES.jogador, (p) => {
+      if (podeAbrir(p, "testar chegada")) simularChegada(p);
+    })
     .botao(textosArg.BOTAO_PAINEL, ICONES.spawn, (p) => menuArg(p, aqui))
     .cabecalho(textos.SECAO_ADMIN)
     .botao(textosEras.BOTAO_PAINEL, ICONES.tempo, (p) => menuEras(p, aqui))

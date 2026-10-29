@@ -30,11 +30,21 @@ VIEW_EXPIROU = "⏳ Esse painel expirou. Rode o comando de novo."
 BOAS_VINDAS_TITULO = "🦊 Uma nova raposa chegou!"
 # {mencao} {servidor} {canal_regras}
 BOAS_VINDAS_DESC = (
-    "Oi, {mencao}! Que bom te ver por aqui, seja bem-vindo(a) ao **{servidor}**.\n\n"
-    "📜 Leia as regras em {canal_regras} e clique em **Li e aceito** para liberar o resto da toca.\n"
+    "Oi, {mencao}! Que bom te ver por aqui, seja bem-vindo(a) ao **{servidor}**. 🦊\n\n"
+    "**Seus primeiros passos:**\n"
+    "1️⃣ Leia as regras em {canal_regras} e clique em **Li e aceito** para liberar o resto da toca.\n"
+    "2️⃣ Entre no servidor de Minecraft e **vincule sua conta**: a Kiza te dá o código e você ganha Caudas jogando.\n"
+    "3️⃣ Abra o menu no jogo (o item da raposa) e siga as missões dos **Primeiros passos**.\n\n"
     "Qualquer dúvida, é só abrir um ticket. Eu fico de olho por aqui! 🌿"
 )
 BOAS_VINDAS_CANAL_REGRAS_PADRAO = "o canal de regras"
+# Quando a pessoa vincula a conta do jogo pela primeira vez, a galera dá as boas-vindas por reação
+VINCULO_FESTA_TITULO = "🎉 Chegou gente nova na toca!"
+VINCULO_FESTA_DESC = (  # {mencao} {nome}
+    "{mencao} vinculou a conta **{nome}** e já está jogando na VULPUS!\n\n"
+    "Reaja com 🦊 para dar as boas-vindas. Quem chega bem recebido, fica. 💛"
+)
+VINCULO_FESTA_RODAPE = "Dica: no jogo, os primeiros a cumprimentar no chat ganham Caudas."
 BOAS_VINDAS_RODAPE = "Você é o membro nº {n}"  # {n}
 ADEUS_TITULO = "🍂 Uma raposa foi embora"
 ADEUS_DESC = "**{nome}** saiu da toca. Que as trilhas sejam boas!"  # {nome}
@@ -642,6 +652,15 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.16.0",
+        "Boas-vindas turbinadas",
+        [
+            "🦊 A mensagem de boas-vindas traz os **primeiros passos**: regras, vincular a conta do jogo e as missões",
+            "🌱 Quem entra recebe o cargo **Novato** por alguns dias (ajuste `novato_dias`; 0 desliga). Crie o cargo em `/setup` > Cargos base",
+            "🎉 Na primeira vez que alguém vincula a conta, a Kiza avisa no canal de boas-vindas e a galera reage com 🦊",
+        ],
+    ),
+    (
         "1.15.0",
         "Incidentes e denúncias do Minecraft",
         [
@@ -832,6 +851,11 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_10_29_chegada_de_quem_e_novo",
+        "🦊 Minecraft · 29/10/2026: Chegada de quem é novo",
+        "🦊 Quem entra pela **primeira vez** na VULPUS agora tem uma recepção de verdade:\n\n• **Cena de chegada:** a tela clareia em laranja, chamas e faíscas giram em volta e a raposa faz sua festa.\n• **Aviso no chat:** o servidor todo vê \"Fulano chegou pela primeira vez na toca!\". Os **3 primeiros** que derem as boas-vindas no chat ganham **5 Caudas** (até 3 cumprimentos por dia cada, e só vale para quem joga há mais de 1 dia).\n• **Kit de começo:** pão, tochas e ferramentas de pedra, uma vez só.\n\n💬 No Discord: a mensagem de boas-vindas ganhou os **primeiros passos** (regras, vincular a conta, missões), quem chega fica com o cargo **Novato** por alguns dias, e quando alguém vincula a conta pela primeira vez a Kiza avisa e a galera reage com 🦊.",
+    ),
     (
         "mc_2026_10_28_loja_nova_categorias_icones_",
         "🛒 Minecraft · 28/10/2026: Loja nova: categorias, ícones e preços justos",

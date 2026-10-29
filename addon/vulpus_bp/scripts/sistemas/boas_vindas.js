@@ -4,10 +4,14 @@
 import { ItemLockMode, ItemStack, system, world } from "@minecraft/server";
 import { ITEM_MENU } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
-import { dadosJogador, editarJogador } from "../core/db.js";
+import { config, dadosJogador, editarJogador } from "../core/db.js";
+import { anel, nuvem } from "../core/efeitos.js";
+import { online } from "../core/jogadores.js";
 import { mostrarTitulo } from "../core/tela.js";
-import { erro, msg, ok, registrarErro } from "../core/util.js";
+import { diaBrasilia, erro, msg, ok, registrarErro, som } from "../core/util.js";
 import * as textos from "../textos/boas_vindas.js";
+import * as textosNovato from "../textos/novato.js";
+import { adicionarCaudas } from "./caudas.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {"entregue" | "tinha" | "cheio"} ResultadoItem */
@@ -16,6 +20,144 @@ import * as textos from "../textos/boas_vindas.js";
 const TICKS_ATE_SAUDAR = 40;
 /** Título: entrada, permanência e saída, em ticks. */
 const TEMPOS_TITULO = { entrada: 10, fica: 80, saida: 20 };
+
+/** Cores das chamas da cena de chegada (laranja e dourado, as da raposa). */
+const CHAMAS = [
+  { red: 1, green: 0.5, blue: 0.08 },
+  { red: 1, green: 0.78, blue: 0.22 },
+];
+/** Kit de começo: modesto de propósito (só o básico de sobrevivência). @type {[string, number][]} */
+const KIT = [
+  ["minecraft:bread", 16],
+  ["minecraft:torch", 16],
+  ["minecraft:stone_pickaxe", 1],
+  ["minecraft:stone_axe", 1],
+  ["minecraft:stone_sword", 1],
+];
+/** Quanto cada pessoa pode ganhar cumprimentando por dia (a meta é incentivar o chat, não render). */
+const CUMPRIMENTOS_DIA = 3;
+
+/** Novato que acabou de chegar e quem já foi pago por cumprimentá-lo. @type {{ id: string, nome: string, ate: number, pagos: Set<string> } | undefined} */
+let janela;
+/** Cumprimentos pagos por pessoa no dia. @type {Map<string, { dia: string, n: number }>} */
+const cumprimentosDoDia = new Map();
+
+/**
+ * Cena de chegada: tela que clareia, três pulsos de chamas e faíscas em volta, e sons da raposa.
+ * @param {Player} player
+ */
+function cenaDeChegada(player) {
+  try {
+    player.camera.fade({ fadeColor: { red: 0.45, green: 0.2, blue: 0.04 }, fadeTime: { fadeInTime: 0, holdTime: 0.1, fadeOutTime: 1.2 } });
+  } catch (e) {
+    registrarErro("Boas-vindas: fade", e);
+  }
+  som(player, "mob.fox.ambient", { pitch: 1.4, volume: 0.8 });
+  som(player, "firework.twinkle", { pitch: 1.2, volume: 0.7 });
+  [0, 10, 20].forEach((atraso, i) => {
+    system.runTimeout(() => {
+      try {
+        if (!player.isValid) return;
+        const c = player.location;
+        const dim = player.dimension;
+        if (anel(dim, c, { raio: 1 + i * 0.5, n: 16, y: 0.05 + i * 0.3 }, "minecraft:colored_flame_particle", CHAMAS)) {
+          nuvem(dim, c, { n: 8, largura: 0.7, y0: 0.6 + i * 0.4, alto: 1.4 }, "minecraft:endrod");
+        }
+        if (i === 1) som(player, "mob.fox.ambient", { pitch: 1.6, volume: 0.6 });
+      } catch (e) {
+        registrarErro("Boas-vindas: cena", e);
+      }
+    }, atraso);
+  });
+}
+
+/**
+ * Kit de começo (uma vez, na primeira entrada). O que não couber cai aos pés.
+ * @param {Player} player
+ */
+function entregarKit(player) {
+  const inventario = player.getComponent("minecraft:inventory")?.container;
+  if (!inventario?.isValid) return;
+  let caiu = false;
+  for (const [id, qtd] of KIT) {
+    const sobra = inventario.addItem(new ItemStack(id, qtd));
+    if (sobra) {
+      player.dimension.spawnItem(sobra, player.location);
+      caiu = true;
+    }
+  }
+  msg(player, textos.KIT_ENTREGUE);
+  if (caiu) msg(player, textos.KIT_CHAO);
+}
+
+/**
+ * Teste do painel do dono: mostra para o próprio dono tudo o que um jogador novo vê (cena, título, mensagem, aviso e kit),
+ * sem entregar item, pagar Caudas, abrir a janela de cumprimentos, avisar os outros nem gravar dado nenhum.
+ * @param {Player} player
+ */
+export function simularChegada(player) {
+  const cfg = config();
+  msg(player, textos.TESTE_INICIO);
+  cenaDeChegada(player);
+  mostrarTitulo(player, textos.TITULO_PRIMEIRA, { ...TEMPOS_TITULO, subtitulo: textos.SUBTITULO_PRIMEIRA(player.name) });
+  msg(player, textos.CHAT_PRIMEIRA(player.name));
+  /** @param {number} tick @param {() => void} fn */
+  const depois = (tick, fn) =>
+    system.runTimeout(() => {
+      try {
+        if (player.isValid) fn();
+      } catch (e) {
+        registrarErro("Boas-vindas: teste", e);
+      }
+    }, tick);
+  depois(60, () => msg(player, textos.TESTE_ANUNCIO(player.name) + textos.DICA_CUMPRIMENTO(cfg.boasVindasMax > 0 ? cfg.boasVindasCaudas : 0)));
+  depois(90, () => msg(player, textos.TESTE_KIT(KIT.map(([id, qtd]) => `${qtd}x ${id.replace("minecraft:", "")}`).join(", "))));
+  depois(120, () => msg(player, textos.TESTE_CUMPRIMENTO("Novato", cfg.boasVindasCaudas)));
+  depois(150, () => mostrarTitulo(player, textosNovato.TITULO_CHEGADA, { subtitulo: textosNovato.SUBTITULO_CHEGADA(player.name) }));
+  depois(260, () => msg(player, textos.TESTE_FIM));
+}
+
+/**
+ * Avisa o servidor e abre a janela em que quem cumprimenta no chat ganha Caudas.
+ * @param {Player} novo
+ */
+function anunciarChegada(novo) {
+  const cfg = config();
+  if (!cfg.boasVindasLigada) return;
+  const tempo = Math.max(10, cfg.boasVindasSeg) * 1000;
+  const bonus = cfg.boasVindasMax > 0 && cfg.boasVindasCaudas > 0 ? cfg.boasVindasCaudas : 0;
+  janela = { id: novo.id, nome: novo.name, ate: Date.now() + tempo, pagos: new Set() };
+  for (const p of online()) {
+    if (p.id === novo.id) continue;
+    p.sendMessage(textos.ANUNCIO_NOVO(novo.name) + textos.DICA_CUMPRIMENTO(bonus));
+  }
+}
+
+/**
+ * Chamado a cada mensagem do chat global: paga quem cumprimenta o novato (só os primeiros, uma vez cada, com teto por dia).
+ * Ignora quem também é novo (contas novas não se cumprimentam para ganhar Caudas).
+ * @param {Player} autor
+ */
+export function aoFalarNoChat(autor) {
+  try {
+    const cfg = config();
+    if (!janela || Date.now() > janela.ate || autor.id === janela.id || janela.pagos.has(autor.id)) return;
+    if (!cfg.boasVindasLigada || cfg.boasVindasCaudas <= 0 || janela.pagos.size >= cfg.boasVindasMax) return;
+    const primeira = dadosJogador(autor).primeira;
+    if (!primeira || Date.now() - primeira < 86_400_000) return;
+    const dia = diaBrasilia(Date.now());
+    const hoje = cumprimentosDoDia.get(autor.id);
+    const n = hoje && hoje.dia === dia ? hoje.n : 0;
+    if (n >= CUMPRIMENTOS_DIA) return;
+    janela.pagos.add(autor.id);
+    cumprimentosDoDia.set(autor.id, { dia, n: n + 1 });
+    adicionarCaudas(autor, cfg.boasVindasCaudas);
+    msg(autor, textos.CUMPRIMENTOU(janela.nome, cfg.boasVindasCaudas));
+    som(autor, "random.orb", { volume: 0.6 });
+  } catch (e) {
+    registrarErro("Boas-vindas: cumprimento", e);
+  }
+}
 
 /**
  * Tem algum item do menu no inventário.
@@ -66,6 +208,9 @@ function receber(player) {
   if (primeiraVez) {
     mostrarTitulo(player, textos.TITULO_PRIMEIRA, { ...TEMPOS_TITULO, subtitulo: textos.SUBTITULO_PRIMEIRA(player.name) });
     msg(player, textos.CHAT_PRIMEIRA(player.name));
+    cenaDeChegada(player);
+    if (config().kitBoasVindas) entregarKit(player);
+    anunciarChegada(player);
   } else player.onScreenDisplay.setActionBar(textos.BARRA_RETORNO(player.name));
   garantirItem(player);
 }

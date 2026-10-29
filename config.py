@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.15.0"
+VERSAO = "1.16.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -228,6 +228,7 @@ CARGOS_BASE = {
     "header_helper": "Header Helper (líder dos Helpers: leva o cargo Helper e os extras de líder, no Discord e no jogo)",
     "apoiador": "Apoiador (quem já doou por PIX; a Kiza dá sozinha)",
     "halloween": "Halloween (quem concluiu O Último Outono de Hollow; a Kiza dá sozinha)",
+    "novato": "Novato (dado a quem entra e tirado sozinho depois de alguns dias)",
 }
 GRUPOS_CARGOS = {
     "cores": {"titulo": "🎨 Cores", "placeholder": "🎨 Escolha a cor do seu nome"},
@@ -324,6 +325,7 @@ AJUSTES = {
     "bump_premio": (30, 0, 100000, "Caudas para quem der /bump no DISBOARD"),
     "bump_xp_pct": (50, 0, 500, "Bônus de XP (%) de quem deu o último bump, por 2h — 50 = 1,5x"),
     "nivel_premio": (25, 0, 10000, "Caudas ao subir de nível (nível × este valor)"),
+    "novato_dias": (7, 0, 60, "Dias com o cargo Novato depois de entrar (0 = não usa o cargo)"),
     "ping_verificacao": (1, 0, 1, "1 = marca quem entra no canal de verificação e apaga em seguida"),
     "helper_bumps": (10, 0, 10000, "Bumps para poder pedir Helper"),
     "helper_boas_vindas": (15, 0, 10000, "Boas-vindas dadas para poder pedir Helper"),

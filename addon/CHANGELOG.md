@@ -4,6 +4,18 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 29/10/2026: Chegada de quem é novo
+
+🦊 Quem entra pela **primeira vez** na VULPUS agora tem uma recepção de verdade:
+
+• **Cena de chegada:** a tela clareia em laranja, chamas e faíscas giram em volta e a raposa faz sua festa.
+• **Aviso no chat:** o servidor todo vê "Fulano chegou pela primeira vez na toca!". Os **3 primeiros** que derem as boas-vindas no chat ganham **5 Caudas** (até 3 cumprimentos por dia cada, e só vale para quem joga há mais de 1 dia).
+• **Kit de começo:** pão, tochas e ferramentas de pedra, uma vez só.
+
+💬 No Discord: a mensagem de boas-vindas ganhou os **primeiros passos** (regras, vincular a conta, missões), quem chega fica com o cargo **Novato** por alguns dias, e quando alguém vincula a conta pela primeira vez a Kiza avisa e a galera reage com 🦊.
+
+---
+
 ## 28/10/2026: Loja nova: categorias, ícones e preços justos
 
 🛒 A **Loja** foi reorganizada e ganhou ícone próprio em cada item.
