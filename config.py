@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.16.0"
+VERSAO = "1.17.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -54,6 +54,13 @@ DESENHO_MODELO = os.getenv("DESENHO_MODELO", "gemini-flash-latest")
 # Onde a Kiza posta sozinha (cog presenca). Dá para trocar por servidor com a config presenca_canal_midia / presenca_canal_publicacoes.
 CANAL_MIDIAS_ID = _inteiro("CANAL_MIDIAS_ID", 1549291538138529852)
 CANAL_PUBLICACOES_ID = _inteiro("CANAL_PUBLICACOES_ID", 1555798080798851163)
+# Central de Divulgação (cog divulgacao): o antigo canal de publicações virou o painel dela. A config canal_divulgacao (por servidor) manda mais que isto.
+CANAL_DIVULGACAO_ID = _inteiro("CANAL_DIVULGACAO_ID", 1555798080798851163)
+# Quem aprova envios e recompensas da divulgação, além do dono do servidor: ids do Discord separados por vírgula. NÃO há canal padrão para a
+# equipe ver os pedidos: sem canal configurado (/divulgacao canal-admin), os pedidos vão por mensagem privada só para essas pessoas.
+DIVULGACAO_APROVADORES = tuple(int(x) for x in os.getenv("DIVULGACAO_APROVADORES", "").replace(" ", "").split(",") if x.isdigit())
+# Chave da API do YouTube Data (opcional): liga a consulta automática de visualizações de Shorts. TikTok e Instagram são verificação manual.
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
 BACKUP_DIR = os.getenv("BACKUP_DIR", str(Path(DATABASE_PATH).resolve().parent / "backups"))
 BACKUP_RETENCAO = _inteiro("BACKUP_RETENCAO", 7)
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
@@ -95,6 +102,7 @@ COGS_PADRAO = [
     "seguranca",
     "administracao",
     "incidentes",
+    "divulgacao",
 ]
 _desativados = {c.strip() for c in os.getenv("COGS_DESATIVADOS", "").split(",") if c.strip()}
 COGS = [c for c in COGS_PADRAO if c not in _desativados]
@@ -393,6 +401,11 @@ AJUSTES = {
     "seguranca_novo_minutos": (10, 1, 120, "Minutos depois da entrada em que vale o limite de conta nova"),
     "seguranca_conta_nova_dias": (3, 1, 90, "Conta com menos dias que isto conta como nova no limite"),
     "seguranca_golpe": (1, 0, 1, "1 = apaga links de golpe (falso nitro/presente/Steam) e dá timeout curto"),
+    "div_dias": (30, 1, 365, "Divulgação: dias de monitoramento de cada campanha (conta a partir do registro da publicação)"),
+    "div_max_pendentes": (3, 1, 20, "Divulgação: pedidos em análise ao mesmo tempo, por pessoa"),
+    "div_max_por_dia": (3, 1, 20, "Divulgação: envios por pessoa a cada 24 h"),
+    "div_horas_conferir": (6, 1, 168, "Divulgação: de quantas em quantas horas a Kiza consulta as visualizações (onde há consulta oficial)"),
+    "div_max_mb": (25, 1, 500, "Divulgação: tamanho máximo do vídeo enviado (MB; o limite do servidor do Discord também vale)"),
 }
 # Ajustes que têm painel próprio no /setup (> Ajustes)
 AJUSTES_NO_SETUP = [k for k in AJUSTES if k.startswith(("feedback_", "codigo_"))]

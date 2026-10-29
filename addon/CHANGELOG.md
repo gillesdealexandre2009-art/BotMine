@@ -4,6 +4,15 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 29/10/2026: Entrada nova em obras (para a equipe)
+
+🦊 A equipe começou a construir um lugar só para quem chega pela **primeira vez** na VULPUS: uma dimensão própria, com neblina, onde o novo jogador conhece a Kiza antes de seguir para o lobby.
+
+• Por enquanto **só o dono** entra, para construir. Ninguém mais vê nem acessa esse lugar.
+• Quando a cena estiver pronta e liberada, a gente avisa aqui.
+
+---
+
 ## 29/10/2026: Chegada de quem é novo
 
 🦊 Quem entra pela **primeira vez** na VULPUS agora tem uma recepção de verdade:

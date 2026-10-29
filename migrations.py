@@ -726,3 +726,132 @@ CREATE INDEX idx_blocos_area    ON acoes_bloco (guild_id, dim, x, z, ts);
 CREATE INDEX idx_blocos_ts      ON acoes_bloco (ts);
 """,
 ))
+
+
+# Central de Divulgação: envio de vídeos, aprovação, campanhas de 30 dias, métricas, recompensas e auditoria. Nada aqui se apaga: campanhas
+# expiradas, recusadas ou premiadas ficam para sempre. A meta e a recompensa de cada campanha são COPIADAS na hora do registro (snapshot),
+# então mudar a tabela de recompensas depois não prejudica ninguém.
+MIGRACOES.append((
+    23,
+    """
+CREATE TABLE div_recompensas (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id   INTEGER NOT NULL,
+    nome       TEXT    NOT NULL,
+    meta_views INTEGER NOT NULL DEFAULT 0 CHECK (meta_views >= 0),      -- 0 = vale ao publicar (depois da aprovação do dono)
+    tipo       TEXT    NOT NULL DEFAULT 'kitsune_dias' CHECK (tipo IN ('kitsune_dias')),
+    valor      INTEGER NOT NULL CHECK (valor > 0),
+    ativa      INTEGER NOT NULL DEFAULT 1,
+    criada_em  INTEGER NOT NULL
+);
+CREATE INDEX ix_div_rec ON div_recompensas (guild_id, ativa, meta_views);
+
+CREATE TABLE div_submissoes (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id           INTEGER NOT NULL,
+    user_id            INTEGER NOT NULL,
+    user_tag           TEXT    NOT NULL DEFAULT '',
+    plataforma         TEXT    NOT NULL CHECK (plataforma IN ('tiktok', 'instagram', 'youtube')),
+    usuario_plataforma TEXT    NOT NULL DEFAULT '',
+    autoria            TEXT    NOT NULL CHECK (autoria IN ('propria', 'autorizada')),
+    legenda            TEXT    NOT NULL DEFAULT '',
+    hashtags           TEXT    NOT NULL DEFAULT '',
+    musica             TEXT    NOT NULL DEFAULT '',
+    criador            TEXT    NOT NULL DEFAULT '',
+    observacoes        TEXT    NOT NULL DEFAULT '',
+    meta_desejada      INTEGER NOT NULL DEFAULT 0,
+    arquivo_nome       TEXT    NOT NULL DEFAULT '',
+    arquivo_tamanho    INTEGER NOT NULL DEFAULT 0,
+    arquivo_link       TEXT    NOT NULL DEFAULT '',
+    capa_nome          TEXT    NOT NULL DEFAULT '',
+    estado             TEXT    NOT NULL DEFAULT 'rascunho'
+        CHECK (estado IN ('rascunho', 'aguardando_analise', 'alteracoes_solicitadas', 'aprovada', 'recusada', 'publicada')),
+    motivo             TEXT    NOT NULL DEFAULT '',
+    revisoes           INTEGER NOT NULL DEFAULT 0,
+    decidido_por       INTEGER NOT NULL DEFAULT 0,
+    decidido_em        INTEGER NOT NULL DEFAULT 0,
+    admin_canal_id     INTEGER NOT NULL DEFAULT 0,                      -- onde está a mensagem com o arquivo (canal da equipe ou DM)
+    admin_msg_id       INTEGER NOT NULL DEFAULT 0,
+    criada_em          INTEGER NOT NULL,
+    enviada_em         INTEGER NOT NULL DEFAULT 0,
+    atualizada_em      INTEGER NOT NULL
+);
+CREATE INDEX ix_div_sub_user   ON div_submissoes (guild_id, user_id, estado);
+CREATE INDEX ix_div_sub_estado ON div_submissoes (guild_id, estado, enviada_em);
+
+CREATE TABLE div_campanhas (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id            INTEGER NOT NULL,
+    user_id             INTEGER NOT NULL,
+    submissao_id        INTEGER NOT NULL UNIQUE REFERENCES div_submissoes (id),
+    plataforma          TEXT    NOT NULL,
+    url                 TEXT    NOT NULL,
+    video_id            TEXT    NOT NULL DEFAULT '',
+    publicado_em        INTEGER NOT NULL,
+    inicio              INTEGER NOT NULL,                               -- o prazo conta a partir do registro da publicação
+    fim                 INTEGER NOT NULL,
+    meta_views          INTEGER NOT NULL DEFAULT 0,
+    recompensa_id       INTEGER NOT NULL DEFAULT 0,
+    recompensa_nome     TEXT    NOT NULL DEFAULT '',
+    recompensa_tipo     TEXT    NOT NULL DEFAULT '',
+    recompensa_valor    INTEGER NOT NULL DEFAULT 0,
+    estado              TEXT    NOT NULL DEFAULT 'em_andamento'
+        CHECK (estado IN ('em_andamento', 'meta_atingida', 'aguardando_recompensa', 'premiada', 'expirada', 'suspensa')),
+    estado_recompensa   TEXT    NOT NULL DEFAULT 'prevista'
+        CHECK (estado_recompensa IN ('nenhuma', 'prevista', 'aguardando_aprovacao', 'aprovada', 'entregue', 'recusada')),
+    views_atuais        INTEGER NOT NULL DEFAULT 0,
+    views_max           INTEGER NOT NULL DEFAULT 0,
+    metrica_em          INTEGER NOT NULL DEFAULT 0,                     -- última métrica que deu certo
+    metrica_origem      TEXT    NOT NULL DEFAULT '',                    -- 'api' ou 'manual'
+    ultima_verificacao  INTEGER NOT NULL DEFAULT 0,                     -- última tentativa (deu certo ou não)
+    meta_atingida_em    INTEGER NOT NULL DEFAULT 0,
+    notificado_meta     INTEGER NOT NULL DEFAULT 0,
+    aviso_fim           INTEGER NOT NULL DEFAULT 0,
+    observacoes         TEXT    NOT NULL DEFAULT '',
+    registrado_por      INTEGER NOT NULL,
+    criada_em           INTEGER NOT NULL
+);
+CREATE INDEX ix_div_camp_user   ON div_campanhas (guild_id, user_id);
+CREATE INDEX ix_div_camp_estado ON div_campanhas (estado, fim);
+
+CREATE TABLE div_metricas (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    campanha_id    INTEGER NOT NULL REFERENCES div_campanhas (id),
+    views          INTEGER NOT NULL CHECK (views >= 0),
+    origem         TEXT    NOT NULL CHECK (origem IN ('api', 'manual')),
+    fonte          TEXT    NOT NULL DEFAULT '',                         -- manual: de onde veio a evidência
+    responsavel_id INTEGER NOT NULL DEFAULT 0,
+    criada_em      INTEGER NOT NULL
+);
+CREATE INDEX ix_div_met ON div_metricas (campanha_id, criada_em);
+
+CREATE TABLE div_concessoes (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    campanha_id  INTEGER NOT NULL UNIQUE REFERENCES div_campanhas (id),  -- uma recompensa por campanha, garantido pelo banco
+    guild_id     INTEGER NOT NULL,
+    user_id      INTEGER NOT NULL,
+    tipo         TEXT    NOT NULL,
+    valor        INTEGER NOT NULL,
+    kitsune_ate  INTEGER NOT NULL DEFAULT 0,                             -- ms: fim do prazo (já somado ao que a pessoa tinha)
+    aprovado_por INTEGER NOT NULL,
+    aprovado_em  INTEGER NOT NULL,
+    aplicado     INTEGER NOT NULL DEFAULT 0,                             -- o Discord já recebeu (cargo, aviso)
+    jogo_ok      INTEGER NOT NULL DEFAULT 0,                             -- o jogo já confirmou o selo
+    observacao   TEXT    NOT NULL DEFAULT ''
+);
+CREATE INDEX ix_div_conc_user ON div_concessoes (guild_id, user_id);
+
+CREATE TABLE div_auditoria (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id  INTEGER NOT NULL,
+    ts        INTEGER NOT NULL,
+    ator_id   INTEGER NOT NULL DEFAULT 0,                                -- 0 = a própria Kiza (rotina automática)
+    acao      TEXT    NOT NULL,
+    alvo_tipo TEXT    NOT NULL DEFAULT '',
+    alvo_id   INTEGER NOT NULL DEFAULT 0,
+    detalhe   TEXT    NOT NULL DEFAULT ''
+);
+CREATE INDEX ix_div_aud ON div_auditoria (guild_id, ts);
+CREATE INDEX ix_div_aud_alvo ON div_auditoria (alvo_tipo, alvo_id);
+""",
+))

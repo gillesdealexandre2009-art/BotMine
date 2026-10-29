@@ -127,7 +127,10 @@ class Presenca(commands.Cog):
 
     async def _canal_publicacoes(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
         """O canal de publicações. Confere o nome (devem existir 'public' nele) para nunca postar no canal errado."""
+        central = await self.bot.banco.get_config_int(guild.id, "canal_divulgacao") or config.CANAL_DIVULGACAO_ID  # virou a Central de Divulgação
         for cid in ids_candidatos(await self._cfg(guild.id, "canal_publicacoes") or str(config.CANAL_PUBLICACOES_ID)):
+            if cid == central:
+                continue  # o painel da Central não recebe mais o lembrete de "poste o servidor nas redes"
             canal = guild.get_channel(cid)
             if isinstance(canal, discord.TextChannel):
                 if "public" in sem_acento(canal.name):

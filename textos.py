@@ -384,10 +384,13 @@ AJUDA_CAMPOS = {
     "admin": (
         "👑 Admin",
         "`/setup` `/configuracao` `/ajustes` — configuração\n`/ban` `/unban` `/raid` `/seguranca` `/canal-regra` `/economia-admin` `/backup`\n"
-        "`/fidelidade-ajustar` — corrigir ou importar números da fidelidade",
+        "`/fidelidade-ajustar` — corrigir ou importar números da fidelidade\n`/cargo-lista` — apelidos de quem tem um cargo\n"
+        "`/divulgacao` — Central de Divulgação (só quem aprova os pedidos)",
     ),
 }  # {moeda} em "membro"
 STATUS_TITULO = "🦊 Status da Kiza"
+CARGO_LISTA_VAZIO = "Ninguém tem o cargo **{cargo}** (ou eu ainda não vejo os membros)."
+CARGO_LISTA_TOTAL = "**{cargo}**: {n} pessoa(s)"
 
 # ============================================================================ configuração
 SETUP_NAO_ADMIN = "🦊 Só admins (ou o dono do servidor) podem usar o `/setup`."
@@ -651,6 +654,20 @@ DUVIDAS_CAMPOS = [
 
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
+    (
+        "1.17.0",
+        "Central de Divulgação",
+        [
+            "📣 O canal de publicações virou a **Central de Divulgação**: um painel fixo com **Postar vídeo**, **Verificar meus vídeos**, **Regras** e **Recompensas**",
+            "🎬 Mande seu vídeo da VULPUS (TikTok, Instagram Reels ou YouTube Shorts): escolha a plataforma, preencha os dados e anexe o arquivo com `/divulgar`. Só você e quem aprova veem o pedido",
+            "✅ A equipe aprova, recusa ou pede alterações (o motivo chega por mensagem privada) e **publica à mão** na conta oficial. A Kiza não posta sozinha",
+            "⏳ Quando o link da publicação é registrado, começa uma campanha de **30 dias**: em **Verificar meus vídeos** você vê visualizações, meta, progresso, dias que faltam e quando o número foi atualizado",
+            "🎁 Vídeo aprovado e publicado vale **7 dias de Kitsune que acumulam** com o que você já tem (depois da confirmação da equipe). A meta e a recompensa de cada campanha ficam fixas desde o registro",
+            "📊 As visualizações do YouTube Shorts são conferidas sozinhas (com `YOUTUBE_API_KEY`); TikTok e Instagram não têm consulta pública oficial, então a equipe confere e registra à mão, sempre dizendo a origem",
+            "🛠️ Para a equipe: `/divulgacao` (painel, registrar publicação, verificar, reavaliar, suspender, recompensas, regras e auditoria) e `/cargo-lista`, que lista os apelidos de quem tem um cargo",
+            "🧹 O lembrete a cada 2 dias e a contagem de fidelidade do antigo canal de publicações acabaram",
+        ],
+    ),
     (
         "1.16.0",
         "Boas-vindas turbinadas",

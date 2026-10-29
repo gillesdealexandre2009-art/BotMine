@@ -40,6 +40,7 @@ from cogs_minecraft.proximidade import validar_pontos
 from database.codigos import normalizar_codigo
 from utils import incidentes as inc_regras
 from utils import permissoes
+from utils.divulgacao import ID_JOGO_BASE
 from utils.helpers import arquivo_banner, formatar_moeda, formatar_numero, nivel_por_xp, publicar_ou_editar, responder
 from utils.permissoes import checar_membro, exigir_nivel
 from utils.pix import assinatura_valida
@@ -522,13 +523,21 @@ class Ponte(commands.Cog):
         # Kitsune comprado por PIX: o jogo confirma o que já aplicou (kitsune_ok) e recebe o que ainda falta (kitsune_conceder)
         confirmados = corpo.get("kitsune_ok")
         if isinstance(confirmados, list):
-            await banco.pg_jogo_ok(gid, vinculo["user_id"], [i for i in confirmados if isinstance(i, int) and not isinstance(i, bool)])
+            inteiros = [i for i in confirmados if isinstance(i, int) and not isinstance(i, bool)]
+            await banco.pg_jogo_ok(gid, vinculo["user_id"], [i for i in inteiros if i < ID_JOGO_BASE])
+            await banco.div_jogo_ok(gid, vinculo["user_id"], [i for i in inteiros if i >= ID_JOGO_BASE])  # prêmios da Central de Divulgação
         agora_ms = int(time.time() * 1000)
         pendentes = await banco.pg_kitsune_pendentes_jogo(gid, vinculo["user_id"])
         conceder = [{"id": int(c["id"]), "ate": int(c["kitsune_ate"])} for c in pendentes if int(c["kitsune_ate"]) > agora_ms]
         vencidas = [int(c["id"]) for c in pendentes if int(c["kitsune_ate"]) <= agora_ms]  # acabou antes de o jogo saber: nada a dar
         if vencidas:
             await banco.pg_jogo_ok(gid, vinculo["user_id"], vencidas)
+        # Kitsune ganho na Central de Divulgação: mesmo caminho, com ids acima de ID_JOGO_BASE (nunca batem com os da tabela de pagamentos)
+        premios = await banco.div_kitsune_pendentes_jogo(gid, vinculo["user_id"])
+        conceder += [{"id": ID_JOGO_BASE + int(p["id"]), "ate": int(p["kitsune_ate"])} for p in premios if int(p["kitsune_ate"]) > agora_ms]
+        premios_vencidos = [ID_JOGO_BASE + int(p["id"]) for p in premios if int(p["kitsune_ate"]) <= agora_ms]
+        if premios_vencidos:
+            await banco.div_jogo_ok(gid, vinculo["user_id"], premios_vencidos)
         estado = self._selo_do_corpo(corpo.get("kitsune"))
         if estado is not None and not conceder:  # com compra por entregar, o selo que o jogo conta ainda está velho
             await self.receber_kitsune(gid, vinculo["user_id"], vinculo["mc_nome"], *estado)

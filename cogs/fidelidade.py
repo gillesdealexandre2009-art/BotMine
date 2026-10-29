@@ -468,7 +468,9 @@ class Fidelidade(commands.Cog):
         elif mensagem.mentions or mensagem.reference:
             # em qualquer canal: responder à mensagem do novato ou marcá-lo conta como boas-vindas, mesmo sem a palavra
             await self._talvez_boas_vindas(mensagem, so_alvo=True)
-        if not no_canal_de_boas_vindas and mensagem.channel.id in ids_canais(cfg.get("canais_publicacao")) and conta_como_publicacao(mensagem):
+        central = int(cfg.get("canal_divulgacao") or config.CANAL_DIVULGACAO_ID)  # o canal da Central de Divulgação deixou de contar como "publicação"
+        if (not no_canal_de_boas_vindas and mensagem.channel.id != central and mensagem.channel.id in ids_canais(cfg.get("canais_publicacao"))
+                and conta_como_publicacao(mensagem)):
             if await eh_membro(self.bot, mensagem.author):
                 await self.bot.banco.registrar_publicacao(
                     mensagem.guild.id, mensagem.author.id, mensagem.channel.id, mensagem.id

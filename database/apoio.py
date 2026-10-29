@@ -117,7 +117,12 @@ class ApoioMixin:
                     "AND tipo = 'kitsune' AND status = 'pago'",
                     (pg["guild_id"], pg["user_id"]),
                 )
-                base = max(agora_ms, int(atual["ate"]) if atual is not None else 0, int(anterior["ate"]))
+                premios = await self._fetchone(  # type: ignore[attr-defined]
+                    conn,
+                    "SELECT COALESCE(MAX(kitsune_ate), 0) AS ate FROM div_concessoes WHERE guild_id = ? AND user_id = ?",
+                    (pg["guild_id"], pg["user_id"]),
+                )  # prêmios da Central de Divulgação também somam
+                base = max(agora_ms, int(atual["ate"]) if atual is not None else 0, int(anterior["ate"]), int(premios["ate"]))
                 kitsune_ate = base + max(1, pg["meses"]) * max(1, dias_por_mes) * DIA_MS
             await conn.execute(
                 "UPDATE pagamentos SET status = 'pago', pago_em = ?, kitsune_ate = ? WHERE id = ?", (agora(), kitsune_ate, pg_id)

@@ -29,6 +29,10 @@ class NaoConfigurado(app_commands.CheckFailure):
     pass
 
 
+class SoAprovador(app_commands.CheckFailure):
+    """Comando ou botão da Central de Divulgação usado por quem não é aprovador."""
+
+
 async def ids_header(bot: "Kiza", guild_id: int) -> tuple[Optional[int], Optional[int]]:
     """Ids dos cargos Header Staff e Header Helper do /setup (None = não configurado)."""
     banco = bot.banco

@@ -8,10 +8,12 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+import io
+
 import config
 import textos
 from utils.helpers import embed, formatar_duracao
-from utils.permissoes import nivel_do_membro
+from utils.permissoes import exigir_nivel, nivel_do_membro
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
@@ -57,6 +59,30 @@ class Geral(commands.Cog):
         if cerebro is not None:
             e.add_field(name="🧠 Cérebro", value=cerebro.resumo_status(), inline=False)
         await interaction.response.send_message(embed=e, ephemeral=True)
+
+    @app_commands.command(name="cargo-lista", description="(Admin) Lista os apelidos de quem tem um cargo, um por linha (@nick).")
+    @app_commands.describe(cargo="O cargo que você quer listar")
+    @app_commands.guild_only()
+    @exigir_nivel(config.NIVEL_ADMIN)
+    async def cargo_lista(self, interaction: discord.Interaction, cargo: discord.Role) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        await interaction.response.defer(ephemeral=True)
+        if not guild.chunked:
+            await guild.chunk()  # garante que todos os membros estão na memória
+        nomes = sorted((m.nick or m.global_name or m.name for m in cargo.members), key=str.lower)
+        if not nomes:
+            await interaction.followup.send(textos.CARGO_LISTA_VAZIO.format(cargo=cargo.name), ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
+            return
+        texto = "\n".join(f"@{n}" for n in nomes)
+        cabecalho = textos.CARGO_LISTA_TOTAL.format(cargo=cargo.name, n=len(nomes))
+        if len(texto) <= 1800:
+            await interaction.followup.send(f"{cabecalho}\n```\n{texto}\n```", ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
+        else:  # lista grande: vai como arquivo de texto (o Discord corta mensagens com mais de 2000 caracteres)
+            await interaction.followup.send(
+                cabecalho, file=discord.File(io.BytesIO(texto.encode("utf-8")), filename="cargo.txt"), ephemeral=True,
+                allowed_mentions=discord.AllowedMentions.none(),
+            )
 
 
 async def setup(bot: "Kiza") -> None:

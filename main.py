@@ -14,9 +14,10 @@ from discord.ext import commands
 
 import config
 import textos
+import textos_divulgacao
 from database import Banco
 from utils.helpers import registrar_erro, responder
-from utils.permissoes import NaoConfigurado, NaoEMembro, SemPermissao
+from utils.permissoes import NaoConfigurado, NaoEMembro, SemPermissao, SoAprovador
 
 log = logging.getLogger("kiza")
 
@@ -32,6 +33,8 @@ class KizaTree(app_commands.CommandTree):
             texto = textos.NAO_E_MEMBRO
         elif isinstance(error, NaoConfigurado):
             texto = textos.NAO_CONFIGURADO
+        elif isinstance(error, SoAprovador):
+            texto = textos_divulgacao.SO_APROVADOR
         elif isinstance(error, app_commands.CommandOnCooldown):
             texto = textos.COOLDOWN.format(seg=math.ceil(error.retry_after))
         elif isinstance(error, app_commands.NoPrivateMessage):
