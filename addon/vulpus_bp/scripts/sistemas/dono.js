@@ -31,6 +31,8 @@ import * as textosBoasVindas from "../textos/boas_vindas.js";
 import { simularChegada } from "./boas_vindas.js";
 import * as textosCodigo from "../textos/codigo.js";
 import { criarCodigoSeguro } from "./codigo.js";
+import * as textosIntro from "../textos/intro.js";
+import { irParaIntro } from "./intro_dimensao.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("./cla_dados.js").Cla} Cla */
@@ -95,6 +97,9 @@ export async function menuDono(player, voltar) {
     .botao(textosPegadinhas.BOTAO_PAINEL, ICONES.spawn, (p) => menuPegadinhas(p, aqui))
     .botao(textosBoasVindas.BOTAO_TESTE, ICONES.jogador, (p) => {
       if (podeAbrir(p, "testar chegada")) simularChegada(p);
+    })
+    .botao(textosIntro.BOTAO_PAINEL, ICONES.spawn, (p) => {
+      if (podeAbrir(p, "ir para a introdução")) irParaIntro(p);
     })
     .botao(textosArg.BOTAO_PAINEL, ICONES.spawn, (p) => menuArg(p, aqui))
     .cabecalho(textos.SECAO_ADMIN)

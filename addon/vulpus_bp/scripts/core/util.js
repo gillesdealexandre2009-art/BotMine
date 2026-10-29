@@ -11,7 +11,7 @@ const DIA_MS = 24 * 60 * 60 * 1000;
 const FUSO_BRASILIA_MS = -3 * 60 * 60 * 1000;
 const DIRECOES = ["S", "SO", "O", "NO", "N", "NE", "L", "SE"];
 /** @type {Record<string, string>} */
-const DIMENSOES = { "minecraft:overworld": "Mundo normal", "minecraft:nether": "Nether", "minecraft:the_end": "End" };
+const DIMENSOES = { "minecraft:overworld": "Mundo normal", "minecraft:nether": "Nether", "minecraft:the_end": "End", "vulpus:intro": "Introdução" };
 
 /** @param {number} n */
 const doisDigitos = (n) => String(n).padStart(2, "0");
