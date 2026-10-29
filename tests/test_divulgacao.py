@@ -1167,7 +1167,7 @@ def test_a_recompensa_inicial_e_semeada_uma_vez_e_configuravel(tmp_path):
             await banco.fechar()
 
     a, b, inicial, ativas, nova, lista = rodar(cenario)
-    assert a and b is None and len(inicial) == 1 and inicial[0]["valor"] == 7 and inicial[0]["meta_views"] == 1000 and inicial[0]["tipo"] == "kitsune_dias"
+    assert a and b is None and len(inicial) == 1 and inicial[0]["valor"] == 7 and inicial[0]["meta_views"] == 3000 and inicial[0]["tipo"] == "kitsune_dias"
     assert ativas == [] and lista[0]["nome"] == "Mil visualizações" and lista[0]["valor"] == 14 and nova > 0
 
 
