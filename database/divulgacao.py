@@ -17,7 +17,7 @@ from .util import agora
 RASCUNHO_VALE_S = 2 * 3600
 CAMPOS_RASCUNHO = ("plataforma", "autoria", "usuario_plataforma", "legenda", "hashtags", "musica", "criador", "observacoes", "meta_desejada")
 CAMPOS_REENVIO = ("usuario_plataforma", "legenda", "hashtags", "musica", "criador", "observacoes", "meta_desejada")
-RECOMPENSA_PADRAO = ("Vídeo aprovado e publicado", 0, 7)  # nome, meta de visualizações (0 = vale ao publicar), dias de Kitsune
+RECOMPENSA_PADRAO = ("Vídeo de sucesso: 1.000 visualizações", 1000, 7)  # nome, meta de visualizações (0 = vale ao publicar), dias de Kitsune
 
 
 def _marcas(n: int) -> str:

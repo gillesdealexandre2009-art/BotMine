@@ -662,7 +662,7 @@ CHANGELOG = [
             "🎬 Mande seu vídeo da VULPUS (TikTok, Instagram Reels ou YouTube Shorts): escolha a plataforma, preencha os dados e anexe o arquivo com `/divulgar`. Só você e quem aprova veem o pedido",
             "✅ A equipe aprova, recusa ou pede alterações (o motivo chega por mensagem privada) e **publica à mão** na conta oficial. A Kiza não posta sozinha",
             "⏳ Quando o link da publicação é registrado, começa uma campanha de **30 dias**: em **Verificar meus vídeos** você vê visualizações, meta, progresso, dias que faltam e quando o número foi atualizado",
-            "🎁 Vídeo aprovado e publicado vale **7 dias de Kitsune que acumulam** com o que você já tem (depois da confirmação da equipe). A meta e a recompensa de cada campanha ficam fixas desde o registro",
+            "🎁 Vídeo que bate **1.000 visualizações em 30 dias** vale **7 dias de Kitsune que acumulam** com o que você já tem (depois da confirmação da equipe). Só postar não dá prêmio. A meta e a recompensa de cada campanha ficam fixas desde o registro",
             "📊 As visualizações do YouTube Shorts são conferidas sozinhas (com `YOUTUBE_API_KEY`); TikTok e Instagram não têm consulta pública oficial, então a equipe confere e registra à mão, sempre dizendo a origem",
             "🛠️ Para a equipe: `/divulgacao` (painel, registrar publicação, verificar, reavaliar, suspender, recompensas, regras e auditoria) e `/cargo-lista`, que lista os apelidos de quem tem um cargo",
             "🧹 O lembrete a cada 2 dias e a contagem de fidelidade do antigo canal de publicações acabaram",
