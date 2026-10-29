@@ -715,6 +715,29 @@ def test_recompensa_so_apos_aprovacao_entrega_e_sem_duplicar(tmp_path):
     assert selo["ativo"] == 1 and selo["ate"] == conc["kitsune_ate"] and any("Recompensa confirmada" in t for _, t in dms)
 
 
+def test_recompensa_tambem_da_a_tag_de_influencer_quando_configurada(tmp_path):
+    async def cenario():
+        banco, cog, guild, grav, bot = await montar(tmp_path)
+        try:
+            tag = SimpleNamespace(id=777)
+            antigo = guild.get_role
+            guild.get_role = lambda rid: tag if rid == 777 else antigo(rid)
+            _, c1 = await fluxo(banco, meta=0)
+            await banco.div_decidir_recompensa(int(c1["id"]), True, OWNER)
+            await cog.entregar(await banco.div_campanha(int(c1["id"])), await banco.div_concessao(int(c1["id"])))
+            sem_tag = list(guild.get_member(A).roles)
+            await banco.set_config(G, "cargo_influencer_divulgacao", "777")
+            _, c2 = await fluxo(banco, user=B, meta=0, ts=T0 + 1000)
+            await banco.div_decidir_recompensa(int(c2["id"]), True, OWNER)
+            await cog.entregar(await banco.div_campanha(int(c2["id"])), await banco.div_concessao(int(c2["id"])))
+            return sem_tag, list(guild.get_member(B).roles), tag, grav.dms
+        finally:
+            await banco.fechar()
+
+    sem_tag, com_tag, tag, dms = rodar(cenario)
+    assert tag not in sem_tag and tag in com_tag and any("influencer" in t for _, t in dms)
+
+
 def test_entrega_que_falha_fica_aprovada_e_pode_tentar_de_novo(tmp_path):
     async def cenario():
         banco, cog, guild, grav, bot = await montar(tmp_path)

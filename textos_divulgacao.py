@@ -246,6 +246,7 @@ DM_PUBLICADO = (
 DM_META = "🏁 Você bateu a meta da campanha **#{id}** ({views} visualizações)! A equipe vai confirmar a recompensa e eu te aviso."
 DM_PREMIADO = "🎁 Recompensa confirmada na campanha **#{id}**: **{recompensa}**! {extra}"
 DM_PREMIADO_KITSUNE = "Seu Kitsune vai até <t:{ate}:f> (os dias **acumulam** com o que você já tinha). Se você já ligou sua conta do jogo, o selo chega no próximo sync."
+DM_PREMIADO_TAG = " E você ganhou a tag de **influencer**! 🌟"
 DM_REC_RECUSADA = "🦊 A equipe não confirmou a recompensa da campanha **#{id}**.\n**Motivo:** {motivo}\nSe achar que é um engano, fale com a equipe com o link e uma captura de tela."
 DM_EXPIROU = (
     "⏳ A campanha **#{id}** terminou sem chegar à meta ({views} de {meta}). O histórico fica guardado. "
@@ -259,6 +260,8 @@ CMD_PAINEL_SEM_PERMISSAO = "Não tenho permissão para postar em {canal} (precis
 CMD_CANAL_PUBLICO = "Esse canal é **visível para todo mundo**. Os pedidos têm arquivos e dados pessoais: escolha um canal **privado** ou deixe sem canal (aí os pedidos vão só por mensagem privada para quem aprova)."
 CMD_CANAL_ADMIN_OK = "Pedidos agora chegam em {canal}. Confira que só quem aprova enxerga esse canal."
 CMD_CANAL_ADMIN_LIMPO = "Sem canal da equipe: os pedidos passam a ir **por mensagem privada** para quem aprova."
+CMD_CARGO_INFLUENCER_OK = "Quem receber a recompensa também ganha o cargo {cargo}. O cargo da Kiza precisa estar acima dele na lista de cargos."
+CMD_CARGO_INFLUENCER_LIMPO = "Tag de influencer desligada."
 CMD_CANAL_PAINEL_OK = "Painel passa a ficar em {canal}. Use `/divulgacao painel` para publicá-lo."
 CMD_APROVADORES_LISTA = "**Quem aprova:** {lista}\n_(O dono do servidor sempre pode.)_"
 CMD_APROVADORES_OK = "Aprovadores atualizados: {lista}"

@@ -39,6 +39,7 @@ log = logging.getLogger("kiza.divulgacao")
 CHAVE_PAINEL = "divulgacao_painel"  # a mensagem fica guardada em config como msg_divulgacao_painel
 CFG_CANAL = "canal_divulgacao"
 CFG_CANAL_ADMIN = "canal_divulgacao_admin"
+CFG_CARGO_INFLUENCER = "cargo_influencer_divulgacao"
 CFG_APROVADORES = "div_aprovadores"
 CFG_REGRAS = "div_regras"
 CFG_HASH = "div_painel_hash"
@@ -1209,9 +1210,18 @@ class Divulgacao(commands.Cog):
         except Exception as erro:
             log.exception("Falha ao entregar a recompensa da campanha %s", camp["id"])
             return False, type(erro).__name__
+        tag_dada = False
+        try:  # a tag de influencer é um bônus: se falhar (cargo acima da Kiza, por exemplo), o Kitsune já entregue não é desfeito
+            id_tag = await banco.get_config_int(guild.id, CFG_CARGO_INFLUENCER)
+            tag = guild.get_role(id_tag) if id_tag else None
+            if membro is not None and tag is not None and tag not in membro.roles:
+                await membro.add_roles(tag, reason="Vídeo de sucesso na Central de Divulgação")
+            tag_dada = tag is not None and membro is not None and tag in membro.roles
+        except Exception:
+            log.exception("Falha ao dar a tag de influencer (campanha %s)", camp["id"])
         if await banco.div_concessao_aplicada(int(camp["id"])):
             await self._dm(int(camp["user_id"]), content=T.DM_PREMIADO.format(
-                id=camp["id"], recompensa=camp["recompensa_nome"], extra=T.DM_PREMIADO_KITSUNE.format(ate=ate // 1000)))
+                id=camp["id"], recompensa=camp["recompensa_nome"], extra=T.DM_PREMIADO_KITSUNE.format(ate=ate // 1000) + (T.DM_PREMIADO_TAG if tag_dada else "")))
         return True, ""
 
     async def _avisar_fim(self, camp: Any) -> None:
@@ -1444,6 +1454,15 @@ class Divulgacao(commands.Cog):
         await self.bot.banco.set_config(interaction.guild_id or 0, CFG_CANAL, str(canal.id))
         await self.bot.banco.div_auditar(interaction.guild_id or 0, interaction.user.id, "canal_painel", "canal", canal.id, "")
         await responder(interaction, T.CMD_CANAL_PAINEL_OK.format(canal=canal.mention))
+
+    @divulgacao.command(name="cargo-influencer", description="(Aprovadores) Cargo de influencer dado a quem recebe a recompensa. Sem cargo = desliga.")
+    @exigir_aprovador()
+    async def cmd_cargo_influencer(self, interaction: discord.Interaction, cargo: Optional[discord.Role] = None) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        await self.bot.banco.set_config(guild.id, CFG_CARGO_INFLUENCER, str(cargo.id) if cargo else "")
+        await self.bot.banco.div_auditar(guild.id, interaction.user.id, "cargo_influencer", "cargo", cargo.id if cargo else 0, "")
+        await responder(interaction, T.CMD_CARGO_INFLUENCER_OK.format(cargo=cargo.mention) if cargo else T.CMD_CARGO_INFLUENCER_LIMPO)
 
     @divulgacao.command(name="aprovadores", description="(Aprovadores) Quem pode aprovar e ver os pedidos. Só o dono do servidor muda a lista.")
     @app_commands.describe(acao="O que fazer", usuario="A pessoa (para adicionar ou remover)")
