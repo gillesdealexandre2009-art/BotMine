@@ -4,6 +4,20 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+<!-- Rascunho: publicar só depois de subir o pacote e testar no jogo (PC e celular). Vem desligado por padrão. -->
+## 30/10/2026: Mão esquerda estilo Java (em testes)
+
+🦊 Agora dá para usar o item do espaço da **mão esquerda** como no Java:
+
+• Ponha uma **tocha, lanterna ou bloco simples** no espaço da mão esquerda do inventário (no PC, a tecla de trocar a mão esquerda também serve).
+• Com a **mão principal vazia, picareta ou espada**, clique num bloco: o item da esquerda é colocado.
+• Em caixas, portas e botões, **agache** para colocar em vez de abrir.
+• Não funciona em terreno protegido, no lobby nem nos minijogos.
+
+Para ligar: **Menu > Ajustes > Mão esquerda** ou o comando `/vulpus:maoesq`. Vem **desligada** por padrão, por ser um teste.
+
+---
+
 ## 29/10/2026: Entrada nova em obras (para a equipe)
 
 🦊 A equipe começou a construir um lugar só para quem chega pela **primeira vez** na VULPUS: uma dimensão própria, com neblina, onde o novo jogador conhece a Kiza antes de seguir para o lobby.

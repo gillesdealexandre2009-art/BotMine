@@ -94,3 +94,4 @@ import "./sistemas/proximidade.js";
 import "./sistemas/vinculo.js";
 import "./sistemas/privacidade.js";
 import "./sistemas/eras.js";
+import "./sistemas/mao_esquerda.js";

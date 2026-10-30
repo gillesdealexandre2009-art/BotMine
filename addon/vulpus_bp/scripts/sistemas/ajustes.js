@@ -20,6 +20,8 @@ import { MODOS } from "./durabilidade.js";
 import { alternarMusica } from "./musica.js";
 import { alternarEfeitos } from "../core/visual.js";
 import { alternarPegadinhas } from "./pegadinhas.js";
+import { alternarMaoEsq, maoEsqLigada } from "../core/mao_esq.js";
+import * as textosMao from "../textos/mao_esquerda.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("../core/db.js").Tema} Tema */
@@ -146,6 +148,15 @@ export async function menuAjustes(player, voltar) {
       icone(efeitos),
       eReabrir((p) => {
         ok(p, textos.EFEITOS_MUDOU(alternarEfeitos(p)));
+      }),
+    )
+    .botao(
+      textosMao.BOTAO(maoEsqLigada(player)),
+      icone(maoEsqLigada(player)),
+      eReabrir((p) => {
+        const ligada = alternarMaoEsq(p);
+        ok(p, textosMao.MUDOU(ligada));
+        if (ligada) p.sendMessage(textosMao.COMO_USAR);
       }),
     )
     .botao(
