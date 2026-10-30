@@ -12,9 +12,10 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 • Segure uma **tocha, lanterna ou bloco de iluminação** (pedra luminosa, lanterna do mar, luz de cogumelo, rã luminosa) e digite **/esq**: a pilha vai para a mão esquerda.
 • Com a **mão vazia, picareta ou espada**, clique num bloco: um item da esquerda é colocado. Em caixas, portas e botões, **agache** para colocar em vez de abrir.
 • **/esq** com a mão vazia traz a pilha de volta; segurando outro item, ele troca com o que está na esquerda.
+• O item **aparece na sua mão esquerda**, e tochas, lanternas e blocos de iluminação, na mão direita ou na esquerda, **iluminam em volta de você** (a luz sai quando você larga o item, anda ou sai do jogo, e nunca troca um bloco).
 • Não funciona em terreno protegido, no lobby nem nos minijogos.
 
-Para ligar: **Menu > Ajustes > Mão esquerda** ou `/vulpus:maoesq` (o `/esq` já liga sozinho). Vem **desligada** por padrão, por ser um teste, e por enquanto só aceita itens de iluminação.
+Para ligar: **Menu > Ajustes > Mão esquerda e luz na mão** ou `/vulpus:maoesq` (o `/esq` já liga sozinho). Vem **desligada** por padrão, por ser um teste, e por enquanto só aceita itens de iluminação.
 
 ---
 

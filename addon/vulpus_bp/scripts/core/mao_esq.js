@@ -1,17 +1,17 @@
 // @ts-check
-// Mão esquerda estilo Java: o que cada jogador guarda nela e o que pode ir para lá. O jogo recusa tocha no espaço da
-// mão esquerda de verdade, então a pilha fica guardada por jogador (propriedade do jogador) e é usada ao clicar num bloco.
+// Mão esquerda estilo Java: o que cada jogador tem nela e o que pode ir para lá. O script não consegue pôr tocha no
+// espaço da mão esquerda (o jogo recusa), mas o comando /replaceitem consegue, e assim o item aparece na mão do personagem.
 // Fica no núcleo para o menu de Ajustes não importar o sistema (que precisa ser carregado por último, depois das proteções).
-import { BlockPermutation, BlockTypes, ItemStack } from "@minecraft/server";
+import { BlockPermutation, BlockTypes, EquipmentSlot } from "@minecraft/server";
 import * as textos from "../textos/mao_esquerda.js";
 import { dadosJogador, editarJogador } from "./db.js";
 import { registrarErro } from "./util.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
+/** @typedef {import("@minecraft/server").ItemStack} ItemStack */
 /** @typedef {{ tipo: "tocha" | "lanterna" | "luz", id: string, base: BlockPermutation }} Colocavel */
 /** @typedef {{ id: string, n: number }} Guardado */
 
-const PROP_ITEM = "vulpus:maoesq_item";
 /** Uma pilha, como a mão esquerda do Java. */
 const LIMITE = 64;
 /** Blocos de iluminação simples (sem orientação nem função). */
@@ -62,30 +62,37 @@ export function classificar(typeId) {
 /** "minecraft:soul_torch" vira "soul torch". @param {string} id */
 export const nomeDoItem = (id) => id.replace(/^minecraft:/, "").replace(/_/g, " ");
 
+/** O que há no espaço da mão esquerda do jogo. @param {Player} player */
+const naEsquerda = (player) => player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Offhand);
+
 /**
- * A pilha guardada na mão esquerda da pessoa, se houver.
+ * Grava (ou limpa, com n 0) o espaço da mão esquerda pelo comando e confere se o jogo aceitou.
+ * @param {Player} player
+ * @param {string} id
+ * @param {number} n
+ */
+function gravarEsquerda(player, id, n) {
+  try {
+    player.runCommand(n > 0 ? `replaceitem entity @s slot.weapon.offhand 0 ${id} ${n}` : "replaceitem entity @s slot.weapon.offhand 0 air");
+  } catch {
+    return false;
+  }
+  const agora = naEsquerda(player);
+  return n > 0 ? agora?.typeId === id && agora.amount === n : !agora;
+}
+
+/**
+ * A pilha de iluminação na mão esquerda, se houver (outro item lá, como escudo, não conta).
  * @param {Player} player
  * @returns {Guardado | undefined}
  */
 export function lerGuardado(player) {
-  try {
-    const texto = player.getDynamicProperty(PROP_ITEM);
-    if (typeof texto !== "string") return undefined;
-    const g = JSON.parse(texto);
-    if (typeof g?.id !== "string" || !Number.isInteger(g.n) || g.n < 1) return undefined;
-    return { id: g.id, n: Math.min(LIMITE, g.n) };
-  } catch {
-    return undefined;
-  }
-}
-
-/** @param {Player} player @param {Guardado | undefined} g */
-function gravarGuardado(player, g) {
-  player.setDynamicProperty(PROP_ITEM, g ? JSON.stringify(g) : undefined);
+  const item = naEsquerda(player);
+  return item && classificar(item.typeId) ? { id: item.typeId, n: item.amount } : undefined;
 }
 
 /**
- * Tira um item da pilha guardada (depois de colocar um bloco). Devolve o que sobrou.
+ * Tira um item da pilha da mão esquerda (depois de colocar um bloco). Devolve o que sobrou.
  * @param {Player} player
  * @param {string} id
  * @returns {Guardado | undefined}
@@ -93,14 +100,14 @@ function gravarGuardado(player, g) {
 export function tirarUm(player, id) {
   const g = lerGuardado(player);
   if (!g || g.id !== id) return undefined;
-  const sobra = g.n > 1 ? { id, n: g.n - 1 } : undefined;
-  gravarGuardado(player, sobra);
-  return sobra;
+  const sobra = g.n - 1;
+  if (!gravarEsquerda(player, id, Math.max(0, sobra))) return g;
+  return sobra > 0 ? { id, n: sobra } : undefined;
 }
 
 /**
- * /esq: guarda a pilha da mão principal na mão esquerda (trocando com a que já estava lá) e liga a opção.
- * Com a mão vazia, traz de volta a pilha guardada. Só tochas, lanternas e blocos de iluminação.
+ * /esq: manda a pilha da mão principal para a mão esquerda (o que estava lá vai para a mão principal) e liga a opção.
+ * Com a mão vazia, traz de volta a pilha da esquerda. Só tochas, lanternas e blocos de iluminação.
  * @param {Player} player
  * @returns {{ ok: boolean, texto: string }}
  */
@@ -109,29 +116,30 @@ export function mandarParaEsquerda(player) {
   if (!inv) return { ok: false, texto: textos.SEM_ITEM };
   const casinha = player.selectedSlotIndex;
   const mao = inv.getItem(casinha);
-  const guardado = lerGuardado(player);
+  const previo = naEsquerda(player);
   if (!mao) {
-    if (!guardado) return { ok: false, texto: textos.SEM_ITEM };
-    inv.setItem(casinha, new ItemStack(guardado.id, guardado.n));
-    gravarGuardado(player, undefined);
-    return { ok: true, texto: textos.DEVOLVEU(nomeDoItem(guardado.id), guardado.n) };
+    const g = lerGuardado(player);
+    if (!previo || !g) return { ok: false, texto: textos.SEM_ITEM };
+    if (!gravarEsquerda(player, g.id, 0)) return { ok: false, texto: textos.RECUSOU };
+    inv.setItem(casinha, previo);
+    return { ok: true, texto: textos.DEVOLVEU(nomeDoItem(g.id), g.n) };
   }
   if (!classificar(mao.typeId)) return { ok: false, texto: textos.SO_ILUMINACAO };
   const ligou = !maoEsqLigada(player);
   if (ligou) alternarMaoEsq(player);
-  if (guardado && guardado.id === mao.typeId) {
-    const cabe = Math.min(mao.amount, LIMITE - guardado.n);
+  if (previo && previo.typeId === mao.typeId) {
+    const cabe = Math.min(mao.amount, LIMITE - previo.amount);
     if (cabe <= 0) return { ok: false, texto: textos.CHEIA };
-    gravarGuardado(player, { id: guardado.id, n: guardado.n + cabe });
+    if (!gravarEsquerda(player, previo.typeId, previo.amount + cabe)) return { ok: false, texto: textos.RECUSOU };
     if (cabe >= mao.amount) {
       inv.setItem(casinha, undefined);
     } else {
       mao.amount -= cabe;
       inv.setItem(casinha, mao);
     }
-    return { ok: true, texto: textos.GUARDOU(nomeDoItem(guardado.id), guardado.n + cabe, ligou) };
+    return { ok: true, texto: textos.GUARDOU(nomeDoItem(mao.typeId), previo.amount + cabe, ligou) };
   }
-  gravarGuardado(player, { id: mao.typeId, n: mao.amount });
-  inv.setItem(casinha, guardado ? new ItemStack(guardado.id, guardado.n) : undefined);
+  if (!gravarEsquerda(player, mao.typeId, mao.amount)) return { ok: false, texto: textos.RECUSOU };
+  inv.setItem(casinha, previo);
   return { ok: true, texto: textos.GUARDOU(nomeDoItem(mao.typeId), mao.amount, ligou) };
 }
