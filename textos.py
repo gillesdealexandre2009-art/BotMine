@@ -666,6 +666,7 @@ CHANGELOG = [
             "📊 As visualizações do YouTube Shorts são conferidas sozinhas (com `YOUTUBE_API_KEY`); TikTok e Instagram não têm consulta pública oficial, então a equipe confere e registra à mão, sempre dizendo a origem",
             "🛠️ Para a equipe: `/divulgacao` (painel, registrar publicação, verificar, reavaliar, suspender, recompensas, regras e auditoria) e `/cargo-lista`, que lista os apelidos de quem tem um cargo",
             "🧹 O lembrete a cada 2 dias e a contagem de fidelidade do antigo canal de publicações acabaram",
+            "💖 Os agradecimentos de apoio confirmado (Kitsune comprado, doação e meta completa) agora saem em **💖・apoiadores-amo-vcs**. Para a equipe: `/apoio reenviar` reposta lá os últimos apoios",
         ],
     ),
     (
@@ -1765,6 +1766,8 @@ PAGO_MURAL = "💖 **{nome}** doou **{valor}**{meta}!{mensagem}"
 PAGO_MURAL_META = " para a meta **{titulo}**"
 PAGO_MURAL_MENSAGEM = "\n> {mensagem}"
 PAGO_MURAL_KITSUNE = "🦊 **{nome}** virou Kitsune! Obrigada por apoiar a toca."
+APOIO_REENVIAR_SEM_CANAL = "Não achei o canal dos apoiadores nem o de doações. Use `/apoio configurar`."
+APOIO_REENVIAR_OK = "Pronto: {n} agradecimento(s) repostado(s) em {canal}."
 PAGO_LOG_VALOR_DIFERENTE = "Pagamento {id} chegou com valor diferente (esperado {esperado}, veio {veio}). Não liberei nada; confira no Mercado Pago."
 PAGO_LOG_DEVOLVIDO = "O pagamento {id} ({tipo}, {valor}) foi devolvido ou contestado no Mercado Pago. Confira se precisa tirar o Kitsune."
 

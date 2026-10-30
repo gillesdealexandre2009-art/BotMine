@@ -56,6 +56,9 @@ CANAL_MIDIAS_ID = _inteiro("CANAL_MIDIAS_ID", 1549291538138529852)
 CANAL_PUBLICACOES_ID = _inteiro("CANAL_PUBLICACOES_ID", 1555798080798851163)
 # Central de Divulgação (cog divulgacao): o antigo canal de publicações virou o painel dela. A config canal_divulgacao (por servidor) manda mais que isto.
 CANAL_DIVULGACAO_ID = _inteiro("CANAL_DIVULGACAO_ID", 1555798080798851163)
+# Canal dos avisos de apoio confirmado (Kitsune comprado, doação e meta completa): 💖・apoiadores-amo-vcs. Se o canal não existir no servidor,
+# os avisos vão para o canal de doações, como antes.
+CANAL_APOIADORES_ID = _inteiro("CANAL_APOIADORES_ID", 1565726591722463252)
 # Quem aprova envios e recompensas da divulgação, além do dono do servidor: ids do Discord separados por vírgula. NÃO há canal padrão para a
 # equipe ver os pedidos: sem canal configurado (/divulgacao canal-admin), os pedidos vão por mensagem privada só para essas pessoas.
 DIVULGACAO_APROVADORES = tuple(int(x) for x in os.getenv("DIVULGACAO_APROVADORES", "").replace(" ", "").split(",") if x.isdigit())

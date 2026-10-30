@@ -640,8 +640,37 @@ class Apoio(commands.Cog):
     async def _canal_mural(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
         return await canal_da_funcao(self.bot, guild, "doacoes")
 
+    async def _canal_apoiadores(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
+        """Onde saem os avisos de apoio confirmado: o canal dos apoiadores; se ele não existir, o de doações."""
+        canal = guild.get_channel(config.CANAL_APOIADORES_ID)
+        return canal if isinstance(canal, discord.TextChannel) else await self._canal_mural(guild)
+
+    async def _texto_mural(self, guild: discord.Guild, membro: Optional[discord.Member], pg: Any) -> str:
+        """A mensagem de agradecimento de um pagamento confirmado."""
+        if pg["tipo"] == "kitsune":
+            return textos.PAGO_MURAL_KITSUNE.format(nome=nome_publico(membro, False))
+        meta = await self.bot.banco.meta_por_id(guild.id, pg["meta_id"]) if pg["meta_id"] else None
+        texto_meta = textos.PAGO_MURAL_META.format(titulo=discord.utils.escape_markdown(meta["titulo"])) if meta is not None else ""
+        recado = textos.PAGO_MURAL_MENSAGEM.format(mensagem=discord.utils.escape_markdown(pg["mensagem"])) if pg["mensagem"] else ""
+        return textos.PAGO_MURAL.format(nome=nome_publico(membro, bool(pg["anonimo"])), valor=reais(pg["valor_centavos"]), meta=texto_meta, mensagem=recado)
+
+    async def reenviar_apoios(self, guild: discord.Guild, quantidade: int) -> tuple[int, Optional[discord.TextChannel]]:
+        """Reposta no canal dos apoiadores o agradecimento dos últimos apoios confirmados (do mais antigo para o mais novo)."""
+        canal = await self._canal_apoiadores(guild)
+        if canal is None:
+            return 0, None
+        enviados = 0
+        for pg in reversed(list(await self.bot.banco.pg_recentes(guild.id, quantidade))):
+            try:
+                texto = await self._texto_mural(guild, guild.get_member(pg["user_id"]), pg)
+                await canal.send(texto, allowed_mentions=discord.AllowedMentions.none())
+                enviados += 1
+            except discord.HTTPException:
+                log.warning("Não consegui reenviar o apoio %s", pg["id"], exc_info=True)
+        return enviados, canal
+
     async def _mural(self, guild: discord.Guild, texto: str) -> None:
-        canal = await self._canal_mural(guild)
+        canal = await self._canal_apoiadores(guild)
         if canal is None:
             return
         try:
@@ -674,15 +703,12 @@ class Apoio(commands.Cog):
         jogo = textos.PAGO_KITSUNE_JOGO_LIGADO if vinculo is not None else textos.PAGO_KITSUNE_JOGO_SEM_CONTA
         seg = ate // 1000
         await self._dm(membro, textos.PAGO_KITSUNE_DM.format(data=f"<t:{seg}:D>", relativo=f"<t:{seg}:R>", jogo=jogo))
-        await self._mural(guild, textos.PAGO_MURAL_KITSUNE.format(nome=nome_publico(membro, False)))
+        await self._mural(guild, await self._texto_mural(guild, membro, pg))
 
     async def _aplicar_doacao(self, guild: discord.Guild, membro: Optional[discord.Member], pg: Any) -> None:
         banco = self.bot.banco
         meta = await banco.meta_por_id(guild.id, pg["meta_id"]) if pg["meta_id"] else None
-        texto_meta = textos.PAGO_MURAL_META.format(titulo=discord.utils.escape_markdown(meta["titulo"])) if meta is not None else ""
-        recado = textos.PAGO_MURAL_MENSAGEM.format(mensagem=discord.utils.escape_markdown(pg["mensagem"])) if pg["mensagem"] else ""
-        await self._mural(guild, textos.PAGO_MURAL.format(
-            nome=nome_publico(membro, bool(pg["anonimo"])), valor=reais(pg["valor_centavos"]), meta=texto_meta, mensagem=recado))
+        await self._mural(guild, await self._texto_mural(guild, membro, pg))
         await self._dm(membro, textos.PAGO_DOACAO_DM.format(valor=reais(pg["valor_centavos"])))
         cargo_id = await banco.get_config_int(guild.id, "cargo_apoiador")
         cargo = guild.get_role(cargo_id) if cargo_id else None
@@ -1126,6 +1152,19 @@ class Apoio(commands.Cog):
         assert guild is not None
         feito = await self.bot.banco.gasto_apagar(guild.id, id)
         await responder_ephemeral(interaction, textos.CAIXA_GASTO_APAGADO.format(id=id) if feito else textos.CAIXA_GASTO_NAO_ACHADO.format(id=id))
+
+    @apoio.command(name="reenviar", description="(Admin) Reposta no canal dos apoiadores o agradecimento dos últimos apoios confirmados.")
+    @app_commands.describe(quantidade="Quantos apoios, dos mais recentes (de 1 a 10)")
+    @exigir_nivel(config.NIVEL_ADMIN)
+    async def apoio_reenviar(self, interaction: discord.Interaction, quantidade: app_commands.Range[int, 1, 10] = 2) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        await interaction.response.defer(ephemeral=True)
+        enviados, canal = await self.reenviar_apoios(guild, quantidade)
+        if canal is None:
+            await interaction.followup.send(textos.APOIO_REENVIAR_SEM_CANAL, ephemeral=True)
+        else:
+            await interaction.followup.send(textos.APOIO_REENVIAR_OK.format(n=enviados, canal=canal.mention), ephemeral=True)
 
     @apoio.command(name="pagamentos", description="(Admin) Mostra os últimos pagamentos confirmados e os totais.")
     @exigir_nivel(config.NIVEL_ADMIN)

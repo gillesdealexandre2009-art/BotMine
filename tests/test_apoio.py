@@ -88,7 +88,7 @@ async def montar(tmp_path, membros=(), cogs=None):
     await banco.conectar()
     por_id = {m.id: m for m in membros}
     cargo = SimpleNamespace(id=config.CARGO_KITSUNE_PADRAO, name="Kitsune")
-    guild = SimpleNamespace(id=G, get_member=lambda uid: por_id.get(uid), get_role=lambda rid: cargo if rid == cargo.id else None, channels=[])
+    guild = SimpleNamespace(id=G, get_member=lambda uid: por_id.get(uid), get_role=lambda rid: cargo if rid == cargo.id else None, channels=[], get_channel=lambda _cid: None)
     registro: dict = {}
     bot = SimpleNamespace(banco=banco, guilds=[guild], get_guild=lambda _g: guild, get_cog=lambda nome: registro.get(nome))
     provedor = FalsoPix()
@@ -964,3 +964,38 @@ def test_painel_do_kitsune_formata_com_todos_os_valores(tmp_path):
     assert "R$ 15,00" in texto and "R$ 45,00" in texto and "R$ 90,00" in texto and "R$ 180,00" in texto  # 1, 3, 6 e 12 meses
     assert "2x" in texto and "PIX" in texto and "/kitsune" in texto and "/doar" in texto and "boost" not in e.description.lower()
     assert all(len(f.value) <= 1024 for f in e.fields) and len(e.fields) <= 25
+
+
+def test_agradecimento_vai_para_o_canal_dos_apoiadores_e_pode_ser_reenviado(tmp_path):
+    from unittest.mock import AsyncMock, MagicMock
+
+    import discord
+
+    async def cenario():
+        ana, bia = MembroFalso(USER_A, "Ana"), MembroFalso(USER_B, "Bia")
+        banco, apoio, prov, mural, guild, *_ = await montar(tmp_path, [ana, bia])
+        try:
+            apoiadores = MagicMock(spec=discord.TextChannel)
+            apoiadores.send = AsyncMock()
+            apoiadores.mention = "<#1>"
+            guild.get_channel = lambda cid: apoiadores if cid == config.CANAL_APOIADORES_ID else None
+            _, k = await apoio.cobrar(G, USER_A, "kitsune", 1500, "Kitsune 1", meses=1)
+            prov.pagar(k["provedor_id"])
+            await apoio.conferir(k)
+            _, d = await apoio.cobrar(G, USER_B, "doacao", 1000, "D", meta_id=None, mensagem="com carinho")
+            prov.pagar(d["provedor_id"])
+            await apoio.conferir(d)
+            enviadas = [c.args[0] for c in apoiadores.send.await_args_list]
+            reenviou, canal = await apoio.reenviar_apoios(guild, 2)
+            todas = [c.args[0] for c in apoiadores.send.await_args_list]
+            guild.get_channel = lambda cid: None  # sem o canal novo: volta para o de doações
+            sem_canal, canal_antigo = await apoio.reenviar_apoios(guild, 1)
+            return enviadas, reenviou, canal is apoiadores, todas, mural.mensagens, sem_canal, canal_antigo is mural
+        finally:
+            await banco.fechar()
+
+    enviadas, reenviou, canal_certo, todas, mural, sem_canal, canal_antigo = rodar(cenario)
+    assert config.CANAL_APOIADORES_ID == 1565726591722463252
+    assert len(enviadas) == 2 and "virou Kitsune" in enviadas[0] and "R$ 10,00" in enviadas[1] and "com carinho" in enviadas[1]
+    assert reenviou == 2 and canal_certo and len(todas) == 4 and todas[2:] == enviadas  # reenvio na ordem, do mais antigo
+    assert len(mural) == 1 and "R$ 10,00" in mural[0] and sem_canal == 1 and canal_antigo  # sem o canal novo, cai no de doações
