@@ -9,7 +9,7 @@ import { ehDono } from "../core/dono.js";
 import { ehStaff, emModoStaff } from "../core/permissoes.js";
 import { formatarNumero, rodarSeguro } from "../core/util.js";
 import * as textos from "../textos/menu.js";
-import { menuAjustes } from "./ajustes.js";
+import { menuAjustes, menuCantoKitsune } from "./ajustes.js";
 import { saldo } from "./caudas.js";
 import { menuCla, rotuloHub } from "./clas.js";
 import { menuDono } from "./dono.js";
@@ -57,7 +57,8 @@ function cantoHub(player, volta) {
   if (ehStaff(player)) return { texto: textos.STAFF, icone: ICONES.staff, acao: (p) => menuStaff(p, volta) };
   if (ehDono(player)) return { texto: textos.DONO, icone: ICONES.dono, acao: (p) => menuDono(p, volta) };
   if (cargoDe(player) === "helper_header") return { texto: textos.EQUIPE, icone: ICONES.cargos, acao: (p) => menuModoStaff(p, volta) };
-  return undefined;
+  // quem não é da equipe vê o atalho do Cantinho Kitsune no canto (fácil de achar)
+  return { texto: textos.KITSUNE, icone: ICONES.kitsune, acao: (p) => menuCantoKitsune(p, volta) };
 }
 
 /**

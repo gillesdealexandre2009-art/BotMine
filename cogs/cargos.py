@@ -10,6 +10,7 @@ from discord.ext import commands
 import config
 import textos
 from utils.helpers import (
+    canal_da_funcao,
     com_banner,
     embed,
     formatar_moeda,
@@ -177,24 +178,18 @@ class Cargos(commands.Cog):
         return True, canal.mention
 
     async def _publicar_bump(self, guild: discord.Guild, canal: discord.TextChannel) -> None:
-        """Última mensagem do canal de cargos: convite para receber os avisos de bump (só se o cargo existir)."""
-        if await self.bot.banco.get_config_int(guild.id, "cargo_bump") is None:
+        """O convite de bump migrou para o canal de pings (cogs/pings.py). Se a mensagem antiga ainda existe aqui, vira um aviso
+        apontando para lá e o botão antigo sai; nada novo é publicado no canal de cargos."""
+        msg_id = await self.bot.banco.get_config_int(guild.id, "msg_painel_cargos_bump")
+        if not msg_id:
             return
-        banco = self.bot.banco
-        e = embed(
-            textos.BUMP_PAINEL_TITULO,
-            textos.BUMP_PAINEL_DESC.format(
-                premio=formatar_moeda(await banco.ajuste(guild.id, "bump_premio")),
-                mult=f"{(100 + await banco.ajuste(guild.id, 'bump_xp_pct')) / 100:g}".replace(".", ","),
-            ),
-        )
-        embeds, arquivos = com_banner("bump", [e])
+        pings = await canal_da_funcao(self.bot, guild, "pings")
+        texto = textos.BUMP_MIGRADO.format(canal=pings.mention) if pings else textos.BUMP_MIGRADO_SEM_CANAL
         try:
-            await publicar_ou_editar(
-                self.bot, guild, canal, "painel_cargos_bump", embeds=embeds, view=PainelBumpView(), arquivos=arquivos
-            )
+            msg = await canal.fetch_message(msg_id)
+            await msg.edit(embeds=[embed(textos.BUMP_PAINEL_TITULO, texto)], attachments=[], view=None)
         except discord.HTTPException:
-            log.warning("Falha ao publicar o convite de bump em %s", guild.id, exc_info=True)
+            log.info("Mensagem antiga do convite de bump já não existe em %s", guild.id)
 
 
 async def setup(bot: "Kiza") -> None:

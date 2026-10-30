@@ -50,6 +50,7 @@ export const CANTO_LISTA = (tem, lote, escondidos) =>
     `${marca(tem)} §fCápsulas de pet: abrir §e${lote}§f de uma vez`,
     `${marca(tem)} §fEsconder os pets sem perder os bônus${tem ? ` §7(agora: ${escondidos ? "escondidos" : "visíveis"})` : ""}`,
     `${marca(tem)} §fLooks salvos, pet de vitrine, cor da mensagem no chat e efeito de chegada e saída §7(só estilo)`,
+    `${marca(tem)} §fLOJA DECORATIVA: blocos de enfeite só para Kitsunes §7(só estilo, comprados com Caudas)`,
     `${marca(tem)} §fPróxima Era em texto, no menu da Era da semana`,
   ].join("\n");
 export const CANTO_SEM_SELO = "\n\n§7Você ainda não tem o selo. Vire Kitsune no Discord (comando /kitsune, por PIX) para liberar tudo isso.";
@@ -121,3 +122,23 @@ export const MUSICA_MUDOU = (ligada) => (ligada ? "Música e sons de ambiente li
 export const CLA_MUDOU = (ligada) => (ligada ? "O clã volta a aparecer no placar." : "Clã escondido do placar.");
 
 export const DESC_HUD = "Liga ou desliga o placar do lado da tela";
+
+// ── Hub do Cantinho Kitsune (mesmo formato do menu inicial)
+export const HUB_NOME = "Nome e cor";
+export const HUB_LOOKS = "Looks";
+export const HUB_PAINEL = "Tema do painel";
+export const HUB_CHAT = "Chat e chegada";
+export const HUB_PETS = "Pets";
+export const HUB_LOJA = "Loja decorativa";
+export const HUB_CLA = "Clã Kitsune";
+export const HUB_ERA = "Próxima Era";
+export const HUB_VANTAGENS = "Vantagens";
+export const HUB_VOLTAR = "Voltar";
+export const TITULO_CHAT_KITSUNE = "Chat e chegada";
+export const CORPO_CHAT_KITSUNE = "§7Como você aparece no chat e quando entra e sai da toca. Só estilo.";
+export const TITULO_PETS_KITSUNE = "Pets Kitsune";
+export const CORPO_PETS_KITSUNE = "§7Esconda os pets sem perder os bônus, veja sua coleção ou escolha um pet de vitrine (só enfeite).";
+export const TITULO_VANTAGENS = "Vantagens do selo Kitsune";
+export const VANTAGENS_RODAPE = "\n\n§7Tudo aqui é só de estilo e conveniência: nada dá vantagem no jogo.";
+
+export const DESC_KITSUNE = "Abre o Cantinho Kitsune: tudo o que o selo Kitsune libera, num lugar só.";

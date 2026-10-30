@@ -27,6 +27,7 @@ import { eraDe, ERAS, TOTAL_ERAS, validarCatalogo } from "./eras_catalogo.js";
 import { validarEventos } from "./eras_eventos.js";
 import "./eras_mecanicas.js";
 import { temSelo } from "./kitsune.js";
+import { registrarAtalhoKitsune } from "./kitsune_atalhos.js";
 import { aplicar, atualizarTodos, definirPrevia, emAmbienteEspecial, TAG_SEM_ERA, eventoVisual, jaApresentada, limparPrevia, limparTodos, marcarApresentada, temPrevia } from "./eras_visual.js";
 
 /** @typedef {() => any} Volta */
@@ -330,6 +331,21 @@ export async function menuProximaEra(player, voltar) {
   if (s.fase !== "ativa" || !s.proxima || !(temSelo(player) || ehDono(player))) return voltar();
   await new Lista(textos.TITULO_PROXIMA_KITSUNE).texto(textos.CORPO_PROXIMA_KITSUNE(s.proxima, s.fimEra)).voltar(voltar).abrir(player);
 }
+
+/**
+ * Atalho do Cantinho Kitsune para a prévia da próxima Era (avisa quando ainda não há uma).
+ * @param {Player} player
+ * @param {Volta} voltar
+ */
+async function atalhoProximaEra(player, voltar) {
+  const s = situacao();
+  if (s.fase !== "ativa" || !s.proxima || !(temSelo(player) || ehDono(player))) {
+    msg(player, textos.PROXIMA_INDISPONIVEL);
+    return voltar();
+  }
+  return menuProximaEra(player, voltar);
+}
+registrarAtalhoKitsune("era", atalhoProximaEra);
 
 /**
  * As 20 Eras, em lista.

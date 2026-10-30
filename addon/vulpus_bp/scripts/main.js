@@ -69,6 +69,8 @@ import "./sistemas/chat_modo.js";
 import "./sistemas/hud.js";
 import "./sistemas/leilao.js";
 import "./sistemas/kitsune.js";
+import "./sistemas/loja_decor.js";
+import "./sistemas/sentar_decor.js";
 import "./sistemas/cla_dados.js";
 import "./sistemas/cla_guerra.js";
 import "./sistemas/cla_terreno.js";

@@ -297,6 +297,11 @@ DAILY_OK = (
     "🎁 Você resgatou **{valor}** no daily!\nSequência: **{streak}** dia(s). Saldo: **{saldo}**."
 )  # {valor} {streak} {saldo}
 DAILY_BONUS_KITSUNE = "\n🦊 Bônus Kitsune incluso!"
+DAILY_PINGS = "\n🔔 **Pings ({n}):** +{caudas} e +{xp} XP!"  # {n} {caudas} {xp}
+DAILY_DICA_PINGS = (
+    "\n💡 Ligue **pings** em {canal} e ganhe **+{caudas}** e **+{xp} XP por ping** no `/daily` "
+    "(Discord e Minecraft, e **soma**)!"
+)  # {canal} {caudas} {xp}
 DAILY_JA = "🦊 Você já resgatou o daily de hoje. Volte amanhã!"
 SALDO_TEXTO = "{emoji} {nome} tem **{saldo}**."  # {emoji} {nome} {saldo}
 PERFIL_TITULO = "🦊 Perfil de {nome}"  # {nome}
@@ -448,8 +453,13 @@ INFOS_DESC = (
 )
 INFOS_CAMPOS = [
     (
+        "🔔 Pings que rendem {moeda}",
+        "Em {pings} você escolhe quais avisos quer receber (changelog, eventos, chamar para jogar e mais). "
+        "**Cada ping ligado soma +{ping_caudas} e +{ping_xp} XP** no seu `/daily` do Discord **e** da diária do Minecraft, e **acumula**.",
+    ),
+    (
         "🌲 O que tem por aqui",
-        "Chat, mídias, eventos, pergunta do dia, drops de {moeda} e um servidor de Minecraft sendo preparado com carinho.",
+        "Chat, mídias, eventos, pergunta do dia, drops de {moeda} e o nosso servidor de Minecraft Bedrock, já no ar (o IP está em {ip}).",
     ),
     (
         "🚫 Sem pay-to-win",
@@ -479,15 +489,23 @@ KITSUNE_CAMPOS = [
         "💬 No Discord",
         "• Cargo **Kitsune** e destaque na lista de membros\n"
         "• **{kitsune_xp} de XP** em toda mensagem (o XP é o mesmo do jogo)\n"
+        "• **Toca Kitsune**: categoria só sua, com chat e salas de voz próprias\n"
+        "• **Enquetes do servidor**: só Kitsunes votam, e o resultado vira sugestão para a staff\n"
+        "• **Mural dos Kitsunes**, com quem ajuda a manter a toca\n"
         "• Sua foto do Discord aparece quando você fala no chat do Minecraft",
     ),
     (
         "⛏️ No Minecraft (só visual e comodidade)",
-        "• **Apelido e cor do nome**, inclusive os animados por nível\n"
+        "Tudo reunido no **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/kitsune`):\n"
+        "• **Apelido e cor do nome**, inclusive os animados por nível, e **efeito de abate**\n"
+        "• **3 looks salvos** para trocar com um toque\n"
         "• Temas do painel: **Sakura**, **Lunar** e **Espírito**\n"
-        "• **Efeito de abate** à sua escolha\n"
-        "• Clã: **tema e estilo da bandeira**\n"
-        "• Abrir **várias cápsulas de pet de uma vez** e esconder os pets sem perder os bônus",
+        "• **Cor da mensagem no chat** e **efeito de chegada e saída**\n"
+        "• **Pets**: abrir várias cápsulas de uma vez, esconder sem perder os bônus e um **pet de vitrine** (só enfeite)\n"
+        "• **Clã**: tema de cor e estilo da bandeira (atalho no hub; o original continua no menu do clã)\n"
+        "• **LOJA DECORATIVA**: 34 blocos de enfeite feitos pela Vulpus (torii, lanternas, bonsai, estátua da kitsune e mais), "
+        "comprados com {moeda}. Dá para **sentar** no banco, nas almofadas e nos tatames\n"
+        "• Espiar a **próxima Era** em texto",
     ),
     (
         "🔗 Para o selo aparecer no jogo",
@@ -540,14 +558,27 @@ LORE_CAPITULOS = [
         "Se a Kiza um dia ganhar suas nove caudas, vai ser por causa de quem está lendo isto. "
         "Ela nunca vai admitir em voz alta, claro.",
     ),
+    (
+        "🌸 VI. A hóspede das pétalas",
+        "Numa noite de vento, uma folha rosa entrou na toca e não quis mais sair. Era **Hanami**, uma kodama pequenininha que "
+        "vivia numa cerejeira velha, até a árvore ficar quieta demais para ela. Hanami não fala: **tilinta**, como um sininho de vento. "
+        "Kiza fingiu que nem ligava, mas arrumou um cantinho perto do bonsai e emprestou a própria cauda de pelúcia para ela dormir. "
+        "Desde então, onde Hanami cochila, nascem pétalas, e quem constrói por perto jura que a obra ganha um pouco mais de alma. "
+        "Dizem que ela só acorda de vez quando a toca estiver cheia de gente. Kiza garante que não perdeu o sono por causa disso. 🌙",
+    ),
 ]
-LORE_RODAPE = "Capítulos novos aparecem conforme a toca cresce."
+LORE_RODAPE = "Capítulo novo: 30/10/2026. Eles aparecem conforme a toca cresce."
 
 COMANDOS_TITULO = "🤖 O que a Kiza sabe fazer"
 COMANDOS_DESC = "Todos os comandos começam com `/`. Use aqui mesmo, que é o lugar deles. 😼"
 COMANDOS_CAMPOS = [
     ("🌟 Progresso", "`/perfil` `/rank` `/ranking`: seu nível e o dos outros"),
-    ("🦊 {moeda}", "`/daily`: resgate diário (a sequência aumenta o valor)\n`/saldo` `/pagar`: sua carteira"),
+    (
+        "🦊 {moeda}",
+        "`/daily`: resgate diário (a sequência aumenta o valor e **cada ping ligado soma +{ping_caudas} e +{ping_xp} XP**)\n"
+        "`/saldo` `/pagar`: sua carteira",
+    ),
+    ("🔔 Pings", "Escolha seus avisos em {pings}. Cada um rende bônus no daily do Discord e do Minecraft, e acumula.\n`/pings meus`: o que você tem ligado"),
     (
         "🎂 Aniversário",
         "`/aniversario definir`: eu te dou parabéns (e um presente) no seu dia. Só dá para marcar uma vez!\n"
@@ -604,7 +635,16 @@ DUVIDAS_CAMPOS = [
         "(ou o botão em {login}). Isso liga sua conta e junta suas {moeda} e seu XP dos dois lugares.",
     ),
     ("É Java ou Bedrock?", "**Bedrock** (celular, console e Windows)."),
-    ("Como ganho {moeda}?", "`/daily` todo dia, respondendo a pergunta do dia, pegando drops no chat e no seu aniversário."),
+    (
+        "Como ganho {moeda}?",
+        "`/daily` todo dia (e a diária do Minecraft), respondendo a pergunta do dia, pegando drops no chat e no seu aniversário. "
+        "**Ligar pings** em {pings} soma **+{ping_caudas}** e **+{ping_xp} XP por ping** em cada daily.",
+    ),
+    (
+        "O que são os pings?",
+        "São avisos que você escolhe receber em {pings}: avisos, changelogs, eventos, chamar para jogar, enquetes, sorteios, lore e bump. "
+        "Cada ping ligado vale **+{ping_caudas}** e **+{ping_xp} XP** no `/daily` do Discord e na diária do Minecraft, e **acumula**.",
+    ),
     ("Para que servem as {moeda}?", "Jogos, união de toca e, no futuro, coisas decorativas. Nada de vantagem no jogo."),
     (
         "Como subo de nível?",
@@ -654,6 +694,20 @@ DUVIDAS_CAMPOS = [
 
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
+    (
+        "1.18.0",
+        "Pings, enquetes e a toca dos Kitsunes",
+        [
+            "🔔 Novo canal de **pings**: você escolhe quais avisos recebe (avisos, changelog do Discord e do Minecraft, eventos, boas-vindas, chamar para jogar, enquetes, sorteios, lore e bump)",
+            "💰 **Cada ping ligado soma no seu daily**: **+10 {moeda} e +10 XP por ping**, no `/daily` do Discord **e** na diária do Minecraft. Os pings **acumulam**, e a equipe pode ajustar os valores em `/ajustes`",
+            "🚀 O aviso de **bump** saiu do canal de cargos e agora é um ping. `/pings meus` mostra o que você tem ligado e quanto já rendeu",
+            "📊 **Enquetes do servidor**: um canal onde a staff pergunta \"vocês preferem A ou B?\". **Só Kitsunes votam**, dá para trocar o voto, e o resultado fica registrado como **sugestão**. Para a equipe: `/votacao configurar` e `/votacao criar`",
+            "🦊 O **Cantinho Kitsune** virou um hub, igual ao menu inicial, com tudo de Kitsune num lugar só: nome e cor, looks, tema do painel, chat e chegada, pets, **LOJA DECORATIVA**, atalho do clã, próxima Era e vantagens. Abra pelo botão **Kitsune** do menu ou por `/kitsune`",
+            "🏮 **LOJA DECORATIVA** (só Kitsunes): 34 blocos de enfeite feitos pela Vulpus, comprados com {moeda}. A loja só vende, e o bloco só pode ficar com quem tem o selo",
+            "🌸 A **lore da Kiza** ganhou um capítulo novo: a hóspede das pétalas",
+            "🧹 Atualizei painéis e textos antigos (infos, comandos, dúvidas e Kitsune). Agora a Kiza **mantém esses painéis sozinha**: quando um texto ou valor muda, ela edita as mensagens do servidor, sem precisar do `/setup`",
+        ],
+    ),
     (
         "1.17.0",
         "Central de Divulgação",
@@ -869,6 +923,18 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_10_30_loja_decorativa_e_cantinho_kitsune",
+        "🏮 Minecraft · 30/10/2026: LOJA DECORATIVA e Cantinho Kitsune novo",
+        "🦊 Chegou a **LOJA DECORATIVA** para os Kitsunes! No **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/kitsune`) "
+        "tem **34 blocos de enfeite** feitos pela Vulpus: torii, lanternas de papel e de pedra, bonsai de sakura, estátua da kitsune, "
+        "jardim zen, mesa de chá, tatames, tapetes e mais. Cada bloco aparece com a imagem, o nome e o valor embaixo.\n\n"
+        "• A loja **só vende** (não compra de volta) e os blocos não dão nenhuma vantagem no jogo\n"
+        "• Dá para **sentar** no banco de jardim, nas almofadas, nos tatames e nos tapetes: clique com a mão e **agache** para levantar\n"
+        "• O bloco só pode ficar com **Kitsune**: se passar para outra pessoa, ele some do inventário dela com o aviso \"Apenas Kitsunes podem ter esse item\"\n"
+        "• O Cantinho Kitsune agora é um **hub** com tudo reunido: nome e cor, looks, tema do painel, chat e chegada, pets, clã, próxima Era e vantagens\n\n"
+        "🔔 E mais: no Discord tem o canal de **pings**. **Cada ping ligado soma +10 Caudas e +10 XP** na sua diária do Minecraft e no `/daily` do Discord, e os pings acumulam!",
+    ),
     (
         "mc_2026_10_30_mao_esquerda_estilo_java_em_",
         "🦊 Minecraft · 30/10/2026: Mão esquerda estilo Java (em testes)",
@@ -1395,6 +1461,33 @@ BUMP_PAINEL_DESC = (
     "Clique no botão e eu te marco quando o bump estiver liberado. Clicou de novo, eu paro."
 )  # {premio} {mult}
 BUMP_PAINEL_BOTAO = "Quero ser avisado(a)"
+BUMP_MIGRADO = (
+    "Os avisos de bump mudaram para o canal de pings: {canal}. Lá você escolhe também os outros avisos "
+    "e **ganha bônus no /daily** por cada ping ligado. 🔔"
+)  # {canal}
+BUMP_MIGRADO_SEM_CANAL = "Os avisos de bump mudaram para o **canal de pings**. Lá você escolhe os avisos e ganha bônus no /daily. 🔔"
+
+# ---------------------------------------------------------------- pings
+PINGS_TITULO = "🔔 Pings: escolha o que você quer receber"
+PINGS_DESC = (
+    "Aperte os botões para **ligar ou desligar** cada aviso. Eu só marco você no que escolher. 🦊\n\n"
+    "💰 **Cada ping ligado soma no seu daily!** São **+{caudas}** e **+{xp} XP por ping**, no **/daily do Discord** "
+    "e na **diária do Minecraft**. E **acumula**: com os {total} pings ligados, são **+{total_c}** e **+{total_x} XP** em cada daily."
+)  # {caudas} {xp} {total} {total_c} {total_x}
+PINGS_CAMPO_LISTA = "Os pings"
+PINGS_RODAPE = "O bônus vale uma vez por dia em cada daily. Desligar um ping tira o bônus dele na hora."
+PING_LIGADO = "✅ Ping **{nome}** ligado! Você tem **{n}** ping(s): **+{caudas}** e **+{xp} XP** em cada daily."
+PING_DESLIGADO = "🔕 Ping **{nome}** desligado. Você tem **{n}** ping(s): **+{caudas}** e **+{xp} XP** em cada daily."
+PING_SEM_CARGO = "Esse ping ainda não foi criado. Peça para a staff usar `/pings configurar`."
+PINGS_DESLIGADOS = "Os pings estão desligados por enquanto."
+PINGS_CONFIGURADO = "Pronto! Cargos criados: **{criados}**. Painel publicado em {canal}."
+PINGS_SEM_CANAL = "Não achei o canal de pings. Configure em `/setup` (função **pings**) ou deixe \"pings\" no nome do canal."
+PINGS_SEM_PERMISSAO = "Não consegui criar os cargos. Confira se eu tenho a permissão **Gerenciar cargos**."
+PINGS_MEUS = (
+    "🔔 Seus pings: {lista}\nTotal: **{n}** = **+{caudas}** e **+{xp} XP** em cada daily. "
+    "Já renderam **{c_total}** e **{x_total} XP** até hoje."
+)  # {lista} {n} {caudas} {xp} {c_total} {x_total}
+PINGS_NENHUM = "Você não tem nenhum ping ligado. Veja o painel em {canal}: cada ping rende **+{caudas}** e **+{xp} XP** por daily."
 
 XP_NIVEL_UP_FRASES = [
     "🌟 {mencao} subiu para o **nível {nivel}**! Tá ficando famoso(a), hein? 😼",
@@ -1952,6 +2045,21 @@ SALA_NOME_INVALIDO = "Esse nome não serve. Use letras, números ou emojis (até
 SALA_NOME_OK = "Pronto! Sua sala vai se chamar **{nome}**."
 SALA_LIMITE_OK = "Pronto! Limite de **{n}** pessoas na sua sala."
 VOTACAO_TITULO = "🗳️ {titulo}"
+ENQUETE_TITULO = "📊 Enquete do servidor: {titulo}"
+ENQUETE_ABERTA = "Só **Kitsunes** votam e o resultado vale como **sugestão** para a staff. Você pode trocar o seu voto até acabar ({quando})."
+ENQUETE_ENCERRADA = "🔒 **Enquete encerrada.** O resultado foi registrado como sugestão da comunidade."
+ENQUETE_THREAD = "💬 Conversa: {titulo}"
+ENQUETE_SEM_VOTOS = "📊 **Enquete #{id} encerrada sem votos:** {titulo}\nNenhuma sugestão foi registrada."
+ENQUETE_RESULTADO = (
+    "📊 **Resultado da enquete #{id}:** {titulo}\n{linhas}\n\n🏆 {vencedora} com **{votos}** voto(s) ({pct}%).\n"
+    "Isso entra como **sugestão da comunidade** para a staff avaliar."
+)
+ENQUETE_EMPATE = "**Empate** entre {opcoes}"
+ENQUETE_VENCEDORA = "**{opcao}** venceu"
+ENQUETE_CANAL_NOME = "📊・enquetes-do-servidor"
+ENQUETE_CONFIGURADA = "Pronto! O canal {canal} está configurado: todo mundo lê, **só Kitsunes votam**, e `/votacao criar` posta lá por padrão."
+ENQUETE_SEM_PERMISSAO = "Não consegui criar o canal. Confira se eu tenho a permissão de **gerenciar canais**."
+ENQUETE_JA_EXISTE = "O canal de enquetes já existe: {canal}."
 VOTACAO_ABERTA = "Só **Kitsunes** votam. Você pode trocar o seu voto até acabar ({quando})."
 VOTACAO_ENCERRADA = "🔒 **Votação encerrada.** Obrigada por participar!"
 VOTACAO_RODAPE = "{total} voto(s) até agora"

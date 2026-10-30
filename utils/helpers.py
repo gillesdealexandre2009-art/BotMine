@@ -322,6 +322,13 @@ def com_banner(nome: str, embeds: list[discord.Embed]) -> tuple[list[discord.Emb
 _PALAVRAS = re.compile(r"[a-z0-9]+")
 
 
+def _canal_padrao(guild: discord.Guild, chave: str, tipos: tuple[type, ...]):
+    """Último recurso: o ID fixo de config.CANAIS_PADRAO_ID (ex.: o canal da lore), se existir neste servidor."""
+    canal_id = config.CANAIS_PADRAO_ID.get(chave)
+    canal = guild.get_channel(canal_id) if canal_id else None
+    return canal if isinstance(canal, tipos) else None
+
+
 async def canal_da_funcao(bot: "Kiza", guild: discord.Guild, chave: str, tipos: tuple[type, ...] = (discord.TextChannel,)):
     """Canal configurado no /setup; se não houver, procura pelo nome (config.CANAIS_POR_NOME)."""
     canal_id = await bot.banco.get_config_int(guild.id, f"canal_{chave}")
@@ -330,7 +337,7 @@ async def canal_da_funcao(bot: "Kiza", guild: discord.Guild, chave: str, tipos: 
         return canal
     palavra = config.CANAIS_POR_NOME.get(chave)
     if not palavra:
-        return None
+        return _canal_padrao(guild, chave, tipos)
     candidatos = [c for c in guild.channels if isinstance(c, tipos)]
     exatos, parciais = [], []
     for c in candidatos:
@@ -340,4 +347,4 @@ async def canal_da_funcao(bot: "Kiza", guild: discord.Guild, chave: str, tipos: 
         elif palavra in palavras:
             parciais.append(c)
     achados = exatos or parciais
-    return min(achados, key=lambda c: c.position) if achados else None
+    return min(achados, key=lambda c: c.position) if achados else _canal_padrao(guild, chave, tipos)

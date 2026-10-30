@@ -48,6 +48,7 @@ import {
   recargaBase,
 } from "./cla_terreno.js";
 import { temSelo } from "./kitsune.js";
+import { registrarAtalhoKitsune } from "./kitsune_atalhos.js";
 
 /** @typedef {import("./cla_dados.js").Cla} Cla */
 /** @typedef {import("./cla_dados.js").CargoCla} CargoCla */
@@ -749,6 +750,36 @@ async function menuCorCla(player, voltar) {
   }
   await lista.voltar(voltar).abrir(player);
 }
+
+/**
+ * Atalho do Cantinho Kitsune: tema de cor e estilo da bandeira do clã. Os menus de verdade continuam em Clã > Ajustes.
+ * @param {Player} player
+ * @param {Volta} voltar
+ */
+async function menuKitsuneCla(player, voltar) {
+  const cla = claDe(player);
+  if (!cla) {
+    await new Lista(textos.TITULO_KITSUNE_CLA).texto(textos.KITSUNE_CLA_SEM_CLA).voltar(voltar).abrir(player);
+    return;
+  }
+  const aqui = () => menuKitsuneCla(player, voltar);
+  const pode_ = pode(cla, player.id, "editar");
+  /** @param {(p: Player, v: Volta) => any} abrir */
+  const so = (abrir) => async (/** @type {Player} */ p) => {
+    if (!pode(cla, p.id, "editar")) {
+      erro(p, textos.KITSUNE_CLA_SEM_PERMISSAO);
+      return aqui();
+    }
+    return abrir(p, aqui);
+  };
+  await new Lista(textos.TITULO_KITSUNE_CLA)
+    .texto(`${textos.KITSUNE_CLA_CORPO}${pode_ ? "" : `\n${textos.KITSUNE_CLA_SEM_PERMISSAO}`}`)
+    .botao(textos.BOTAO_KITSUNE_COR, ICONES.tema, so(menuCorCla))
+    .botao(textos.BOTAO_KITSUNE_BANDEIRA, ICONES.bandeira, so(menuEstiloBandeira))
+    .voltar(voltar)
+    .abrir(player);
+}
+registrarAtalhoKitsune("cla", menuKitsuneCla);
 
 /**
  * Primeiro nível que libera o item i da lista (cores ou emblemas).

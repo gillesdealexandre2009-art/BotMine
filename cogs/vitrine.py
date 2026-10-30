@@ -5,15 +5,19 @@ Em canais de fórum (infos/dúvidas costumam ser fórum), o painel vira um post 
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 from typing import TYPE_CHECKING, Optional, Union
 
 import discord
-from discord.ext import commands
+from discord import app_commands
+from discord.ext import commands, tasks
 
 import config
 import textos
-from utils.helpers import canal_da_funcao, com_banner, embed, publicar_ou_editar, publicar_ou_editar_forum
+from utils.helpers import canal_da_funcao, com_banner, embed, formatar_moeda, publicar_ou_editar, publicar_ou_editar_forum
+from utils.permissoes import exigir_nivel
 from utils.pix import reais
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -24,9 +28,86 @@ log = logging.getLogger("kiza.vitrine")
 TEXTO_OU_FORUM = (discord.TextChannel, discord.ForumChannel)
 
 
+PREFIXOS_ASSINATURA = ("INFOS_", "KITSUNE_", "LORE_", "COMANDOS_", "DUVIDAS_", "CHANGELOG", "PINGS_")
+CHAVE_ASSINATURA = "vitrine_assinatura"
+
+
 class Vitrine(commands.Cog):
+    grupo = app_commands.Group(name="vitrine", description="Painéis fixos do servidor (infos, Kitsune, lore, comandos, dúvidas, changelog, pings).", guild_only=True)
+
     def __init__(self, bot: "Kiza") -> None:
         self.bot = bot
+
+    async def cog_load(self) -> None:
+        self.auto_sincronizar.start()
+
+    async def cog_unload(self) -> None:
+        self.auto_sincronizar.cancel()
+
+    # ------------------------------------------------------------------ atualização automática
+    async def assinatura(self, guild: discord.Guild) -> str:
+        """Impressão digital do que os painéis mostram: textos, valores dos ajustes, menções de canais e a lista de pings. Mudou = republica."""
+        partes: dict[str, object] = {n: getattr(textos, n) for n in sorted(dir(textos)) if n.startswith(PREFIXOS_ASSINATURA)}
+        partes["_mencoes"] = await self._mencoes(guild)
+        partes["_versao"] = config.VERSAO
+        partes["_pings"] = [list(p) for p in config.PINGS]
+        bruto = json.dumps(partes, ensure_ascii=False, sort_keys=True, default=str)
+        return hashlib.sha1(bruto.encode("utf-8")).hexdigest()
+
+    async def sincronizar(self, guild: discord.Guild) -> dict[str, str]:
+        """Republica (edita) todos os painéis fixos. Devolve {painel: onde saiu ou o motivo de não ter saído}."""
+        resultados: dict[str, str] = {}
+        passos = (
+            ("infos", self.publicar_infos), ("kitsune", self.publicar_kitsune), ("lore", self.publicar_lore),
+            ("comandos", self.publicar_comandos), ("duvidas", self.publicar_duvidas), ("changelog", self.publicar_changelog),
+        )
+        for nome, fn in passos:
+            try:
+                ok, onde = await fn(guild)
+            except Exception:
+                log.exception("Erro ao sincronizar o painel %s", nome)
+                ok, onde = False, "erro"
+            resultados[nome] = onde if ok else f"não saiu: {onde}"
+        pings = self.bot.get_cog("Pings")
+        if pings is not None:
+            try:
+                ok, onde = await pings.publicar_painel(guild)  # type: ignore[attr-defined]
+                resultados["pings"] = onde if ok else f"não saiu: {onde}"
+            except Exception:
+                log.exception("Erro ao sincronizar o painel de pings")
+                resultados["pings"] = "erro"
+        return resultados
+
+    @tasks.loop(minutes=30)
+    async def auto_sincronizar(self) -> None:
+        """A cada 30 min (e logo depois de ligar): se o conteúdo dos painéis mudou desde a última vez, edita as mensagens do servidor."""
+        for guild in list(self.bot.guilds):
+            try:
+                if not await self.bot.banco.ajuste(guild.id, "vitrine_auto"):
+                    continue
+                atual = await self.assinatura(guild)
+                if await self.bot.banco.get_config(guild.id, CHAVE_ASSINATURA) == atual:
+                    continue
+                log.info("Conteúdo dos painéis mudou em %s: sincronizando", guild.id)
+                await self.sincronizar(guild)
+                await self.bot.banco.set_config(guild.id, CHAVE_ASSINATURA, atual)
+            except Exception:
+                log.exception("Erro na atualização automática dos painéis em %s", guild.id)
+
+    @auto_sincronizar.before_loop
+    async def _esperar_bot(self) -> None:
+        await self.bot.wait_until_ready()
+
+    @grupo.command(name="atualizar", description="(Admin) Republica agora todos os painéis fixos do servidor (edita as mensagens que já existem).")
+    @exigir_nivel(config.NIVEL_ADMIN)
+    async def atualizar(self, interaction: discord.Interaction) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        await interaction.response.defer(ephemeral=True)
+        resultados = await self.sincronizar(guild)
+        await self.bot.banco.set_config(guild.id, CHAVE_ASSINATURA, await self.assinatura(guild))
+        linhas = [f"• **{nome}**: {onde}" for nome, onde in resultados.items()]
+        await interaction.followup.send("🔄 **Painéis atualizados:**\n" + "\n".join(linhas), ephemeral=True)
 
     async def _mencoes(self, guild: discord.Guild) -> dict[str, str]:
         """Valores para os {campos} dos textos: menções dos canais (ou um nome genérico) e a moeda."""
@@ -53,6 +134,10 @@ class Vitrine(commands.Cog):
         for campo, chave in (("login", "mc_login"), ("ip", "mc_ip")):
             canal_id = await self.bot.banco.get_config_int(guild.id, f"canal_{chave}") or config.MC_CANAIS_PADRAO.get(chave)
             valores[campo] = f"<#{canal_id}>" if canal_id else f"**{campo}**"
+        canal_pings = await canal_da_funcao(self.bot, guild, "pings")
+        valores["pings"] = canal_pings.mention if canal_pings else "**o canal de pings**"
+        valores["ping_caudas"] = formatar_moeda(await self.bot.banco.ajuste(guild.id, "ping_daily_caudas"))
+        valores["ping_xp"] = str(await self.bot.banco.ajuste(guild.id, "ping_daily_xp"))
         canal_doacoes = await canal_da_funcao(self.bot, guild, "doacoes")
         valores["doacoes"] = canal_doacoes.mention if canal_doacoes else "**o canal de doações**"
         return valores

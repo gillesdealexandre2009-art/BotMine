@@ -1236,8 +1236,9 @@ def test_comandos_serializam_dentro_dos_limites_do_discord():
 def test_changelog_novo_vale_para_a_versao_atual():
     import textos
 
-    assert textos.CHANGELOG[0][0] == config.VERSAO == "1.17.0" and "Divulgação" in textos.CHANGELOG[0][1]
-    assert any("Divulgação" in t or "Kitsune" in t for t in textos.CHANGELOG[0][2])
+    assert textos.CHANGELOG[0][0] == config.VERSAO  # a versão atual é sempre a mais nova do changelog
+    central = next(v for v in textos.CHANGELOG if v[0] == "1.17.0")  # a Central de Divulgação continua registrada na sua versão
+    assert "Divulgação" in central[1] and any("Divulgação" in t or "Kitsune" in t for t in central[2])
 
 # ================================================================== interface (limites do Discord)
 def test_formularios_menus_e_botoes_respeitam_os_limites_do_discord(tmp_path):

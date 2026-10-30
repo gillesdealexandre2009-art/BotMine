@@ -275,3 +275,5 @@ export const CORPO_PROXIMA_KITSUNE = (era, inicioMs) =>
     "",
     "§8Mimo do selo Kitsune: só leitura, não muda nada no jogo.",
   ].join("\n");
+
+export const PROXIMA_INDISPONIVEL = "§7Ainda não há uma próxima Era anunciada para espiar.";

@@ -469,7 +469,7 @@ def test_secoes_do_setup_montam_os_menus_nas_linhas_certas(tmp_path):
         return canais, ajustes, e1, e2, primeiro, segundo
 
     canais, ajustes, e1, e2, primeiro, segundo = rodar(cenario)
-    assert [m.row for m in canais.menus] == [0, 3] and len(canais.menus[0].options) == 25 and len(canais.menus[1].options) == 5
+    assert [m.row for m in canais.menus] == [0, 3] and len(canais.menus[0].options) == 25 and len(canais.menus[1].options) == len(__import__("config").CANAIS_CONFIG) - 25
     assert len(e1.description) < 4096 and len(e1) < 6000 and len(e2.description) < 4096
     assert not any(o.default for o in primeiro.options) and segundo.options[0].default
     assert len(ajustes.children[0].options) == 8

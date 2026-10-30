@@ -41,7 +41,7 @@ from database.codigos import normalizar_codigo
 from utils import incidentes as inc_regras
 from utils import permissoes
 from utils.divulgacao import ID_JOGO_BASE
-from utils.helpers import arquivo_banner, formatar_moeda, formatar_numero, nivel_por_xp, publicar_ou_editar, responder
+from utils.helpers import arquivo_banner, formatar_moeda, formatar_numero, hoje_e_ontem, nivel_por_xp, publicar_ou_editar, responder
 from utils.permissoes import checar_membro, exigir_nivel
 from utils.pix import assinatura_valida
 
@@ -551,6 +551,11 @@ class Ponte(commands.Cog):
         resposta: dict[str, Any] = {"ok": True, "saldo": resultado["saldo"], "xp": resultado["xp"]}
         if conceder:
             resposta["kitsune_conceder"] = conceder
+        # Bônus de pings na diária do jogo: o jogo manda o último dia em que resgatou (campo `diaria`); se é hoje, paga uma vez por dia.
+        bonus = await self._bonus_pings_da_diaria(gid, vinculo["user_id"], corpo.get("diaria"))
+        if bonus is not None:
+            resposta["saldo"], resposta["xp"] = bonus["saldo"], bonus["xp_depois"]
+            resposta["ping_bonus"] = {"n": bonus["n"], "caudas": bonus["caudas"], "xp": bonus["xp"]}
         # Cargo do jogo (staff_header, staff, helper_header, helper) que o Discord diz que a pessoa tem; null = nenhum.
         # Sem o campo, o jogo não mexe em nada (cargos não configurados no /setup, ou a pessoa nem está no servidor).
         guild = self.bot.get_guild(gid)
@@ -558,6 +563,21 @@ class Ponte(commands.Cog):
         if membro is not None and await permissoes.cargos_do_jogo_configurados(self.bot, gid):
             resposta["cargo"] = await permissoes.cargo_do_jogo(self.bot, membro)
         return web.json_response(resposta)
+
+    async def _bonus_pings_da_diaria(self, gid: int, user_id: int, dia: Any) -> Optional[dict[str, int]]:
+        """Paga o bônus de pings da diária do jogo, se `dia` (AAAA-MM-DD) é hoje no fuso de São Paulo. None se não houve pagamento."""
+        if not isinstance(dia, str) or dia != hoje_e_ontem()[0]:
+            return None
+        pings = self.bot.get_cog("Pings")
+        guild = self.bot.get_guild(gid)
+        membro = guild.get_member(user_id) if guild else None
+        if pings is None or membro is None:
+            return None
+        try:
+            return await pings.aplicar_bonus_daily(guild, membro, "mc", dia)  # type: ignore[attr-defined]
+        except Exception:
+            log.exception("Erro no bônus de pings da diária do jogo")
+            return None
 
     async def rota_codigo(self, request: web.Request) -> web.Response:
         """Resgate de código pelo jogo: {id, nome, codigo} -> {ok, caudas, mensagem}. Exige vínculo; as Caudas vão para o saldo do Discord

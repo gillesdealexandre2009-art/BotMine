@@ -95,3 +95,7 @@ export const COMO_GANHAR = (cfg) =>
 export const DESC_CAUDAS = "Abre o menu de Caudas";
 export const DESC_DIARIA = "Pega a recompensa diária de Caudas";
 export const DESC_DARCAUDAS = "Dá ou tira Caudas de alguém (staff)";
+
+/** Dica mostrada junto da diária: os pings do Discord somam Caudas e XP extras (o valor é do servidor; aqui só explica). */
+export const DIARIA_DICA_PINGS =
+  "§7🔔 No Discord, cada §fping§7 que você liga no canal de pings soma §6Caudas§7 e §bXP§7 extras na diária, e acumula. Precisa da conta ligada (§f/minecraft vincular§7).";

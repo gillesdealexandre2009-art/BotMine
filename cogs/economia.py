@@ -56,6 +56,16 @@ class Economia(commands.Cog):
         )
         if bonus > 0:
             texto += textos.DAILY_BONUS_KITSUNE
+        pings = self.bot.get_cog("Pings")
+        if pings is not None:
+            try:
+                extra = await pings.aplicar_bonus_daily(guild, membro, "dc", hoje)  # type: ignore[attr-defined]
+                if extra is not None:
+                    texto += textos.DAILY_PINGS.format(n=extra["n"], caudas=formatar_moeda(extra["caudas"]), xp=extra["xp"])
+                else:
+                    texto += await pings.dica_sem_pings(guild, membro)  # type: ignore[attr-defined]
+            except Exception:
+                log.exception("Erro no bônus de pings do /daily")
         await interaction.response.send_message(texto)
 
     # ------------------------------------------------------------------ saldo / perfil

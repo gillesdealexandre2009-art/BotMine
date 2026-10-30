@@ -5,14 +5,18 @@
 import { ICONES } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { config, dadosJogador, editarJogador, PECAS_DURABILIDADE, TEMAS_MENU } from "../core/db.js";
-import { Lista, podeUsarTema, temaDoPainel } from "../core/forms.js";
+import { Hub, Lista, podeUsarTema, temaDoPainel } from "../core/forms.js";
 import { erro, ok } from "../core/util.js";
 import * as textos from "../textos/ajustes.js";
 import * as textosChat from "../textos/chat_modo.js";
 import * as textosDur from "../textos/durabilidade.js";
 import * as textosExtras from "../textos/kitsune_extras.js";
+import * as textosTempo from "../textos/kitsune_tempo.js";
 import { menuAbate } from "./abate.js";
 import { menuKitsune, temSelo } from "./kitsune.js";
+import { menuLojaDecor } from "./loja_decor.js";
+import { abrirAtalhoKitsune } from "./kitsune_atalhos.js";
+import * as textosDecor from "../textos/loja_decor.js";
 import { alternarChegada, menuCorMensagem, menuLooks, nomeCorMensagem } from "./kitsune_extras.js";
 import { alternarEsconderPets, menuColecao, menuVitrine, petsEscondidos, vitrineDe } from "./pets.js";
 import { menuChat, modoChat } from "./chat_modo.js";
@@ -222,16 +226,49 @@ export async function menuDurabilidade(player, voltar) {
 }
 
 /**
- * Cantinho Kitsune: todas as vantagens do selo reunidas, com atalho para cada uma.
+ * Cantinho Kitsune: o hub do selo, no mesmo formato do menu inicial. Reúne tudo o que é de Kitsune; o que vive em outros lugares
+ * (clã, Eras) aparece aqui como atalho, e o original continua onde sempre esteve.
  * @param {Player} player
  * @param {() => any} [voltar]
  */
 export async function menuCantoKitsune(player, voltar) {
   const tem = temSelo(player);
   const aqui = () => menuCantoKitsune(player, voltar);
-  const escondidos = petsEscondidos(player);
-  const lote = config().petKitsuneLote;
-  const tela = new Lista(textos.TITULO_CANTO).texto(`${textos.CANTO_INTRO}\n\n${textos.CANTO_LISTA(tem, lote, escondidos)}${tem ? "" : textos.CANTO_SEM_SELO}`);
+  /** Só quem tem o selo usa; os outros recebem o aviso e voltam ao hub. @param {(p: Player) => any} fn */
+  const so = (fn) => async (/** @type {Player} */ p) => {
+    if (!temSelo(p)) {
+      erro(p, textos.BLOQUEADO_KITSUNE);
+      return aqui();
+    }
+    return fn(p);
+  };
+  // selo com prazo (dado por um dono ou comprado): mostra quando expira
+  const ate = player.getDynamicProperty("vulpus:kitsune_ate");
+  const aviso = typeof ate === "number" && ate > Date.now() ? `\n\n${textosTempo.LINHA_MENU(ate - Date.now(), ate)}` : "";
+  const corpo = `${textos.CANTO_INTRO}${tem ? "" : textos.CANTO_SEM_SELO}${aviso}`;
+  await new Hub()
+    .titulo(textos.TITULO_CANTO)
+    .texto(corpo)
+    .slot(0, { texto: textos.HUB_NOME, icone: ICONES.apelido, acao: (p) => menuKitsune(p, aqui) })
+    .slot(1, { texto: textos.HUB_LOOKS, icone: "textures/items/leather_chestplate", acao: (p) => menuLooks(p, aqui) })
+    .slot(2, { texto: textos.HUB_PAINEL, icone: ICONES.temaSakura, acao: (p) => menuTemas(p, aqui) })
+    .slot(3, { texto: textos.HUB_CHAT, icone: ICONES.anuncios, acao: (p) => menuChatKitsune(p, aqui) })
+    .slot(4, { texto: textos.HUB_PETS, icone: ICONES.perfil, acao: (p) => menuPetsKitsune(p, aqui) })
+    .slot(5, { texto: textosDecor.BOTAO_CANTO, icone: "textures/vulpus/decor/torii_mini", acao: so((p) => menuLojaDecor(p, aqui)) })
+    .slot(6, { texto: textos.HUB_CLA, icone: ICONES.claHub, acao: (p) => abrirAtalhoKitsune("cla", p, aqui) })
+    .slot(7, { texto: textos.HUB_ERA, icone: ICONES.tempo, acao: (p) => abrirAtalhoKitsune("era", p, aqui) })
+    .slot(8, { texto: textos.HUB_VANTAGENS, icone: ICONES.ranks, acao: (p) => menuVantagens(p, aqui) })
+    .slot(9, voltar ? { texto: textos.HUB_VOLTAR, icone: ICONES.retornar, acao: () => voltar() } : undefined)
+    .abrir(player);
+}
+
+/**
+ * Cor da mensagem do chat e efeito de chegada e saída.
+ * @param {Player} player
+ * @param {() => any} voltar
+ */
+async function menuChatKitsune(player, voltar) {
+  const aqui = () => menuChatKitsune(player, voltar);
   /** @param {(p: Player) => any} fn */
   const so = (fn) => async (/** @type {Player} */ p) => {
     if (!temSelo(p)) {
@@ -240,22 +277,59 @@ export async function menuCantoKitsune(player, voltar) {
     }
     return fn(p);
   };
-  tela.botao(textos.BOTAO_CANTO_VISUAL, ICONES.apelido, (p) => menuKitsune(p, aqui));
-  tela.botao(textos.BOTAO_CANTO_ABATE, ICONES.ajustes, so((p) => menuAbate(p, aqui)));
-  tela.botao(textos.BOTAO_CANTO_PAINEL, ICONES.tema, (p) => menuTemas(p, aqui));
-  tela.botao(textos.BOTAO_CANTO_PETS(escondidos), ICONES.perfil, so(async (p) => {
-    alternarEsconderPets(p);
-    await aqui();
-  }));
-  tela.botao(textos.BOTAO_CANTO_PETS_COLECAO, ICONES.perfil, (p) => menuColecao(p, aqui));
-  tela.botao(textosExtras.BOTAO_VITRINE(vitrineDe(player)?.nome ?? ""), ICONES.perfil, so((p) => menuVitrine(p, aqui)));
-  tela.botao(textosExtras.BOTAO_LOOKS, ICONES.apelido, (p) => menuLooks(p, aqui));
-  tela.botao(textosExtras.BOTAO_COR_MSG(nomeCorMensagem(player)), ICONES.tema, so((p) => menuCorMensagem(p, aqui)));
-  tela.botao(textosExtras.BOTAO_CHEGADA(dadosJogador(player).extras.chegada), ICONES.kitsune, so(async (p) => {
-    alternarChegada(p);
-    await aqui();
-  }));
-  await tela.voltar(voltar).abrir(player);
+  await new Lista(textos.TITULO_CHAT_KITSUNE)
+    .texto(textos.CORPO_CHAT_KITSUNE)
+    .botao(textosExtras.BOTAO_COR_MSG(nomeCorMensagem(player)), ICONES.tema, so((p) => menuCorMensagem(p, aqui)))
+    .botao(textosExtras.BOTAO_CHEGADA(dadosJogador(player).extras.chegada), ICONES.kitsune, so(async (p) => {
+      alternarChegada(p);
+      await aqui();
+    }))
+    .voltar(voltar)
+    .abrir(player);
+}
+
+/**
+ * Pets: esconder ou mostrar, coleção e pet de vitrine.
+ * @param {Player} player
+ * @param {() => any} voltar
+ */
+async function menuPetsKitsune(player, voltar) {
+  const aqui = () => menuPetsKitsune(player, voltar);
+  const escondidos = petsEscondidos(player);
+  /** @param {(p: Player) => any} fn */
+  const so = (fn) => async (/** @type {Player} */ p) => {
+    if (!temSelo(p)) {
+      erro(p, textos.BLOQUEADO_KITSUNE);
+      return aqui();
+    }
+    return fn(p);
+  };
+  await new Lista(textos.TITULO_PETS_KITSUNE)
+    .texto(textos.CORPO_PETS_KITSUNE)
+    .botao(textos.BOTAO_CANTO_PETS(escondidos), ICONES.perfil, so(async (p) => {
+      alternarEsconderPets(p);
+      await aqui();
+    }))
+    .botao(textos.BOTAO_CANTO_PETS_COLECAO, ICONES.perfil, (p) => menuColecao(p, aqui))
+    .botao(textosExtras.BOTAO_VITRINE(vitrineDe(player)?.nome ?? ""), ICONES.perfil, so((p) => menuVitrine(p, aqui)))
+    .voltar(voltar)
+    .abrir(player);
+}
+
+/**
+ * Lista de tudo o que o selo libera, para quem tem e para quem ainda não tem.
+ * @param {Player} player
+ * @param {() => any} voltar
+ */
+async function menuVantagens(player, voltar) {
+  const tem = temSelo(player);
+  const lote = config().petKitsuneLote;
+  const escondidos = petsEscondidos(player);
+  await new Lista(textos.TITULO_VANTAGENS)
+    .texto(`${textos.CANTO_LISTA(tem, lote, escondidos)}${textos.VANTAGENS_RODAPE}${tem ? "" : textos.CANTO_SEM_SELO}`)
+    .voltar(voltar)
+    .abrir(player);
 }
 
 registrarComando({ nome: "hud", descricao: textos.DESC_HUD }, (p) => alternarHud(p));
+registrarComando({ nome: "kitsune", descricao: textos.DESC_KITSUNE }, (p) => menuCantoKitsune(p));

@@ -924,3 +924,11 @@ export const DESC_RECUSAR = "Recusa um convite de clã (tag opcional)";
 export const DESC_CASA = "Vai para uma casa do clã (sem nome, a primeira)";
 export const DESC_DEPOSITAR = "Deposita Caudas no banco do clã";
 export const DESC_BYPASS = "Liga/desliga o bypass da proteção dos clãs";
+
+// ── Atalho do Cantinho Kitsune (o visual do clã continua em Clã > Ajustes)
+export const TITULO_KITSUNE_CLA = "Clã: tema e bandeira";
+export const KITSUNE_CLA_CORPO = "§7Atalho para o visual do seu clã. As opções de verdade continuam em §fClã > Ajustes§7.";
+export const KITSUNE_CLA_SEM_CLA = "§7Você ainda não está em um clã. Entre ou crie um pelo menu Clã.";
+export const KITSUNE_CLA_SEM_PERMISSAO = "§7Só quem pode editar o clã muda o tema e a bandeira.";
+export const BOTAO_KITSUNE_COR = "Cor e tema de cor do clã";
+export const BOTAO_KITSUNE_BANDEIRA = "Estilo da bandeira";

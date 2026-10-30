@@ -329,8 +329,8 @@ function conteudo(item) {
  */
 const assinatura = (r) => JSON.stringify([r.t, r.q, r.n ?? "", r.e ?? [], r.d?.[0] ?? -1, r.sn ?? 0, r.l ?? []]);
 
-/** Item que pode ir para o leilão. @param {ItemStack} item */
-const itemPermitido = (item) => item.typeId !== ITEM_MENU && item.lockMode === ItemLockMode.none;
+/** Item que pode ir para o leilão (os blocos da loja decorativa não: só Kitsunes podem ter, o comprador perderia o item). @param {ItemStack} item */
+const itemPermitido = (item) => item.typeId !== ITEM_MENU && !item.typeId.startsWith("vulpus:decor_") && item.lockMode === ItemLockMode.none;
 
 /**
  * Nome do item numa mensagem: o nome dado na bigorna (itálico) ou o translate do jogo.

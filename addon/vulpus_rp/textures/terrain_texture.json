@@ -39,6 +39,108 @@
     },
     "vulpus_janela_ceu": {
       "textures": "textures/blocks/janela_ceu"
+    },
+    "vulpus_decor_lanterna_papel": {
+      "textures": "textures/blocks/decor_lanterna_papel"
+    },
+    "vulpus_decor_toro_pedra": {
+      "textures": "textures/blocks/decor_toro_pedra"
+    },
+    "vulpus_decor_fogo_fatuo_pote": {
+      "textures": "textures/blocks/decor_fogo_fatuo_pote"
+    },
+    "vulpus_decor_candeeiro_raposa": {
+      "textures": "textures/blocks/decor_candeeiro_raposa"
+    },
+    "vulpus_decor_estatua_raposa": {
+      "textures": "textures/blocks/decor_estatua_raposa"
+    },
+    "vulpus_decor_pelucia_kitsune": {
+      "textures": "textures/blocks/decor_pelucia_kitsune"
+    },
+    "vulpus_decor_torii_mini": {
+      "textures": "textures/blocks/decor_torii_mini"
+    },
+    "vulpus_decor_bonsai_sakura": {
+      "textures": "textures/blocks/decor_bonsai_sakura"
+    },
+    "vulpus_decor_luminaria_lua": {
+      "textures": "textures/blocks/decor_luminaria_lua"
+    },
+    "vulpus_decor_lampiao_sakura": {
+      "textures": "textures/blocks/decor_lampiao_sakura"
+    },
+    "vulpus_decor_sino_vento": {
+      "textures": "textures/blocks/decor_sino_vento"
+    },
+    "vulpus_decor_biombo_shoji": {
+      "textures": "textures/blocks/decor_biombo_shoji"
+    },
+    "vulpus_decor_tatame": {
+      "textures": "textures/blocks/decor_tatame"
+    },
+    "vulpus_decor_tapete_ondas": {
+      "textures": "textures/blocks/decor_tapete_ondas"
+    },
+    "vulpus_decor_tapete_sakura": {
+      "textures": "textures/blocks/decor_tapete_sakura"
+    },
+    "vulpus_decor_mesa_baixa": {
+      "textures": "textures/blocks/decor_mesa_baixa"
+    },
+    "vulpus_decor_almofada_rosa": {
+      "textures": "textures/blocks/decor_almofada_rosa"
+    },
+    "vulpus_decor_almofada_lilas": {
+      "textures": "textures/blocks/decor_almofada_lilas"
+    },
+    "vulpus_decor_almofada_laranja": {
+      "textures": "textures/blocks/decor_almofada_laranja"
+    },
+    "vulpus_decor_jardim_zen": {
+      "textures": "textures/blocks/decor_jardim_zen"
+    },
+    "vulpus_decor_tigela_lotus": {
+      "textures": "textures/blocks/decor_tigela_lotus"
+    },
+    "vulpus_decor_caixa_oferendas": {
+      "textures": "textures/blocks/decor_caixa_oferendas"
+    },
+    "vulpus_decor_pergaminho_kitsune": {
+      "textures": "textures/blocks/decor_pergaminho_kitsune"
+    },
+    "vulpus_decor_espelho_lunar": {
+      "textures": "textures/blocks/decor_espelho_lunar"
+    },
+    "vulpus_decor_cristal_lua": {
+      "textures": "textures/blocks/decor_cristal_lua"
+    },
+    "vulpus_decor_cauda_fofa": {
+      "textures": "textures/blocks/decor_cauda_fofa"
+    },
+    "vulpus_decor_dango_prato": {
+      "textures": "textures/blocks/decor_dango_prato"
+    },
+    "vulpus_decor_shimenawa": {
+      "textures": "textures/blocks/decor_shimenawa"
+    },
+    "vulpus_decor_banco_jardim": {
+      "textures": "textures/blocks/decor_banco_jardim"
+    },
+    "vulpus_decor_painel_bambu": {
+      "textures": "textures/blocks/decor_painel_bambu"
+    },
+    "vulpus_decor_vaso_flores": {
+      "textures": "textures/blocks/decor_vaso_flores"
+    },
+    "vulpus_decor_pagode_mini": {
+      "textures": "textures/blocks/decor_pagode_mini"
+    },
+    "vulpus_decor_pedra_jardim": {
+      "textures": "textures/blocks/decor_pedra_jardim"
+    },
+    "vulpus_decor_ponte_arco": {
+      "textures": "textures/blocks/decor_ponte_arco"
     }
   }
 }

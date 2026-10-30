@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.17.0"
+VERSAO = "1.18.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -90,6 +90,7 @@ COGS_PADRAO = [
     "vitrine",
     "vida",
     "bump",
+    "pings",
     "fidelidade",
     "cerebro",
     "presenca",
@@ -182,6 +183,8 @@ CANAIS_CONFIG = {
     "logs_mod": "Logs de moderação (e transcrições)",
     "logs_gerais": "Logs gerais",
     "sugestoes": "Sugestões",
+    "enquetes": "Enquetes do servidor (só Kitsunes votam; o resultado vale como sugestão)",
+    "pings": "Pings (painel para escolher quais avisos receber; cada ping rende Caudas e XP extras no /daily)",
     "aviso_status": "Aviso fixo (ex.: \"em construção\", status de um addon futuro)",
     "infos": "Infos (fórum ou texto: apresentação do servidor)",
     "kitsune": "Seja um Kitsune (vantagens do VIP)",
@@ -224,10 +227,37 @@ CANAIS_POR_NOME = {
     "chat": "chat",
     "perolas": "perolas",
     "doacoes": "doac",
+    "enquetes": "enquetes",
+    "pings": "pings",
 }
+# Canais de função que o dono já tem no servidor e que valem quando o /setup não definiu nada e nenhum nome bate.
+# lore: o canal da história da Kiza.
+CANAIS_PADRAO_ID = {"lore": 1555290916829401221}
 # Feedback: canais fixos (usados quando o /setup não definir `canal_feedbacks` / `canal_feedback`).
 CANAL_FEEDBACKS_ID = 1563968537796550727  # feedbacks (onde a staff lê os feedbacks)
 CANAL_DAR_FEEDBACK_ID = 1563967949344211054  # dar-feedback (painel com o botão)
+# Pings: cargos que a pessoa escolhe para receber avisos. Cada ping ligado soma no /daily do Discord e na diária do Minecraft
+# (valores em /ajustes: ping_daily_caudas e ping_daily_xp). (chave, emoji, nome, descrição). O cargo de cada um fica guardado em
+# `cargo_ping_<chave>`; o bump continua usando o `cargo_bump` de sempre.
+PINGS = (
+    ("avisos", "📢", "Avisos", "Avisos importantes da toca e da staff."),
+    ("changelog_discord", "📝", "Changelog do Discord", "Novidades do servidor do Discord."),
+    ("changelog_mine", "⛏️", "Changelog do Minecraft", "Atualizações do servidor de Minecraft."),
+    ("eventos", "🎉", "Eventos", "Eventos, minigames e temporadas."),
+    ("boas_vindas", "👋", "Boas-vindas", "Aviso de gente nova chegando, para receber bem."),
+    ("jogar", "🎮", "Chamar para jogar", "Quando alguém chama a galera para jogar."),
+    ("enquetes", "📊", "Enquetes", "Quando abre uma enquete do servidor."),
+    ("sorteios", "🎁", "Sorteios", "Sorteios e prêmios."),
+    ("lore", "🌙", "Lore da Kiza", "Quando sai um capítulo novo da história."),
+    ("bump", "🚀", "Bump", "Quando dá para usar o /bump de novo."),
+)
+
+
+def chave_cargo_ping(chave: str) -> str:
+    """Chave de config do cargo de um ping."""
+    return "cargo_bump" if chave == "bump" else f"cargo_ping_{chave}"
+
+
 CARGOS_BASE = {
     "visitante": "Visitante (cargo de quem acabou de entrar)",
     "membro": "Membro (após aceitar as regras)",
@@ -335,6 +365,10 @@ AJUSTES = {
     "bump_lembrete": (1, 0, 1, "1 = avisa quando dá para dar /bump de novo"),
     "bump_premio": (30, 0, 100000, "Caudas para quem der /bump no DISBOARD"),
     "bump_xp_pct": (50, 0, 500, "Bônus de XP (%) de quem deu o último bump, por 2h — 50 = 1,5x"),
+    "vitrine_auto": (1, 0, 1, "1 = a Kiza atualiza sozinha os painéis fixos (infos, Kitsune, lore, comandos, dúvidas, changelog, pings) quando o conteúdo muda"),
+    "ping_ligado": (1, 0, 1, "1 = bônus de pings no /daily ligado (Discord e Minecraft)"),
+    "ping_daily_caudas": (10, 0, 1000, "Caudas extras no /daily (Discord e Minecraft) por CADA ping ligado; soma"),
+    "ping_daily_xp": (10, 0, 1000, "XP extra no /daily (Discord e Minecraft) por CADA ping ligado; soma"),
     "nivel_premio": (25, 0, 10000, "Caudas ao subir de nível (nível × este valor)"),
     "novato_dias": (7, 0, 60, "Dias com o cargo Novato depois de entrar (0 = não usa o cargo)"),
     "ping_verificacao": (1, 0, 1, "1 = marca quem entra no canal de verificação e apaga em seguida"),

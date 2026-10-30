@@ -101,3 +101,12 @@ kiza/
 - [x] Ponte: `POST /pix/webhook` (sem o token da ponte; só manda conferir) e `/mc/sync` entrega o Kitsune comprado ao jogo (`kitsune_conceder` / `kitsune_ok`)
 - [x] Addon: `concederPorCompra` (selo com prazo vindo do Discord); textos sem "booster"
 - [x] Boost não dá mais Kitsune (texto do painel, FAQ e changelog 1.11.0); testes em tests/test_apoio.py
+
+### Bloco 8 — Pings, enquetes do servidor e painéis que se atualizam sozinhos (v1.18.0)
+- [x] **Pings** (`cogs/pings.py`): 10 avisos escolhidos por botão num painel no canal de pings (`/pings configurar` cria os cargos e publica; `/pings painel`; `/pings meus`). O bump virou um ping (cargo `cargo_bump`); o convite antigo do canal de cargos passa a apontar para lá
+- [x] **Bônus no daily**: cada ping ligado soma `ping_daily_caudas` e `ping_daily_xp` (padrão 10 e 10, em `/ajustes`) no `/daily` do Discord e na diária do Minecraft; soma e acumula. Pago uma vez por origem (`dc`/`mc`) e dia (tabela `ping_bonus`, migração 24). O jogo manda o último dia de diária no `/mc/sync` (`diaria`) e recebe `ping_bonus` na resposta
+- [x] **Enquetes do servidor** (`cogs/kitsune_extras.py`): `/votacao configurar` cria o canal; `/votacao criar` posta lá por padrão, abre um tópico de conversa e, ao fim, publica o resultado como **sugestão**. Só Kitsunes votam
+- [x] **Painéis fixos que se atualizam**: `cogs/vitrine.py` guarda a assinatura do conteúdo e edita infos, Kitsune, lore, comandos, dúvidas, changelog e pings quando algo muda (ajuste `vitrine_auto`); `/vitrine atualizar` força
+- [x] **Textos desatualizados** corrigidos (Minecraft "sendo preparado", vantagens do Kitsune, comandos, dúvidas, infos) e **lore**: capítulo VI (Hanami), no canal `config.CANAIS_PADRAO_ID["lore"]`
+- [x] **Log do modo Staff**: o addon não enviava o evento `staff_modo` (faltava em `TIPOS` de `ponte_chat.js`); corrigido, com teste (`tests/test_ponte_tipos_addon.py`)
+- [x] Testes: `tests/test_pings.py` (bônus, pagamento único, enquetes, canal da lore). Suíte inteira: 450 passando

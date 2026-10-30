@@ -707,3 +707,21 @@ Primeiro num **mundo novo** com "APIs Beta" ligado e sem cheats, com os três pa
 ### Ecos dos Ausentes: scoreboard próprio
 
 Dentro da dimensão `vulpus:ecos` a sidebar troca o conjunto de linhas (`sistemas/ecos_hud.js` + `LINHAS_ECOS` em `textos/hud.js`, escolhido em `montar()` de `sistemas/hud.js`, depois do minigame): título "ECOS DOS AUSENTES", área atual (O Limiar, A Vila Silenciosa, O Arquivo das Almas, O Último Testemunho ou Passagem, pela região `REG` do mapa), tempo restante da janela ("14h 05min"; "fechada" se a staff testa fora dela), fragmentos "N/16" (e "na bolsa N" se houver no inventário), objetivos "N/13", Caudas e "Nv N • online N". Área e bolsa têm cache de 20 ticks por jogador. Mesmas regras do HUD (só reenvia quando o texto muda, `tituloLivre`, desligado respeitado, flags e marcas). Fora da dimensão nada muda. Sem tinta própria na caixa: a tinta usa as marcas numeradas das 20 Eras (`vulpus_era.json` gerado), e uma marca nova exigiria mudar o gerador de UI. Teste: `teste_hud_ecos.mjs`.
+
+## Blocos de decoração Kitsune (LOJA DECORATIVA)
+
+34 blocos de enfeite (identificador `vulpus:decor_<nome>`), vendidos só no **Cantinho Kitsune** com Caudas. Não aparecem no inventário criativo.
+
+| O quê | Onde |
+|---|---|
+| Modelos (cubos em 0..16, frente = norte) | `tools/decor_modelos.py` e `tools/decor_modelos_b.py` |
+| Motor: UV, textura procedural, geometria Bedrock, ícone isométrico, **verificador e corretor de z-fighting** | `tools/decor_motor.py` |
+| Gerador | `python tools/gerar_decor_kitsune.py --previa` (só a prévia em `docs/previas/decor_kitsune.png`) ou `--escrever` (escreve tudo) |
+| Saída | `vulpus_bp/blocks/decor_*.json`, `vulpus_rp/models/blocks/decor_*.geo.json`, `vulpus_rp/textures/blocks/decor_*.png`, ícones em `textures/vulpus/decor/`, entradas no `terrain_texture.json` e nos `.lang`, e o catálogo `textos/loja_decor_catalogo.js` (**gerado: não editar à mão**) |
+| Loja, regra "só Kitsune", comandos de teste | `sistemas/loja_decor.js` (`/vulpus:decordar`, `/vulpus:decorvitrine`) |
+| Sentar (banco, almofadas, tatame, tapetes) | `sistemas/sentar_decor.js` e a entidade `vulpus:assento_decor` |
+| Hub do Cantinho Kitsune e atalhos (clã, Era) | `sistemas/ajustes.js` (`menuCantoKitsune`) e `sistemas/kitsune_atalhos.js` |
+
+Para mudar preço, nome ou modelo: edite `decor_modelos*.py` e rode o gerador com `--escrever`. O gerador **falha** se achar duas faces coplanares visíveis (z-fighting) e, antes de falhar, tenta corrigir recuando a peça maior em 0,1 unidade. Dependências do gerador: `pip install pillow numpy`.
+
+Regras do item: quem não tem selo Kitsune (nem é da equipe) e fica com um bloco decorativo o perde do inventário (`beforeEvents.entityItemPickup`, `afterEvents.playerInventoryItemChange` e uma varredura a cada 5 s), com o aviso "Apenas Kitsunes podem ter esse item". O leilão recusa esses blocos.

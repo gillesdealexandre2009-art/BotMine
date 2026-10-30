@@ -19,7 +19,7 @@ from discord.ext import commands, tasks
 
 import config
 import textos
-from utils.helpers import TZ, barra_progresso, canal_da_funcao, embed, publicar_ou_editar
+from utils.helpers import TZ, barra_progresso, canal_da_funcao, embed, publicar_ou_editar, truncar
 from utils.permissoes import checar_membro, exigir_nivel
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -54,15 +54,40 @@ def opcoes_da_votacao(bruto: str) -> list[str]:
     return saida
 
 
-def embed_votacao(titulo: str, opcoes: list[str], contagem: dict[int, int], encerra_em: int, encerrada: bool) -> discord.Embed:
+def resultado_da_votacao(opcoes: list[str], contagem: dict[int, int]) -> tuple[list[int], int, int]:
+    """(índices das opções vencedoras, votos de cada uma, total de votos). Sem voto: lista vazia. Empate: mais de um índice."""
+    total = sum(contagem.values())
+    if not total:
+        return [], 0, 0
+    melhor = max(contagem.get(i, 0) for i in range(len(opcoes)))
+    return [i for i in range(len(opcoes)) if contagem.get(i, 0) == melhor], melhor, total
+
+
+def texto_da_enquete(vid: int, titulo: str, opcoes: list[str], contagem: dict[int, int]) -> str:
+    """Mensagem de resultado da enquete do servidor (vale como sugestão para a staff)."""
+    venc, votos, total = resultado_da_votacao(opcoes, contagem)
+    if not venc:
+        return textos.ENQUETE_SEM_VOTOS.format(id=vid, titulo=titulo)
+    linhas = "\n".join(f"• {op}: **{contagem.get(i, 0)}**" for i, op in enumerate(opcoes))
+    if len(venc) == 1:
+        vencedora = textos.ENQUETE_VENCEDORA.format(opcao=opcoes[venc[0]])
+    else:
+        vencedora = textos.ENQUETE_EMPATE.format(opcoes=" e ".join(f"**{opcoes[i]}**" for i in venc))
+    return textos.ENQUETE_RESULTADO.format(id=vid, titulo=titulo, linhas=linhas, vencedora=vencedora, votos=votos, pct=round(votos * 100 / total))
+
+
+def embed_votacao(titulo: str, opcoes: list[str], contagem: dict[int, int], encerra_em: int, encerrada: bool, enquete: bool = False) -> discord.Embed:
     total = sum(contagem.values())
     linhas = []
     for i, op in enumerate(opcoes):
         n = contagem.get(i, 0)
         pct = (n / total) if total else 0.0
         linhas.append(f"**{op}**\n{barra_progresso(n, total, 12)} {n} voto(s) · {round(pct * 100)}%")
-    topo = textos.VOTACAO_ENCERRADA if encerrada else textos.VOTACAO_ABERTA.format(quando=f"<t:{encerra_em}:R>")
-    e = embed(textos.VOTACAO_TITULO.format(titulo=titulo), topo + "\n\n" + "\n\n".join(linhas), config.COR_INFO if encerrada else config.COR_PRINCIPAL)
+    if enquete:
+        topo = textos.ENQUETE_ENCERRADA if encerrada else textos.ENQUETE_ABERTA.format(quando=f"<t:{encerra_em}:R>")
+    else:
+        topo = textos.VOTACAO_ENCERRADA if encerrada else textos.VOTACAO_ABERTA.format(quando=f"<t:{encerra_em}:R>")
+    e = embed((textos.ENQUETE_TITULO if enquete else textos.VOTACAO_TITULO).format(titulo=titulo), topo + "\n\n" + "\n\n".join(linhas), config.COR_INFO if encerrada else config.COR_PRINCIPAL)
     e.set_footer(text=textos.VOTACAO_RODAPE.format(total=total))
     return e
 
@@ -307,8 +332,44 @@ class KitsuneExtras(commands.Cog):
             log.exception("Erro na faxina das salas Kitsune")
 
     # ================================================================== votações
-    @votacao.command(name="criar", description="(Staff) Abre uma votação só para Kitsunes.")
-    @app_commands.describe(titulo="A pergunta", opcoes="De 2 a 5 opções separadas por ;", dias="Quantos dias dura (1 a 14)", canal="Onde postar (padrão: chat dos Kitsunes ou este canal)")
+    async def _canal_enquetes(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
+        canal = await canal_da_funcao(self.bot, guild, "enquetes")
+        return canal if isinstance(canal, discord.TextChannel) else None
+
+    async def _eh_enquete(self, guild: discord.Guild, canal_id: int) -> bool:
+        canal = await self._canal_enquetes(guild)
+        return canal is not None and canal.id == canal_id
+
+    @votacao.command(name="configurar", description="(Admin) Cria o canal de enquetes do servidor: todos leem, só Kitsunes votam.")
+    @exigir_nivel(config.NIVEL_ADMIN)
+    async def votacao_configurar(self, interaction: discord.Interaction) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        atual = await self._canal_enquetes(guild)
+        if atual is not None:
+            await interaction.response.send_message(textos.ENQUETE_JA_EXISTE.format(canal=atual.mention), ephemeral=True)
+            return
+        await interaction.response.defer(ephemeral=True)
+        regras = {
+            guild.default_role: discord.PermissionOverwrite(
+                view_channel=True, read_message_history=True, send_messages=False, add_reactions=False, create_public_threads=False, send_messages_in_threads=True
+            ),
+            guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True, create_public_threads=True, embed_links=True, manage_threads=True),
+        }
+        try:
+            canal = await guild.create_text_channel(textos.ENQUETE_CANAL_NOME, overwrites=regras, reason="Kiza: canal de enquetes do servidor")
+        except discord.HTTPException:
+            log.warning("Não consegui criar o canal de enquetes", exc_info=True)
+            await interaction.followup.send(textos.ENQUETE_SEM_PERMISSAO, ephemeral=True)
+            return
+        await self.bot.banco.set_config(guild.id, "canal_enquetes", str(canal.id))
+        await interaction.followup.send(textos.ENQUETE_CONFIGURADA.format(canal=canal.mention), ephemeral=True)
+
+    @votacao.command(name="criar", description="(Staff) Abre uma votação só para Kitsunes (padrão: no canal de enquetes do servidor).")
+    @app_commands.describe(
+        titulo="A pergunta", opcoes="De 2 a 5 opções separadas por ;", dias="Quantos dias dura (1 a 14)",
+        canal="Onde postar (padrão: canal de enquetes, depois o chat dos Kitsunes, depois este canal)",
+    )
     @exigir_nivel(config.NIVEL_STAFF)
     async def votacao_criar(
         self, interaction: discord.Interaction, titulo: str, opcoes: str, dias: app_commands.Range[int, 1, 14] = 3, canal: Optional[discord.TextChannel] = None
@@ -321,6 +382,8 @@ class KitsuneExtras(commands.Cog):
             return
         titulo = " ".join(titulo.split())[:150]
         if canal is None:
+            canal = await self._canal_enquetes(guild)
+        if canal is None:
             _c, _cr, chat_id = await self._ids(guild.id)
             alvo = guild.get_channel(chat_id) if chat_id else None
             canal = alvo if isinstance(alvo, discord.TextChannel) else interaction.channel  # type: ignore[assignment]
@@ -328,14 +391,20 @@ class KitsuneExtras(commands.Cog):
             await interaction.response.send_message(textos.SETUP_SEM_CANAL, ephemeral=True)
             return
         encerra = int(time.time()) + dias * 86400
+        enquete = await self._eh_enquete(guild, canal.id)
         vid = await self.bot.banco.votacao_criar(guild.id, canal.id, titulo, lista, interaction.user.id, encerra)
         try:
-            msg = await canal.send(embed=embed_votacao(titulo, lista, {}, encerra, False), view=view_votacao(vid, lista))
+            msg = await canal.send(embed=embed_votacao(titulo, lista, {}, encerra, False, enquete), view=view_votacao(vid, lista))
         except discord.HTTPException:
             await self.bot.banco.votacao_encerrar(vid)
             await interaction.response.send_message(textos.SETUP_ERRO_PUBLICAR, ephemeral=True)
             return
         await self.bot.banco.votacao_mensagem(vid, msg.id)
+        if enquete:  # a conversa sobre a enquete fica num tópico, como nas sugestões
+            try:
+                await msg.create_thread(name=truncar(textos.ENQUETE_THREAD.format(titulo=titulo), 90), auto_archive_duration=1440)
+            except discord.HTTPException:
+                pass
         await interaction.response.send_message(textos.VOTACAO_CRIADA.format(id=vid, canal=canal.mention), ephemeral=True)
 
     @votacao.command(name="encerrar", description="(Staff) Encerra uma votação agora.")
@@ -369,8 +438,9 @@ class KitsuneExtras(commands.Cog):
             return
         v = await self.bot.banco.votacao_obter(vid)
         opcoes = json.loads(v["opcoes"])
+        enquete = await self._eh_enquete(interaction.guild, int(v["canal_id"]))
         await interaction.response.edit_message(
-            embed=embed_votacao(v["titulo"], opcoes, await self.bot.banco.votos_contagem(vid), int(v["encerra_em"]), False),
+            embed=embed_votacao(v["titulo"], opcoes, await self.bot.banco.votos_contagem(vid), int(v["encerra_em"]), False, enquete),
             view=view_votacao(vid, opcoes),
         )
         await interaction.followup.send(textos.VOTACAO_VOTOU.format(opcao=opcoes[opcao]) if resultado == "ok" else textos.VOTACAO_TROCOU.format(opcao=opcoes[opcao]), ephemeral=True)
@@ -380,13 +450,20 @@ class KitsuneExtras(commands.Cog):
             return False
         opcoes = json.loads(v["opcoes"])
         canal = guild.get_channel(int(v["canal_id"]))
+        enquete = await self._eh_enquete(guild, int(v["canal_id"]))
+        contagem = await self.bot.banco.votos_contagem(int(v["id"]))
         if isinstance(canal, discord.TextChannel) and int(v["mensagem_id"]):
             try:
                 msg = await canal.fetch_message(int(v["mensagem_id"]))
                 await msg.edit(
-                    embed=embed_votacao(v["titulo"], opcoes, await self.bot.banco.votos_contagem(int(v["id"])), int(v["encerra_em"]), True),
+                    embed=embed_votacao(v["titulo"], opcoes, contagem, int(v["encerra_em"]), True, enquete),
                     view=view_votacao(int(v["id"]), opcoes, desligada=True),
                 )
+                if enquete:  # o resultado da enquete do servidor entra como sugestão para a staff
+                    await canal.send(
+                        texto_da_enquete(int(v["id"]), v["titulo"], opcoes, contagem),
+                        reference=msg, mention_author=False, allowed_mentions=discord.AllowedMentions.none(),
+                    )
             except discord.HTTPException:
                 log.warning("Não consegui atualizar a votação %s", v["id"], exc_info=True)
         return True

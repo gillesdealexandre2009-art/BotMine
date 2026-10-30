@@ -167,6 +167,7 @@ export function resgatarDiaria(player) {
   ganharXpDiaria(player);
   ok(player, textos.DIARIA_OK(premio, info.proxima, novo));
   if (perdeu) msg(player, textos.DIARIA_PERDEU);
+  msg(player, textos.DIARIA_DICA_PINGS);
   return true;
 }
 

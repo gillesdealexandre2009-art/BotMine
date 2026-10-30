@@ -855,3 +855,23 @@ CREATE INDEX ix_div_aud ON div_auditoria (guild_id, ts);
 CREATE INDEX ix_div_aud_alvo ON div_auditoria (alvo_tipo, alvo_id);
 """,
 ))
+
+# Bônus de pings no /daily: uma linha por pessoa, origem ('dc' = /daily do Discord, 'mc' = diária do jogo) e dia. A chave primária
+# garante que o bônus é pago UMA vez (reenvio do jogo ou clique duplo não pagam de novo) e guarda o que foi pago, para conferência.
+MIGRACOES.append((
+    24,
+    """
+CREATE TABLE ping_bonus (
+    guild_id  INTEGER NOT NULL,
+    user_id   INTEGER NOT NULL,
+    origem    TEXT    NOT NULL CHECK (origem IN ('dc', 'mc')),
+    dia       TEXT    NOT NULL,                       -- AAAA-MM-DD (Brasília)
+    pings     INTEGER NOT NULL CHECK (pings > 0),
+    caudas    INTEGER NOT NULL DEFAULT 0,
+    xp        INTEGER NOT NULL DEFAULT 0,
+    criado_em INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id, origem, dia)
+);
+CREATE INDEX ix_ping_bonus_user ON ping_bonus (guild_id, user_id);
+""",
+))

@@ -55,6 +55,7 @@ export const RETORNAR = "Retornar";
 export const STAFF = "Staff";
 export const DONO = "Dono";
 export const EQUIPE = "Equipe";
+export const KITSUNE = "Kitsune";
 
 export const LINHA_NOVATO = "§eNovo por aqui? §7Use §f/vulpus:comecar §7e ganhe Caudas com as missões.";
 

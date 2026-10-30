@@ -4,6 +4,21 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 30/10/2026: LOJA DECORATIVA e Cantinho Kitsune novo
+
+🏮 Chegou a **LOJA DECORATIVA** para os Kitsunes! No **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/kitsune`) tem **34 blocos de enfeite** feitos pela Vulpus: torii, lanternas de papel e de pedra, bonsai de sakura, estátua da kitsune, jardim zen, mesa de chá, tatames, tapetes e mais. Cada bloco aparece com a imagem, o nome e o valor embaixo.
+
+• A loja **só vende** (não compra de volta) e os blocos não dão nenhuma vantagem no jogo.
+• Dá para **sentar** no banco de jardim, nas almofadas, nos tatames e nos tapetes: clique com a mão e **agache** para levantar.
+• O bloco só pode ficar com **Kitsune**: se passar para outra pessoa, ele some do inventário dela com o aviso "Apenas Kitsunes podem ter esse item". Também não dá para vender no leilão.
+• O Cantinho Kitsune agora é um **hub**, igual ao menu inicial: nome e cor, looks, tema do painel, chat e chegada, pets, **LOJA DECORATIVA**, atalho do clã (o original continua no menu do clã), próxima Era e vantagens.
+
+🔔 E mais: no Discord tem o canal de **pings**. **Cada ping ligado soma Caudas e XP** na sua diária do Minecraft e no `/daily` do Discord, e os pings acumulam! Precisa da conta ligada (`/minecraft vincular`).
+
+Para a equipe testar antes de liberar: `/vulpus:decordar` (dá os blocos) e `/vulpus:decorvitrine` (monta uma vitrine com todos; `limpar` remove). Também foi corrigido o **log do modo Staff** no Discord, que não estava chegando.
+
+---
+
 ## 30/10/2026: Mão esquerda estilo Java (em testes)
 
 🦊 Agora dá para ter uma **mão esquerda** como no Java, para colocar luz sem trocar de ferramenta:
