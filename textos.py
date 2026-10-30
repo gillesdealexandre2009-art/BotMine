@@ -727,6 +727,15 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.19.0",
+        "Boas-vindas no privado e saudade",
+        [
+            "👋 Quem entra no servidor agora recebe uma **mensagem no privado** com o passo a passo para jogar: onde adicionar o servidor no Minecraft, o IP e a porta, como ligar a conta com `/minecraft vincular` e como usar o aviso **@Chamar para jogar** (escolhido no canal de pings). Vem com botões para abrir o jogo, os pings e o log-in",
+            "🦊 A Kiza sente a sua falta: se você ficar **10 dias** sem falar no Discord e sem jogar, ela manda uma mensagem perguntando se está tudo bem. Com **20 dias** manda outra, mais saudosa, e com **30 dias** se despede agradecendo o tempo que você ficou. Se você responder, ela **conversa** com você. Quem pedir para parar nunca mais recebe, e quem voltar zera a contagem",
+            "🎮 O servidor de Minecraft agora comporta **10 jogadores** ao mesmo tempo",
+        ],
+    ),
+    (
         "1.18.0",
         "Pings, enquetes e a toca dos Kitsunes",
         [
@@ -955,6 +964,14 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_10_30_estilos_de_cor_kitsune",
+        "🎨 Minecraft · 30/10/2026: muito mais estilos de cor para os Kitsunes",
+        "🎨 O selo Kitsune ganhou **34 estilos de cor normais** e **16 animados** para o nome, o chat e a tag do clã (os animados são só para o nome). Chegaram Noite estrelada, Eclipse, Girassol, Melancia, Lavanda, Pêssego, Névoa e mais, e os animados Poção mágica, Fogos de artifício, Batida de coração, Nevasca, Estrela cadente, Borboleta e outros.\n\n"
+        "• No menu de cor, **normais** e **animados** ficam separados, cada um em famílias (Céu e noite, Fogo e terra, Água e gelo, Flores e natureza, Doces e pastéis, Magia e energia) para achar rápido\n"
+        "• **Neon tropical** (antiga Aurora), **Outono**, **Gelo** e **Gosma tóxica** mudaram um pouco de cor para não ficarem parecidos com outros\n\n"
+        "🎮 E o servidor agora comporta **10 jogadores** ao mesmo tempo!",
+    ),
     (
         "mc_2026_10_30_loja_decorativa_e_cantinho_kitsune",
         "🏮 Minecraft · 30/10/2026: LOJA DECORATIVA e Cantinho Kitsune novo",

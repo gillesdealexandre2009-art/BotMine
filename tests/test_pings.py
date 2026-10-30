@@ -105,7 +105,7 @@ def test_textos_dos_pings_deixam_o_bonus_claro():
     texto = textos.PINGS_DESC.format(caudas="10 Caudas", xp=10, total=10, total_c="100 Caudas", total_x=100)
     assert "+10 Caudas" in texto and "+100 Caudas" in texto
     assert "{pings}" in textos.INFOS_CAMPOS[0][1] and "ping_caudas" in textos.COMANDOS_CAMPOS[1][1]  # painéis fixos citam o bônus
-    assert "pings" in textos.CHANGELOG[0][2][0].lower() and textos.CHANGELOG[0][0] == config.VERSAO
+    assert "pings" in next(c for c in textos.CHANGELOG if c[0] == "1.18.0")[2][0].lower() and textos.CHANGELOG[0][0] == config.VERSAO
 
 
 # ------------------------------------------------------------------ enquetes do servidor

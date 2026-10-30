@@ -4,6 +4,17 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 30/10/2026: Muito mais estilos de cor para os Kitsunes
+
+🎨 O selo Kitsune ganhou **34 estilos de cor normais** e **16 animados** para o nome, o chat e a tag do clã (os animados são só para o nome). Chegaram Noite estrelada, Eclipse, Girassol, Melancia, Lavanda, Pêssego, Névoa e mais, e os animados Poção mágica, Fogos de artifício, Batida de coração, Nevasca, Estrela cadente, Borboleta e outros.
+
+• No menu de cor, **normais** e **animados** ficam separados, cada um em famílias (Céu e noite, Fogo e terra, Água e gelo, Flores e natureza, Doces e pastéis, Magia e energia) para achar rápido.
+• **Neon tropical** (antiga Aurora), **Outono**, **Gelo** e **Gosma tóxica** mudaram um pouco de cor para não ficarem parecidos com outros.
+
+🎮 E o servidor agora comporta **10 jogadores** ao mesmo tempo!
+
+---
+
 ## 30/10/2026: LOJA DECORATIVA e Cantinho Kitsune novo
 
 🏮 Chegou a **LOJA DECORATIVA** para os Kitsunes! No **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/kitsune`) tem **34 blocos de enfeite** feitos pela Vulpus: torii, lanternas de papel e de pedra, bonsai de sakura, estátua da kitsune, jardim zen, mesa de chá, tatames, tapetes e mais. Cada bloco aparece com a imagem, o nome e o valor embaixo.
