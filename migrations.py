@@ -875,3 +875,20 @@ CREATE TABLE ping_bonus (
 CREATE INDEX ix_ping_bonus_user ON ping_bonus (guild_id, user_id);
 """,
 ))
+
+# Saudade: quem passa dias sem falar no Discord nem jogar recebe DMs da Kiza (10, 20 e 30 dias). Uma linha por pessoa: a última fala no
+# Discord, o último passo já enviado, quando foi e se pediu para parar.
+MIGRACOES.append((
+    25,
+    """
+CREATE TABLE saudade (
+    guild_id   INTEGER NOT NULL,
+    user_id    INTEGER NOT NULL,
+    msg_em     INTEGER NOT NULL,                 -- última mensagem no servidor (ou o dia em que a Kiza passou a contar)
+    estagio    INTEGER NOT NULL DEFAULT 0,       -- 0 nenhum, 1 (10 dias), 2 (20 dias), 3 (30 dias, despedida)
+    enviado_em INTEGER NOT NULL DEFAULT 0,
+    optout     INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))

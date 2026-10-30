@@ -107,6 +107,7 @@ COGS_PADRAO = [
     "administracao",
     "incidentes",
     "divulgacao",
+    "saudade",
 ]
 _desativados = {c.strip() for c in os.getenv("COGS_DESATIVADOS", "").split(",") if c.strip()}
 COGS = [c for c in COGS_PADRAO if c not in _desativados]
@@ -372,6 +373,9 @@ AJUSTES = {
     "nivel_premio": (25, 0, 10000, "Caudas ao subir de nível (nível × este valor)"),
     "novato_dias": (7, 0, 60, "Dias com o cargo Novato depois de entrar (0 = não usa o cargo)"),
     "ping_verificacao": (1, 0, 1, "1 = marca quem entra no canal de verificação e apaga em seguida"),
+    "dm_boas_vindas": (1, 0, 1, "1 = manda no privado o passo a passo para jogar a quem entra no servidor"),
+    "saudade_ligada": (1, 0, 1, "1 = a Kiza manda DM para quem sumiu (10, 20 e 30 dias sem falar no Discord nem jogar)"),
+    "saudade_dias": (10, 3, 60, "Dias sem aparecer até a 1ª DM de saudade (a 2ª sai no dobro e a despedida no triplo)"),
     "helper_bumps": (10, 0, 10000, "Bumps para poder pedir Helper"),
     "helper_boas_vindas": (15, 0, 10000, "Boas-vindas dadas para poder pedir Helper"),
     "helper_denuncias": (2, 0, 10000, "Denúncias aprovadas para poder pedir Helper"),

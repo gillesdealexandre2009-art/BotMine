@@ -11,7 +11,7 @@ from discord.ext import commands, tasks
 
 import config
 import textos
-from utils.helpers import com_banner, embed, enviar_log, pode_gerenciar_cargo, publicar_ou_editar, responder
+from utils.helpers import canal_da_funcao, com_banner, embed, enviar_log, pode_gerenciar_cargo, publicar_ou_editar, responder
 from utils.views import BaseView
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -103,6 +103,7 @@ class Entrada(commands.Cog):
         # boas-vindas primeiro: com muita gente entrando, a marcação da verificação não atrasa o aviso ao Porteiro
         await self._boas_vindas(membro)
         await self._ping_verificacao(membro)
+        await self._dm_boas_vindas(membro)
 
     async def _cargo_novato(self, guild: discord.Guild) -> Optional[discord.Role]:
         id_novato = await self.bot.banco.get_config_int(guild.id, "cargo_novato")
@@ -195,6 +196,38 @@ class Entrada(commands.Cog):
             )
         except discord.HTTPException:
             log.warning("Falha ao enviar boas-vindas em %s", guild.id, exc_info=True)
+
+    async def _dm_boas_vindas(self, membro: discord.Member) -> None:
+        """DM com o passo a passo para entrar no servidor de Minecraft. Cargo marcado aparece como 'desconhecido' em DM, então
+        o nome do ping vai em texto e os canais vão em botões de link. DM fechada é normal: só registra e segue."""
+        guild, banco = membro.guild, self.bot.banco
+        if await banco.ajuste(guild.id, "dm_boas_vindas") != 1:
+            return
+        chave = f"dm_boas_vindas_{membro.id}"
+        if await banco.get_config(guild.id, chave):
+            return  # quem sai e volta não recebe de novo
+        await banco.set_config(guild.id, chave, "1")
+        _, ip, porta = config.MC_SERVIDORES[0] if config.MC_SERVIDORES else ("", "", "")
+        e = embed(textos.DM_BEM_VINDO_TITULO, textos.DM_BEM_VINDO_DESC.format(nome=membro.display_name))
+        for nome, valor in textos.DM_BEM_VINDO_CAMPOS:
+            e.add_field(name=nome, value=valor.format(ip=ip, porta=porta), inline=False)
+        e.set_footer(text=textos.DM_BEM_VINDO_RODAPE)
+        view = discord.ui.View()
+        if config.MC_SERVIDORES:
+            from cogs_minecraft.embeds import botoes_ip
+
+            for texto, url in botoes_ip()[:1]:
+                view.add_item(discord.ui.Button(label=textos.DM_BOTAO_ABRIR, url=url, emoji="🦊"))
+        canal_pings = await canal_da_funcao(self.bot, guild, "pings")
+        if canal_pings:
+            view.add_item(discord.ui.Button(label=textos.DM_BOTAO_PINGS, url=canal_pings.jump_url, emoji="🔔"))
+        id_login = await banco.get_config_int(guild.id, "canal_mc_login") or config.MC_CANAIS_PADRAO.get("mc_login")
+        if id_login:
+            view.add_item(discord.ui.Button(label=textos.DM_BOTAO_LOGIN, url=f"https://discord.com/channels/{guild.id}/{id_login}", emoji="✅"))
+        try:
+            await membro.send(embed=e, view=view if view.children else None)
+        except discord.HTTPException:
+            log.info("DM de boas-vindas não entregue a %s (DMs fechadas)", membro.id)
 
     async def _ping_verificacao(self, membro: discord.Member) -> None:
         """Marca o novato no canal de verificação e apaga logo depois: a notificação fica e mostra o caminho."""

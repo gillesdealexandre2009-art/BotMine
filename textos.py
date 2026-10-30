@@ -46,6 +46,38 @@ VINCULO_FESTA_DESC = (  # {mencao} {nome}
 )
 VINCULO_FESTA_RODAPE = "Dica: no jogo, os primeiros a cumprimentar no chat ganham Caudas."
 BOAS_VINDAS_RODAPE = "Você é o membro nº {n}"  # {n}
+
+# ---- DM de boas-vindas (quem entra recebe o passo a passo para jogar). Cargo marcado não funciona em DM: o nome vai em texto puro.
+DM_BEM_VINDO_TITULO = "🦊 Bem-vindo(a) à Vulpus!"
+DM_BEM_VINDO_DESC = (
+    "Oi, {nome}! Eu sou a Kiza e vim te mostrar como jogar com a gente no **Minecraft Bedrock** (celular, console ou Windows). "
+    "É rapidinho!"
+)
+DM_BEM_VINDO_PASSOS = (
+    "**1.** Abra o Minecraft e vá em **Jogar → Servidores → Adicionar servidor**\n"
+    "**2.** Nome: **Vulpus** · Endereço: `{ip}` · Porta: `{porta}`\n"
+    "**3.** Toque em **Salvar** e depois no servidor para entrar\n"
+    "**4.** Na primeira vez a tela fica preta com um **código**. Volte aqui no Discord, use **/minecraft vincular** "
+    "e digite o código. Pronto, sua conta está ligada!"
+)
+DM_BEM_VINDO_CHAMAR = (
+    "Quer jogar com alguém? Escolha o aviso **@Chamar para jogar** no canal de pings: "
+    "quando alguém chamar a galera, você recebe o aviso. Para chamar, é só marcar **@Chamar para jogar** lá."
+)
+DM_BEM_VINDO_DICAS = (
+    "• Se travar no passo 4, veja o canal de **log-in** (botão ❓)\n"
+    "• Dúvidas? Pergunte para a equipe no servidor, ninguém morde 🦊\n"
+    "• Todo dia o **/daily** dá Caudas, e os pings ligados dão bônus"
+)
+DM_BEM_VINDO_CAMPOS = (
+    ("📱 Como entrar no servidor", DM_BEM_VINDO_PASSOS),
+    ("🎮 Chamar a galera", DM_BEM_VINDO_CHAMAR),
+    ("💡 Dicas", DM_BEM_VINDO_DICAS),
+)
+DM_BEM_VINDO_RODAPE = "Se não quiser mais receber esta mensagem, é só ignorar. Eu não envio de novo."
+DM_BOTAO_ABRIR = "Abrir no Minecraft"
+DM_BOTAO_PINGS = "Ir para os pings"
+DM_BOTAO_LOGIN = "Ir para o log-in"
 ADEUS_TITULO = "🍂 Uma raposa foi embora"
 ADEUS_DESC = "**{nome}** saiu da toca. Que as trilhas sejam boas!"  # {nome}
 RAID_KICK_DM = (
@@ -2210,3 +2242,29 @@ ADM_MODO_TITULO = "🛡️ Modo Staff"
 ADM_MODO_ENTROU = "{quem} entrou no modo Staff (espectador, sem coordenadas)."
 ADM_MODO_SAIU = "{quem} saiu do modo Staff e voltou ao lugar de antes. Ficou **{tempo}**."
 ADM_MODO_TP = "{quem} foi até **{alvo}**."
+
+
+# ---- Saudade: DMs para quem sumiu (só se a IA estiver fora do ar; o '|' separa os balões). {nome} {dias} {servidor}
+SAUDADE_FRASES = {
+    1: (
+        "Oi, {nome}!|Faz uns {dias} dias que você não aparece por aqui e deu uma saudade. Tá tudo bem com você? 🦊",
+        "Ei, {nome}, sumiu! Passei aqui só pra saber se tá tudo certo.|A toca ficou mais quieta sem você. Quando der, volta pra jogar com a gente?",
+        "{nome}? Faz {dias} dias que não te vejo no {servidor}.|Aconteceu alguma coisa? Se quiser conversar, tô aqui.",
+    ),
+    2: (
+        "Oi de novo, {nome}...|Já faz {dias} dias e eu ainda fico olhando pra ver se você entrou. Sinto bastante a sua falta.|Tá tudo bem mesmo? Se precisar de qualquer coisa, me chama.",
+        "{nome}, passei de novo por aqui.|Tá meio vazio sem você no {servidor}. Quando você puder, volta? Eu fico feliz de verdade.",
+    ),
+    3: (
+        "{nome}, essa vai ser a minha última mensagem, prometo.|Faz {dias} dias, então acho que você seguiu seu caminho, e tudo bem. Não quero te incomodar.|Obrigada por ter feito parte da toca todo esse tempo. Você deixou o {servidor} mais especial. 💛|Se um dia quiser voltar, a porta tá aberta e eu vou ficar muito feliz. Cuida de você!",
+    ),
+}
+SAUDADE_RESPOSTAS = (
+    "Que bom ter notícia sua! 🦊 Me conta como você tá?",
+    "Fiquei feliz que você respondeu. Quando quiser voltar pra toca, a gente te recebe de braços abertos.",
+    "Obrigada por responder, de coração. Tô por aqui se quiser conversar.",
+)
+SAUDADE_PARAR = (
+    "Tudo bem, entendi. Não te mando mais mensagem, prometo. Foi bom ter você por aqui, cuida de você! 💛",
+    "Combinado, vou parar por aqui. Obrigada pelo tempo que você ficou com a gente. A porta fica aberta se mudar de ideia. 🦊",
+)
