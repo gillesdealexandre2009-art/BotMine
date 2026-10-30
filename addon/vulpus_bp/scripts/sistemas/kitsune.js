@@ -12,7 +12,7 @@ import { Lista, perguntar } from "../core/forms.js";
 import { online, porId } from "../core/jogadores.js";
 import { ehStaff } from "../core/permissoes.js";
 import { erro, msg, ok, registrarErro } from "../core/util.js";
-import { pintar, TEMAS_COR, temasDoGrupo, temaValido } from "../cores.js";
+import { pintar, TEMAS_COR, temasDoGrupo, temasPorFamilia, temaValido } from "../cores.js";
 import * as geral from "../textos/geral.js";
 import * as textos from "../textos/kitsune.js";
 import * as textosAntecipado from "../textos/antecipado.js";
@@ -334,19 +334,30 @@ async function menuTemaNome(player, voltar) {
       definirTemaNome(p, id);
       await voltar();
     });
-  for (const [id, tema] of temasDoGrupo("comum")) {
-    if (podeUsarTema(player, id)) botaoTema(id, tema.nome);
+  // normais e animados separados, cada um por família (cabeçalho), para achar rápido
+  lista.cabecalho(textos.CABECALHO_NORMAIS);
+  for (const fam of temasPorFamilia("comum")) {
+    const liberados = fam.temas.filter(([id]) => podeUsarTema(player, id));
+    if (liberados.length === 0) continue;
+    lista.rotulo(textos.CABECALHO_FAMILIA(fam.nome));
+    for (const [id, tema] of liberados) botaoTema(id, tema.nome);
   }
-  for (const [id, tema] of temasDoGrupo("evento")) {
-    if (podeUsarTema(player, id)) botaoTema(id, tema.nome);
+  const eventos = temasDoGrupo("evento").filter(([id]) => podeUsarTema(player, id));
+  if (eventos.length > 0) {
+    lista.cabecalho(textos.CABECALHO_EVENTO);
+    for (const [id, tema] of eventos) botaoTema(id, tema.nome);
   }
   const nivelAnimado = config().temaAnimadoNivel;
-  for (const [id, tema] of temasDoGrupo("animado")) {
-    if (podeUsarTema(player, id)) botaoTema(id, `${tema.nome} • animado`);
-    else lista.botao(textos.BOTAO_ANIMADO_TRAVADO(pintar(nome, id) ?? nome, tema.nome, nivelAnimado), ICONES.nao, async (p) => {
-      erro(p, textos.ANIMADO_TRAVADO(nivelAnimado));
-      await voltar();
-    });
+  lista.cabecalho(textos.CABECALHO_ANIMADOS(nivelAnimado));
+  for (const fam of temasPorFamilia("animado")) {
+    lista.rotulo(textos.CABECALHO_FAMILIA(fam.nome));
+    for (const [id, tema] of fam.temas) {
+      if (podeUsarTema(player, id)) botaoTema(id, `${tema.nome} • animado`);
+      else lista.botao(textos.BOTAO_ANIMADO_TRAVADO(pintar(nome, id) ?? nome, tema.nome, nivelAnimado), ICONES.nao, async (p) => {
+        erro(p, textos.ANIMADO_TRAVADO(nivelAnimado));
+        await voltar();
+      });
+    }
   }
   await lista.voltar(voltar).abrir(player);
 }

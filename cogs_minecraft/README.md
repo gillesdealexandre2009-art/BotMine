@@ -53,7 +53,7 @@ só tira o que a própria ponte pôs (tag `vulpus:cargo_discord`), nunca rebaixa
 | `MC_BRIDGE_TOKEN` | segredo que o servidor manda em `Authorization: Bearer ...`. **Sem ele a ponte não sobe.** |
 | `PORT` | porta HTTP (o Railway define sozinho). Gere um domínio público para o serviço. |
 | `MC_GUILD_ID` | só se o bot estiver em mais de um servidor |
-| `MC_MAX_JOGADORES` | vagas mostradas no painel (padrão 8) |
+| `MC_MAX_JOGADORES` | vagas mostradas no painel (padrão 10) |
 
 O token e o endereço também ficam no servidor do jogo (arquivos de segredo da pasta `config/`); nunca no repositório.
 

@@ -31,6 +31,13 @@ export const BOTAO_SEM_TEMA = (nome, atual) => `§f${nome}§r §7(sem tema)${atu
 /** @param {string} pintado @param {string} tema @param {boolean} atual */
 export const BOTAO_TEMA = (pintado, tema, atual) => `${pintado}§r §7(${tema})${atual ? " §a✔" : ""}`;
 
+export const CABECALHO_NORMAIS = "§l§eCores normais";
+export const CABECALHO_EVENTO = "§l§bDe evento";
+/** @param {number} nivel */
+export const CABECALHO_ANIMADOS = (nivel) => `§l§dCores animadas §r§7(Kitsune nível ${nivel}+)`;
+/** @param {string} nome */
+export const CABECALHO_FAMILIA = (nome) => `§7— ${nome} —`;
+
 /** @param {number} nivel */
 export const ANIMADO_TRAVADO = (nivel) => `As cores animadas são do selo Kitsune a partir do nível ${nivel}.`;
 /** @param {string} pintado @param {string} tema @param {number} nivel */

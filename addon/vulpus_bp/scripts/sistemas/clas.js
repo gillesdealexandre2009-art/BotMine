@@ -9,9 +9,10 @@ import { confirmar, Lista, perguntar } from "../core/forms.js";
 import { online, porId } from "../core/jogadores.js";
 import { ehStaff } from "../core/permissoes.js";
 import { erro, msg, registrarErro, rodarSeguro } from "../core/util.js";
-import { pintar, temasDoGrupo } from "../cores.js";
+import { pintar, temasPorFamilia } from "../cores.js";
 import * as geral from "../textos/geral.js";
 import * as textos from "../textos/clas.js";
+import * as textosKitsune from "../textos/kitsune.js";
 import { saldo } from "./caudas.js";
 import * as acoes from "./cla_acoes.js";
 import {
@@ -741,11 +742,14 @@ async function menuCorCla(player, voltar) {
   });
   if (kitsune) {
     lista.cabecalho(textos.CABECALHO_TEMAS);
-    for (const [id, tema] of temasDoGrupo("comum")) {
-      lista.botao(textos.BOTAO_TEMA_CLA(pintar(cla.tag, id) ?? cla.tag, tema.nome, cla.tema === id), ICONES.kitsune, async (p) => {
-        acoes.mudarTemaCla(p, id);
-        await voltar();
-      });
+    for (const fam of temasPorFamilia("comum")) {
+      lista.rotulo(textosKitsune.CABECALHO_FAMILIA(fam.nome));
+      for (const [id, tema] of fam.temas) {
+        lista.botao(textos.BOTAO_TEMA_CLA(pintar(cla.tag, id) ?? cla.tag, tema.nome, cla.tema === id), ICONES.kitsune, async (p) => {
+          acoes.mudarTemaCla(p, id);
+          await voltar();
+        });
+      }
     }
   }
   await lista.voltar(voltar).abrir(player);
