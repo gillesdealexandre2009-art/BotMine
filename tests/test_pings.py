@@ -142,3 +142,23 @@ def test_lore_usa_o_canal_padrao_quando_nada_foi_configurado():
     rodar(c)
     assert config.CANAIS_PADRAO_ID["lore"] == 1555290916829401221
     assert "Hanami" in textos.LORE_CAPITULOS[-1][1] and len(textos.LORE_CAPITULOS) == 6
+
+
+# ------------------------------------------------------------------ marcação só por cargo de ping
+def test_marcar_ping_so_deixa_passar_o_cargo_do_ping():
+    from utils.helpers import marcar_ping
+
+    cargo = MagicMock(spec=discord.Role)
+    cargo.is_default.return_value = False
+    guild = MagicMock(id=1)
+    guild.get_role = lambda i: cargo if i == 77 else None
+    banco = SimpleNamespace(get_config_int=AsyncMock(side_effect=lambda g, k: 77 if k == "cargo_ping_changelog_discord" else None))
+    bot = SimpleNamespace(banco=banco)
+
+    async def c():
+        r, perm = await marcar_ping(bot, guild, "changelog_discord")
+        assert r is cargo and perm.roles == [cargo] and perm.everyone is False and perm.users is False
+        r, perm = await marcar_ping(bot, guild, "eventos")  # ping sem cargo criado: não marca ninguém
+        assert r is None and perm.roles is False and perm.everyone is False and perm.users is False
+
+    rodar(c)

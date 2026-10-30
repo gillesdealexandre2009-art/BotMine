@@ -24,7 +24,7 @@ import config
 import textos
 from cogs.cerebro import APARENCIA
 from utils import rabisco
-from utils.helpers import TZ, canal_da_funcao, embed, responder, sem_acento, truncar
+from utils.helpers import TZ, canal_da_funcao, embed, marcar_ping, responder, sem_acento, truncar
 from utils.permissoes import exigir_nivel
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -334,7 +334,8 @@ class Presenca(commands.Cog):
             return False
         e = embed(f"📖 {agora:%m/%Y} · {truncar(dados['titulo'], 80)}", truncar(dados["texto"].strip(), 3800))
         try:
-            await canal.send(embed=e, allowed_mentions=discord.AllowedMentions.none())
+            cargo, mencoes = await marcar_ping(self.bot, guild, "lore")
+            await canal.send(content=cargo.mention if cargo else None, embed=e, allowed_mentions=mencoes)
         except discord.HTTPException:
             log.warning("Falha ao postar a lore do mês", exc_info=True)
             return False

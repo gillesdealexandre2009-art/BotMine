@@ -19,7 +19,7 @@ from discord.ext import commands, tasks
 
 import config
 import textos
-from utils.helpers import TZ, barra_progresso, canal_da_funcao, embed, publicar_ou_editar, truncar
+from utils.helpers import TZ, barra_progresso, canal_da_funcao, embed, marcar_ping, publicar_ou_editar, truncar
 from utils.permissoes import checar_membro, exigir_nivel
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -394,7 +394,11 @@ class KitsuneExtras(commands.Cog):
         enquete = await self._eh_enquete(guild, canal.id)
         vid = await self.bot.banco.votacao_criar(guild.id, canal.id, titulo, lista, interaction.user.id, encerra)
         try:
-            msg = await canal.send(embed=embed_votacao(titulo, lista, {}, encerra, False, enquete), view=view_votacao(vid, lista))
+            cargo, mencoes = await marcar_ping(self.bot, guild, "enquetes") if enquete else (None, discord.AllowedMentions.none())
+            msg = await canal.send(
+                content=cargo.mention if cargo else None, embed=embed_votacao(titulo, lista, {}, encerra, False, enquete),
+                view=view_votacao(vid, lista), allowed_mentions=mencoes,
+            )
         except discord.HTTPException:
             await self.bot.banco.votacao_encerrar(vid)
             await interaction.response.send_message(textos.SETUP_ERRO_PUBLICAR, ephemeral=True)

@@ -11,7 +11,7 @@ from discord.ext import commands, tasks
 
 import config
 import textos
-from utils.helpers import canal_da_funcao, com_banner, embed, enviar_log, pode_gerenciar_cargo, publicar_ou_editar, responder
+from utils.helpers import canal_da_funcao, com_banner, marcar_ping, embed, enviar_log, pode_gerenciar_cargo, publicar_ou_editar, responder
 from utils.views import BaseView
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -185,14 +185,19 @@ class Entrada(commands.Cog):
         e.set_thumbnail(url=membro.display_avatar.url)
         e.set_footer(text=textos.BOAS_VINDAS_RODAPE.format(n=guild.member_count or "?"))
         embeds, arquivos = com_banner("boas_vindas", [e])
+        ping, _ = await marcar_ping(self.bot, guild, "boas_vindas")  # só quem ligou o ping de gente nova
+        texto = (
+            textos.BOAS_VINDAS_PORTEIRO.format(mencao=membro.mention, porteiro=porteiro.mention) if porteiro else membro.mention
+        )
+        if ping:
+            texto += f" || {ping.mention} ||"
+        cargos = [c for c in (porteiro, ping) if c]
         try:
             await canal.send(
-                content=textos.BOAS_VINDAS_PORTEIRO.format(mencao=membro.mention, porteiro=porteiro.mention)
-                if porteiro
-                else membro.mention,
+                content=texto,
                 embeds=embeds,
                 files=arquivos,
-                allowed_mentions=discord.AllowedMentions(users=[membro], roles=[porteiro] if porteiro else False),
+                allowed_mentions=discord.AllowedMentions(users=[membro], roles=cargos or False, everyone=False),
             )
         except discord.HTTPException:
             log.warning("Falha ao enviar boas-vindas em %s", guild.id, exc_info=True)

@@ -16,7 +16,7 @@ from discord.ext import commands, tasks
 
 import config
 import textos
-from utils.helpers import canal_da_funcao, com_banner, embed, formatar_moeda, publicar_ou_editar, publicar_ou_editar_forum
+from utils.helpers import canal_da_funcao, com_banner, embed, formatar_moeda, marcar_ping, publicar_ou_editar, publicar_ou_editar_forum
 from utils.permissoes import exigir_nivel
 from utils.pix import reais
 
@@ -215,9 +215,9 @@ class Vitrine(commands.Cog):
         if canal is None:
             return False, textos.SETUP_SEM_CANAL
         valores = {"moeda": config.MOEDA_NOME, "sugestor": f"<@&{config.CARGO_SUGESTOR_ID}>"}
-        membro_id = await self.bot.banco.get_config_int(guild.id, "cargo_membro")
-        cargo = guild.get_role(membro_id) if membro_id else None
-        aviso = f"|| {cargo.mention} ||" if cargo else None  # sempre marca os membros, escondido no spoiler
+        # marca SÓ quem ligou o ping do changelog (nunca o cargo Membro nem @everyone), escondido no spoiler
+        cargo, mencoes = await marcar_ping(self.bot, guild, "changelog_discord")
+        aviso = f"|| {cargo.mention} ||" if cargo else None
         total = len(textos.CHANGELOG)
         for i, (versao, titulo, itens) in enumerate(reversed(textos.CHANGELOG)):
             e = embed(
@@ -230,7 +230,7 @@ class Vitrine(commands.Cog):
                 await publicar_ou_editar(
                     self.bot, guild, canal, f"changelog_{versao}", embeds=embeds, arquivos=arquivos, content=aviso,
                     # só a versão mais nova (mensagem nova) notifica; as outras só mostram a marcação
-                    mencoes=discord.AllowedMentions(roles=[cargo]) if cargo and i == total - 1 else None,
+                    mencoes=mencoes if cargo and i == total - 1 else None,
                 )
             except discord.HTTPException:
                 log.warning("Falha ao publicar changelog %s", versao, exc_info=True)
@@ -240,9 +240,15 @@ class Vitrine(commands.Cog):
         if canal_mc is None:
             alvo = guild.get_channel(config.CANAL_UPDATES_MC_ID)
             canal_mc = alvo if isinstance(alvo, discord.TextChannel) else canal
-        for chave, titulo, texto in reversed(textos.CHANGELOG_MC):
+        cargo_mc, mencoes_mc = await marcar_ping(self.bot, guild, "changelog_mine")
+        aviso_mc = f"|| {cargo_mc.mention} ||" if cargo_mc else None
+        total_mc = len(textos.CHANGELOG_MC)
+        for j, (chave, titulo, texto) in enumerate(reversed(textos.CHANGELOG_MC)):
             try:
-                await publicar_ou_editar(self.bot, guild, canal_mc, f"changelog_{chave}", embeds=[embed(titulo, texto)], content=aviso)
+                await publicar_ou_editar(
+                    self.bot, guild, canal_mc, f"changelog_{chave}", embeds=[embed(titulo, texto)], content=aviso_mc,
+                    mencoes=mencoes_mc if cargo_mc and j == total_mc - 1 else None,  # só a mais nova notifica
+                )
             except discord.HTTPException:
                 log.warning("Falha ao publicar changelog %s", chave, exc_info=True)
                 return False, textos.SETUP_ERRO_PUBLICAR

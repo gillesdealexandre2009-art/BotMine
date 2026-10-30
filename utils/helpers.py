@@ -220,6 +220,16 @@ async def enviar_log(
         return False
 
 
+async def marcar_ping(bot: "Kiza", guild: discord.Guild, chave: str) -> tuple[Optional[discord.Role], discord.AllowedMentions]:
+    """Cargo do ping `chave` (config.PINGS) para marcar só quem escolheu receber aquele aviso, e o AllowedMentions que deixa passar
+    SOMENTE esse cargo (nunca @everyone, @here, outros cargos nem pessoas). Sem cargo criado: (None, nada marcado)."""
+    cargo_id = await bot.banco.get_config_int(guild.id, config.chave_cargo_ping(chave))
+    cargo = guild.get_role(cargo_id) if cargo_id else None
+    if cargo is None or cargo.is_default():
+        return None, discord.AllowedMentions.none()
+    return cargo, discord.AllowedMentions(roles=[cargo], users=False, everyone=False, replied_user=False)
+
+
 async def publicar_ou_editar(
     bot: "Kiza",
     guild: discord.Guild,
