@@ -869,6 +869,11 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_10_30_mao_esquerda_estilo_java_em_",
+        "🦊 Minecraft · 30/10/2026: Mão esquerda estilo Java (em testes)",
+        "🦊 Agora dá para ter uma **mão esquerda** como no Java, para colocar luz sem trocar de ferramenta:\n\n• Segure uma **tocha, lanterna ou bloco de iluminação** (pedra luminosa, lanterna do mar, luz de cogumelo, rã luminosa) e digite **/esq**: a pilha vai para a mão esquerda.\n• Com a **mão vazia, picareta ou espada**, clique num bloco: um item da esquerda é colocado. Em caixas, portas e botões, **agache** para colocar em vez de abrir.\n• **/esq** com a mão vazia traz a pilha de volta; segurando outro item, ele troca com o que está na esquerda.\n• O item **aparece na sua mão esquerda**, e tochas, lanternas e blocos de iluminação, na mão direita ou na esquerda, **iluminam em volta de você** (a luz sai quando você larga o item, anda ou sai do jogo, e nunca troca um bloco).\n• Não funciona em terreno protegido, no lobby nem nos minijogos.\n\nPara ligar: **Menu > Ajustes > Mão esquerda e luz na mão** ou `/vulpus:maoesq` (o `/esq` já liga sozinho). Vem **desligada** por padrão, por ser um teste, e por enquanto só aceita itens de iluminação.",
+    ),
+    (
         "mc_2026_10_29_chegada_de_quem_e_novo",
         "🦊 Minecraft · 29/10/2026: Chegada de quem é novo",
         "🦊 Quem entra pela **primeira vez** na VULPUS agora tem uma recepção de verdade:\n\n• **Cena de chegada:** a tela clareia em laranja, chamas e faíscas giram em volta e a raposa faz sua festa.\n• **Aviso no chat:** o servidor todo vê \"Fulano chegou pela primeira vez na toca!\". Os **3 primeiros** que derem as boas-vindas no chat ganham **5 Caudas** (até 3 cumprimentos por dia cada, e só vale para quem joga há mais de 1 dia).\n• **Kit de começo:** pão, tochas e ferramentas de pedra, uma vez só.\n\n💬 No Discord: a mensagem de boas-vindas ganhou os **primeiros passos** (regras, vincular a conta, missões), quem chega fica com o cargo **Novato** por alguns dias, e quando alguém vincula a conta pela primeira vez a Kiza avisa e a galera reage com 🦊.",
