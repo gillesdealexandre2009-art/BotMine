@@ -4,7 +4,6 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
-<!-- Rascunho: publicar só depois de subir o pacote e testar no jogo (PC e celular). Vem desligado por padrão. -->
 ## 30/10/2026: Mão esquerda estilo Java (em testes)
 
 🦊 Agora dá para ter uma **mão esquerda** como no Java, para colocar luz sem trocar de ferramenta:
