@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,50;1,9..144,300..600,50&family=Instrument+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&text=%E7%8B%90%E7%81%AB%E3%81%AE%E5%B7%A3&display=swap">
 <link rel="preload" as="image" href="img/hero-floresta.webp" imagesrcset="img/hero-floresta-960.webp 960w, img/hero-floresta.webp 1672w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css?v=20261021b">
+<link rel="stylesheet" href="css/style.css?v=20261030a">
 <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -63,6 +63,7 @@
       <a href="#kiza">Kiza</a>
       <a href="#colecao">Coleção</a>
       <a href="#kitsune">Kitsune</a>
+      <a href="#estilos">Estilos</a>
       <a href="#entrar">Como entrar</a>
     </div>
     <a class="btn btn-fogo btn-sm js-convite" href="#" target="_blank" rel="noopener">Entrar no Discord</a>
@@ -70,7 +71,7 @@
   </div>
 </nav>
 <div class="menu-mobile" id="menu" aria-hidden="true">
-  <a href="#lenda">A lenda</a><a href="#toca">A toca</a><a href="#kiza">Kiza</a><a href="#colecao">Coleção</a><a href="#kitsune">Kitsune</a><a href="#entrar">Como entrar</a>
+  <a href="#lenda">A lenda</a><a href="#toca">A toca</a><a href="#kiza">Kiza</a><a href="#colecao">Coleção</a><a href="#kitsune">Kitsune</a><a href="#estilos">Estilos</a><a href="#entrar">Como entrar</a>
   <a class="btn btn-fogo js-convite" href="#" target="_blank" rel="noopener">Entrar no Discord</a>
 </div>
 
@@ -410,6 +411,37 @@
   </div>
 </section>
 
+<!-- ======================= ESTILOS KITSUNE (vitrine; sem a classe .secao para não mexer na conta das nove caudas) ======================= -->
+<section class="estilos-sec" id="estilos" aria-labelledby="estTitulo">
+  <div class="wrap">
+    <header class="cab cab-centro rev">
+      <p class="sobre"><svg width="14" height="18" aria-hidden="true"><use href="#cauda"/></svg>Vitrine Kitsune</p>
+      <h2 id="estTitulo">Cores, enfeites <em>e muito estilo.</em></h2>
+      <p class="est-intro">Tudo isso é só visual: nome colorido, tag do clã e blocos de decoração. Nenhuma vantagem no jogo.</p>
+    </header>
+    <div class="est-abas rev" role="tablist" aria-label="Escolha o que ver">
+      <button type="button" role="tab" id="abaCores" aria-controls="painelCores" aria-selected="true" data-aba="cores">Cores do nome</button>
+      <button type="button" role="tab" id="abaAnim" aria-controls="painelAnim" aria-selected="false" data-aba="anim" tabindex="-1">Cores animadas</button>
+      <button type="button" role="tab" id="abaDecor" aria-controls="painelDecor" aria-selected="false" data-aba="decor" tabindex="-1">Loja decorativa</button>
+    </div>
+    <div class="est-painel" id="painelCores" role="tabpanel" aria-labelledby="abaCores"></div>
+    <div class="est-painel" id="painelAnim" role="tabpanel" aria-labelledby="abaAnim" hidden></div>
+    <div class="est-painel" id="painelDecor" role="tabpanel" aria-labelledby="abaDecor" hidden></div>
+    <noscript><p class="est-intro">Ative o JavaScript para ver a vitrine de cores e enfeites.</p></noscript>
+    <p class="est-rodape" id="estRodape" hidden></p>
+  </div>
+</section>
+
+<section class="novidades-sec" id="novidades" aria-labelledby="novTitulo" hidden>
+  <div class="wrap">
+    <header class="cab cab-centro rev">
+      <p class="sobre"><svg width="14" height="18" aria-hidden="true"><use href="#cauda"/></svg>Novidades do jogo</p>
+      <h2 id="novTitulo">A toca <em>não para de crescer.</em></h2>
+    </header>
+    <ol class="nov-lista" id="novLista"></ol>
+  </div>
+</section>
+
 <!-- ======================= 8 · O CAMINHO ======================= -->
 <section class="caminho secao" id="caminho" data-nome="O caminho">
   <div class="wrap">
@@ -497,6 +529,6 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=20261021b"></script>
+<script src="js/main.js?v=20261030a"></script>
 </body>
 </html>

@@ -8,8 +8,8 @@ const CONFIG = {
   convite: "https://discord.com/invite/KrsuH6PJCc",
 
   // Endereço do servidor. Preenchido, o passo 2 ganha um botão "copiar". Vazio, o site manda olhar o canal ip-e-porta.
-  ip: "",
-  porta: "19132",
+  ip: "plus-01.bedhosting.com.br",
+  porta: "27151",
 
   // URL base da API do bot (sem / no final). Vazio = painel ao vivo desligado.
   api: "",
@@ -520,4 +520,130 @@ if (!toque && !calmo) $$(".tilt").forEach(el => {
   buscar();
   // poll a cada 60 s enquanto a aba estiver visível
   setInterval(() => { if (!document.hidden) buscar(); }, 60_000);
+})();
+
+
+/* ---------------------------------------------------------------- vitrine Kitsune: cores, enfeites e novidades (data/kitsune.json) */
+(async function vitrineKitsune() {
+  const painelCores = $("#painelCores");
+  if (!painelCores) return;
+  let dados;
+  try {
+    const r = await fetch("data/kitsune.json?v=20261030a");
+    if (!r.ok) throw new Error(r.status);
+    dados = await r.json();
+  } catch (e) { $("#estilos").hidden = true; return; }
+
+  const NOME_EXEMPLO = "Kiza_Mimi";
+  const animados = [];
+
+  /** Mesma conta do pintar() do jogo: degradê, ciclo ou onda (andando com a fase). */
+  function corDaLetra(t, i, total, fase) {
+    const c = t.cores;
+    if (t.modo === "onda") return c[(((i + fase) % c.length) + c.length) % c.length];
+    if (t.modo === "ciclo") return c[i % c.length];
+    return c[Math.min(c.length - 1, Math.floor((i * c.length) / total))];
+  }
+  function nomePintado(t) {
+    const el = document.createElement("span");
+    el.className = "est-nome";
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", "Exemplo do estilo " + t.nome);
+    const letras = [...NOME_EXEMPLO];
+    letras.forEach((ch, i) => {
+      const s = document.createElement("span");
+      s.textContent = ch; s.setAttribute("aria-hidden", "true");
+      s.style.color = corDaLetra(t, i, letras.length, 0);
+      el.appendChild(s);
+    });
+    if (t.modo === "onda") animados.push({ t, letras: [...el.children], total: letras.length });
+    return el;
+  }
+  function montarEstilos(painel, lista) {
+    const porFamilia = {};
+    lista.forEach(t => (porFamilia[t.familia] ||= []).push(t));
+    Object.entries(dados.estilos.familias).forEach(([id, nome]) => {
+      const itens = porFamilia[id];
+      if (!itens) return;
+      const fam = document.createElement("div"); fam.className = "est-fam";
+      const h = document.createElement("h3"); h.textContent = nome; fam.appendChild(h);
+      const grade = document.createElement("div"); grade.className = "est-grid";
+      itens.forEach(t => {
+        const card = document.createElement("div"); card.className = "est-card";
+        card.appendChild(nomePintado(t));
+        const rot = document.createElement("span"); rot.className = "est-rotulo";
+        const b = document.createElement("b"); b.textContent = t.nome; rot.appendChild(b);
+        card.appendChild(rot); grade.appendChild(card);
+      });
+      fam.appendChild(grade); painel.appendChild(fam);
+    });
+  }
+  montarEstilos(painelCores, dados.estilos.normais);
+  montarEstilos($("#painelAnim"), dados.estilos.animados);
+
+  const gradeDecor = document.createElement("div"); gradeDecor.className = "decor-grid";
+  dados.decor.forEach(d => {
+    const card = document.createElement("article"); card.className = "decor-card";
+    const img = document.createElement("img");
+    img.src = "img/decor/" + d.id + ".png"; img.alt = d.nome; img.width = 72; img.height = 72; img.loading = "lazy"; img.decoding = "async";
+    const h = document.createElement("h4"); h.textContent = d.nome;
+    const pr = document.createElement("span"); pr.className = "preco-d"; pr.textContent = d.preco.toLocaleString("pt-BR") + " Caudas";
+    const p = document.createElement("p"); p.textContent = d.dica;
+    card.append(img, h, pr, p); gradeDecor.appendChild(card);
+  });
+  $("#painelDecor").appendChild(gradeDecor);
+
+  const rodape = $("#estRodape");
+  const textosRodape = {
+    cores: dados.estilos.normais.length + " cores para o nome e a tag do clã, só para Kitsunes. Escolha no jogo, no Cantinho Kitsune.",
+    anim: dados.estilos.animados.length + " cores que se mexem no nome, liberadas para Kitsunes a partir do nível 20.",
+    decor: dados.decor.length + " blocos feitos pela Vulpus, comprados com Caudas no Cantinho Kitsune. Só enfeite: nada de vantagem."
+  };
+  const abas = $$("[data-aba]");
+  const painelDe = { cores: "#painelCores", anim: "#painelAnim", decor: "#painelDecor" };
+  function abrirAba(chave) {
+    abas.forEach(a => { const on = a.dataset.aba === chave; a.setAttribute("aria-selected", String(on)); a.tabIndex = on ? 0 : -1; });
+    Object.entries(painelDe).forEach(([k, sel]) => { $(sel).hidden = k !== chave; });
+    rodape.hidden = false; rodape.textContent = textosRodape[chave];
+  }
+  abas.forEach((a, i) => {
+    a.addEventListener("click", () => abrirAba(a.dataset.aba));
+    a.addEventListener("keydown", ev => {
+      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+      const prox = abas[(i + (ev.key === "ArrowRight" ? 1 : abas.length - 1)) % abas.length];
+      prox.focus(); abrirAba(prox.dataset.aba);
+    });
+  });
+  abrirAba("cores");
+
+  // animados: andam só enquanto a vitrine aparece na tela e se a pessoa não pediu menos movimento
+  if (!calmo && animados.length) {
+    let fase = 0, timer = 0;
+    const passo = () => {
+      fase++;
+      animados.forEach(a => {
+        if (!a.letras[0].offsetParent) return;
+        a.letras.forEach((s, i) => { s.style.color = corDaLetra(a.t, i, a.total, fase); });
+      });
+    };
+    new IntersectionObserver(es => {
+      const vendo = es.some(e => e.isIntersecting);
+      if (vendo && !timer) timer = setInterval(passo, 420);
+      else if (!vendo && timer) { clearInterval(timer); timer = 0; }
+    }).observe($("#estilos"));
+  }
+
+  const nov = dados.novidades || [];
+  if (nov.length) {
+    const lista = $("#novLista");
+    nov.forEach((n, i) => {
+      const li = document.createElement("li"); li.className = "nov-item rev"; li.style.setProperty("--i", i);
+      const t = document.createElement("time"); t.textContent = n.data;
+      const h = document.createElement("h3"); h.textContent = n.titulo.charAt(0).toUpperCase() + n.titulo.slice(1);
+      const p = document.createElement("p"); p.textContent = n.texto;
+      li.append(t, h, p); lista.appendChild(li);
+    });
+    $("#novidades").hidden = false;
+  }
+  $$("#estilos .rev, #novidades .rev").forEach(observarRev);
 })();

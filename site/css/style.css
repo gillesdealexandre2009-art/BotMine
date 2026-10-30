@@ -499,3 +499,35 @@ details p{padding:0 4px 24px;color:var(--nevoa);max-width:64ch}
   .js .rev{opacity:1;transform:none;transition:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* ------------------------------------------------------------------ vitrine Kitsune (cores, enfeites e novidades) */
+.estilos-sec,.novidades-sec{padding:clamp(72px,10vw,130px) 0;background:var(--noite-1)}
+.estilos-sec{background:radial-gradient(800px 500px at 50% 0,rgba(167,184,255,.07),transparent 70%),var(--noite-1)}
+.est-intro{margin-top:14px;color:var(--nevoa);max-width:560px;margin-inline:auto}
+.est-abas{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:0 auto 38px}
+.est-abas button{padding:10px 20px;border-radius:999px;border:1px solid var(--linha-2);background:var(--vidro);cursor:pointer;font:600 .9rem var(--sans);color:var(--nevoa);transition:background .25s,color .25s,border-color .25s}
+.est-abas button:hover{border-color:var(--fogo);color:var(--papel)}
+.est-abas button[aria-selected="true"]{background:linear-gradient(135deg,var(--fogo),var(--fogo-2));border-color:transparent;color:#1a0e05}
+.est-fam{margin-bottom:34px}
+.est-fam h3{font:600 .74rem var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--lua);margin-bottom:14px}
+.est-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.est-card{background:var(--vidro);border:1px solid var(--linha);border-radius:var(--r);padding:14px 16px;transition:border-color .25s,transform .35s var(--ease)}
+.est-card:hover{border-color:var(--linha-2);transform:translateY(-3px)}
+.est-nome{display:block;font:700 1.12rem var(--mono);letter-spacing:.02em;margin-bottom:6px;text-shadow:0 1px 0 rgba(0,0,0,.45);white-space:nowrap;overflow:hidden}
+.est-rotulo{font:500 .8rem var(--sans);color:var(--cinza)}
+.est-rotulo b{color:var(--nevoa);font-weight:600}
+.decor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.decor-card{background:var(--vidro);border:1px solid var(--linha);border-radius:var(--r);padding:16px 12px 14px;text-align:center;transition:border-color .25s,transform .35s var(--ease)}
+.decor-card:hover{border-color:var(--fogo);transform:translateY(-3px)}
+.decor-card img{width:72px;height:72px;margin:0 auto 10px;image-rendering:pixelated}
+.decor-card h4{font:600 .92rem var(--sans);line-height:1.25;margin-bottom:4px}
+.decor-card .preco-d{font:600 .8rem var(--mono);color:var(--ouro)}
+.decor-card p{font-size:.78rem;color:var(--cinza);margin-top:6px;line-height:1.4}
+.est-rodape{text-align:center;margin-top:26px;color:var(--cinza);font-size:.88rem}
+.nov-lista{display:grid;gap:14px;max-width:760px;margin-inline:auto}
+.nov-item{background:var(--vidro);border:1px solid var(--linha);border-radius:var(--r-lg);padding:22px 26px}
+.nov-item time{font:600 .74rem var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--fogo)}
+.nov-item h3{font:400 1.3rem var(--serifa);margin:6px 0 10px}
+.nov-item p{color:var(--nevoa);white-space:pre-line;font-size:.95rem}
+@media (max-width:560px){.est-grid{grid-template-columns:1fr 1fr}.est-nome{font-size:1rem}.decor-grid{grid-template-columns:1fr 1fr}}
