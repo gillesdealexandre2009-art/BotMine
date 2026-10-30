@@ -528,7 +528,7 @@ KITSUNE_CAMPOS = [
     ),
     (
         "⛏️ No Minecraft (só visual e comodidade)",
-        "Tudo reunido no **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/kitsune`):\n"
+        "Tudo reunido no **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/cantinho`):\n"
         "• **Apelido e cor do nome**, inclusive os animados por nível, e **efeito de abate**\n"
         "• **3 looks salvos** para trocar com um toque\n"
         "• Temas do painel: **Sakura**, **Lunar** e **Espírito**\n"
@@ -975,7 +975,7 @@ CHANGELOG_MC = [
     (
         "mc_2026_10_30_loja_decorativa_e_cantinho_kitsune",
         "🏮 Minecraft · 30/10/2026: LOJA DECORATIVA e Cantinho Kitsune novo",
-        "🦊 Chegou a **LOJA DECORATIVA** para os Kitsunes! No **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/kitsune`) "
+        "🦊 Chegou a **LOJA DECORATIVA** para os Kitsunes! No **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/cantinho`) "
         "tem **34 blocos de enfeite** feitos pela Vulpus: torii, lanternas de papel e de pedra, bonsai de sakura, estátua da kitsune, "
         "jardim zen, mesa de chá, tatames, tapetes e mais. Cada bloco aparece com a imagem, o nome e o valor embaixo.\n\n"
         "• A loja **só vende** (não compra de volta) e os blocos não dão nenhuma vantagem no jogo\n"

@@ -313,6 +313,7 @@ def geometria(b: Bloco, tam: int, pos: dict) -> dict:
 
 def json_bloco(b: Bloco) -> dict:
     mn, mx = caixa(b)
+    mn, mx = [max(0.0, v) for v in mn], [min(16.0, v) for v in mx]  # o Bedrock recusa caixa de colisão/seleção fora da célula (0 a 16)
     box = {"origin": [round(mn[0] - 8, 3), round(mn[1], 3), round(mn[2] - 8, 3)], "size": [round(mx[k] - mn[k], 3) for k in range(3)]}
     comp: dict = {
         "minecraft:geometry": f"geometry.vulpus_decor_{b.id}",

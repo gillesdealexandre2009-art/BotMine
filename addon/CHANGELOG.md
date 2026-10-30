@@ -17,7 +17,7 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ## 30/10/2026: LOJA DECORATIVA e Cantinho Kitsune novo
 
-🏮 Chegou a **LOJA DECORATIVA** para os Kitsunes! No **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/kitsune`) tem **34 blocos de enfeite** feitos pela Vulpus: torii, lanternas de papel e de pedra, bonsai de sakura, estátua da kitsune, jardim zen, mesa de chá, tatames, tapetes e mais. Cada bloco aparece com a imagem, o nome e o valor embaixo.
+🏮 Chegou a **LOJA DECORATIVA** para os Kitsunes! No **Cantinho Kitsune** (botão **Kitsune** no canto do menu, ou `/cantinho`) tem **34 blocos de enfeite** feitos pela Vulpus: torii, lanternas de papel e de pedra, bonsai de sakura, estátua da kitsune, jardim zen, mesa de chá, tatames, tapetes e mais. Cada bloco aparece com a imagem, o nome e o valor embaixo.
 
 • A loja **só vende** (não compra de volta) e os blocos não dão nenhuma vantagem no jogo.
 • Dá para **sentar** no banco de jardim, nas almofadas, nos tatames e nos tapetes: clique com a mão e **agache** para levantar.

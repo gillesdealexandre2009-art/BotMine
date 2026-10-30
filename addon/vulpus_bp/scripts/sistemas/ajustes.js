@@ -332,4 +332,4 @@ async function menuVantagens(player, voltar) {
 }
 
 registrarComando({ nome: "hud", descricao: textos.DESC_HUD }, (p) => alternarHud(p));
-registrarComando({ nome: "kitsune", descricao: textos.DESC_KITSUNE }, (p) => menuCantoKitsune(p));
+registrarComando({ nome: "cantinho", descricao: textos.DESC_KITSUNE }, (p) => menuCantoKitsune(p));
