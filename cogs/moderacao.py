@@ -44,9 +44,11 @@ async def registrar_caso(
     mod_id: int,
     motivo: str,
     duracao_s: Optional[int] = None,
+    prova: Optional[str] = None,
+    kitsune_perdido: bool = False,
 ) -> int:
     """Grava o caso no banco e o publica no canal de logs de moderação. Retorna o número do caso."""
-    numero = await bot.banco.criar_caso(guild.id, tipo, alvo_id, mod_id, motivo, duracao_s)
+    numero = await bot.banco.criar_caso(guild.id, tipo, alvo_id, mod_id, motivo, duracao_s, prova)
     titulo, cor = TIPOS_CASO[tipo]
     e = embed(f"{titulo} • Caso #{numero}", None, cor)
     e.add_field(name="Alvo", value=f"<@{alvo_id}> (`{alvo_id}`)" if alvo_id else "—")
@@ -54,13 +56,51 @@ async def registrar_caso(
     if duracao_s:
         e.add_field(name="Duração", value=formatar_duracao(duracao_s))
     e.add_field(name="Motivo", value=truncar(motivo, 1000), inline=False)
+    if prova:
+        e.add_field(name="Prova", value=truncar(prova, 1000), inline=False)
+    if kitsune_perdido:
+        e.add_field(name=textos.KITSUNE_PERDA_LOG_CAMPO, value=textos.KITSUNE_PERDA_LOG_VALOR, inline=False)
     e.timestamp = discord.utils.utcnow()
     await enviar_log(bot, guild, "logs_mod", embed=e)
     return numero
 
 
+def texto_da_prova(anexo: Optional[discord.Attachment], texto: Optional[str]) -> str:
+    """Junta o anexo e/ou o texto de prova do /ban numa linha só ('' = ban sem prova)."""
+    partes = []
+    if anexo is not None:
+        partes.append(textos.KITSUNE_PERDA_PROVA_ANEXO.format(url=anexo.url))
+    if texto and texto.strip():
+        partes.append(textos.KITSUNE_PERDA_PROVA_TEXTO.format(texto=texto.strip()))
+    return " | ".join(partes)
+
+
+async def perder_kitsune(bot: "Kiza", guild: discord.Guild, user_id: int, caso: int, mod_id: int, motivo: str, prova: str) -> None:
+    """Banimento COM PROVAS: marca a perda (permanente), zera o selo guardado e tira o cargo. Nunca devolve dinheiro.
+
+    O bloqueio de compra, de prêmios e de sincronização do jogo lê a marca (database/kitsune_perdido.py); aqui só se aplica o estado."""
+    banco = bot.banco
+    await banco.kitsune_perdido_marcar(guild.id, user_id, caso, mod_id, motivo, prova)
+    await banco.mc_kitsune_registrar(guild.id, user_id, False, 0)  # a trava do próprio registro já força inativo
+    ponte = bot.get_cog("Ponte")
+    membro = guild.get_member(user_id)
+    if ponte is not None and membro is not None:
+        try:
+            await ponte._cargo_kitsune(guild, membro, False, "Kitsune perdido: banimento com provas")  # type: ignore[attr-defined]
+        except Exception:
+            pass
+    elif membro is not None:
+        cargo_id = await banco.get_config_int(guild.id, "cargo_kitsune") or config.CARGO_KITSUNE_PADRAO
+        cargo = guild.get_role(cargo_id)
+        if cargo is not None and cargo in membro.roles:
+            try:
+                await membro.remove_roles(cargo, reason="Kitsune perdido: banimento com provas")
+            except discord.HTTPException:
+                pass
+
+
 async def enviar_dm(
-    usuario: discord.abc.User, guild: discord.Guild, tipo: str, motivo: str, duracao_s: Optional[int] = None
+    usuario: discord.abc.User, guild: discord.Guild, tipo: str, motivo: str, duracao_s: Optional[int] = None, extra: str = ""
 ) -> bool:
     """DM para a pessoa punida. Retorna False se as DMs estiverem fechadas (nunca levanta erro)."""
     acao = textos.MOD_DM_ACAO.get(tipo)
@@ -69,7 +109,7 @@ async def enviar_dm(
     acao = acao.format(duracao=formatar_duracao(duracao_s) if duracao_s else "")
     e = embed(
         textos.MOD_DM_TITULO.format(servidor=guild.name),
-        textos.MOD_DM_CORPO.format(acao=acao, motivo=truncar(motivo, 800)),
+        textos.MOD_DM_CORPO.format(acao=acao, motivo=truncar(motivo, 800)) + (("\n\n" + extra) if extra else ""),
         TIPOS_CASO[tipo][1],
     )
     try:
@@ -274,7 +314,11 @@ class Moderacao(commands.Cog):
 
     @app_commands.command(name="ban", description="Bane alguém do servidor.")
     @app_commands.guild_only()
-    @app_commands.describe(usuario="Quem (pode estar fora do servidor)", motivo="Por quê", apagar_mensagens_dias="Dias de mensagens a apagar (0-7)")
+    @app_commands.describe(
+        usuario="Quem (pode estar fora do servidor)", motivo="Por quê", apagar_mensagens_dias="Dias de mensagens a apagar (0-7)",
+        prova="Print/arquivo da prova. COM prova, a pessoa PERDE o Kitsune, sem reembolso",
+        prova_texto="Link ou texto da prova (vale como prova, igual ao anexo)",
+    )
     @exigir_nivel(config.NIVEL_ADMIN)
     async def ban(
         self,
@@ -282,9 +326,12 @@ class Moderacao(commands.Cog):
         usuario: discord.User,
         motivo: app_commands.Range[str, 3, 500],
         apagar_mensagens_dias: app_commands.Range[int, 0, 7] = 0,
+        prova: Optional[discord.Attachment] = None,
+        prova_texto: Optional[app_commands.Range[str, 3, 500]] = None,
     ) -> None:
         guild = interaction.guild
         assert guild is not None
+        texto_prova = texto_da_prova(prova, prova_texto)
         membro = guild.get_member(usuario.id)
         if membro is not None:
             erro = await self._checar_alvo(interaction, membro, hierarquia_discord=True)
@@ -298,7 +345,7 @@ class Moderacao(commands.Cog):
             await responder(interaction, textos.MOD_SEM_PERM_DISCORD.format(perm="Banir Membros"))
             return
         await interaction.response.defer(ephemeral=True)
-        dm_ok = await enviar_dm(usuario, guild, "ban", motivo) if membro is not None else False
+        dm_ok = await enviar_dm(usuario, guild, "ban", motivo, extra=textos.KITSUNE_PERDA_DM_BAN if texto_prova else "") if membro is not None else False
         try:
             await guild.ban(
                 usuario, reason=f"{interaction.user}: {motivo}", delete_message_seconds=apagar_mensagens_dias * 86400
@@ -306,9 +353,75 @@ class Moderacao(commands.Cog):
         except discord.HTTPException:
             await interaction.followup.send(textos.MOD_ACAO_FALHOU, ephemeral=True)
             return
-        numero = await registrar_caso(self.bot, guild, "ban", usuario.id, interaction.user.id, motivo)
+        if texto_prova:  # ban COM prova: o caso já nasce dizendo que o Kitsune foi perdido, sem reembolso
+            motivo_caso = textos.KITSUNE_PERDA_MOTIVO_CASO.format(motivo=motivo)
+            numero = await registrar_caso(self.bot, guild, "ban", usuario.id, interaction.user.id, motivo_caso, prova=texto_prova, kitsune_perdido=True)
+            await perder_kitsune(self.bot, guild, usuario.id, numero, interaction.user.id, motivo, texto_prova)
+        else:
+            numero = await registrar_caso(self.bot, guild, "ban", usuario.id, interaction.user.id, motivo)
         texto = textos.MOD_BAN_OK.format(alvo=str(usuario), numero=numero)
+        texto += textos.KITSUNE_PERDA_BAN_OK.format(alvo=str(usuario)) if texto_prova else textos.KITSUNE_PERDA_SEM_PROVA_DICA
         await interaction.followup.send(texto + ("" if dm_ok or membro is None else textos.MOD_DM_FALHOU), ephemeral=True)
+
+    kitsune_banido = app_commands.Group(
+        name="kitsune-banido", description="(Admin) Quem perdeu o Kitsune por banimento com provas.", guild_only=True
+    )
+
+    @kitsune_banido.command(name="ver", description="Mostra se a pessoa perdeu o Kitsune (e a prova do caso).")
+    @app_commands.describe(usuario_id="ID do usuário")
+    @exigir_nivel(config.NIVEL_ADMIN)
+    async def kitsune_banido_ver(self, interaction: discord.Interaction, usuario_id: str) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        if not usuario_id.strip().isdigit():
+            await responder(interaction, textos.MOD_ID_INVALIDO)
+            return
+        uid = int(usuario_id)
+        linha = await self.bot.banco.kitsune_perdido_registro(guild.id, uid)
+        alvo = f"<@{uid}>"
+        if linha is None:
+            await responder(interaction, textos.KITSUNE_PERDA_CMD_VER_NADA.format(alvo=alvo))
+            return
+        if linha["liberado_em"]:
+            texto = textos.KITSUNE_PERDA_CMD_VER_LIBERADO.format(
+                alvo=alvo, data=f"<t:{int(linha['liberado_em'])}:f>", mod=f"<@{linha['liberado_por']}>", motivo=linha["liberado_motivo"] or "—"
+            )
+        else:
+            texto = textos.KITSUNE_PERDA_CMD_VER.format(
+                alvo=alvo, data=f"<t:{int(linha['criado_em'])}:f>", caso=linha["caso_numero"], mod=f"<@{linha['aplicado_por']}>", prova=truncar(linha["prova"], 900)
+            )
+        await responder(interaction, texto)
+
+    @kitsune_banido.command(name="lista", description="Quem está com o Kitsune perdido.")
+    @exigir_nivel(config.NIVEL_ADMIN)
+    async def kitsune_banido_lista(self, interaction: discord.Interaction) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        linhas = await self.bot.banco.kitsune_perdido_lista(guild.id)
+        if not linhas:
+            await responder(interaction, textos.KITSUNE_PERDA_CMD_LISTA_VAZIA)
+            return
+        await responder(interaction, "\n".join(
+            textos.KITSUNE_PERDA_CMD_LISTA_LINHA.format(mencao=f"<@{r['user_id']}>", caso=r["caso_numero"], data=f"<t:{int(r['criado_em'])}:d>") for r in linhas
+        ))
+
+    @kitsune_banido.command(name="liberar", description="EXCEPCIONAL: libera a pessoa para voltar a ter Kitsune (fica no log).")
+    @app_commands.describe(usuario_id="ID do usuário", motivo="Por que liberar (fica registrado)")
+    @exigir_nivel(config.NIVEL_ADMIN)
+    async def kitsune_banido_liberar(self, interaction: discord.Interaction, usuario_id: str, motivo: app_commands.Range[str, 5, 300]) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        if not usuario_id.strip().isdigit():
+            await responder(interaction, textos.MOD_ID_INVALIDO)
+            return
+        uid = int(usuario_id)
+        antes = await self.bot.banco.kitsune_perdido_de(guild.id, uid)
+        if antes is None or not await self.bot.banco.kitsune_perdido_liberar(guild.id, uid, interaction.user.id, motivo):
+            await responder(interaction, textos.KITSUNE_PERDA_CMD_LIBERAR_NADA)
+            return
+        log_texto = textos.KITSUNE_PERDA_LOG_LIBERADO.format(mod=interaction.user.mention, alvo=f"<@{uid}>", caso=antes["caso_numero"], motivo=truncar(motivo, 300))
+        await enviar_log(self.bot, guild, "logs_mod", embed=embed(textos.KITSUNE_PERDA_LOG_TITULO, log_texto, config.COR_AVISO))
+        await responder(interaction, textos.KITSUNE_PERDA_CMD_LIBERAR_OK.format(alvo=f"<@{uid}>"))
 
     @app_commands.command(name="unban", description="Desbane alguém pelo ID.")
     @app_commands.guild_only()

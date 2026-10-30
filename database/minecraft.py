@@ -227,8 +227,15 @@ class MinecraftMixin:
 
     # ---- Kitsune controlado pelo jogo
     async def mc_kitsune_registrar(self, guild_id: int, user_id: int, ativo: bool, ate: int):
-        """Guarda o que o jogo diz do selo Kitsune da pessoa. Devolve (antes, depois): `antes` é None na primeira vez."""
+        """Guarda o que o jogo diz do selo Kitsune da pessoa. Devolve (antes, depois): `antes` é None na primeira vez.
+
+        Quem PERDEU o Kitsune (banido com provas, tabela kitsune_perdido) nunca fica ativo por aqui, por nenhum caminho (compra, prêmio, jogo)."""
         async with self._tx() as conn:
+            perdido = await self._fetchone(
+                conn, "SELECT 1 AS x FROM kitsune_perdido WHERE guild_id = ? AND user_id = ? AND liberado_em IS NULL", (guild_id, user_id)
+            )
+            if perdido is not None:
+                ativo, ate = False, 0
             antes = await self._fetchone(
                 conn, "SELECT ativo, ate FROM mc_kitsune WHERE guild_id = ? AND user_id = ?", (guild_id, user_id)
             )

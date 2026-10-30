@@ -290,7 +290,7 @@ export async function menuKitsune(player, voltar) {
   // selo com prazo (dado por um dono): mostra quando expira
   const ate = player.getDynamicProperty("vulpus:kitsune_ate");
   const aviso = typeof ate === "number" && ate > Date.now() ? `\n\n${textosTempo.LINHA_MENU(ate - Date.now(), ate)}` : "";
-  const lista = new Lista(textos.TITULO).texto(textos.CORPO(nomeExibido(player), player.name, apelidoDe(player) !== "") + aviso);
+  const lista = new Lista(textos.TITULO).texto(textos.CORPO(nomeExibido(player), player.name, apelidoDe(player) !== "") + aviso + `\n\n§8${textos.KITSUNE_PERDE_NO_BAN}`);
   if (temSelo(player) || ehDono(player)) {
     lista.botao(textos.BOTAO_APELIDO, ICONES.apelido, async (p) => {
       const resposta = await perguntar(p, textos.TITULO_APELIDO, [

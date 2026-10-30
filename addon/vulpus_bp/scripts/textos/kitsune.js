@@ -43,6 +43,8 @@ export const ANIMADO_TRAVADO = (nivel) => `As cores animadas são do selo Kitsun
 /** @param {string} pintado @param {string} tema @param {number} nivel */
 export const BOTAO_ANIMADO_TRAVADO = (pintado, tema, nivel) => `§8[bloqueado] ${pintado}§r §8(${tema}: Kitsune nv ${nivel})`;
 export const SO_KITSUNE = "Isso é mimo do selo Kitsune. Sem o selo, o nome fica o da conta.";
+/** Lembrete das regras: o selo se perde com banimento comprovado, sem revogação nem devolução. */
+export const KITSUNE_PERDE_NO_BAN = "Banimento com provas por quebrar as regras faz perder o Kitsune, sem direito a revogação nem devolução.";
 /** @param {number} min @param {number} max */
 export const APELIDO_TAMANHO = (min, max) => `O apelido precisa ter de ${min} a ${max} letras.`;
 export const APELIDO_SIMBOLOS = "Só letras, números, espaço, ponto, traço e _.";

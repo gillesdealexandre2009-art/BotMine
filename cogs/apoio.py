@@ -440,7 +440,8 @@ class Apoio(commands.Cog):
     def embed_pix(self, pg: Any) -> tuple[discord.Embed, Optional[discord.File]]:
         titulo = textos.PIX_TITULO_KITSUNE.format(meses=pg["meses"]) if pg["tipo"] == "kitsune" else textos.PIX_TITULO_DOACAO
         expira = int(pg["expira_em"])
-        e = embed(titulo, textos.PIX_DESC.format(valor=reais(pg["valor_centavos"]), expira=f"<t:{expira}:t> (<t:{expira}:R>)"))
+        modelo = textos.PIX_DESC_KITSUNE if pg["tipo"] == "kitsune" else textos.PIX_DESC  # Kitsune: o aviso da perda vem ANTES de pagar
+        e = embed(titulo, modelo.format(valor=reais(pg["valor_centavos"]), expira=f"<t:{expira}:t> (<t:{expira}:R>)"))
         e.add_field(name=textos.PIX_CAMPO_CODIGO, value=f"```{pg['copia_cola']}```", inline=False)
         arquivo = None
         if pg["qr_base64"]:
@@ -504,6 +505,10 @@ class Apoio(commands.Cog):
         assert guild is not None
         if meses not in config.KITSUNE_MESES:
             await self._dizer(interaction, textos.APOIO_ERRO_PIX)
+            return
+        perdido = await self.bot.banco.kitsune_perdido_de(guild.id, interaction.user.id)
+        if perdido is not None:  # banido com provas: não vende (e não gera cobrança, então ninguém paga à toa)
+            await self._dizer(interaction, textos.KITSUNE_PERDA_RECUSA.format(caso=perdido["caso_numero"]))
             return
         preco = await self.bot.banco.ajuste(guild.id, "kitsune_preco")
         await interaction.response.defer(ephemeral=True)
@@ -688,6 +693,11 @@ class Apoio(commands.Cog):
 
     async def _aplicar_kitsune(self, guild: discord.Guild, membro: Optional[discord.Member], pg: Any) -> None:
         banco = self.bot.banco
+        perdido = await banco.kitsune_perdido_de(guild.id, pg["user_id"])
+        if perdido is not None:  # pagou depois de perder: NÃO concede e NÃO devolve sozinho (sem reembolso); a staff é avisada
+            await self._avisar_staff(guild.id, textos.KITSUNE_PERDA_LOG_BLOQUEIO.format(id=pg["id"], mencao=f"<@{pg['user_id']}>", caso=perdido["caso_numero"]))
+            await self._dm(membro, textos.KITSUNE_PERDA_DM_NAO_CONCEDIDO.format(caso=perdido["caso_numero"]))
+            return
         ate = int(pg["kitsune_ate"])
         vinculo = await banco.mc_vinculo_de_usuario(guild.id, pg["user_id"])
         nome_mc = vinculo["mc_nome"] if vinculo is not None else (membro.display_name if membro else str(pg["user_id"]))
@@ -698,7 +708,7 @@ class Apoio(commands.Cog):
             await banco.mc_kitsune_registrar(guild.id, pg["user_id"], True, ate)
             cargo_id = await banco.get_config_int(guild.id, "cargo_kitsune") or config.CARGO_KITSUNE_PADRAO
             cargo = guild.get_role(cargo_id)
-            if membro is not None and cargo is not None and cargo not in membro.roles:
+            if membro is not None and cargo is not None and cargo not in membro.roles and await banco.kitsune_perdido_de(guild.id, pg["user_id"]) is None:
                 await membro.add_roles(cargo, reason="Kitsune comprado por PIX")
         jogo = textos.PAGO_KITSUNE_JOGO_LIGADO if vinculo is not None else textos.PAGO_KITSUNE_JOGO_SEM_CONTA
         seg = ate // 1000

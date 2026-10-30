@@ -12,7 +12,8 @@ from .util import agora
 class ModeracaoMixin:
     # ------------------------------------------------------------------ moderação (casos)
     async def criar_caso(
-        self, guild_id: int, tipo: str, alvo_id: int, mod_id: int, motivo: str, duracao_s: Optional[int] = None
+        self, guild_id: int, tipo: str, alvo_id: int, mod_id: int, motivo: str, duracao_s: Optional[int] = None,
+        prova: Optional[str] = None,
     ) -> int:
         async with self._tx() as conn:
             linha = await self._fetchone(
@@ -20,9 +21,9 @@ class ModeracaoMixin:
             )
             numero = linha["n"]
             await conn.execute(
-                "INSERT INTO casos (guild_id, numero, tipo, alvo_id, mod_id, motivo, duracao_s, criado_em) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (guild_id, numero, tipo, alvo_id, mod_id, motivo, duracao_s, agora()),
+                "INSERT INTO casos (guild_id, numero, tipo, alvo_id, mod_id, motivo, duracao_s, criado_em, prova) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (guild_id, numero, tipo, alvo_id, mod_id, motivo, duracao_s, agora(), prova),
             )
         return numero
 

@@ -98,6 +98,57 @@ VERIFICACAO_ERRO_PERM = "🦊 Não consegui te dar o cargo. Avise a staff para c
 
 REGRAS_TITULO = "📜 Regras da toca"
 REGRAS_INTRO = "Para todo mundo se divertir em paz, combinamos o seguinte:"
+
+# ============================================================================ Kitsune perdido (banimento com provas)
+# A regra, em palavras simples e iguais em todo lugar: banido COM PROVAS por quebrar as regras = perde o Kitsune para sempre,
+# sem revogação e sem devolução do valor pago. Banimento sem provas não mexe no Kitsune.
+KITSUNE_PERDA_REGRA_TITULO = "💎 9. Kitsune não compra perdão"
+KITSUNE_PERDA_REGRA = (
+    "Quem for **banido com provas** por quebrar as regras **perde o Kitsune**, **sem direito a revogação** e **sem devolução** do valor pago. "
+    "Ser Kitsune (ou doar) não dá imunidade nem muda a punição."
+)
+KITSUNE_PERDA_AVISO = "⚖️ **Importante:** banimento **com provas** por quebrar as regras = **perda do Kitsune, sem revogação e sem devolução** do valor pago."
+KITSUNE_PERDA_AVISO_CURTO = "Banimento com provas = perda do Kitsune, sem devolução."
+KITSUNE_PERDA_CAMPO = "⚖️ Regra importante"
+KITSUNE_PERDA_CAMPO_TEXTO = (
+    "Quem for **banido com provas** por quebrar as regras **perde o Kitsune para sempre**, sem revogação e **sem devolução** do pagamento. "
+    "Aperte **Virar Kitsune** só se você concorda com isso."
+)
+KITSUNE_PERDA_DUVIDA = "Se eu for banido(a), perco o Kitsune que paguei?"
+KITSUNE_PERDA_DUVIDA_RESPOSTA = (
+    "**Depende do motivo.** Banido(a) **com provas** por quebrar as regras: **sim, perde**, sem revogação e **sem devolução** do valor. "
+    "Banimento sem provas não tira o Kitsune."
+)
+KITSUNE_PERDA_RECUSA = (
+    "🦊 Não dá para comprar Kitsune agora: o seu foi **perdido por banimento com provas** (caso **#{caso}**), sem revogação. "
+    "Se você acha que houve erro, abra um ticket."
+)  # {caso}
+KITSUNE_PERDA_DM_BAN = (
+    "⚖️ **Kitsune perdido:** o banimento foi **com provas**, então você **perde o Kitsune**, sem revogação e **sem devolução** do valor pago, "
+    "como avisado nas regras e na compra."
+)
+KITSUNE_PERDA_DM_NAO_CONCEDIDO = (
+    "🦊 Recebi o seu pagamento, mas **não posso liberar o Kitsune**: ele foi **perdido por banimento com provas** (caso **#{caso}**), "
+    "sem revogação. O valor **não é devolvido automaticamente**; se acha que houve erro, abra um ticket."
+)  # {caso}
+KITSUNE_PERDA_LOG_TITULO = "⚖️ Kitsune perdido"
+KITSUNE_PERDA_LOG_CAMPO = "Kitsune"
+KITSUNE_PERDA_LOG_VALOR = "Perdido por banimento com provas. **Sem revogação e sem reembolso.**"
+KITSUNE_PERDA_LOG_BLOQUEIO = "Pagamento **#{id}** de {mencao} aprovado, mas ele perdeu o Kitsune (caso #{caso}): **não concedi** e **não devolvi** (sem reembolso automático)."  # {id} {mencao} {caso}
+KITSUNE_PERDA_MOTIVO_CASO = "{motivo} [Kitsune perdido, sem reembolso]"  # {motivo}
+KITSUNE_PERDA_PROVA_ANEXO = "Anexo: {url}"  # {url}
+KITSUNE_PERDA_PROVA_TEXTO = "Prova: {texto}"  # {texto}
+KITSUNE_PERDA_BAN_OK = "\n⚖️ Banimento **com provas**: o Kitsune de {alvo} foi **perdido**, sem revogação e sem reembolso."  # {alvo}
+KITSUNE_PERDA_SEM_PROVA_DICA = "\n💡 Sem prova registrada: o Kitsune **não** foi perdido. Use as opções `prova` ou `prova_texto` do `/ban`."
+KITSUNE_PERDA_CMD_VER_NADA = "✅ **{alvo}** não tem Kitsune perdido."  # {alvo}
+KITSUNE_PERDA_CMD_VER = "⚖️ **{alvo}** perdeu o Kitsune em {data} (caso **#{caso}**, por {mod}).\n**Prova:** {prova}"  # {alvo} {data} {caso} {mod} {prova}
+KITSUNE_PERDA_CMD_VER_LIBERADO = "ℹ️ **{alvo}** teve o Kitsune liberado em {data} por {mod}: {motivo}"  # {alvo} {data} {mod} {motivo}
+KITSUNE_PERDA_CMD_LIBERAR_OK = "✅ **{alvo}** foi liberado(a) e pode voltar a ter Kitsune. Ficou registrado no log."  # {alvo}
+KITSUNE_PERDA_CMD_LIBERAR_NADA = "Essa pessoa não tem Kitsune perdido para liberar."
+KITSUNE_PERDA_CMD_LISTA_VAZIA = "✅ Ninguém está com o Kitsune perdido."
+KITSUNE_PERDA_CMD_LISTA_LINHA = "• {mencao} · caso **#{caso}** · {data}"  # {mencao} {caso} {data}
+KITSUNE_PERDA_LOG_LIBERADO = "{mod} **liberou** {alvo} da perda de Kitsune (caso #{caso}). Motivo: {motivo}"  # {mod} {alvo} {caso} {motivo}
+
 REGRAS = [
     ("💛 1. Respeito sempre", "Nada de ofensas, preconceito, assédio ou bullying. Aqui todo mundo é bem-vindo."),
     (
@@ -117,6 +168,7 @@ REGRAS = [
         "Algo te deixou desconfortável? Abra um ticket. Respeite as decisões da staff; se discordar, converse por ticket.",
     ),
     ("📱 8. Regras do Discord", "Siga os Termos de Serviço e as Diretrizes da Comunidade do Discord, incluindo a idade mínima."),
+    (KITSUNE_PERDA_REGRA_TITULO, KITSUNE_PERDA_REGRA),
 ]
 REGRAS_RODAPE = "Ao continuar no servidor, você concorda com estas regras."
 
@@ -508,7 +560,8 @@ KITSUNE_DESC = (
     "Os **Kitsunes** são as raposas que ajudam a manter a toca de pé: a hospedagem do servidor é paga todo mês do bolso do dono, "
     "e cada Kitsune acende uma luz a mais. Em troca, você ganha um cantinho só seu, no Discord e no jogo. 😼\n\n"
     "Aperte **Virar Kitsune** aqui embaixo (ou use `/kitsune`), escolha o tempo e pague por **PIX**. "
-    "Pagou, eu libero **na hora**."
+    "Pagou, eu libero **na hora**.\n\n"
+    + KITSUNE_PERDA_AVISO
 )
 KITSUNE_CAMPOS = [
     (
@@ -557,6 +610,7 @@ KITSUNE_CAMPOS = [
         "**Nunca no jogo.** Kitsune no Minecraft é só visual e comodidade: nada de dano, Caudas, itens ou vantagem em guerra, e nada fica "
         "exclusivo de quem paga além do enfeite. Boost do servidor não dá Kitsune.",
     ),
+    (KITSUNE_PERDA_CAMPO, KITSUNE_PERDA_CAMPO_TEXTO),
 ]
 KITSUNE_RODAPE = "Obrigada, de verdade, a cada Kitsune. 🧡"
 
@@ -722,10 +776,23 @@ DUVIDAS_CAMPOS = [
         "Mostrando que você cuida da toca: bumps, boas-vindas a quem chega, denúncias aprovadas e publicações. "
         "Veja o seu progresso com `/fidelidade` e, quando bater tudo, abra um tíquete em **🎖️ Solicitar rank**.",
     ),
+    (KITSUNE_PERDA_DUVIDA, KITSUNE_PERDA_DUVIDA_RESPOSTA),
 ]
 
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
+    (
+        "1.20.0",
+        "Kitsune com regras claras, Forja e daily do Procurado",
+        [
+            "📜 **Regra nova:** quem for **banido com provas** por quebrar as regras **perde o Kitsune, sem direito a revogação nem devolução** do pagamento. O aviso está nas regras, no painel de Kitsune e na tela do PIX, **antes de pagar**",
+            "🛡️ A equipe registra a **prova** (anexo ou link) ao banir. Sem prova, o ban continua como antes. Só Admin e Dono conseguem liberar uma exceção, e isso fica no log",
+            "🦊 Nova **coleção Kitsune** no Minecraft: armadura, espada, machado, lança, picareta, pá e enxada, **só visuais, com os mesmos números da Netherite** (zero pay-to-win). Obtidas na **Forja Kitsune** com uma peça de Netherite",
+            "🎨 **34 cores normais e 16 animadas** para o nome Kitsune, separadas por família para achar rápido",
+            "💰 Quem está com **recompensa na cabeça** (Procurado) ganha um bônus pequeno na diária: +10%, +20% ou +30% do prêmio do dia",
+            "🔙 O **Voltar** no jogo agora custa **1.000 Caudas**, cobradas só quando o teleporte acontece",
+        ],
+    ),
     (
         "1.19.0",
         "Boas-vindas no privado e saudade",
@@ -964,6 +1031,16 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_10_31_colecao_kitsune_forja",
+        "🦊 Minecraft · 31/10/2026: coleção KITSUNE, Forja Kitsune e novidades",
+        "🦊 Chegou a **coleção Kitsune**: capacete, peitoral, calças, botas, espada, machado, lança, picareta, pá e enxada com visual de armadura de samurai (preto grafite, vermelho escuro, branco perolado e prata envelhecida).\n\n"
+        "**Zero pay-to-win:** a coleção é só visual. Cada peça tem a mesma proteção, dano, durabilidade e encantamentos da sua Netherite.\n\n"
+        "🔨 **Forja Kitsune:** com uma peça de Netherite no inventário, clique na Forja, escolha a peça e confirme. Sem custo em Caudas, mantendo encantamentos, durabilidade e nome. A troca não tem volta.\n\n"
+        "💰 Quem está **Procurado** (recompensa na cabeça) ganha +10%, +20% ou +30% na diária.\n"
+        "🔙 O **Voltar** agora custa **1.000 Caudas** (só cobrado quando o teleporte acontece).\n"
+        "📜 Quem for **banido com provas** perde o Kitsune, sem revogação nem devolução. Está nas regras.",
+    ),
     (
         "mc_2026_10_30_estilos_de_cor_kitsune",
         "🎨 Minecraft · 30/10/2026: muito mais estilos de cor para os Kitsunes",
@@ -1852,7 +1929,8 @@ APOIO_DESC = (
     "A hospedagem do servidor é paga todo mês do bolso do dono. Quem ajuda mantém as luzes acesas. 🦊\n\n"
     "• **Virar Kitsune:** {kitsune_preco} por mês, pelo tempo que quiser. O selo e o cargo chegam na hora.\n"
     "• **Doar:** qualquer valor a partir de {doacao_min}. Vai para a meta do mês.\n\n"
-    "É tudo por **PIX**, sem sair do Discord. Doação **não dá vantagem no jogo**."
+    "É tudo por **PIX**, sem sair do Discord. Doação **não dá vantagem no jogo**.\n\n"
+    + KITSUNE_PERDA_AVISO
 )
 APOIO_RODAPE = "Obrigada, de coração, a cada pessoa que ajuda. 🧡"
 APOIO_BOTAO_KITSUNE = "Virar Kitsune"
@@ -1874,7 +1952,10 @@ APOIO_VALOR_INVALIDO = "O valor tem que ser um número inteiro de reais entre {m
 APOIO_MUITOS_PENDENTES = "Você já tem {n} cobranças esperando pagamento. Pague, ou espere elas expirarem."
 APOIO_ERRO_PIX = "Não consegui gerar o PIX agora. Tente de novo daqui a pouco; se continuar, avise a staff."
 APOIO_ESCOLHA_MESES = "🦊 Quantos meses de Kitsune?"
-APOIO_ESCOLHA_DESC = "Cada mês custa **{preco}** e dura **{dias} dias**. Se você já é Kitsune, o tempo novo é somado ao que você tem."
+APOIO_ESCOLHA_DESC = (
+    "Cada mês custa **{preco}** e dura **{dias} dias**. Se você já é Kitsune, o tempo novo é somado ao que você tem.\n\n"
+    + KITSUNE_PERDA_AVISO
+)
 APOIO_MESES_OPCAO = "{n} mês(es) · {valor}"
 APOIO_MESES_PLACEHOLDER = "Escolha o tempo"
 
@@ -1886,6 +1967,7 @@ PIX_DESC = (
     "(ou leia o QR code). Confira o valor e o nome antes de confirmar.\n\n"
     "Vale até {expira}. Quando o pagamento cair, eu libero **na hora**, não precisa avisar ninguém."
 )
+PIX_DESC_KITSUNE = PIX_DESC + "\n\n" + KITSUNE_PERDA_AVISO
 PIX_CAMPO_CODIGO = "📋 Copia e Cola"
 PIX_BOTAO_COPIAR = "Copiar o código"
 PIX_BOTAO_CONFERIR = "Já paguei"
@@ -1898,7 +1980,8 @@ PIX_EXPIROU = "Essa cobrança expirou. Gere outra com `/kitsune` ou `/doar`."
 
 PAGO_KITSUNE_DM = (
     "🦊 **Pagamento confirmado!** Você agora é **Kitsune** até **{data}** ({relativo}).\n"
-    "{jogo}"
+    "{jogo}\n"
+    "⚠️ " + KITSUNE_PERDA_AVISO_CURTO + " (veja as regras)."
 )
 PAGO_KITSUNE_JOGO_LIGADO = "No jogo o selo chega na próxima vez que você entrar ou em até 1 minuto, se já estiver online."
 PAGO_KITSUNE_JOGO_SEM_CONTA = "Para o selo aparecer no Minecraft, ligue sua conta com `/minecraft vincular`."

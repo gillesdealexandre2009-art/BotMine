@@ -22,6 +22,36 @@
     },
     "vulpus_varinha_lamento": {
       "textures": "textures/vulpus/itens/varinha_lamento"
+    },
+    "vulpus_kitsune_helmet": {
+      "textures": "textures/vulpus/itens/kitsune_helmet"
+    },
+    "vulpus_kitsune_chestplate": {
+      "textures": "textures/vulpus/itens/kitsune_chestplate"
+    },
+    "vulpus_kitsune_leggings": {
+      "textures": "textures/vulpus/itens/kitsune_leggings"
+    },
+    "vulpus_kitsune_boots": {
+      "textures": "textures/vulpus/itens/kitsune_boots"
+    },
+    "vulpus_kitsune_sword": {
+      "textures": "textures/vulpus/itens/kitsune_sword"
+    },
+    "vulpus_kitsune_axe": {
+      "textures": "textures/vulpus/itens/kitsune_axe"
+    },
+    "vulpus_kitsune_pickaxe": {
+      "textures": "textures/vulpus/itens/kitsune_pickaxe"
+    },
+    "vulpus_kitsune_shovel": {
+      "textures": "textures/vulpus/itens/kitsune_shovel"
+    },
+    "vulpus_kitsune_hoe": {
+      "textures": "textures/vulpus/itens/kitsune_hoe"
+    },
+    "vulpus_kitsune_spear": {
+      "textures": "textures/vulpus/itens/kitsune_spear"
     }
   }
 }

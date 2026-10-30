@@ -28,7 +28,11 @@ export const REGRAS = [
     "6. Fale com a staff",
     "Algo te incomodou? Chama a staff ou abre um ticket no Discord. Respeite as decisões; discordou, conversa por ticket.",
   ],
+  ["7. Kitsune não protege ninguém", "Banimento com provas por quebrar as regras faz você perder o Kitsune, sem direito a revogação nem devolução. Pagar não dá passe livre."],
 ];
+
+/** Aviso curto do selo Kitsune (Cantinho, vantagens e quem ainda não tem o selo). */
+export const AVISO_KITSUNE_BAN = "Banimento com provas por quebrar as regras faz você perder o Kitsune, sem direito a revogação nem devolução.";
 export const REGRAS_RODAPE = "§7Jogando aqui, você concorda com estas regras. Valeu por cuidar da toca!";
 
 // Comandos (os da staff só aparecem para a staff)

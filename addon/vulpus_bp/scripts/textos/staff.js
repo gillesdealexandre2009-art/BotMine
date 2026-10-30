@@ -94,6 +94,7 @@ export const GRUPO_GERAL = "Geral";
 export const CAMPOS = {
   esperaTeleporte: "Espera sem se mexer antes do teleporte (s)",
   recargaTeleporte: "Recarga entre teleportes (s)",
+  voltarCusto: "Custo do /voltar (Caudas; staff não paga; 0 = grátis)",
   protecaoSpawnRaio: "Proteção do spawn: raio em volta do spawn marcado (blocos; 0 = desligada). Dentro: sem quebrar, construir ou mexer em armaduras e molduras",
   rtpMinimo: "RTP: distância mínima do centro (blocos)",
   rtpMaximo: "RTP: distância máxima do centro (blocos)",
@@ -156,6 +157,7 @@ export const CAMPOS = {
   procuradoFaixa2: "Procurado: valor da cabeça da faixa 2 (Caudas)",
   procuradoFaixa3: "Procurado: valor da cabeça da faixa 3 (Caudas)",
   procuradoBonusPct: "Procurado: % de bônus de XP e Caudas por minuto ativo, por faixa (faixa 3 = 3x isto)",
+  procuradoDiariaPct: "Procurado: % extra no prêmio da diária, por faixa (faixa 3 = 3x isto)",
   cacadaMinimo: "Caçada: menor recompensa",
   cacadaMaximo: "Caçada: maior recompensa de uma vez",
   cacadaTaxaPct: "Caçada: taxa sobre o valor (%, some da economia)",

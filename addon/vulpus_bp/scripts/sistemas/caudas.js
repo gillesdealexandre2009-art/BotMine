@@ -12,7 +12,7 @@ import { diaAnterior, diaBrasilia, erro, msAteMeiaNoiteBrasilia, msg, ok, regist
 import * as geral from "../textos/geral.js";
 import * as textos from "../textos/caudas.js";
 import { hudLigada } from "./ajustes.js";
-import { bonusProcurado } from "../core/procurado.js";
+import { bonusProcurado, faixaDoJogador } from "../core/procurado.js";
 import { ganharXpDiaria, ganharXpMinutoAtivo } from "./niveis.js";
 
 /** @typedef {import("../core/db.js").DadosJogador} DadosJogador */
@@ -124,6 +124,24 @@ export function sequenciaAtual(dados, agora = Date.now()) {
 }
 
 /**
+ * Bônus de PROCURADO na diária (cabeça a prêmio, Caçada): `procuradoDiariaPct` % do prêmio do dia por faixa (faixa 1/2/3 = 1x/2x/3x),
+ * arredondado para baixo, nunca negativo. É um valor só por dia e por pessoa, calculado sobre o prêmio (que tem teto em
+ * diariaBase + diariaBonusDia * diariaBonusMax = 60): no máximo +30% = +18 Caudas/dia, e só para quem mantém 10.000+ Caudas de
+ * recompensa na cabeça, que alguém pagou (valor + 10% de taxa que some do jogo). Uma cabeça de 500 + taxa rende +10% = +2,5 -> +2 Caudas
+ * no dia de 25: desprezível contra farm, mesmo que um amigo ponha a recompensa. Não acumula com nada além do bônus por minuto ativo que
+ * o Procurado já dá (porcentagem do que a pessoa ganha jogando).
+ * @param {Player} player
+ * @param {number} premio  prêmio base do dia
+ * @returns {number}
+ */
+export function bonusDiariaProcurado(player, premio) {
+  const pct = Math.max(0, Number(config().procuradoDiariaPct) || 0);
+  const faixa = faixaDoJogador(player);
+  if (!(premio > 0) || faixa <= 0 || pct <= 0) return 0;
+  return Math.max(0, Math.floor((premio * faixa * pct) / 100));
+}
+
+/**
  * Prêmio da diária para uma sequência: base + bônus por dia seguido (limitado).
  * @param {number} sequencia  já contando o dia de hoje
  */
@@ -159,13 +177,15 @@ export function resgatarDiaria(player) {
     return false;
   }
   const perdeu = dados.diaria.sequencia > 1 && info.proxima === 1;
-  const premio = premioDiaria(info.proxima);
+  const base = premioDiaria(info.proxima);
+  const extra = bonusDiariaProcurado(player, base);
+  const premio = base + extra;
   editarJogador(player, (d) => {
     d.diaria = { dia: info.hoje, sequencia: info.proxima };
   });
   const novo = adicionarCaudas(player, premio);
   ganharXpDiaria(player);
-  ok(player, textos.DIARIA_OK(premio, info.proxima, novo));
+  ok(player, textos.DIARIA_OK(premio, info.proxima, novo, extra));
   if (perdeu) msg(player, textos.DIARIA_PERDEU);
   msg(player, textos.DIARIA_DICA_PINGS);
   return true;
@@ -201,6 +221,7 @@ export async function menuCaudas(player, voltar) {
         disponivel: info.disponivel,
         msAteLiberar: info.msAteLiberar,
         premio: premioDiaria(info.proxima),
+        extra: bonusDiariaProcurado(player, premioDiaria(info.proxima)),
       }),
     )
     .botao(info.disponivel ? textos.BOTAO_DIARIA : textos.BOTAO_DIARIA_PEGA, ICONES.diaria, async (p) => {

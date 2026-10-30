@@ -4,6 +4,28 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 31/10/2026: Coleção KITSUNE (armadura, armas e ferramentas) e Forja Kitsune
+
+🦊 Chegou a **coleção Kitsune**: capacete, peitoral, calças, botas, **espada, machado, lança, picareta, pá e enxada** com visual inspirado nas armaduras dos samurais e na mitologia das kitsunes: preto grafite, vermelho escuro, branco perolado e prata envelhecida, com máscara de raposa no peito.
+
+**Zero pay-to-win.** A coleção é só visual. Cada peça Kitsune tem **a mesma proteção, o mesmo dano, a mesma durabilidade, os mesmos encantamentos e as mesmas propriedades** da sua peça de Netherite. Nenhum efeito, nenhuma vantagem de combate. A Netherite continua sendo a referência de desempenho.
+
+🔨 **Forja Kitsune:** não se fabrica do zero. Com uma peça de **Netherite** no inventário, clique na **Forja Kitsune** (um bloco, a equipe coloca onde quiser), escolha a peça, confira a tela de "de/para" e confirme: a Netherite é trocada pela Kitsune correspondente, **sem custo em Caudas**, mantendo **encantamentos, durabilidade, nome e descrição**. A troca é segura (não duplica, não perde item, não roda duas vezes) e **não tem volta**.
+
+🛡️ **Armadura sem inchaço:** a Kitsune usa geometria própria e enxuta (a armadura padrão do jogo é mais grossa), com placas em relevo bem finas, acompanhando Steve, Alex e skins personalizadas.
+
+_Capturas comparativas Netherite × Kitsune (armadura, armas e ferramentas) serão anexadas na publicação, tiradas dentro do jogo._
+
+**Limitações conhecidas:** o jogo não deixa itens customizados copiarem a resistência a repulsão e a tenacidade da armadura de Netherite; isso está documentado em `docs/KITSUNE_EQUIVALENCIA.md`, junto com o roteiro de conferência dentro do jogo.
+
+💰 **Daily maior para quem tem recompensa na cabeça:** quem está **Procurado** ganha um bônus na diária: **+10%, +20% ou +30% do prêmio do dia** nas faixas 1, 2 e 3 (500, 2.000 e 10.000 Caudas de recompensa). É pequeno de propósito: no máximo +18 Caudas por dia.
+
+🔙 **Voltar agora custa Caudas:** usar o **Voltar** (onde você morreu ou de onde teleportou) custa **1.000 Caudas**, cobradas só quando o teleporte acontece. Se faltar saldo, nada é cobrado. A equipe não paga. O valor pode ser ajustado no painel da staff.
+
+📜 **Regra nova:** quem for **banido com provas** por quebrar as regras **perde o Kitsune, sem direito a revogação nem devolução**. A regra está nas Regras do jogo e do Discord e no aviso antes de comprar o Kitsune.
+
+---
+
 ## 30/10/2026: Muito mais estilos de cor para os Kitsunes
 
 🎨 O selo Kitsune ganhou **34 estilos de cor normais** e **16 animados** para o nome, o chat e a tag do clã (os animados são só para o nome). Chegaram Noite estrelada, Eclipse, Girassol, Melancia, Lavanda, Pêssego, Névoa e mais, e os animados Poção mágica, Fogos de artifício, Batida de coração, Nevasca, Estrela cadente, Borboleta e outros.

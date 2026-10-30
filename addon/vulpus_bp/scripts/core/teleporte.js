@@ -22,6 +22,8 @@ import { erro, msg, registrarErro, rodarSeguro } from "./util.js";
  * @property {import("./efeitos.js").TemaTeleporte} [tema]  visual e sons do efeito (padrão "kitsune")
  * @property {() => Player | undefined} [parceiro]  quem recebe a visita (TPA): vê o portal e ouve a chegada
  * @property {(p: Player) => void} [aoChegar]
+ * @property {(p: Player) => void} [estornar]  devolve o que `cobrar` tirou se o teleporte falhar DEPOIS da cobrança (erro do jogo ao teleportar)
+ * @property {(p: Player) => boolean} [cobrar]  chamada UMA vez na chegada, depois de todas as checagens e ANTES de teleportar: cobra o custo e devolve true; false cancela sem teleportar (ela mesma mostra o erro)
  */
 
 const TICKS_POR_SEGUNDO = 20;
@@ -273,6 +275,7 @@ function esperar(player, segundos, opcoes, aoTerminar) {
  */
 function concluir(player, destino, opcoes, preparado = false) {
   if (!player.isValid) return false;
+  let cobrado = false;
   try {
     const alvo = typeof destino === "function" ? destino() : destino;
     if (!alvo) {
@@ -293,6 +296,10 @@ function concluir(player, destino, opcoes, preparado = false) {
     if (motivo) {
       erro(player, motivo);
       return false;
+    }
+    if (opcoes.cobrar) {
+      if (!opcoes.cobrar(player)) return false;
+      cobrado = true;
     }
     const origem = localDe(player);
     const veioDoMisterio = pontoEmZona({ x: origem.x, y: origem.y, z: origem.z, d: origem.d });
@@ -318,6 +325,7 @@ function concluir(player, destino, opcoes, preparado = false) {
     }
   } catch (e) {
     registrarErro("Teleporte", e);
+    if (cobrado && player.isValid) rodarSeguro(player, "Estorno do teleporte", opcoes.estornar ?? (() => {}));
     erro(player, textos.TP_FALHOU);
     return false;
   }

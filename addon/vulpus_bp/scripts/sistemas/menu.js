@@ -26,7 +26,7 @@ import { menuServidor } from "./menu_servidor.js";
 import { menuDuvidas } from "./duvidas.js";
 import { menuPerfil } from "./perfil.js";
 import { irSpawn } from "./spawn.js";
-import { irVoltar } from "./voltar.js";
+import { irVoltar, rotuloCustoVoltar } from "./voltar.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
@@ -84,7 +84,7 @@ export async function abrirMenu(player) {
     .slot(6, { texto: textos.SERVIDOR, icone: ICONES.servidor, acao: (p) => menuServidor(p, volta) })
     .slot(7, { texto: textos.AJUSTES, icone: ICONES.ajustes, acao: (p) => menuAjustes(p, volta) })
     .slot(8, { texto: textos.DUVIDAS, icone: ICONES.duvidas, acao: (p) => menuDuvidas(p, volta) })
-    .slot(9, { texto: textos.RETORNAR, icone: ICONES.retornar, acao: irVoltar })
+    .slot(9, { texto: textos.RETORNAR + rotuloCustoVoltar(player), icone: ICONES.retornar, acao: irVoltar })
     .staff(cantoHub(player, volta))
     .abrir(player);
 }

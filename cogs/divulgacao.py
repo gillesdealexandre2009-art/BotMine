@@ -1205,7 +1205,7 @@ class Divulgacao(commands.Cog):
             else:  # sem a ponte do Minecraft: guarda o prazo e põe o cargo direto
                 await banco.mc_kitsune_registrar(guild.id, int(camp["user_id"]), True, ate)
                 cargo = guild.get_role(await banco.get_config_int(guild.id, "cargo_kitsune") or config.CARGO_KITSUNE_PADRAO)
-                if membro is not None and cargo is not None and cargo not in membro.roles:
+                if membro is not None and cargo is not None and cargo not in membro.roles and await banco.kitsune_perdido_de(guild.id, int(camp["user_id"])) is None:
                     await membro.add_roles(cargo, reason="Kitsune ganho na Central de Divulgação")
         except Exception as erro:
             log.exception("Falha ao entregar a recompensa da campanha %s", camp["id"])

@@ -527,15 +527,16 @@ class Ponte(commands.Cog):
             await banco.pg_jogo_ok(gid, vinculo["user_id"], [i for i in inteiros if i < ID_JOGO_BASE])
             await banco.div_jogo_ok(gid, vinculo["user_id"], [i for i in inteiros if i >= ID_JOGO_BASE])  # prêmios da Central de Divulgação
         agora_ms = int(time.time() * 1000)
+        perdido = await banco.kitsune_perdido_de(gid, vinculo["user_id"]) is not None  # banido com provas: nada de Kitsune, por caminho nenhum
         pendentes = await banco.pg_kitsune_pendentes_jogo(gid, vinculo["user_id"])
-        conceder = [{"id": int(c["id"]), "ate": int(c["kitsune_ate"])} for c in pendentes if int(c["kitsune_ate"]) > agora_ms]
-        vencidas = [int(c["id"]) for c in pendentes if int(c["kitsune_ate"]) <= agora_ms]  # acabou antes de o jogo saber: nada a dar
+        conceder = [{"id": int(c["id"]), "ate": int(c["kitsune_ate"])} for c in pendentes if int(c["kitsune_ate"]) > agora_ms and not perdido]
+        vencidas = [int(c["id"]) for c in pendentes if perdido or int(c["kitsune_ate"]) <= agora_ms]  # acabou antes de o jogo saber (ou perdido): nada a dar
         if vencidas:
             await banco.pg_jogo_ok(gid, vinculo["user_id"], vencidas)
         # Kitsune ganho na Central de Divulgação: mesmo caminho, com ids acima de ID_JOGO_BASE (nunca batem com os da tabela de pagamentos)
         premios = await banco.div_kitsune_pendentes_jogo(gid, vinculo["user_id"])
-        conceder += [{"id": ID_JOGO_BASE + int(p["id"]), "ate": int(p["kitsune_ate"])} for p in premios if int(p["kitsune_ate"]) > agora_ms]
-        premios_vencidos = [ID_JOGO_BASE + int(p["id"]) for p in premios if int(p["kitsune_ate"]) <= agora_ms]
+        conceder += [{"id": ID_JOGO_BASE + int(p["id"]), "ate": int(p["kitsune_ate"])} for p in premios if int(p["kitsune_ate"]) > agora_ms and not perdido]
+        premios_vencidos = [ID_JOGO_BASE + int(p["id"]) for p in premios if perdido or int(p["kitsune_ate"]) <= agora_ms]
         if premios_vencidos:
             await banco.div_jogo_ok(gid, vinculo["user_id"], premios_vencidos)
         estado = self._selo_do_corpo(corpo.get("kitsune"))
@@ -551,6 +552,8 @@ class Ponte(commands.Cog):
         resposta: dict[str, Any] = {"ok": True, "saldo": resultado["saldo"], "xp": resultado["xp"]}
         if conceder:
             resposta["kitsune_conceder"] = conceder
+        if perdido:
+            resposta["kitsune_perdido"] = True  # o jogo pode tirar o selo local (o bot não concede nem espelha o cargo)
         # Bônus de pings na diária do jogo: o jogo manda o último dia em que resgatou (campo `diaria`); se é hoje, paga uma vez por dia.
         bonus = await self._bonus_pings_da_diaria(gid, vinculo["user_id"], corpo.get("diaria"))
         if bonus is not None:
@@ -1111,7 +1114,8 @@ class Ponte(commands.Cog):
         """O jogo disse como está o selo Kitsune da pessoa: guarda, ajusta o cargo e avisa quando mudou."""
         agora_ms = int(time.time() * 1000)
         desejado = self.kitsune_vale(ativo, ate, agora_ms)  # o que fica guardado já vale "agora": selo com prazo vencido é inativo
-        antes, _depois = await self.bot.banco.mc_kitsune_registrar(guild_id, user_id, desejado, ate)
+        antes, depois_guardado = await self.bot.banco.mc_kitsune_registrar(guild_id, user_id, desejado, ate)
+        desejado = bool(depois_guardado["ativo"])  # quem perdeu o Kitsune (banido com provas) volta inativo, venha de onde vier o selo
         tinha = antes is not None and bool(antes["ativo"])
         guild = self.bot.get_guild(guild_id)
         membro = guild.get_member(user_id) if guild else None

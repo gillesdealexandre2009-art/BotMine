@@ -7,6 +7,28 @@
 /** @type {(player: import("@minecraft/server").Player) => number} porcentagem de bônus (0 = nenhum) */
 let provedor = () => 0;
 
+/** @type {(player: import("@minecraft/server").Player) => number} faixa de Procurado (0 a 3) */
+let provedorFaixa = () => 0;
+
+/** @param {(player: import("@minecraft/server").Player) => number} fn */
+export function registrarFaixaProcurado(fn) {
+  provedorFaixa = fn;
+}
+
+/**
+ * Faixa de Procurado (0 a 3) de quem está online. Falha do provedor = 0 (a diária nunca quebra por causa da Caçada).
+ * @param {import("@minecraft/server").Player} player
+ * @returns {number}
+ */
+export function faixaDoJogador(player) {
+  try {
+    const f = provedorFaixa(player);
+    return Number.isFinite(f) ? Math.min(3, Math.max(0, Math.floor(f))) : 0;
+  } catch {
+    return 0;
+  }
+}
+
 /** @type {Map<string, number>} pedaço fracionário que sobrou do bônus de cada pessoa e tipo (para o bônus pequeno não se perder no arredondamento) */
 const sobras = new Map();
 

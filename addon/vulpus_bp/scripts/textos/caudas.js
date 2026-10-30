@@ -16,14 +16,14 @@ export const CAUDAS = (n) => `§6${formatarNumero(n)} §f${Math.abs(n) === 1 ? "
 
 /**
  * Corpo do menu de Caudas.
- * @param {{ saldo: number, sequencia: number, disponivel: boolean, msAteLiberar: number, premio: number }} info
+ * @param {{ saldo: number, sequencia: number, disponivel: boolean, msAteLiberar: number, premio: number, extra?: number }} info
  */
-export const CORPO = ({ saldo, sequencia, disponivel, msAteLiberar, premio }) =>
+export const CORPO = ({ saldo, sequencia, disponivel, msAteLiberar, premio, extra = 0 }) =>
   [
     `§7Saldo: ${CAUDAS(saldo)}`,
     `§7Sequência: §f${sequencia} ${sequencia === 1 ? "dia" : "dias"}`,
     disponivel
-      ? `§7Diária: §aliberada! §7Vale ${CAUDAS(premio)}`
+      ? `§7Diária: §aliberada! §7Vale ${CAUDAS(premio + extra)}${extra > 0 ? ` §6(+${formatarNumero(extra)} por estar Procurado)` : ""}`
       : `§7Próxima diária em §e${formatarTempo(msAteLiberar / 1000)}`,
     "",
     "§7Conto cada uma toda noite. Não espalha.",
@@ -33,9 +33,10 @@ export const CORPO = ({ saldo, sequencia, disponivel, msAteLiberar, premio }) =>
  * @param {number} premio
  * @param {number} sequencia
  * @param {number} saldo
+ * @param {number} [extra]  parte do prêmio que veio de estar Procurado (já incluída em `premio`)
  */
-export const DIARIA_OK = (premio, sequencia, saldo) =>
-  `§a✔ +${formatarNumero(premio)} Caudas!§r ${sequencia > 1 ? `§6${sequencia} dias seguidos§r, que constância!` : "Primeiro dia da sequência."} Saldo: ${CAUDAS(saldo)}`;
+export const DIARIA_OK = (premio, sequencia, saldo, extra = 0) =>
+  `§a✔ +${formatarNumero(premio)} Caudas!§r ${extra > 0 ? `§6(+${formatarNumero(extra)} por estar Procurado)§r ` : ""}${sequencia > 1 ? `§6${sequencia} dias seguidos§r, que constância!` : "Primeiro dia da sequência."} Saldo: ${CAUDAS(saldo)}`;
 /** @param {number} ms */
 export const DIARIA_JA_PEGOU = (ms) => `Você já pegou a diária de hoje! Volta em §e${formatarTempo(ms / 1000)}§c.`;
 export const DIARIA_PERDEU = "§7Sua sequência tinha esfriado, então recomecei do dia 1.";

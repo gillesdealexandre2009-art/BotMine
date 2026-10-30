@@ -141,6 +141,9 @@
     },
     "vulpus_decor_ponte_arco": {
       "textures": "textures/blocks/decor_ponte_arco"
+    },
+    "vulpus_forja_kitsune": {
+      "textures": "textures/blocks/forja_kitsune"
     }
   }
 }

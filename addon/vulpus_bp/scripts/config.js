@@ -34,6 +34,8 @@ export const DONOS = Object.freeze([]);
 export const PADROES = {
   esperaTeleporte: 3,
   recargaTeleporte: 10,
+  // Custo em Caudas de cada /voltar (ir ao lugar da última morte/teleporte). Staff não paga. 0 = grátis.
+  voltarCusto: 1000,
   protecaoSpawnRaio: 80,
   rtpMinimo: 2000,
   rtpMaximo: 5000,
@@ -286,6 +288,8 @@ export const PADROES = {
   procuradoFaixa2: 2000,
   procuradoFaixa3: 10000,
   procuradoBonusPct: 5,
+  // Procurado: % do prêmio da DIÁRIA por faixa (faixa 1/2/3 = 1x/2x/3x disto). Ver o balanceamento em sistemas/caudas.js.
+  procuradoDiariaPct: 10,
   cacadaMinimo: 50,
   cacadaMaximo: 100000,
   cacadaTaxaPct: 10,

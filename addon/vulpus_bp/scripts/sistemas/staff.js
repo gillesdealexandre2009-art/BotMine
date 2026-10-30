@@ -61,6 +61,7 @@ const FAIXAS = {
   musicaFadeSeg: [0, 20],
   musicaPontuaisVolume: [0, 100],
   recargaTeleporte: [0, 600],
+  voltarCusto: [0, 100000],
   protecaoSpawnRaio: [0, 500],
   rtpMinimo: [0, 50000],
   rtpMaximo: [100, 100000],
@@ -204,6 +205,7 @@ const FAIXAS = {
   procuradoFaixa2: [1, 100000000],
   procuradoFaixa3: [1, 100000000],
   procuradoBonusPct: [0, 50],
+  procuradoDiariaPct: [0, 50],
   xrayOcultosMin: [1, 50],
   denunciaIntervaloSeg: [0, 3600],
   florRaio: [1, 16],
@@ -311,7 +313,7 @@ const GRUPOS = [
     cat: textos.BOTAO_MUNDO,
     titulo: textos.GRUPO_TELEPORTE,
     icone: ICONES.tpa,
-    chaves: ["esperaTeleporte", "recargaTeleporte", "rtpMinimo", "rtpMaximo", "rtpAltura", "combateSegundos", "tpaExpira", "limiteCasas", "protecaoSpawnRaio"],
+    chaves: ["esperaTeleporte", "recargaTeleporte", "voltarCusto", "rtpMinimo", "rtpMaximo", "rtpAltura", "combateSegundos", "tpaExpira", "limiteCasas", "protecaoSpawnRaio"],
   },
   {
     id: "rtp",
@@ -364,7 +366,7 @@ const GRUPOS = [
     cat: textos.BOTAO_CLAS_GUERRAS,
     titulo: textos.GRUPO_CACADA,
     icone: ICONES.cacada,
-    chaves: ["cacadaLigada", "cacadaMinimo", "cacadaMaximo", "cacadaTaxaPct", "cacadaLimite", "cacadaVidaMin", "cacadaRecargaHoras", "cacadaAnuncio", "cacadaExClaHoras", "cacadaMaxColetasDia", "procuradoLigado", "procuradoFaixa1", "procuradoFaixa2", "procuradoFaixa3", "procuradoBonusPct"],
+    chaves: ["cacadaLigada", "cacadaMinimo", "cacadaMaximo", "cacadaTaxaPct", "cacadaLimite", "cacadaVidaMin", "cacadaRecargaHoras", "cacadaAnuncio", "cacadaExClaHoras", "cacadaMaxColetasDia", "procuradoLigado", "procuradoFaixa1", "procuradoFaixa2", "procuradoFaixa3", "procuradoBonusPct", "procuradoDiariaPct"],
   },
   {
     id: "moeda",

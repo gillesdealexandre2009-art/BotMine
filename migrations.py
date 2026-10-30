@@ -892,3 +892,26 @@ CREATE TABLE saudade (
 );
 """,
 ))
+
+# Kitsune perdido: quem é BANIDO COM PROVAS por quebrar as regras perde o Kitsune sem direito a revogação nem devolução do pagamento.
+# Uma linha por pessoa (permanente). `liberado_em` só é preenchido pela staff (Admin/Dono), em caso excepcional, e fica registrado.
+MIGRACOES.append((
+    26,
+    """
+ALTER TABLE casos ADD COLUMN prova TEXT;
+
+CREATE TABLE kitsune_perdido (
+    guild_id     INTEGER NOT NULL,
+    user_id      INTEGER NOT NULL,
+    caso_numero  INTEGER NOT NULL,
+    aplicado_por INTEGER NOT NULL,
+    motivo       TEXT    NOT NULL,
+    prova        TEXT    NOT NULL,
+    criado_em    INTEGER NOT NULL,
+    liberado_em  INTEGER,
+    liberado_por INTEGER,
+    liberado_motivo TEXT,
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))

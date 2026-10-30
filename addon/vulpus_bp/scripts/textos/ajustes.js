@@ -53,7 +53,8 @@ export const CANTO_LISTA = (tem, lote, escondidos) =>
     `${marca(tem)} §fLOJA DECORATIVA: blocos de enfeite só para Kitsunes §7(só estilo, comprados com Caudas)`,
     `${marca(tem)} §fPróxima Era em texto, no menu da Era da semana`,
   ].join("\n");
-export const CANTO_SEM_SELO = "\n\n§7Você ainda não tem o selo. Vire Kitsune no Discord (comando /kitsune, por PIX) para liberar tudo isso.";
+export const CANTO_SEM_SELO =
+  "\n\n§7Você ainda não tem o selo. Vire Kitsune no Discord (comando /kitsune, por PIX) para liberar tudo isso.\n§8Banimento com provas por quebrar as regras faz perder o Kitsune, sem revogação nem devolução.";
 export const BOTAO_CANTO_VISUAL = "Apelido e cor do nome";
 export const BOTAO_CANTO_ABATE = "Efeito de abate";
 export const BOTAO_CANTO_PAINEL = "Tema do painel";
@@ -139,6 +140,7 @@ export const CORPO_CHAT_KITSUNE = "§7Como você aparece no chat e quando entra 
 export const TITULO_PETS_KITSUNE = "Pets Kitsune";
 export const CORPO_PETS_KITSUNE = "§7Esconda os pets sem perder os bônus, veja sua coleção ou escolha um pet de vitrine (só enfeite).";
 export const TITULO_VANTAGENS = "Vantagens do selo Kitsune";
-export const VANTAGENS_RODAPE = "\n\n§7Tudo aqui é só de estilo e conveniência: nada dá vantagem no jogo.";
+export const VANTAGENS_RODAPE =
+  "\n\n§7Tudo aqui é só de estilo e conveniência: nada dá vantagem no jogo.\n§8Banimento com provas por quebrar as regras faz perder o Kitsune, sem revogação nem devolução.";
 
 export const DESC_KITSUNE = "Abre o Cantinho Kitsune: tudo o que o selo Kitsune libera, num lugar só.";

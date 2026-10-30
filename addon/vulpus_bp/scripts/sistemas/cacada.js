@@ -25,7 +25,7 @@ import * as textos from "../textos/cacada.js";
 import { adicionarCaudas, saldo } from "./caudas.js";
 import { aoMudarCla, claDe, claPorId, todosClas } from "./cla_dados.js";
 import { darConquista } from "./conquistas.js";
-import { faixaDeProcurado, registrarBonusProcurado, esquecerProcurado } from "../core/procurado.js";
+import { faixaDeProcurado, registrarBonusProcurado, registrarFaixaProcurado, esquecerProcurado } from "../core/procurado.js";
 import { atualizarIdentidade, registrarMarcaNome, registrarRecompensaCanal } from "./identidade.js";
 
 /** @typedef {{ id: string, nome: string, v: number, t: number }} Pagador  t = ms da última vez que pôs (o prazo da parte conta daí) */
@@ -965,6 +965,7 @@ aoMudarCla((ids) => {
 export const faixaProcurado = (player) => faixaDeProcurado(valorCabeca(player.id), config());
 
 registrarBonusProcurado((p) => faixaProcurado(p) * Math.max(0, num(config().procuradoBonusPct)));
+registrarFaixaProcurado(faixaProcurado);
 
 // Visibilidade e prêmios: partículas leves em cima da cabeça (cada faixa tem a sua) e a conquista da faixa. Barato: só quem está a prêmio.
 system.runInterval(() => {
