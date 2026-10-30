@@ -3,8 +3,11 @@
     python tools/gerar_dados_site.py
 
 Escreve:
-- site/data/kitsune.json: estilos de cor (normais e animados, por família), catálogo da LOJA DECORATIVA e as últimas novidades do jogo;
-- site/img/decor/*.png: os ícones dos 34 blocos decorativos (64x64, pixel art).
+- <site>/data/kitsune.json: estilos de cor (normais e animados, por família), catálogo da LOJA DECORATIVA e as últimas novidades do jogo;
+- <site>/img/decor/*.png: os ícones dos 34 blocos decorativos (64x64, pixel art).
+
+O site mora no repositório próprio (Luzdoluar-br/SIteMine). Por padrão o script escreve na pasta irmã ../SiteMine (um clone dele);
+use `--site CAMINHO` ou a variável SITE_DIR para outro lugar. Depois é só commitar e dar push lá.
 
 Fontes: addon/vulpus_bp/scripts/cores.js (via node), textos/loja_decor_catalogo.js, textos.CHANGELOG_MC e os ícones do resource pack.
 Rode de novo sempre que mudar um estilo, um bloco ou o changelog do jogo.
@@ -12,6 +15,7 @@ Rode de novo sempre que mudar um estilo, um bloco ou o changelog do jogo.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -20,7 +24,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent.parent  # BotVulpus/
 ADDON = RAIZ / "addon"
-SITE = RAIZ / "site"
+SITE = Path(os.environ.get("SITE_DIR", RAIZ.parent / "SiteMine"))
 
 # Cores do Minecraft (códigos §) -> hex, para pintar o nome de exemplo no site.
 HEX = {
@@ -74,6 +78,11 @@ def novidades(maximo: int = 5) -> list[dict]:
 
 
 def main() -> None:
+    global SITE
+    if "--site" in sys.argv:
+        SITE = Path(sys.argv[sys.argv.index("--site") + 1])
+    if not SITE.is_dir():
+        sys.exit(f"Pasta do site não encontrada: {SITE} (clone Luzdoluar-br/SIteMine ao lado ou use --site)")
     itens = decor()
     pasta_img = SITE / "img" / "decor"
     pasta_img.mkdir(parents=True, exist_ok=True)
