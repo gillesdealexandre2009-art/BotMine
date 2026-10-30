@@ -7,14 +7,14 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 <!-- Rascunho: publicar só depois de subir o pacote e testar no jogo (PC e celular). Vem desligado por padrão. -->
 ## 30/10/2026: Mão esquerda estilo Java (em testes)
 
-🦊 Agora dá para usar o item do espaço da **mão esquerda** como no Java:
+🦊 Agora dá para ter uma **mão esquerda** como no Java, para colocar luz sem trocar de ferramenta:
 
-• Segure uma **tocha, lanterna ou bloco simples** e digite **/esq**: o item vai para a mão esquerda (no PC, a tecla de trocar a mão esquerda também serve).
-• Com a **mão principal vazia, picareta ou espada**, clique num bloco: o item da esquerda é colocado.
-• Em caixas, portas e botões, **agache** para colocar em vez de abrir.
+• Segure uma **tocha, lanterna ou bloco de iluminação** (pedra luminosa, lanterna do mar, luz de cogumelo, rã luminosa) e digite **/esq**: a pilha vai para a mão esquerda.
+• Com a **mão vazia, picareta ou espada**, clique num bloco: um item da esquerda é colocado. Em caixas, portas e botões, **agache** para colocar em vez de abrir.
+• **/esq** com a mão vazia traz a pilha de volta; segurando outro item, ele troca com o que está na esquerda.
 • Não funciona em terreno protegido, no lobby nem nos minijogos.
 
-Para ligar: **Menu > Ajustes > Mão esquerda** ou o comando `/vulpus:maoesq` (o `/esq` já liga sozinho). Vem **desligada** por padrão, por ser um teste.
+Para ligar: **Menu > Ajustes > Mão esquerda** ou `/vulpus:maoesq` (o `/esq` já liga sozinho). Vem **desligada** por padrão, por ser um teste, e por enquanto só aceita itens de iluminação.
 
 ---
 
