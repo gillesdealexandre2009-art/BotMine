@@ -7,9 +7,9 @@
 // cancelou o clique, não colocamos nada.
 import { BlockPermutation, BlockTypes, Direction, EquipmentSlot, GameMode, system, world } from "@minecraft/server";
 import { registrarComando } from "../core/comandos.js";
-import { alternarMaoEsq, maoEsqLigada } from "../core/mao_esq.js";
+import { alternarMaoEsq, mandarParaEsquerda, maoEsqLigada } from "../core/mao_esq.js";
 import { ehStaff } from "../core/permissoes.js";
-import { ok, registrarErro, som } from "../core/util.js";
+import { erro, ok, registrarErro, som } from "../core/util.js";
 import * as textos from "../textos/mao_esquerda.js";
 import { bloqueio } from "./cla_terreno.js";
 import { dentro as noLobby } from "./lobby.js";
@@ -260,4 +260,14 @@ registrarComando({ nome: "maoesq", descricao: "Liga ou desliga a mão esquerda e
   ok(p, textos.MUDOU(ligada));
   if (ligada) p.sendMessage(textos.COMO_USAR);
   som(p, "random.pop");
+});
+
+registrarComando({ nome: "esq", descricao: "Manda o item da sua mão para a mão esquerda" }, (p) => {
+  if (emMinigame(p)) {
+    erro(p, textos.NO_MINIGAME);
+    return;
+  }
+  const { ok: certo, texto } = mandarParaEsquerda(p);
+  if (certo) ok(p, texto);
+  else erro(p, texto);
 });

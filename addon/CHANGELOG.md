@@ -9,12 +9,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 🦊 Agora dá para usar o item do espaço da **mão esquerda** como no Java:
 
-• Ponha uma **tocha, lanterna ou bloco simples** no espaço da mão esquerda do inventário (no PC, a tecla de trocar a mão esquerda também serve).
+• Segure uma **tocha, lanterna ou bloco simples** e digite **/esq**: o item vai para a mão esquerda (no PC, a tecla de trocar a mão esquerda também serve).
 • Com a **mão principal vazia, picareta ou espada**, clique num bloco: o item da esquerda é colocado.
 • Em caixas, portas e botões, **agache** para colocar em vez de abrir.
 • Não funciona em terreno protegido, no lobby nem nos minijogos.
 
-Para ligar: **Menu > Ajustes > Mão esquerda** ou o comando `/vulpus:maoesq`. Vem **desligada** por padrão, por ser um teste.
+Para ligar: **Menu > Ajustes > Mão esquerda** ou o comando `/vulpus:maoesq` (o `/esq` já liga sozinho). Vem **desligada** por padrão, por ser um teste.
 
 ---
 
