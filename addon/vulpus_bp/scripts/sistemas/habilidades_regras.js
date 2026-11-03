@@ -5,6 +5,7 @@
 //  ⛏ Mineração → VeinMiner (agachado + picareta quebra o veio inteiro do minério)
 //  🪓 Lenhador  → Tree Capitator (agachado + machado derruba a árvore inteira; casa de tronco NUNCA cai: veja ehArvoreNatural)
 //  🌾 Fazendeiro → colheita em área (agachado + enxada colhe as plantas maduras em volta e replanta com a semente que caiu)
+//  Os três se LIBERAM na Árvore de Talentos do site (talentos_regras.js); o nível só aumenta o tamanho.
 //  🗡 Combate   → XP extra ao vencer monstros
 //  ⚔ PvP        → títulos (só visual: PvP não ganha vantagem por nível)
 // Anti-farm: cada habilidade tem um teto de pontos por minuto, bloco posto pela própria pessoa não rende e PvP tem o freio por dupla.
@@ -109,9 +110,9 @@ export const tituloPvp = (nivel) => ["", "", "Brigão", "Brigão", "Duelista", "
 /** Descrição dos benefícios de cada habilidade por nível (para o menu). */
 /** @type {Record<string, [number, string][]>} */
 export const BENEFICIOS = {
-  min: [[2, "VeinMiner: agachado com picareta quebra o veio (até 6)"], [4, "VeinMiner até 12"], [6, "VeinMiner até 20"], [8, "VeinMiner até 32"], [10, "VeinMiner até 48"]],
-  len: [[2, "Tree Capitator: agachado com machado derruba a árvore (até 24 troncos)"], [5, "Tree Capitator até 48"], [8, "Tree Capitator até 96"]],
-  faz: [[2, "Colheita em área 3x3 (agachado com enxada), replantando"], [6, "Colheita em área 5x5"]],
+  min: [[1, "VeinMiner (libere na Árvore de Talentos do site): veio de até 6"], [4, "VeinMiner até 12"], [6, "VeinMiner até 20"], [8, "VeinMiner até 32"], [10, "VeinMiner até 48"]],
+  len: [[1, "Tree Capitator (libere na Árvore de Talentos do site): até 24 troncos"], [5, "Tree Capitator até 48"], [8, "Tree Capitator até 96"]],
+  faz: [[1, "Colheita em área (libere na Árvore de Talentos do site): 3x3, replantando"], [6, "Colheita em área 5x5"]],
   com: [[2, "+1 orbe de XP por monstro"], [5, "+2 orbes"], [8, "+3 orbes"]],
   pvp: [[2, "Título Brigão"], [4, "Título Duelista"], [6, "Título Gladiador"], [8, "Título Campeão"], [10, "Título Lenda da Toca"]],
 };

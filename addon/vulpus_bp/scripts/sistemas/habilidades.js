@@ -6,12 +6,14 @@
 // Proteções: os blocos extras respeitam a base dos clãs (cla_terreno.bloqueio), o lobby e só valem no mundo normal (nada em minigame,
 // duelo ou evento). Bloco posto pela própria pessoa não rende ponto nem puxa veio. Ferramenta gasta durabilidade (com Inquebrável) em
 // cada bloco extra e para se quebrar. O saque vem da tabela do jogo com a ferramenta (Fortuna e Toque de Seda valem).
-import { BlockPermutation, GameMode, Player, system, world } from "@minecraft/server";
+// Talentos (escolhidos no site, chegam pela soma do vínculo): mais pontos, veio/árvore/colheita maiores, sorte, Embalo e Ritmo.
+// As contas estão em talentos_regras.js.
+import { BlockPermutation, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { ICONES } from "../config.js";
 import { lerMundo, salvarMundo } from "../core/db.js";
 import { Lista } from "../core/forms.js";
 import { mostrarTitulo } from "../core/tela.js";
-import { msg, registrarErro } from "../core/util.js";
+import { diaBrasilia, msg, registrarErro } from "../core/util.js";
 import * as textos from "../textos/habilidades.js";
 import { bloqueio } from "./cla_terreno.js";
 import {
@@ -40,9 +42,26 @@ import {
   xpExtra,
 } from "./habilidades_regras.js";
 import { dentro as noLobby } from "./lobby.js";
+import {
+  MUDA_DE,
+  PRODUTO_MINERIO,
+  PRODUTO_PLANTA,
+  RITMO,
+  SOLO_DA_MUDA,
+  bonusDoDia,
+  contarRitmo,
+  efeitos,
+  embalar,
+  limparTalentos,
+  pontosDeTalento,
+  resumoTalentos,
+} from "./talentos_regras.js";
 import { emMinigame } from "./mg_estado.js";
 
-/** @typedef {{ p: Record<string, number>, liga: Record<string, boolean>, n: string }} RegHab  pontos por habilidade, benefícios ligados, nome */
+/**
+ * @typedef {{ p: Record<string, number>, liga: Record<string, boolean>, n: string, tal: { v: number, t: Record<string, number>, livres: number }, dia: { d: string, s: number } }} RegHab
+ * pontos por habilidade, benefícios ligados, nome, talentos (do site) e o bônus do dia já usado
+ */
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
 /** @typedef {{ x: number, y: number, z: number }} P */
 
@@ -66,6 +85,12 @@ const colocados = new Set();
 const ocupados = new Set();
 /** @type {Map<string, number[]>} freio do PvP por dupla */
 const duplasPvp = new Map();
+/** @type {Map<string, { ultimo: number, combo: number }>} Embalo de cada um */
+const embalos = new Map();
+/** @type {Map<string, Record<string, number[]>>} Ritmo de cada um */
+const ritmos = new Map();
+/** Efeitos dos talentos de cada um (recalculados quando chegam talentos novos). @type {Map<string, ReturnType<typeof efeitos>>} */
+const efeitosCache = new Map();
 
 const chaveBloco = (/** @type {string} */ d, /** @type {P} */ p) => `${d}|${Math.floor(p.x)},${Math.floor(p.y)},${Math.floor(p.z)}`;
 const semPrefixo = (/** @type {string} */ id) => id.replace(/^minecraft:/, "");
@@ -77,16 +102,68 @@ export function habilidadesDe(id) {
   const lido = lerMundo(chReg(id), undefined);
   /** @type {Record<string, number>} */
   const p = {};
-  for (const h of HABILIDADES) p[h.id] = Number.isFinite(lido?.p?.[h.id]) ? Math.max(0, Math.floor(lido.p[h.id])) : 0;
+  for (const h of HABILIDADES) p[h.id] = Number.isFinite(lido?.p?.[h.id]) ? Math.max(0, Math.round(lido.p[h.id] * 100) / 100) : 0;
   /** @type {Record<string, boolean>} */
   const liga = { veio: lido?.liga?.veio !== false, arvore: lido?.liga?.arvore !== false, colheita: lido?.liga?.colheita !== false };
-  r = { p, liga, n: String(lido?.n ?? "").slice(0, 24) };
+  const tal = {
+    v: Number.isInteger(lido?.tal?.v) ? lido.tal.v : 0,
+    t: limparTalentos(lido?.tal?.t),
+    livres: Number.isInteger(lido?.tal?.livres) ? lido.tal.livres : 0,
+  };
+  const dia = { d: String(lido?.dia?.d ?? ""), s: Number.isFinite(lido?.dia?.s) ? lido.dia.s : 0 };
+  r = { p, liga, n: String(lido?.n ?? "").slice(0, 24), tal, dia };
   cache.set(id, r);
   return r;
 }
 
 /** @param {string} id @param {string} hab */
 export const nivelHab = (id, hab) => nivelDe(habilidadesDe(id).p[hab] ?? 0);
+
+/** Efeitos dos talentos de alguém. @param {string} id */
+function ef(id) {
+  let e = efeitosCache.get(id);
+  if (!e) efeitosCache.set(id, (e = efeitos(habilidadesDe(id).tal.t)));
+  return e;
+}
+
+/** Níveis atuais (vão na soma do vínculo; o bot guarda o maior de cada um para contar os pontos de talento). @param {string} id */
+export function niveisParaSync(id) {
+  const r = habilidadesDe(id);
+  /** @type {Record<string, number>} */
+  const n = {};
+  for (const h of HABILIDADES) n[h.id] = nivelDe(r.p[h.id] ?? 0);
+  return n;
+}
+
+/**
+ * Talentos que o bot mandou na resposta da soma: { v: versão, t: { id: nível }, livres }. Só troca se a versão mudou.
+ * @param {string} id @param {any} dado
+ */
+export function receberTalentos(id, dado) {
+  if (!dado || typeof dado !== "object" || !Number.isInteger(dado.v)) return;
+  const r = habilidadesDe(id);
+  const livres = Number.isInteger(dado.livres) ? Math.max(0, dado.livres) : 0;
+  if (dado.v === r.tal.v) {
+    if (livres !== r.tal.livres) {
+      r.tal.livres = livres;
+      sujos.add(id);
+    }
+    return;
+  }
+  const primeira = r.tal.v === 0;
+  r.tal = { v: dado.v, t: limparTalentos(dado.t), livres };
+  efeitosCache.delete(id);
+  sujos.add(id);
+  const p = world.getPlayers().find((x) => x.id === id);
+  if (p && !primeira) {
+    msg(p, textos.TALENTOS_CHEGARAM(resumoTalentos(r.tal.t).length));
+    try {
+      p.playSound("random.orb", { pitch: 0.8 });
+    } catch {
+      // sem som
+    }
+  }
+}
 
 /**
  * Soma (ou tira) pontos, com o teto por minuto para ganhos. Avisa quando sobe de nível.
@@ -98,14 +175,71 @@ function somar(player, hab, pts) {
   let j = janelas.get(player.id);
   if (!j) janelas.set(player.id, (j = {}));
   const jan = j[hab] ?? (j[hab] = { min: 0, soma: 0 });
-  const entra = aplicarTeto(jan, Math.floor(Date.now() / 60000), pts, /** @type {Record<string, number>} */ (TETO_POR_MINUTO)[hab] ?? 60);
+  const agora = Date.now();
+  let entra = aplicarTeto(jan, Math.floor(agora / 60000), pts, /** @type {Record<string, number>} */ (TETO_POR_MINUTO)[hab] ?? 60);
   if (!entra) return;
+  if (entra > 0) {
+    // talentos: o teto vale para a ação; o bônus vem por cima (quem investiu sente a diferença)
+    const e = ef(player.id);
+    let est = embalos.get(player.id);
+    if (!est) embalos.set(player.id, (est = { ultimo: 0, combo: 0 }));
+    const mult = e.embalo ? embalar(est, agora, e.embalo) : 1;
+    const extraDia = e.dia ? bonusDoDia(r.dia, diaBrasilia(agora), entra, e.dia) : 0;
+    entra = Math.round((entra * (1 + (/** @type {Record<string, number>} */ (e.ganho)[hab] ?? 0)) * mult + extraDia) * 100) / 100;
+    if (e.embalo && (est.combo === 5 || est.combo === 10 || est.combo === 20)) avisarEmbalo(player, mult);
+  }
   const antes = nivelDe(r.p[hab]);
-  r.p[hab] = Math.max(0, (r.p[hab] ?? 0) + entra);
+  r.p[hab] = Math.max(0, Math.round(((r.p[hab] ?? 0) + entra) * 100) / 100);
   r.n = player.name;
   sujos.add(player.id);
   const depois = nivelDe(r.p[hab]);
   if (depois > antes) avisarNivel(player, hab, depois);
+}
+
+/** @param {Player} player @param {number} mult */
+function avisarEmbalo(player, mult) {
+  try {
+    player.onScreenDisplay.setActionBar(textos.EMBALO(Math.round((mult - 1) * 100)));
+  } catch {
+    // tela ocupada
+  }
+}
+
+/** Ritmo: uma ação da sequência; completa → efeito curto. @param {Player} player @param {"min" | "len" | "com"} qual */
+function ritmo(player, qual) {
+  const e = ef(player.id);
+  if (!(qual === "min" ? e.ritmoMin : qual === "len" ? e.ritmoLen : e.folego)) return;
+  let r = ritmos.get(player.id);
+  if (!r) ritmos.set(player.id, (r = {}));
+  const regra = RITMO[qual];
+  if (!contarRitmo(r[qual] ?? (r[qual] = []), Date.now(), regra)) return;
+  try {
+    player.addEffect(regra.efeito, regra.seg * 20, { amplifier: 0, showParticles: false });
+    player.onScreenDisplay.setActionBar(textos.RITMO[qual]);
+  } catch {
+    // efeito não aplicado
+  }
+}
+
+/** @type {Map<string, number>} último aviso de "libere no site" (um a cada 10 min) */
+const avisosTrancado = new Map();
+/** Agachou com a ferramenta sem ter o talento: avisa (pouco) onde liberar. @param {Player} p @param {string} qual */
+function avisarTrancado(p, qual) {
+  const agora = Date.now();
+  const k = `${p.id}:${qual}`;
+  if (agora - (avisosTrancado.get(k) ?? 0) < 600000) return;
+  avisosTrancado.set(k, agora);
+  msg(p, textos.TRANCADO(/** @type {Record<string, string>} */ (textos.NOME_BENEFICIO)[qual]));
+}
+
+/** Chance de soltar 1 item a mais (Pepita da Sorte, Colheita Farta). @param {Dimension} dim @param {string} item @param {P} onde */
+function extra(dim, item, onde) {
+  try {
+    dim.spawnItem(new ItemStack(`minecraft:${item}`, 1), { x: onde.x + 0.5, y: onde.y + 0.5, z: onde.z + 0.5 });
+    dim.spawnParticle("minecraft:villager_happy", { x: onde.x + 0.5, y: onde.y + 0.8, z: onde.z + 0.5 });
+  } catch {
+    // chunk saindo
+  }
 }
 
 /** @param {Player} player @param {string} hab @param {number} nivel */
@@ -115,6 +249,7 @@ function avisarNivel(player, hab, nivel) {
   mostrarTitulo(player, textos.SUBIU(h.cor, h.nome, nivel), { subtitulo: textos.SUBIU_SUB, entrada: 5, fica: 50, saida: 10 });
   const novo = /** @type {Record<string, [number, string][]>} */ (BENEFICIOS)[hab].find(([n]) => n === nivel);
   msg(player, textos.SUBIU_MSG(h.cor, h.nome, nivel, novo ? novo[1] : ""));
+  msg(player, textos.PONTO_TALENTO(nivel === 10 ? 2 : 1));
   try {
     player.playSound("random.levelup", { pitch: 1.2 });
   } catch {
@@ -158,6 +293,9 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   cache.delete(playerId);
   janelas.delete(playerId);
   ocupados.delete(playerId);
+  embalos.delete(playerId);
+  ritmos.delete(playerId);
+  efeitosCache.delete(playerId);
 });
 
 // ---------------------------------------------------------------------------------------------- quem pode
@@ -279,7 +417,9 @@ function rodarQuebra(p, dim, alvos, origem, tipoFerr, cadaUm) {
 
 /** @param {Player} p @param {Dimension} dim @param {P} origem @param {string} id */
 function veinMiner(p, dim, origem, id) {
-  const max = tamanhoVeio(nivelHab(p.id, "min"));
+  const e = ef(p.id);
+  if (!e.veinMiner) return void avisarTrancado(p, "veio");
+  const max = Math.max(6, tamanhoVeio(nivelHab(p.id, "min"))) + e.veioExtra;
   const fam = familiaMinerio(id);
   if (!max || !fam) return;
   const d = dim.id;
@@ -297,8 +437,9 @@ function veinMiner(p, dim, origem, id) {
 
 /** @param {Player} p @param {Dimension} dim @param {P} origem @param {string} id */
 function treeCapitator(p, dim, origem, id) {
-  const max = tamanhoArvore(nivelHab(p.id, "len"));
-  if (!max) return;
+  const e = ef(p.id);
+  if (!e.capitator) return void avisarTrancado(p, "arvore");
+  const max = Math.max(24, tamanhoArvore(nivelHab(p.id, "len"))) + e.arvoreExtra;
   const d = dim.id;
   const alvos = ligados(origem, (q) => {
     const b = dim.getBlock(q);
@@ -318,12 +459,32 @@ function treeCapitator(p, dim, origem, id) {
     soltar(dim, itens, origem);
     somar(p, "len", 1);
   });
+  // Replantio: a muda volta para o lugar do tronco de baixo (se o chão aceitar)
+  const chance = e.muda;
+  const muda = /** @type {Record<string, string>} */ (MUDA_DE)[id];
+  if (chance && muda && Math.random() < chance) system.runTimeout(() => replantar(dim, origem, muda), 10);
+}
+
+/** @param {Dimension} dim @param {P} pos @param {string} muda */
+function replantar(dim, pos, muda) {
+  try {
+    const b = dim.getBlock(pos);
+    const chao = dim.getBlock({ x: pos.x, y: pos.y - 1, z: pos.z });
+    if (!b || !b.isAir || !chao) return;
+    const solos = /** @type {Record<string, string[]>} */ (SOLO_DA_MUDA)[muda] ?? SOLO_DA_MUDA._;
+    if (!solos.includes(semPrefixo(chao.typeId))) return;
+    b.setType(`minecraft:${muda}`);
+    dim.spawnParticle("minecraft:villager_happy", { x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 });
+  } catch {
+    // chunk saindo
+  }
 }
 
 /** @param {Player} p @param {Dimension} dim @param {P} origem */
 function colheitaEmArea(p, dim, origem) {
-  const r = raioColheita(nivelHab(p.id, "faz"));
-  if (!r) return;
+  const e = ef(p.id);
+  if (!e.colheitaArea) return void avisarTrancado(p, "colheita");
+  const r = Math.max(1, raioColheita(nivelHab(p.id, "faz"))) + e.raioExtra;
   const d = dim.id;
   /** @type {P[]} */
   const alvos = [];
@@ -358,14 +519,18 @@ function colheitaEmArea(p, dim, origem) {
     }
     if (replantou) {
       try {
-        const estado = /** @type {Record<string, [string, number]>} */ (PLANTAS)[planta][0];
-        dim.getBlock(pos)?.setPermutation(BlockPermutation.resolve(`minecraft:${planta}`, { [estado]: 0 }));
+        const [estado, maduro] = /** @type {Record<string, [string, number]>} */ (PLANTAS)[planta];
+        // Adubo Natural: às vezes a planta nova já nasce crescida
+        const idade = e.adubo && Math.random() < e.adubo ? Math.max(1, Math.floor(maduro / 3)) : 0;
+        dim.getBlock(pos)?.setPermutation(BlockPermutation.resolve(`minecraft:${planta}`, { [estado]: idade }));
       } catch {
         // sem solo ou sem chunk: a semente fica no chão
       }
     }
     soltar(dim, itens, pos);
     somar(p, "faz", 1);
+    const prod = /** @type {Record<string, string>} */ (PRODUTO_PLANTA)[planta];
+    if (prod && e.farta && Math.random() < e.farta) extra(dim, prod, pos);
   });
 }
 
@@ -391,6 +556,18 @@ world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermut
     const r = pontosDeBloco(id, brokenBlockPermutation.getAllStates());
     if (!r) return;
     somar(player, r.hab, r.pts);
+    const e = ef(player.id);
+    const onde0 = { x: block.location.x, y: block.location.y, z: block.location.z };
+    if (r.hab === "min") {
+      ritmo(player, "min");
+      const prod = /** @type {Record<string, string>} */ (PRODUTO_MINERIO)[familiaMinerio(id)];
+      const seda = (itemStackBeforeBreak?.getComponent("minecraft:enchantable")?.getEnchantment("silk_touch")?.level ?? 0) > 0;
+      if (prod && e.pepita && !seda && Math.random() < e.pepita) extra(block.dimension, prod, onde0);
+    } else if (r.hab === "len") ritmo(player, "len");
+    else if (r.hab === "faz") {
+      const prod = /** @type {Record<string, string>} */ (PRODUTO_PLANTA)[id];
+      if (prod && e.farta && Math.random() < e.farta) extra(block.dimension, prod, onde0);
+    }
     if (!player.isSneaking || ocupados.has(player.id)) return;
     const ferr = itemStackBeforeBreak?.typeId ?? "";
     const reg = habilidadesDe(player.id);
@@ -419,7 +596,10 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
           somar(matador, "pvp", PONTOS_ABATE_PVP);
         }
         duplasPvp.set(k, l);
-      } else somar(deadEntity, PERDA.morte_pve.hab, -PERDA.morte_pve.pts);
+      } else {
+        const perda = Math.max(0, PERDA.morte_pve.pts - ef(deadEntity.id).couro); // Couro Grosso
+        if (perda) somar(deadEntity, PERDA.morte_pve.hab, -perda);
+      }
       return;
     }
     if (!(matador instanceof Player) || !vale(matador)) return;
@@ -431,8 +611,10 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     }
     if (!monstro) return;
     somar(matador, "com", pontosDeMonstro(semPrefixo(deadEntity.typeId)));
-    const extra = xpExtra(nivelHab(matador.id, "com"));
-    if (extra) orbes(deadEntity.dimension, extra, deadEntity.location);
+    ritmo(matador, "com");
+    const base = xpExtra(nivelHab(matador.id, "com"));
+    const nOrbes = base + ef(matador.id).orbeExtra;
+    if (nOrbes) orbes(deadEntity.dimension, nOrbes, deadEntity.location);
   } catch (e) {
     registrarErro("Habilidades: abate", e);
   }
@@ -451,13 +633,22 @@ export function linhaPerfilHabilidades(id) {
 export async function menuHabilidades(player, voltar) {
   const aqui = () => menuHabilidades(player, voltar);
   const r = habilidadesDe(player.id);
-  const lista = new Lista(textos.TITULO).texto(textos.CORPO);
+  const ganhos = pontosDeTalento(niveisParaSync(player.id));
+  const lista = new Lista(textos.TITULO).texto(`${textos.CORPO}\n\n${textos.TALENTOS_RESUMO(ganhos, r.tal.v > 0 ? r.tal.livres : ganhos, resumoTalentos(r.tal.t).length)}`);
   for (const h of HABILIDADES) {
     const n = nivelDe(r.p[h.id]);
     const [atual, falta] = progresso(r.p[h.id]);
-    lista.botao(textos.BOTAO(h.cor, h.nome, n, n >= NIVEL_MAX ? "" : `${atual}/${falta}`), h.icone, (p) => menuHabilidade(p, h.id, aqui));
+    lista.botao(textos.BOTAO(h.cor, h.nome, n, n >= NIVEL_MAX ? "" : `${Math.floor(atual)}/${falta}`), h.icone, (p) => menuHabilidade(p, h.id, aqui));
   }
+  lista.botao(textos.BOTAO_TALENTOS, ICONES.nova, (p) => menuTalentos(p, aqui));
   await lista.voltar(voltar).abrir(player);
+}
+
+/** Talentos ativos e como mudar (só pelo site). @param {Player} player @param {() => any} voltar */
+async function menuTalentos(player, voltar) {
+  const r = habilidadesDe(player.id);
+  const linhas = resumoTalentos(r.tal.t);
+  await new Lista(textos.BOTAO_TALENTOS).texto(textos.TALENTOS_DETALHE(linhas, r.tal.v > 0 ? r.tal.livres : pontosDeTalento(niveisParaSync(player.id)))).voltar(voltar).abrir(player);
 }
 
 /** @param {Player} player @param {string} hab @param {() => any} voltar */
@@ -470,7 +661,7 @@ async function menuHabilidade(player, hab, voltar) {
   const benef = /** @type {Record<string, [number, string][]>} */ (BENEFICIOS)[hab].map(([nv, txt]) => textos.BENEFICIO(nv <= n, nv, txt));
   const top = lerMundo(CH_TOP, {})?.[hab];
   const ranking = Array.isArray(top) ? top.map((x, i) => textos.RANK_LINHA(i + 1, x.n, nivelDe(x.p), x.id === player.id)) : [];
-  const lista = new Lista(`${h.nome} · Nv ${n}`).texto(textos.DETALHE(h.cor, h.nome, n, r.p[hab], n >= NIVEL_MAX ? "" : `${atual}/${falta}`, /** @type {Record<string, string>} */ (textos.COMO_GANHAR)[hab], benef, ranking));
+  const lista = new Lista(`${h.nome} · Nv ${n}`).texto(textos.DETALHE(h.cor, h.nome, n, Math.floor(r.p[hab]), n >= NIVEL_MAX ? "" : `${Math.floor(atual)}/${falta}`, /** @type {Record<string, string>} */ (textos.COMO_GANHAR)[hab], benef, ranking));
   const ben = BENEFICIO_DE[hab];
   if (ben) {
     const ligado = r.liga[ben] !== false;

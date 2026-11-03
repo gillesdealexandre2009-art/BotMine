@@ -23,6 +23,7 @@ import { concederPorCompra, expiracaoDe } from "./kitsune_tempo.js";
 import { apelidoDe, temSelo } from "./kitsune.js";
 import { claDe } from "./cla_dados.js";
 import { aplicarCargoDiscord } from "./cargos_discord.js";
+import { niveisParaSync, receberTalentos } from "./habilidades.js";
 
 /**
  * @typedef {object} Estado
@@ -297,7 +298,7 @@ async function somar(id, nome) {
   }
   const envio = pend;
   const confirmadas = [...(comprasAplicadas.get(id) ?? [])];
-  const r = await chamar("POST", "/mc/sync", { id, nome, chave: envio.chave, caudas: envio.c, xp: envio.x, kitsune: selos.get(id), kitsune_ok: confirmadas, diaria: d0.diaria?.dia ?? "", ...identidades.get(id) });
+  const r = await chamar("POST", "/mc/sync", { id, nome, chave: envio.chave, caudas: envio.c, xp: envio.x, kitsune: selos.get(id), kitsune_ok: confirmadas, diaria: d0.diaria?.dia ?? "", hab: niveisParaSync(id), ...identidades.get(id) });
   if (r.status === 200 && r.corpo?.ok && Number.isFinite(r.corpo.saldo) && Number.isFinite(r.corpo.xp)) {
     const saldo = Math.max(0, Math.floor(r.corpo.saldo));
     const xp = Math.max(0, Math.floor(r.corpo.xp));
@@ -317,6 +318,8 @@ async function somar(id, nome) {
     }
     // Cargo do jogo que o Discord diz que a pessoa tem (ausente = o bot não sabe: não mexe)
     if ("cargo" in r.corpo) aplicarCargoDiscord(id, r.corpo.cargo);
+    // Talentos escolhidos no site (o bot manda a versão; só troca se mudou)
+    if ("talentos" in r.corpo) receberTalentos(id, r.corpo.talentos);
     // Bônus de pings na diária (o bot já somou ao saldo e ao XP que vieram nesta resposta; aqui só avisa a pessoa)
     const ping = r.corpo.ping_bonus;
     if (ping && Number.isFinite(ping.n) && Number.isFinite(ping.caudas) && Number.isFinite(ping.xp)) {

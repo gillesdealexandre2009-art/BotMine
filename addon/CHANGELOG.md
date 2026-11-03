@@ -4,6 +4,19 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 03/11/2026: Árvore de Talentos (no site), duelos consertados e bônus de habilidade
+
+🌳 **Árvore de Talentos**
+- Cada nível de habilidade (Mineração, Lenhador, Fazendeiro, Combate e PvP) dá **1 ponto de talento**; o nível 10 dá 2. Vale o maior nível que você já alcançou (morrer não tira talento).
+- Os pontos se gastam **só no site**: Home › **Árvore de Talentos**, entrando com o Discord. O que você confirma lá chega no jogo sozinho em até um minuto, com aviso no chat. No jogo, Atividades › Habilidades › **Meus talentos** mostra o que está ativo.
+- ⚠️ **Mudou:** o **VeinMiner**, o **Tree Capitator** e a **colheita em área** agora se **liberam na árvore** (2 pontos cada). O nível da habilidade continua aumentando o tamanho deles (veio até 48, árvore até 96 troncos, colheita 5x5). Quem já tinha nível 2 tem pontos para liberar na hora.
+- Bônus para escolher, em 5 ramos: mais pontos de habilidade, **Pepita da Sorte** (o minério solta 1 a mais), **Veio Profundo** e **Copa Inteira** (veio e árvore maiores), **Replantio** (a muda volta sozinha), **Colheita Farta**, **Adubo Natural** (a planta replantada já nasce crescida), **Foice Larga** (colheita até 7x7), **Essência** (mais XP de monstro), **Couro Grosso** (perde menos ao morrer), **Ritmo de Picareta** e **de Machado** (Pressa ao minerar ou cortar rápido), **Fôlego de Caçador** (Regeneração ao caçar rápido), **Embalo** (ações seguidas dão até +12% de pontos), **Primeiro Raio do Dia** (os primeiros pontos do dia valem em dobro) e **Raposa Sábia** (+5% em tudo).
+- A árvore inteira custa bem mais do que dá para juntar: é escolha. **Redistribuir** é grátis uma vez a cada 7 dias. Nenhum talento dá vantagem em PvP e nada se compra.
+
+⚔️ **Duelos consertados:** a montagem das arenas não fica mais "construindo" para sempre. Cada arena vale assim que fica pronta (dá para duelar com só algumas prontas), o progresso aparece na tela, uma arena que falha não para as outras, e o painel da equipe mostra quantas estão prontas e tem "Construir as que faltam" e "Destravar a construção".
+
+---
+
 ## 03/11/2026: Duelos 2.0, Pontos de Habilidade e placar de kills
 
 ⚔️ **Duelos 2.0** (Atividades › Duelos)

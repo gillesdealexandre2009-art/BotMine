@@ -104,7 +104,7 @@ responder a pergunta do dia, dar bump, subir de nível e jogar (Mines, quiz, for
 - Bump: use o /bump do Disboard no canal certo. Quem bumpa ganha Caudas e 1,5x XP por 2h. /bump-avisos marca você quando voltar.
 - XP e níveis: conversar no chat dá XP (Kitsunes ganham 2x). /rank mostra o seu, /ranking o top. Subir de nível dá Caudas. \
 Ranks: Filhote, Raposinha, Raposa Andarilha, Raposa Lunar e Raposa de Nove Caudas.
-- Cores de cargo: Melancia (nível 5), Nebulosa (10), Moon (15) e Sun (20). Pegue no canal de cargos.
+- Cores de cargo por nível: Pêssego (3), Melancia (5), Lavanda (8), Nebulosa (10), Menta (12), Moon (15), Cereja (18), Sun (20), Rubi (25), Aurora (30), Âmbar (35), Galáxia (40) e Nove Caudas (50); Oceano, Selva, Morango e Manteiga são livres. Pegue no canal de cargos.
 - Fidelidade: /fidelidade mostra o caminho até Helper (bumps, boas-vindas, denúncias e publicações). O pedido de rank vira ticket.
 - Outros: /perfil, /aniversario, /figurinha abrir (1 grátis por dia), /casamento (união de toca), /missoes, /quiz, /forca, /ajuda.
 - Tickets: no canal de tickets, para dúvidas, denúncias e pedido de rank.

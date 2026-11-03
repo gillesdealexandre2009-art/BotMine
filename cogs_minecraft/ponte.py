@@ -615,6 +615,13 @@ class Ponte(commands.Cog):
         membro = guild.get_member(vinculo["user_id"]) if guild else None
         if membro is not None and await permissoes.cargos_do_jogo_configurados(self.bot, gid):
             resposta["cargo"] = await permissoes.cargo_do_jogo(self.bot, membro)
+        # Árvore de Talentos (escolhida no site): o jogo manda os níveis das habilidades e recebe os talentos para aplicar
+        try:
+            from site_api.talentos import para_o_jogo
+
+            resposta["talentos"] = await para_o_jogo(banco, gid, vinculo["user_id"], corpo.get("hab"))
+        except Exception:
+            log.exception("Erro nos talentos da soma")
         return web.json_response(resposta)
 
     async def _bonus_pings_da_diaria(self, gid: int, user_id: int, dia: Any) -> Optional[dict[str, int]]:

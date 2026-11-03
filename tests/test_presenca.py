@@ -13,7 +13,8 @@ def test_ids_candidatos():
     assert ids_candidatos("123, 456,x") == [123, 456]
 
 
-def test_agenda_10_dias_sem_duplicar_e_com_retry(tmp_path):
+def test_agenda_sem_desenho_e_lore_uma_vez_por_mes(tmp_path):
+    """A Kiza não gera mais desenhos: a agenda nunca chama a mídia; o convite e a lore seguem."""
     import asyncio
     from datetime import datetime
     from types import SimpleNamespace
@@ -29,12 +30,7 @@ def test_agenda_10_dias_sem_duplicar_e_com_retry(tmp_path):
         bot = SimpleNamespace(banco=banco, get_cog=lambda n: cerebro, user=SimpleNamespace(id=1))
         p = Presenca.__new__(Presenca)
         p.bot = bot
-        chamadas = {"midia": 0, "pub": 0, "lore": 0}
-        resultado = {"midia": True}
-
-        async def midia(g):
-            chamadas["midia"] += 1
-            return resultado["midia"]
+        chamadas = {"pub": 0, "lore": 0}
 
         async def pub(g):
             chamadas["pub"] += 1
@@ -44,32 +40,17 @@ def test_agenda_10_dias_sem_duplicar_e_com_retry(tmp_path):
             chamadas["lore"] += 1
             return True
 
-        async def sem_canal(g):
-            return None
-
-        p.postar_midia, p.postar_publicacoes, p.postar_lore = midia, pub, lore
-        p._canal_midia = sem_canal
+        p.postar_publicacoes, p.postar_lore = pub, lore
         guild = SimpleNamespace(id=1)
 
         def dia(d):
             return datetime(2026, 10, d, 20, 59, tzinfo=TZ)
 
-        await banco.set_config(1, "presenca_midia_data", "2026-10-07")  # nome antigo: já postou hoje
-        await p._tique(guild, dia(7))
-        await p._tique(guild, dia(7))
-        assert chamadas["midia"] == 0  # reiniciar/repetir o tique não posta de novo
-        await p._tique(guild, dia(16))
-        assert chamadas["midia"] == 0  # 9 dias: ainda não
-        resultado["midia"] = False
-        await p._tique(guild, dia(17))  # 10 dias: tenta e falha -> devolve o período
-        await p._tique(guild, dia(17))
-        assert chamadas["midia"] == 2
-        resultado["midia"] = True
-        await p._tique(guild, dia(17))
-        await p._tique(guild, dia(17))
-        assert chamadas["midia"] == 3  # sucesso e depois nunca mais no mesmo ciclo
-        assert await banco.get_config(1, "presenca_midia_ultimo") == "2026-10-17"
+        for d in (7, 7, 16, 17):
+            await p._tique(guild, dia(d))
+        assert not hasattr(p, "postar_midia")
         assert chamadas["lore"] == 1  # lore só uma vez por mês
+        assert chamadas["pub"] >= 1
         await banco.fechar()
 
     asyncio.run(cenario())

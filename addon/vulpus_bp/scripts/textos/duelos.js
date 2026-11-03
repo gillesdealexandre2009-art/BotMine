@@ -6,7 +6,7 @@ export const CMD_DUELOS = "Duelos 1x1: rankeado, casual, desafio, assistir, kits
 export const CMD_SAIR = "Sai da fila, desiste do duelo atual ou para de assistir";
 export const CMD_DESAFIAR = "Desafia um jogador para um duelo (kit Clássico; pelo menu dá para escolher kit e mapa)";
 export const CMD_ACEITAR = "Aceita o desafio de duelo que você recebeu";
-export const CMD_CONSTRUIR = "(Dono) Constrói as arenas de duelo na dimensão própria";
+export const CMD_CONSTRUIR = "(Dono) Constrói as arenas de duelo que faltam (o progresso aparece na tela)";
 
 export const MODOS = Object.freeze({ rankeado: "Rankeado", casual: "Casual", desafio: "Desafio" });
 export const QUALQUER = "Qualquer kit";
@@ -243,9 +243,29 @@ export const BOTAO_LIMPAR_FILA = "Limpar a fila";
 export const FILA_LIMPA = (n) => `§7Fila limpa (${n}).`;
 export const BOTAO_VISITAR_STAFF = "Ir a uma arena (staff, sem guarda-volumes)";
 /** @param {number} n */
-export const CONSTRUINDO = (n) => `§7Construindo ${n} arenas de duelo. Leva alguns minutos; avisamos quando terminar.`;
+export const CONSTRUINDO = (n) => `§7Construindo ${n} arena(s) de duelo, uma de cada vez. O progresso aparece na tela; cada arena já vale assim que fica pronta.`;
 /** @param {number} n */
-export const CONSTRUIDO = (n) => `§a✔ ${n} arenas de duelo prontas.`;
+export const CONSTRUIDO = (n) => `§a✔ ${n} arena(s) de duelo prontas. Já dá para duelar!`;
+/** @param {number} feitas @param {number} total */
+export const CONSTRUCAO_PARCIAL = (feitas, total) => `§e${feitas} de ${total} arena(s) ficaram prontas. As prontas já valem para duelar; use "Construir as que faltam" para tentar as outras.`;
+/** @param {number} total */
+export const TODAS_PRONTAS = (total) => `Todas as ${total} arenas já estão prontas.`;
+/** @param {number} n @param {string} mapa @param {number} feitas @param {number} total */
+export const ARENA_PRONTA = (n, mapa, feitas, total) => `§a✔ Arena ${n} (${mapa}) pronta §7(${feitas}/${total}). Já dá para duelar nela.`;
+/** @param {number} n @param {string} mapa @param {string} motivo */
+export const ARENA_FALHOU = (n, mapa, motivo) => `Arena ${n} (${mapa}) falhou: ${motivo}. Sigo para a próxima.`;
+/** @param {number} i @param {number} total @param {string} mapa @param {number} pct @param {string} fase */
+export const PROGRESSO = (i, total, mapa, pct, fase) => `§6Arenas de duelo §f${i}/${total} §7· ${mapa} · ${fase}${pct ? ` §f${pct}%` : ""}`;
+/** @param {number} prontas @param {number} total @param {number[]} faltam @param {boolean} construindo @param {string} progresso */
+export const STATUS_ARENAS = (prontas, total, faltam, construindo, progresso) =>
+  `§7Arenas prontas: ${prontas === total ? "§a" : prontas ? "§e" : "§c"}${prontas}/${total}${faltam.length && faltam.length < total ? ` §7(faltam: ${faltam.join(", ")})` : ""}${construindo ? `\n§6Construindo agora: §f${progresso.replace(/§./g, "") || "preparando"}` : ""}`;
+export const BOTAO_RECONSTRUIR = "Reconstruir todas as arenas";
+/** @param {number} n */
+export const BOTAO_CONSTRUIR_FALTAM = (n) => `Construir as que faltam (${n})`;
+/** @param {number} n */
+export const CONFIRMA_FALTAM = (n) => `Construir as ${n} arena(s) que faltam? Leva alguns minutos; os duelos podem continuar nas arenas prontas, e cada arena nova já vale assim que fica pronta.`;
+export const BOTAO_DESTRAVAR = "Destravar a construção (se ficou presa)";
+export const DESTRAVADO = "Construção destravada. Pode mandar construir de novo.";
 /** @param {string} m */
 export const CONSTRUCAO_FALHOU = (m) => `§cA construção das arenas falhou: ${m}`;
 export const SEM_DIMENSAO = "A dimensão de duelos não existe neste mundo (o servidor precisa reiniciar com o pacote atualizado).";

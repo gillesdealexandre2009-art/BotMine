@@ -82,7 +82,6 @@ import { admitir, esperarCarga, ganchos, liberar } from "./mg.js";
  * @property {Record<string, Stats>} stats
  */
 
-const CH_PRONTO = "vulpus:duelos:pronto2";
 const CH_TOP = "vulpus:duelos:top";
 const CH_TEMPORADA = "vulpus:duelos:temporada";
 const CH_HIST = "vulpus:duelos:historico";
@@ -244,7 +243,20 @@ let seq = 0;
 let construindo = false;
 
 export const emDuelo = (/** @type {{ id: string }} */ p) => porJogador.has(p.id);
-const pronto = () => lerMundo(CH_PRONTO, false) === true;
+/** Arenas prontas (cada uma vale sozinha: os duelos começam assim que a primeira fica pronta). */
+const CH_VAGAS = "vulpus:duelos:vagas2";
+function vagasProntas() {
+  const l = lerMundo(CH_VAGAS, []);
+  return new Set(Array.isArray(l) ? l.filter((v) => Number.isInteger(v) && v >= 0 && v < VAGAS) : []);
+}
+/** @param {number} vaga @param {boolean} sim */
+function marcarVaga(vaga, sim) {
+  const s = vagasProntas();
+  if (sim) s.add(vaga);
+  else s.delete(vaga);
+  salvarMundo(CH_VAGAS, [...s].sort((a, b) => a - b));
+}
+const pronto = () => vagasProntas().size > 0;
 function dimDuelos() {
   try {
     return world.getDimension(DIM_DUELOS);
@@ -406,7 +418,8 @@ function pareamento() {
 
 /** Vaga livre (de um mapa, ou de qualquer um, sorteando entre as livres). @param {string} mapaId */
 function vagaLivre(mapaId) {
-  const livres = (mapaId ? vagasDoMapa(mapaId) : Array.from({ length: VAGAS }, (_, i) => i)).filter((i) => !vagasUsadas.has(i));
+  const prontas = vagasProntas();
+  const livres = (mapaId ? vagasDoMapa(mapaId) : Array.from({ length: VAGAS }, (_, i) => i)).filter((i) => prontas.has(i) && !vagasUsadas.has(i));
   if (livres.length === 0) return -1;
   return livres[Math.floor(Math.random() * livres.length)];
 }
@@ -961,15 +974,41 @@ world.afterEvents.worldLoad.subscribe(() => system.runTimeout(atualizarPlacar, 2
 /** @param {Dimension} dim @param {{ x: number, y: number, z: number }[]} pontos @returns {Promise<boolean>} */
 const carregar = (dim, pontos) => new Promise((resolve) => esperarCarga(dim, pontos, 75, resolve));
 
-/** @param {Dimension} dim @param {number} vaga @returns {Promise<{ falhas: number, primeira: string }>} */
-function executarArena(dim, vaga) {
+/** Promessa com tempo-limite (a criação da área carregada às vezes nunca responde). @template T @param {Promise<T>} p @param {number} ms @param {string} oque */
+function comLimite(p, ms, oque) {
   return new Promise((resolve, reject) => {
+    const id = system.runTimeout(() => reject(new Error(`${oque}: sem resposta em ${Math.round(ms / 1000)} s`)), Math.ceil(ms / 50));
+    p.then(
+      (v) => {
+        system.clearRun(id);
+        resolve(v);
+      },
+      (e) => {
+        system.clearRun(id);
+        reject(e);
+      },
+    );
+  });
+}
+
+/**
+ * Constrói uma arena em pedaços (system.runJob), contando os passos para mostrar o progresso. Para sozinha se passar do limite.
+ * @param {Dimension} dim @param {number} vaga @param {(passo: number) => void} aoPasso @returns {Promise<{ falhas: number, primeira: string }>}
+ */
+function executarArena(dim, vaga, aoPasso) {
+  /** @type {number | undefined} */
+  let job;
+  const trabalho = new Promise((resolve, reject) => {
     const pincel = new PincelMundo(dim);
     const gen = construirArena(pincel, vaga);
-    system.runJob(
+    job = system.runJob(
       (function* () {
         try {
-          for (const _ of gen) yield;
+          let passo = 0;
+          for (const _ of gen) {
+            aoPasso(++passo);
+            yield;
+          }
           resolve({ falhas: pincel.falhas, primeira: pincel.primeiraFalha });
         } catch (e) {
           reject(e);
@@ -977,30 +1016,69 @@ function executarArena(dim, vaga) {
       })(),
     );
   });
+  return comLimite(trabalho, 4 * 60 * 1000, `arena ${vaga + 1}`).catch((e) => {
+    try {
+      if (job !== undefined) system.clearJob(job);
+    } catch {
+      // já acabou
+    }
+    throw e;
+  });
 }
 
-/** @param {Player} quem */
-export async function construirArenas(quem) {
+/** Passos aproximados de cada arena (para a porcentagem do progresso). */
+const PASSOS_ESTIMADOS = 60;
+let progressoTexto = "";
+
+/**
+ * Constrói as arenas. `todas`: reconstrói tudo; senão só as que faltam. Cada arena é independente: uma que falhar é avisada e a
+ * construção segue para a próxima; as prontas já valem para duelar.
+ * @param {Player} quem @param {boolean} [todas]
+ */
+export async function construirArenas(quem, todas = false) {
   if (!ehDono(quem)) return erro(quem, textos.SO_DONO);
-  if (construindo || duelos.size > 0 || espectadores.size > 0) return erro(quem, textos.OCUPADO);
+  if (construindo) return erro(quem, textos.OCUPADO);
+  if (todas && (duelos.size > 0 || espectadores.size > 0)) return erro(quem, textos.OCUPADO);
   const dim = dimDuelos();
   if (!dim) return erro(quem, textos.SEM_DIMENSAO);
+  const prontas = vagasProntas();
+  const alvo = Array.from({ length: VAGAS }, (_, i) => i).filter((v) => todas || !prontas.has(v));
+  if (alvo.length === 0) return ok(quem, textos.TODAS_PRONTAS(VAGAS));
   construindo = true;
-  salvarMundo(CH_PRONTO, false);
-  fila.clear();
-  msg(quem, textos.CONSTRUINDO(VAGAS));
+  if (todas) salvarMundo(CH_VAGAS, []);
+  msg(quem, textos.CONSTRUINDO(alvo.length));
   const gerente = world.tickingAreaManager;
   let feitas = 0;
+  /** @type {string[]} */
+  const falhas = [];
+  const mostrar = () => {
+    if (quem.isValid && progressoTexto) quem.onScreenDisplay.setActionBar(progressoTexto);
+  };
+  const relogio = system.runInterval(mostrar, 20);
   try {
-    for (let vaga = 0; vaga < VAGAS; vaga++) {
+    for (const [i, vaga] of alvo.entries()) {
       const nome = `vulpus_duelo_${vaga}`;
       const a = areaDaVaga(vaga);
-      if (!gerente.getTickingArea(nome)) await gerente.createTickingArea(nome, { dimension: dim, from: a.from, to: a.to });
+      const mapa = mapaDaVaga(vaga).nome;
+      progressoTexto = textos.PROGRESSO(i + 1, alvo.length, mapa, 0, "carregando a área");
       try {
-        if (!(await carregar(dim, [nascimentos(vaga).meio]))) throw new Error(`a arena ${vaga + 1} não carregou`);
-        const { falhas, primeira } = await executarArena(dim, vaga);
-        if (falhas > 60) throw new Error(`${falhas} blocos não puderam ser colocados na arena ${vaga + 1} (primeira falha: ${primeira || "?"})`);
+        try {
+          if (!gerente.getTickingArea(nome)) await comLimite(gerente.createTickingArea(nome, { dimension: dim, from: a.from, to: a.to }), 20000, "área carregada");
+        } catch (e) {
+          registrarErro("Duelos: área carregada (segue mesmo assim)", e);
+        }
+        if (!(await carregar(dim, [nascimentos(vaga).meio]))) throw new Error("a área não carregou");
+        const r = await executarArena(dim, vaga, (passo) => {
+          progressoTexto = textos.PROGRESSO(i + 1, alvo.length, mapa, Math.min(99, Math.round((passo / PASSOS_ESTIMADOS) * 100)), "construindo");
+        });
+        if (r.falhas > 60) throw new Error(`${r.falhas} blocos falharam (primeira: ${r.primeira || "?"})`);
+        marcarVaga(vaga, true);
         feitas++;
+        if (quem.isValid) msg(quem, textos.ARENA_PRONTA(vaga + 1, mapa, feitas, alvo.length));
+      } catch (e) {
+        registrarErro(`Duelos: arena ${vaga + 1}`, e);
+        falhas.push(`${vaga + 1} (${mapa}): ${String(e).slice(0, 80)}`);
+        if (quem.isValid) erro(quem, textos.ARENA_FALHOU(vaga + 1, mapa, String(e).slice(0, 120)));
       } finally {
         try {
           gerente.removeTickingArea(nome);
@@ -1008,16 +1086,24 @@ export async function construirArenas(quem) {
           // já removida
         }
       }
-      if (quem.isValid) quem.onScreenDisplay.setActionBar(`§7Arenas de duelo: §f${feitas}/${VAGAS} §7(${mapaDaVaga(vaga).nome})`);
     }
-    salvarMundo(CH_PRONTO, true);
-    if (quem.isValid) ok(quem, textos.CONSTRUIDO(feitas));
-  } catch (e) {
-    registrarErro("Duelos: construção", e);
-    if (quem.isValid) erro(quem, textos.CONSTRUCAO_FALHOU(String(e)));
+    if (quem.isValid) {
+      if (falhas.length === 0) ok(quem, textos.CONSTRUIDO(feitas));
+      else erro(quem, textos.CONSTRUCAO_PARCIAL(feitas, alvo.length));
+    }
   } finally {
+    system.clearRun(relogio);
+    progressoTexto = "";
     construindo = false;
   }
+}
+
+/** Destrava uma construção que ficou presa (servidor caiu no meio, por exemplo). @param {Player} quem */
+export function destravarConstrucao(quem) {
+  if (!ehDono(quem)) return erro(quem, textos.SO_DONO);
+  construindo = false;
+  progressoTexto = "";
+  ok(quem, textos.DESTRAVADO);
 }
 
 /** Nova temporada (Dono): guarda o top 3, zera o ranking; cada ELO volta metade do caminho a 1000 na próxima vez que a pessoa jogar. @param {Player} quem */
@@ -1175,16 +1261,24 @@ export async function menuDuelosStaff(player, voltar) {
   const aqui = () => menuDuelosStaff(player, voltar);
   const ativos = [...duelos.values()];
   const corpo = [
-    `§7Arenas: ${pronto() ? "§aprontas" : "§cnão construídas"}§7 · dimensão: ${dimDuelos() ? "§aok" : "§causente (reinicie o servidor)"} · temporada §f${temporadaAtual()}`,
+    textos.STATUS_ARENAS(vagasProntas().size, VAGAS, [...Array.from({ length: VAGAS }, (_, i) => i)].filter((v) => !vagasProntas().has(v)).map((v) => v + 1), construindo, progressoTexto),
+    `§7Dimensão: ${dimDuelos() ? "§aok" : "§causente (reinicie o servidor)"} §7· temporada §f${temporadaAtual()}`,
     `§7Duelos: §f${ativos.length}§7/${VAGAS} · fila: §f${fila.size}§7 · assistindo: §f${espectadores.size}`,
     ...ativos.map((d) => `§8- §f${d.a.nome} §7x §f${d.b.nome} §7(${textos.MODOS[d.modo]}, ${d.estado}, ${mapaDaVaga(d.vaga).nome})`),
   ].join("\n");
   const lista = new Lista(textos.TITULO_STAFF).texto(corpo);
   if (ehDono(player)) {
-    lista.botao(textos.BOTAO_CONSTRUIR, ICONES.nova, async (p) => {
+    if (vagasProntas().size < VAGAS) {
+      lista.botao(textos.BOTAO_CONSTRUIR_FALTAM(VAGAS - vagasProntas().size), ICONES.nova, async (p) => {
+        if (!ehDono(p)) return;
+        if (await confirmar(p, { titulo: textos.BOTAO_CONSTRUIR, texto: textos.CONFIRMA_FALTAM(VAGAS - vagasProntas().size) })) await construirArenas(p, false);
+      });
+    }
+    lista.botao(textos.BOTAO_RECONSTRUIR, ICONES.nova, async (p) => {
       if (!ehDono(p)) return;
-      if (await confirmar(p, { titulo: textos.BOTAO_CONSTRUIR, texto: textos.CONFIRMA_CONSTRUIR(VAGAS) })) await construirArenas(p);
+      if (await confirmar(p, { titulo: textos.BOTAO_RECONSTRUIR, texto: textos.CONFIRMA_CONSTRUIR(VAGAS) })) await construirArenas(p, true);
     });
+    if (construindo) lista.botao(textos.BOTAO_DESTRAVAR, ICONES.apagar, async (p) => destravarConstrucao(p));
     lista.botao(textos.BOTAO_TEMPORADA, ICONES.trofeu, async (p) => {
       if (!ehDono(p)) return;
       if (await confirmar(p, { titulo: textos.BOTAO_TEMPORADA, texto: textos.CONFIRMA_TEMPORADA(temporadaAtual()) })) novaTemporada(p);
@@ -1242,4 +1336,4 @@ registrarComando({ nome: "desafiar", descricao: textos.CMD_DESAFIAR, parametros:
   desafiar(p, alvo, KITS[0].id, "");
 });
 registrarComando({ nome: "aceitarduelo", descricao: textos.CMD_ACEITAR }, (p) => responderDesafio(p, true));
-registrarComando({ nome: "duelosconstruir", descricao: textos.CMD_CONSTRUIR, staff: true }, (p) => construirArenas(p));
+registrarComando({ nome: "duelosconstruir", descricao: textos.CMD_CONSTRUIR, staff: true }, (p) => construirArenas(p, false));

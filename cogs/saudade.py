@@ -155,11 +155,12 @@ class Saudade(commands.Cog):
 
     async def _texto(self, guild: discord.Guild, membro: discord.Member, estagio: int, dias: int) -> list[str]:
         cerebro = self._cerebro()
-        if cerebro is not None and await cerebro.ativo(guild.id):
+        # IA só para quem é Kitsune (custo); os outros recebem a frase pronta, que também é carinhosa
+        if cerebro is not None and await cerebro.ativo(guild.id) and await cerebro.pode_conversar(membro, guild):
             try:
                 from cogs.cerebro import PERSONA, limpar_resposta
 
-                bruto = await cerebro._chamar_api(PERSONA, await self._contexto(guild, membro, estagio, dias), 400)
+                bruto = await cerebro._chamar_api(PERSONA, await self._contexto(guild, membro, estagio, dias), 1500, guild_id=guild.id)
                 if bruto:
                     baloes, _ = limpar_resposta(bruto)
                     if baloes:
@@ -230,7 +231,7 @@ class Saudade(commands.Cog):
 
     async def _resposta(self, guild: discord.Guild, mensagem: discord.Message, estagio: int) -> list[str]:
         cerebro = self._cerebro()
-        if cerebro is None or not await cerebro.ativo(guild.id):
+        if cerebro is None or not await cerebro.ativo(guild.id) or not await cerebro.pode_conversar(mensagem.author, guild):
             return [random.choice(textos.SAUDADE_RESPOSTAS)]
         from cogs.cerebro import PERSONA, limpar_resposta
 
@@ -253,7 +254,7 @@ class Saudade(commands.Cog):
             blocos.append(f"O que você sabe de {nome}:\n" + "\n".join(f"- {f}" for f in fatos))
         blocos.append("Conversa até agora (mais antiga primeiro):\n" + "\n".join(historico))
         blocos.append("Responda como a Kiza.")
-        bruto = await cerebro._chamar_api(PERSONA, "\n\n".join(blocos), 350)
+        bruto = await cerebro._chamar_api(PERSONA, "\n\n".join(blocos), 1500, guild_id=guild.id)
         baloes, _ = limpar_resposta(bruto) if bruto else ([], [])
         return baloes or [random.choice(textos.SAUDADE_RESPOSTAS)]
 

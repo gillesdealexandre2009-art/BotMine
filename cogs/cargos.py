@@ -85,6 +85,50 @@ def emoji_do_cargo(nome: str) -> Optional[str]:
 class Cargos(commands.Cog):
     def __init__(self, bot: "Kiza") -> None:
         self.bot = bot
+        self._cores_conferidas: set[int] = set()
+
+    @commands.Cog.listener()
+    async def on_ready(self) -> None:
+        for guild in self.bot.guilds:
+            if guild.id in self._cores_conferidas:
+                continue
+            self._cores_conferidas.add(guild.id)
+            try:
+                if await self.garantir_cores(guild):
+                    await self.publicar_painel(guild)
+            except Exception:
+                log.exception("Falha ao criar as cores novas")
+
+    async def garantir_cores(self, guild: discord.Guild) -> int:
+        """Cria as cores de config.CORES_NOVAS que ainda não existem, logo abaixo das cores atuais, e põe no grupo "cores".
+        Só age com o painel de cores já configurado. Devolve quantas criou."""
+        grupos = await self.bot.banco.grupos_cargos(guild.id)
+        atuais = [r for r in (guild.get_role(i) for i in grupos.get("cores", [])) if r is not None]
+        if not atuais or not guild.me.guild_permissions.manage_roles:
+            return 0
+        por_nome = {sem_acento(r.name): r for r in guild.roles}
+        novos: list[discord.Role] = []
+        for nome, cor in config.CORES_NOVAS:
+            existente = por_nome.get(sem_acento(nome))
+            if existente is not None:
+                if existente not in atuais:
+                    novos.append(existente)
+                continue
+            try:
+                novos.append(await guild.create_role(name=nome, colour=discord.Colour(cor), reason="Kiza: cores novas por nível"))
+            except discord.HTTPException:
+                log.warning("Não consegui criar a cor %s", nome, exc_info=True)
+        if not novos:
+            return 0
+        # as novas ficam junto das cores atuais (logo abaixo da mais baixa), para a cor aparecer no nome
+        base = min(r.position for r in atuais)
+        try:
+            await guild.edit_role_positions({r: max(1, base) for r in novos if r.position < guild.me.top_role.position}, reason="Kiza: cores novas")
+        except discord.HTTPException:
+            log.warning("Não consegui posicionar as cores novas", exc_info=True)
+        await self.bot.banco.definir_grupo_cargos(guild.id, "cores", [r.id for r in atuais] + [r.id for r in novos])
+        log.info("Cores novas no painel de %s: %s", guild.name, ", ".join(r.name for r in novos))
+        return len(novos)
 
     def views_persistentes(self) -> list[discord.ui.View]:
         return [*(PainelCargosView(grupo) for grupo in config.GRUPOS_CARGOS), PainelBumpView()]
@@ -139,6 +183,8 @@ class Cargos(commands.Cog):
         for grupo, info in config.GRUPOS_CARGOS.items():  # ordem do config = ordem no canal
             cargos = [r for r in (guild.get_role(i) for i in grupos.get(grupo, [])) if r is not None]
             cargos.sort(key=lambda r: -r.position)
+            if grupo == "cores":  # da cor de nível mais alto para as livres
+                cargos.sort(key=lambda r: -nivel_da_cor(r.name))
             cargos = cargos[:24]
             if not cargos:
                 continue

@@ -285,16 +285,21 @@ class ComunidadeMixin:
         )
         return [linha["fato"] for linha in reversed(linhas)]
 
-    async def lembrar_cerebro(self, guild_id: int, user_id: int, fato: str, maximo: int = 25) -> bool:
-        """Guarda um fato (sem duplicar); mantém só os `maximo` mais recentes. True se era novo."""
-        async with self._tx() as conn:
-            existe = await self._fetchall(
-                conn,
-                "SELECT 1 FROM cerebro_memorias WHERE guild_id = ? AND user_id = ? AND lower(fato) = lower(?)",
-                (guild_id, user_id, fato),
+    async def lembrar_cerebro(self, guild_id: int, user_id: int, fato: str, maximo: int = 15) -> bool:
+        """Guarda um fato. Parecido com um que ela já sabe: o novo substitui o antigo (ou é ignorado se não traz nada novo).
+        Devolve True se mudou algo."""
+        from utils.memoria import parecido, sobra_do_novo
+
+        fato = " ".join(fato.split())[:160]
+        async with self._tx() as conn:  # type: ignore[attr-defined]
+            existentes = await self._fetchall(  # type: ignore[attr-defined]
+                conn, "SELECT id, fato FROM cerebro_memorias WHERE guild_id = ? AND user_id = ? ORDER BY id DESC", (guild_id, user_id)
             )
-            if existe:
-                return False
+            iguais = [r for r in existentes if parecido(fato, r["fato"])]
+            if iguais and not any(sobra_do_novo(fato, r["fato"]) for r in iguais):
+                return False  # nada de novo
+            for r in iguais:  # o fato novo (mais completo ou atualizado) toma o lugar dos parecidos
+                await conn.execute("DELETE FROM cerebro_memorias WHERE id = ?", (r["id"],))
             await conn.execute(
                 "INSERT INTO cerebro_memorias (guild_id, user_id, fato, criado_em) VALUES (?, ?, ?, ?)",
                 (guild_id, user_id, fato, agora()),
@@ -304,7 +309,7 @@ class ComunidadeMixin:
                 "(SELECT id FROM cerebro_memorias WHERE guild_id = ? AND user_id = ? ORDER BY id DESC LIMIT ?)",
                 (guild_id, user_id, guild_id, user_id, maximo),
             )
-            return True
+        return True
 
     async def esquecer_cerebro(self, guild_id: int, user_id: int) -> int:
         return await self._exec("DELETE FROM cerebro_memorias WHERE guild_id = ? AND user_id = ?", (guild_id, user_id))

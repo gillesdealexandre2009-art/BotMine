@@ -456,7 +456,7 @@ AJUDA_CAMPOS = {
     "diversao": (
         "🎮 Diversão",
         "`/mines jogar` — joguinho por diversão\n`/quiz` `/forca` — jogos de Minecraft que dão Caudas\n"
-        "`/missoes` — 3 missões por dia\n`/rabisco-de-mim` — eu rabisco você\n"
+        "`/missoes` — 3 missões por dia\n"
         "`/casamento pedir` — forme uma dupla de toca\n`/aniversario definir` — ganhe parabéns e presente no seu dia\n`/minecraft vincular` — liga sua conta do jogo à do Discord",
     ),
     "suporte": (
@@ -468,7 +468,7 @@ AJUDA_CAMPOS = {
         "🔨 Staff",
         "`/timeout` `/remover-timeout` `/kick` `/limpar` `/remover-aviso` — moderação\nAtender tickets e ver logs\n"
         "`/fidelidade-ranking` — quem está mais perto de Helper • aprovar denúncias e pedidos de rank nos tíquetes\n"
-        "`/resumo-semana` — números da semana • `/melhores-desenhos` — os desenhos com mais ⭐",
+        "`/resumo-semana` — números da semana",
     ),
     "admin": (
         "👑 Admin",
@@ -673,7 +673,7 @@ COMANDOS_CAMPOS = [
     (
         "🎮 Diversão",
         "`/mines jogar`: ache as casas seguras sem explodir\n`/quiz` e `/forca`: acerte e ganhe Caudas (tem limite por dia)\n"
-        "`/missoes`: 3 missões por dia, com bônus se fizer todas\n`/rabisco-de-mim`: eu rabisco você com base no que sei de você\n"
+        "`/missoes`: 3 missões por dia, com bônus se fizer todas\n"
         "`/casamento pedir`: forme uma dupla de toca",
     ),
     (
@@ -745,7 +745,7 @@ DUVIDAS_CAMPOS = [
     (
         "O que ganho subindo de nível?",
         "A cada nível: **nível × 25 {moeda}** (nível 10 = 250). Alguns níveis liberam cores:\n"
-        "🍉 Melancia (5) · 🔮 Nebulosa (10) · 🌙 Moon (15) · ☀️ Sun (20). As outras cores são livres desde o começo.",
+        "🍑 Pêssego (3) · 🍉 Melancia (5) · 💜 Lavanda (8) · 🔮 Nebulosa (10) · 🍃 Menta (12) · 🌙 Moon (15) · 🍒 Cereja (18) · ☀️ Sun (20) · ❤️‍🔥 Rubi (25) · 🌌 Aurora (30) · 🔶 Âmbar (35) · 🌠 Galáxia (40) · 🦊 Nove Caudas (50). As outras cores são livres desde o começo.",
     ),
     (
         "Tem como ganhar XP mais rápido?",
@@ -781,6 +781,20 @@ DUVIDAS_CAMPOS = [
 
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
+    (
+        "1.24.0",
+        "Kiza mais esperta, Árvore de Talentos no site e cores novas",
+        [
+            "🧠 **Kiza nova:** agora ela **pensa antes de responder**, é mais divertida (sem ficar cringe) e virou a **assistente do servidor de Minecraft**: sabe dos teleportes, clãs, duelos, habilidades, talentos, masmorra, pets e do site",
+            "🦊 A Kiza conversa de verdade **com quem é Kitsune** (e com o dono). Para os outros ela responde com as frases de sempre. Isso segura o gasto e deixa a conversa com ela como um mimo do Kitsune",
+            "🧹 **Memória recomeçou do zero:** a lista estava cheia de fatos repetidos. Agora, quando ela aprende algo parecido com o que já sabe, **atualiza** em vez de repetir. `/memoria ver` mostra, `/memoria esquecer` apaga",
+            "🎨 A Kiza **não desenha mais** (`/rabisco-de-mim` e os desenhos do canal de mídias saíram), para não gastar com imagem",
+            "🌳 **Árvore de Talentos no site** (entre com o Discord em **Talentos**): cada nível de habilidade do Minecraft vira ponto de talento, e é lá que se liberam o **VeinMiner**, o **Tree Capitator** e a **colheita em área**, além de bônus para jogar. Tudo chega no jogo sozinho em até um minuto. Ponto só vem de jogar",
+            "🏠 **Home de painéis no site:** um lugar só com Talentos, Comunidade ao vivo, Rankings, Mural, Minha conta e como entrar no servidor",
+            "📊 **Comunidade ao vivo no site:** quem está jogando agora, rankings (nível, tempo de jogo, duelos, abates e mais), perfis públicos, busca, mural de novidades e enquetes (Kitsune vota pelo site também). Quem prefere pode deixar o perfil privado em Minha conta",
+            "🌈 **9 cores novas por nível** no painel de cargos: Pêssego (3), Lavanda (8), Menta (12), Cereja (18), Rubi (25), Aurora (30), Âmbar (35), Galáxia (40) e Nove Caudas (50)",
+        ],
+    ),
     (
         "1.23.0",
         "Duelos e kills no Discord",
@@ -1066,6 +1080,19 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_03_arvore_de_talentos",
+        "🌳 Minecraft · 03/11/2026: Árvore de Talentos (no site), duelos consertados e bônus de habilidade",
+        "🌳 **Árvore de Talentos:** cada nível de habilidade (Mineração, Lenhador, Fazendeiro, Combate e PvP) dá **1 ponto de talento** (o nível 10 dá 2). "
+        "Os pontos se gastam **só no site** (Home › **Árvore de Talentos**, entrando com o Discord) e chegam no jogo sozinhos em até um minuto.\n\n"
+        "⚠️ **Mudou:** o **VeinMiner**, o **Tree Capitator** e a **colheita em área** agora se **liberam na árvore** (2 pontos cada). O nível da habilidade continua aumentando o tamanho deles. "
+        "Quem já tinha nível 2 já tem pontos sobrando para liberar na hora.\n\n"
+        "✨ **Bônus para escolher** (5 ramos: Mineração, Lenhador, Fazendeiro, Combate e Toca): mais pontos de habilidade, **Pepita da Sorte** (minério extra), veio e árvore maiores, **Replantio** (a muda volta sozinha), "
+        "**Colheita Farta**, **Adubo Natural**, **Foice Larga** (colheita 7x7), mais XP de monstro, **Couro Grosso** (perde menos ao morrer), **Ritmo** (Pressa ao minerar ou cortar rápido), "
+        "**Fôlego de Caçador**, **Embalo** (ações seguidas dão mais pontos), **Primeiro Raio do Dia** (os primeiros pontos do dia valem em dobro) e **Raposa Sábia**.\n"
+        "A árvore inteira custa bem mais do que dá para juntar: escolha com carinho. **Redistribuir** é grátis uma vez a cada 7 dias. Nenhum talento dá vantagem em PvP e nada se compra.\n\n"
+        "⚔️ **Duelos consertados:** a montagem das arenas não trava mais. Cada arena vale assim que fica pronta, o progresso aparece na tela e a equipe pode construir só as que faltam.",
+    ),
     (
         "mc_2026_11_03_duelos_v2_habilidades",
         "⚔️ Minecraft · 03/11/2026: Duelos 2.0, Pontos de Habilidade e placar de kills",
@@ -2462,3 +2489,10 @@ def reincidencia_aviso(ativos: int, limite: int) -> str:
         f"\n🚨 **Reincidência:** {ativos} avisos válidos (a regra é {limite}). Pelas regras cabe **exílio permanente**: "
         "use `/exilar` sem duração (decisão da staff; antes revise os avisos com `/avisos` e anule os indevidos com `/remover-aviso`)."
     )
+
+# Kiza: aviso (de vez em quando) para quem chama e não é Kitsune. Ela conversa de verdade só com Kitsunes.
+KIZA_SO_KITSUNE = [
+    "ah, papo longo comigo é coisa de Kitsune 🦊 dá uma olhada no /kitsune",
+    "eu só consigo conversar direito com quem é Kitsune, viu? o /kitsune explica tudo",
+    "conversa de verdade comigo é um mimo dos Kitsunes. tá no /kitsune se quiser",
+]

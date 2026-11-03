@@ -124,7 +124,7 @@ MANUAIS = {
                 "• Segurança: `/seguranca status`, `/seguranca auditoria`, `/seguranca raid-suave`\n"
                 "• Minecraft: `/minecraft desvincular`, `/minecraft kitsune`, `/proximidade status`\n"
                 "• Comunidade: `/feedback liberar`, `/fidelidade-ranking`, `/resumo-semana`, `/votacao criar`, `/votacao encerrar`, "
-                "`/meta lista`, `/halloween dar`, `/halloween vencedores`, `/melhores-desenhos`\n\n"
+                "`/meta lista`, `/halloween dar`, `/halloween vencedores`\n\n"
                 "**Só Admin**: `/ban`, `/unban`, `/raid ligar|desligar|status`, `/canal-regra`, `/cargos-organizar`, `/economia-admin`, "
                 "`/codigo`, `/backup`, `/apoio` e `/administracao`.",
             ),

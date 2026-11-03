@@ -1129,3 +1129,28 @@ CREATE TABLE site_preferencias (
 );
 """,
 ))
+
+# 34: Árvore de Talentos do site (o maior nível de cada habilidade, os talentos escolhidos e a versão que o jogo acompanha)
+MIGRACOES.append((
+    34,
+    """
+CREATE TABLE site_talentos (
+    guild_id         INTEGER NOT NULL,
+    user_id          INTEGER NOT NULL,
+    niveis           TEXT    NOT NULL DEFAULT '{}',
+    escolhas         TEXT    NOT NULL DEFAULT '{}',
+    versao           INTEGER NOT NULL DEFAULT 0,
+    redistribuido_em INTEGER NOT NULL DEFAULT 0,
+    atualizado       INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))
+
+# 35: as memórias da Kiza estavam cheias de fatos repetidos; recomeçam do zero com o sistema novo (fato parecido substitui o antigo)
+MIGRACOES.append((
+    35,
+    """
+DELETE FROM cerebro_memorias;
+""",
+))

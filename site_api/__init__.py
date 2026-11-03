@@ -300,4 +300,10 @@ def registrar(app: web.Application, bot: "Kiza") -> Painel:
             web.options("/painel/api/{qualquer}", p.preflight),
         ]
     )
+    from site_api import comunidade
+
+    p.comunidade = comunidade.registrar(app, bot, p)
+    from site_api import talentos
+
+    p.talentos = talentos.registrar(app, bot, p)
     return p

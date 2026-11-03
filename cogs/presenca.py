@@ -1,6 +1,6 @@
 """Presença da Kiza: ela posta sozinha para dar vida à toca.
 
-* Mídias (1x a cada 10 dias): um desenho fofo que ela "fez", com legenda de quem acabou de rabiscar.
+* Mídias: desligado (a Kiza não gera mais desenhos, para não gastar com imagem).
 * Publicações (a cada 2 dias): um convite para o pessoal mostrar construções, prints e vídeos.
 * Lore (1x por mês): um capítulo novo da história da Kiza, citando amigos novos da toca.
 
@@ -10,7 +10,6 @@ muda nem duplica nada) e a data do último post fica no banco.
 """
 from __future__ import annotations
 
-import io
 import logging
 import random
 from datetime import date, datetime
@@ -33,30 +32,10 @@ if TYPE_CHECKING:  # pragma: no cover
 
 log = logging.getLogger("kiza.presenca")
 
-MIDIA_JANELA = (14, 21)  # hora (BRT) em que o desenho pode sair: entre 14h e 21h
 PUBLICACOES_JANELA = (11, 19)
-MIDIA_A_CADA_DIAS = 10
 PUBLICACOES_A_CADA_DIAS = 2
 LORE_A_PARTIR_DA_HORA = 12
-ARQUIVO_DESENHO = "desenho-da-kiza.png"
 TENTATIVAS_POR_DIA = 3  # se a IA falhar, tenta de novo no próximo tique (até aqui)
-
-TEMAS_MIDIA = [
-    "um desenho seu e da sua mãe (a kitsune de nove caudas) fazendo algo juntas",
-    "um desenho seu com um amigo da toca construindo uma casinha de blocos",
-    "a toca do VULPUS à noite, com lanternas e estrelas",
-    "você comendo seu lanchinho favorito, toda feliz",
-    "um creeper bem fofo que você encontrou",
-    "você dormindo enrolada na própria cauda no meio da floresta de blocos",
-    "você pescando num lago de blocos, esperando o peixe",
-    "você e a sua mãe vendo o pôr do sol do alto de uma colina",
-    "sua versão chibi (bem pequenininha e fofa) acenando",
-    "uma casa na árvore que você sonhou em construir",
-    "você olhando as estrelas com a cauda de cobertor",
-    "você com um pet imaginário (um filhote de raposa branca)",
-    "o seu cantinho preferido da toca, bem aconchegante",
-    "um dia de chuva na toca com você de guarda-chuva",
-]
 
 GANCHOS_PUBLICACOES = [
     "postar um vídeo curto sobre o servidor no TikTok ou no Reels e colar o link aqui",
@@ -117,13 +96,6 @@ class Presenca(commands.Cog):
             return False
         await self._set(guild_id, f"{tipo}_tent", f"{chave_dia}:{feitas + 1}")
         return True
-
-    async def _canal_midia(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
-        for cid in ids_candidatos(await self._cfg(guild.id, "canal_midia") or str(config.CANAL_MIDIAS_ID)):
-            canal = guild.get_channel(cid)
-            if isinstance(canal, discord.TextChannel):
-                return canal
-        return None
 
     async def _canal_publicacoes(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
         """O canal de publicações. Confere o nome (devem existir 'public' nele) para nunca postar no canal errado."""
@@ -191,19 +163,6 @@ class Presenca(commands.Cog):
                     return True
             return aceita
 
-        # 1 desenho a cada MIDIA_A_CADA_DIAS dias. O "último" fica no banco e também é conferido no próprio canal.
-        alvo = minuto_do_dia(guild.id, hoje, "midia", *MIDIA_JANELA)
-        if alvo <= minuto < 22 * 60:
-            if not await self._cfg(guild.id, "midia_ultimo") and await self._cfg(guild.id, "midia_data"):
-                await self._set(guild.id, "midia_ultimo", await self._cfg(guild.id, "midia_data"))  # nome antigo da config
-            dias = await self._dias_desde(guild.id, "midia_ultimo", data)
-            if dias is None or dias >= MIDIA_A_CADA_DIAS:
-                recente = await self._ultimo_desenho_no_canal(guild)
-                if recente is not None and (data - recente).days < MIDIA_A_CADA_DIAS:
-                    await self._set(guild.id, "midia_ultimo", recente.isoformat())  # já postou (banco novo, outra cópia...)
-                else:
-                    await self._tentar(guild, "midia", "midia_ultimo", hoje, a_cada(MIDIA_A_CADA_DIAS), hoje, self.postar_midia)
-
         alvo = minuto_do_dia(guild.id, hoje, "publicacoes", *PUBLICACOES_JANELA)
         if alvo <= minuto < 21 * 60:
             await self._tentar(guild, "pub", "pub_ultimo", hoje, a_cada(PUBLICACOES_A_CADA_DIAS), hoje, self.postar_publicacoes)
@@ -212,55 +171,6 @@ class Presenca(commands.Cog):
         if agora.hour >= LORE_A_PARTIR_DA_HORA:
             await self._tentar(guild, "lore", "lore_mes", mes, lambda atual: atual != mes, hoje, self.postar_lore)
 
-    async def _ultimo_desenho_no_canal(self, guild: discord.Guild) -> Optional[date]:
-        """Data do último desenho diário que a Kiza postou no canal de mídias (None se não achar)."""
-        canal = await self._canal_midia(guild)
-        if canal is None:
-            return None
-        try:
-            async for m in canal.history(limit=60):
-                if m.author.id == self.bot.user.id and any(a.filename == ARQUIVO_DESENHO for a in m.attachments):  # type: ignore[union-attr]
-                    return m.created_at.astimezone(TZ).date()
-        except discord.HTTPException:
-            log.warning("Não consegui ler o histórico do canal de mídias", exc_info=True)
-        return None
-
-    # ------------------------------------------------------------------ mídias: desenho do dia
-    async def postar_midia(self, guild: discord.Guild) -> bool:
-        cerebro, canal = self._cerebro(), await self._canal_midia(guild)
-        if cerebro is None or canal is None:
-            return False
-        tema = random.choice(TEMAS_MIDIA)
-        bruto = await cerebro._chamar_api(
-            SISTEMA_TAREFA,
-            f"Tarefa: você acabou de fazer um desenho e vai postar no canal de mídias para trazer vida à toca.\n"
-            f"Tema de hoje: {tema}.\n"
-            'Responda SOMENTE com um JSON: {"legenda": "...", "cena": "..."}\n'
-            "- legenda: 1 a 3 frases curtas, como a Kiza postando o desenho que fez (ex.: 'olha um desenho que eu fiz de mim e da "
-            "minha mãe :D'), natural e sem se achar fofa, e, de vez em quando, uma pergunta para o pessoal responder. Varie o jeito.\n"
-            "- cena: descrição objetiva do desenho (personagens, o que fazem, cenário, cores, legendas curtas a escrever), "
-            "para alguém desenhar com formas simples. Se a Kiza aparecer, siga a aparência dela.",
-            700, 40,
-        )
-        dados = rabisco.extrair_json(bruto or "")
-        if not dados or not isinstance(dados.get("legenda"), str) or not isinstance(dados.get("cena"), str):
-            log.warning("Mídia do dia sem JSON utilizável: %s", truncar(bruto or "vazia", 200))
-            return False
-        png = await cerebro.desenhar_cena(dados["cena"])
-        if png is None:
-            return False
-        try:
-            await canal.send(
-                truncar(dados["legenda"].strip(), 600),
-                file=discord.File(io.BytesIO(png), filename=ARQUIVO_DESENHO),
-                allowed_mentions=discord.AllowedMentions.none(),
-            )
-        except discord.HTTPException:
-            log.warning("Falha ao postar a mídia do dia", exc_info=True)
-            return False
-        return True
-
-    # ------------------------------------------------------------------ publicações: puxar o pessoal
     async def postar_publicacoes(self, guild: discord.Guild) -> bool:
         cerebro, canal = self._cerebro(), await self._canal_publicacoes(guild)
         if cerebro is None or canal is None:
@@ -277,7 +187,7 @@ class Presenca(commands.Cog):
             "Explique o mecanismo de um jeito diferente a cada vez, em poucas palavras (nem toda mensagem precisa explicar tudo). "
             "Nunca peça dados pessoais, só o link do post. Sem marcar ninguém. "
             "Responda só com o texto da mensagem.",
-            400, 30,
+            2000, 45, guild_id=guild.id,
         )
         texto = (bruto or "").strip().strip('"')
         if not texto:
@@ -326,7 +236,7 @@ class Presenca(commands.Cog):
             f"Dados reais deste mês:\n{await self._contexto_lore(guild, agora)}\n\n"
             'Responda SOMENTE com um JSON: {"titulo": "título curto e simples", "texto": "2 a 3 parágrafos curtos"}. '
             "Em 'texto' use quebras de linha (\\n\\n) entre parágrafos, até ~800 caracteres.",
-            1500, 60,
+            3000, 60, guild_id=guild.id,
         )
         dados = rabisco.extrair_json(bruto or "")
         if not dados or not isinstance(dados.get("titulo"), str) or not isinstance(dados.get("texto"), str):
@@ -346,7 +256,6 @@ class Presenca(commands.Cog):
     @app_commands.describe(tipo="O que a Kiza deve postar")
     @app_commands.choices(
         tipo=[
-            app_commands.Choice(name="Desenho (canal de mídias)", value="midia"),
             app_commands.Choice(name="Convite (canal de publicações)", value="publicacoes"),
             app_commands.Choice(name="Capítulo do mês (canal de lore)", value="lore"),
         ]
@@ -362,7 +271,7 @@ class Presenca(commands.Cog):
             await responder(interaction, "O cérebro está desligado (sem chave ou `/ajustes` cerebro = 0).")
             return
         await interaction.response.defer(ephemeral=True, thinking=True)
-        acao = {"midia": self.postar_midia, "publicacoes": self.postar_publicacoes, "lore": self.postar_lore}[tipo.value]
+        acao = {"publicacoes": self.postar_publicacoes, "lore": self.postar_lore}[tipo.value]
         ok = await acao(guild)
         await interaction.followup.send("Postei! 🦊" if ok else "Não consegui postar (veja o log; confira também se o canal existe).", ephemeral=True)
 

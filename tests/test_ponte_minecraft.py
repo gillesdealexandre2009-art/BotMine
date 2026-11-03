@@ -247,8 +247,8 @@ def test_sync_funde_soma_uma_vez_e_devolve_o_total(tmp_path):
             await banco.fechar()
 
     fusao, repetida, depois, sem_mudanca, razao = rodar(cenario)
-    assert fusao == (200, {"ok": True, "saldo": 7528, "xp": 1200})
-    assert repetida == (200, {"ok": True, "saldo": 7528, "xp": 1200})
+    assert fusao == (200, {"ok": True, "saldo": 7528, "xp": 1200, "talentos": {"v": 0, "t": {}, "livres": 0}})
+    assert repetida == (200, {"ok": True, "saldo": 7528, "xp": 1200, "talentos": {"v": 0, "t": {}, "livres": 0}})
     assert depois[1]["saldo"] == 7538 and depois[1]["xp"] == 1205
     assert sem_mudanca[1]["saldo"] == 7638  # os 100 do Discord chegam ao jogo
     assert razao == [("teste", 500), ("minecraft", 7028), ("minecraft", 10), ("daily", 100)]

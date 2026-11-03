@@ -4,9 +4,10 @@ Baixa os emojis do servidor (API do Discord, só leitura), monta a folha `vulpus
 animados usam o primeiro quadro) e escreve a tabela nome → caractere em `vulpus_bp/scripts/emojis.js` e `vulpus_chat_bp/scripts/emojis.js`.
 Depois é só subir o RP e os dois BPs: no jogo, ":nome:" no chat (e nas mensagens que vêm do Discord) vira a imagem do emoji.
 
-Uso (o token NUNCA vai para o repositório):
-    set DISCORD_TOKEN=...      (PowerShell: $env:DISCORD_TOKEN="...")
-    python tools/emojis_mc.py <id_do_servidor>
+Uso:
+    python tools/emojis_mc.py                      (lista pela API pública do bot; não precisa de token)
+    python tools/emojis_mc.py --api=https://...    (outro endereço do bot)
+    DISCORD_TOKEN=... python tools/emojis_mc.py <id_do_servidor>   (direto no Discord; o token NUNCA vai para o repositório)
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from pathlib import Path
 from PIL import Image
 
 ADDON = Path(__file__).resolve().parent.parent
-CELULA = 64
+CELULA = 32  # igual aos glyphs que já existem (glyph_E2: 512x512, 16x16 células de 32 px)
 MAX = 256
 BASE = 0xE400
 
@@ -82,11 +83,18 @@ def escrever(folha: Image.Image, tabela: dict[str, str]) -> None:
         (ADDON / destino).write_text(CABECALHO + corpo + RODAPE, encoding="utf-8")
 
 
+API_PADRAO = "https://botmine-production-70b0.up.railway.app"
+
+
 def main() -> None:
+    """Sem token: lê a lista pela API pública do bot (/painel/api/publico/emojis). Com DISCORD_TOKEN e o id do servidor: direto no Discord."""
     token = os.getenv("DISCORD_TOKEN", "").strip()
-    if len(sys.argv) < 2 or not token:
-        sys.exit("Uso: DISCORD_TOKEN=... python tools/emojis_mc.py <id_do_servidor>")
-    lista = json.loads(baixar(f"https://discord.com/api/v10/guilds/{int(sys.argv[1])}/emojis", token))
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if token and args:
+        lista = json.loads(baixar(f"https://discord.com/api/v10/guilds/{int(args[0])}/emojis", token))
+    else:
+        api = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--api=")), API_PADRAO).rstrip("/")
+        lista = json.loads(baixar(f"{api}/painel/api/publico/emojis"))["emojis"]
     lista = [e for e in lista if e.get("available", True)]
     lista.sort(key=lambda e: (bool(e.get("animated")), str(e.get("name", "")).lower()))  # estáticos primeiro
     imagens = {}

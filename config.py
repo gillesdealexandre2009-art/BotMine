@@ -30,27 +30,19 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.23.0"
+VERSAO = "1.24.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
 DATABASE_PATH = os.getenv("DATABASE_PATH", "kiza.db")
-# Cérebro (IA de conversa). Sem chave, a Kiza volta às frases fixas de textos.py.
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-# Provedor grátis compatível com OpenAI (padrão: Groq). Tem prioridade sobre a Anthropic quando a chave existe.
-# Gemini: CEREBRO_API_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
-CEREBRO_API_KEY = os.getenv("CEREBRO_API_KEY", "")
-CEREBRO_API_URL = os.getenv("CEREBRO_API_URL", "https://api.groq.com/openai/v1/chat/completions")
-CEREBRO_MODELO = os.getenv("CEREBRO_MODELO") or (
-    "openai/gpt-oss-120b" if CEREBRO_API_KEY else "claude-sonnet-5-5"
-)
-# Provedor só para desenhos (opcional). Gemini grátis: aistudio.google.com/apikey. Sem chave, desenha com o do chat.
-# tolera espaço sobrando no nome ou no valor da variável (acontece ao colar no painel da Railway)
-DESENHO_API_KEY = next((v.strip() for k, v in os.environ.items() if k.strip() == "DESENHO_API_KEY"), "")
-DESENHO_API_URL = os.getenv(
-    "DESENHO_API_URL", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-)
-DESENHO_MODELO = os.getenv("DESENHO_MODELO", "gemini-flash-latest")
+# Cérebro (IA de conversa) pela API da Anthropic. Sem chave, a Kiza volta às frases fixas de textos.py.
+# A chave vai em CEREBRO_API_KEY (ANTHROPIC_API_KEY também vale). Tolera espaço sobrando ao colar no painel da Railway.
+CEREBRO_API_KEY = next((v.strip() for k, v in os.environ.items() if k.strip() == "CEREBRO_API_KEY"), "")
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
+# Modelo: claude-opus-5-5 (padrão, o mais esperto) · claude-sonnet-5-5 (metade do preço) · claude-haiku-5-5 (~40x mais barato)
+CEREBRO_MODELO = (os.getenv("CEREBRO_MODELO") or "claude-opus-5-5").strip()
+if not CEREBRO_MODELO.startswith("claude-"):  # sobrou um modelo do provedor antigo (Groq/Gemini) na variável: ignora
+    CEREBRO_MODELO = "claude-opus-5-5"
 # Onde a Kiza posta sozinha (cog presenca). Dá para trocar por servidor com a config presenca_canal_midia / presenca_canal_publicacoes.
 CANAL_MIDIAS_ID = _inteiro("CANAL_MIDIAS_ID", 1549291538138529852)
 CANAL_PUBLICACOES_ID = _inteiro("CANAL_PUBLICACOES_ID", 1555798080798851163)
@@ -293,6 +285,8 @@ PASTA_BANNERS = Path(__file__).resolve().parent / "assets" / "banners"
 EMOJIS_CARGOS = {
     "sun": "☀️", "moon": "🌙", "nebulosa": "🔮", "manteiga": "🧈",
     "morango": "🍓", "oceano": "🌊", "selva": "🌿", "melancia": "🍉",
+    "pessego": "🍑", "lavanda": "💜", "menta": "🍃", "cereja": "🍒", "rubi": "❤️‍🔥", "aurora": "🌌", "ambar": "🔶",
+    "galaxia": "🌠", "nove caudas": "🦊",
     "garoto": "💙", "garota": "💗", "nao-binario": "💛",
     "dm liberada": "📬", "dm fechada": "📪",
     "+18": "🔞", "-18": "🌱",
@@ -365,7 +359,9 @@ AJUSTES = {
     "forca_max_dia": (3, 0, 100, "Quantas vitórias da /forca pagam por pessoa por dia"),
     "missao_premio": (25, 0, 100000, "Caudas por missão diária concluída"),
     "cerebro": (1, 0, 1, "1 = cérebro (IA) ligado: a Kiza conversa de verdade quando chamada"),
-    "cerebro_max_dia": (400, 0, 100000, "Respostas do cérebro por dia no servidor (controle de custo)"),
+    "cerebro_max_dia": (300, 0, 100000, "Respostas do cérebro por dia no servidor (controle de custo)"),
+    "cerebro_max_pessoa": (20, 0, 1000, "Respostas do cérebro por dia para a mesma pessoa (controle de custo)"),
+    "cerebro_orcamento_dia": (30, 0, 100000, "Gasto máximo do cérebro por dia, em centavos de dólar (30 = US$ 0,30)"),
     "figurinha_preco": (150, 0, 100000, "Caudas por pacotinho de figurinha"),
     "figurinha_gratis": (1, 0, 1, "1 = 1 pacotinho de figurinha grátis por dia"),
     "provocar_h": (4, 0, 48, "Horas mínimas entre provocações de chat parado (0 = desliga)"),
@@ -527,8 +523,14 @@ RANKS = [
 # Nível mínimo para usar cada cor do painel (pelo NOME do cargo, sem acento/maiúscula). Fora daqui = livre.
 CORES_NIVEL = {
     "oceano": 0, "selva": 0, "morango": 0, "manteiga": 0,
-    "melancia": 5, "nebulosa": 10, "moon": 15, "sun": 20,
+    "pessego": 3, "melancia": 5, "lavanda": 8, "nebulosa": 10, "menta": 12, "moon": 15, "cereja": 18, "sun": 20,
+    "rubi": 25, "aurora": 30, "ambar": 35, "galaxia": 40, "nove caudas": 50,
 }
+# Cores que a Kiza cria sozinha no Discord (se ainda não existir um cargo com o nome) e põe no painel: (nome, cor).
+CORES_NOVAS = [
+    ("Pêssego", 0xFFB38A), ("Lavanda", 0xB9A2FF), ("Menta", 0x7EE8C1), ("Cereja", 0xFF4F7B), ("Rubi", 0xE0115F),
+    ("Aurora", 0x57F2C8), ("Âmbar", 0xFFB000), ("Galáxia", 0x8A5CFF), ("Nove Caudas", 0xFFE08A),
+]
 
 # --------------------------------------------------------------------------- XP
 XP_BASE_NIVEL = (5, 50, 100)  # xp para subir do nível n: 5n² + 50n + 100
