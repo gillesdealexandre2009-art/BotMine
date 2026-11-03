@@ -1100,3 +1100,32 @@ CREATE TABLE mc_abates (
 CREATE INDEX ix_mc_abates ON mc_abates (guild_id, kills DESC);
 """,
 ))
+
+
+# Painel do site (login com Discord): sessões (só o hash do segredo do cookie) e a preferência de perfil público.
+MIGRACOES.append((
+    33,
+    """
+CREATE TABLE site_sessoes (
+    token_hash TEXT    PRIMARY KEY,
+    guild_id   INTEGER NOT NULL,
+    user_id    INTEGER NOT NULL,
+    nome       TEXT    NOT NULL DEFAULT '',
+    avatar     TEXT    NOT NULL DEFAULT '',
+    csrf       TEXT    NOT NULL,
+    criado_em  INTEGER NOT NULL,
+    expira_em  INTEGER NOT NULL,
+    ultimo     INTEGER NOT NULL
+);
+CREATE INDEX ix_site_sessoes_user ON site_sessoes (user_id);
+CREATE INDEX ix_site_sessoes_expira ON site_sessoes (expira_em);
+
+CREATE TABLE site_preferencias (
+    guild_id   INTEGER NOT NULL,
+    user_id    INTEGER NOT NULL,
+    publico    INTEGER NOT NULL DEFAULT 1 CHECK (publico IN (0, 1)),
+    atualizado INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))

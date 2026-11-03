@@ -323,6 +323,9 @@ class Ponte(commands.Cog):
                 web.get("/site/resumo", self.rota_site_resumo),
             ]
         )
+        import site_api  # painel do site (login com Discord): site_api/__init__.py
+
+        self.painel = site_api.registrar(app, self.bot)
         return app
 
     async def cog_load(self) -> None:
@@ -477,6 +480,8 @@ class Ponte(commands.Cog):
         if request.path == "/pix/webhook":  # o aviso do Mercado Pago não tem o nosso token: quem confere é o cog de apoio, na API
             return await handler(request)
         if request.path == "/site/resumo" and request.method == "GET":  # o site público lê sem token: só leitura, só dados públicos
+            return await handler(request)
+        if request.path == "/painel" or request.path.startswith("/painel/"):  # painel do site: cada rota confere a sessão do login com Discord
             return await handler(request)
         enviado = request.headers.get("Authorization", "")
         esperado = f"Bearer {self.token}"
