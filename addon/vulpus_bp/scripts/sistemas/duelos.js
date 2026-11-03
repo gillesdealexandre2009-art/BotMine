@@ -1069,12 +1069,13 @@ function executarArena(dim, vaga, aoPasso) {
 
 /**
  * Abre a área carregada da arena por COMANDO (o createTickingArea do script fica pendurado em certos chunks da dimensão própria, como
- * nos Ecos). Nunca lança. @param {Dimension} dim @param {string} nome @param {{ from: { x: number, z: number }, to: { x: number, z: number } }} a
+ * nos Ecos). Nunca lança. `folga`: blocos a mais em cada lado.
+ * @param {Dimension} dim @param {string} nome @param {{ from: { x: number, z: number }, to: { x: number, z: number } }} a @param {number} [folga]
  */
-function abrirArea(dim, nome, a) {
+function abrirArea(dim, nome, a, folga = 16) {
   try {
     // folga de 1 chunk em cada lado: a borda da caixa às vezes fica de fora (8x8 = 64 chunks, abaixo do limite de 100)
-    const r = dim.runCommand(`tickingarea add ${a.from.x - 16} ${CHAO} ${a.from.z - 16} ${a.to.x + 16} ${CHAO} ${a.to.z + 16} ${nome}`);
+    const r = dim.runCommand(`tickingarea add ${a.from.x - folga} ${CHAO} ${a.from.z - folga} ${a.to.x + folga} ${CHAO} ${a.to.z + folga} ${nome}`);
     return r && r.successCount > 0 ? { ok: true, erro: "" } : { ok: false, erro: "o comando tickingarea não foi aceito" };
   } catch (e) {
     return { ok: false, erro: String(e).slice(0, 80) };
@@ -1156,6 +1157,8 @@ export async function construirArenas(quem, todas = false) {
   };
   const relogio = system.runInterval(mostrar, 20);
   try {
+    /** @type {string[]} áreas de 1 chunk abertas para a arena atual */
+    const extras = [];
     for (const [i, vaga] of alvo.entries()) {
       const nome = `vulpus_duelo_${vaga}`;
       const a = areaDaVaga(vaga);
@@ -1173,7 +1176,17 @@ export async function construirArenas(quem, todas = false) {
           }
         }
         // só constrói com TODOS os chunks da arena carregados (antes conferia só o meio, e os cantos falhavam)
-        const faltam = await esperarArea(dim, a, 20 * 240); // neste servidor a última fileira de chunks pode levar mais de 1 minuto
+        let faltam = await esperarArea(dim, a, 20 * 30);
+        if (faltam.length > 0) {
+          // segunda tentativa (como nos Ecos): uma área de 1 chunk para cada chunk que não carregou
+          for (const f of faltam) {
+            const cx = Math.floor(f.x / 16), cz = Math.floor(f.z / 16);
+            const um = `${nome}_c${cx}_${cz}`;
+            soltarArea(dim, um);
+            if (abrirArea(dim, um, { from: { x: cx * 16, z: cz * 16 }, to: { x: cx * 16 + 15, z: cz * 16 + 15 } }, 0).ok) extras.push(um);
+          }
+          faltam = await esperarArea(dim, a, 20 * 90);
+        }
         if (faltam.length > 0) throw new Error(`a área não terminou de carregar (${faltam.length} chunk(s) faltando, ex.: x ${faltam[0].x} z ${faltam[0].z}); tente de novo`);
         const r = await executarArena(dim, vaga, (passo) => {
           progressoTexto = textos.PROGRESSO(i + 1, alvo.length, mapa, Math.min(99, Math.round((passo / PASSOS_ESTIMADOS) * 100)), "construindo");
@@ -1188,6 +1201,7 @@ export async function construirArenas(quem, todas = false) {
         diz(erro, textos.ARENA_FALHOU(vaga + 1, mapa, String(e).slice(0, 120)));
       } finally {
         soltarArea(dim, nome);
+        for (const um of extras.splice(0)) soltarArea(dim, um);
       }
     }
     if (falhas.length === 0) diz(ok, textos.CONSTRUIDO(feitas));
