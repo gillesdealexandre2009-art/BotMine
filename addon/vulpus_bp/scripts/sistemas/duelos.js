@@ -1073,7 +1073,8 @@ function executarArena(dim, vaga, aoPasso) {
  */
 function abrirArea(dim, nome, a) {
   try {
-    const r = dim.runCommand(`tickingarea add ${a.from.x} ${CHAO} ${a.from.z} ${a.to.x} ${CHAO} ${a.to.z} ${nome}`);
+    // folga de 1 chunk em cada lado: a borda da caixa às vezes fica de fora (8x8 = 64 chunks, abaixo do limite de 100)
+    const r = dim.runCommand(`tickingarea add ${a.from.x - 16} ${CHAO} ${a.from.z - 16} ${a.to.x + 16} ${CHAO} ${a.to.z + 16} ${nome}`);
     return r && r.successCount > 0 ? { ok: true, erro: "" } : { ok: false, erro: "o comando tickingarea não foi aceito" };
   } catch (e) {
     return { ok: false, erro: String(e).slice(0, 80) };
@@ -1095,7 +1096,7 @@ function soltarArea(dim, nome) {
 }
 
 /**
- * Espera todos os chunks da área carregarem (lê um bloco no meio de cada chunk a cada 4 ticks). Devolve quantos faltaram (0 = tudo pronto).
+ * Espera todos os chunks da área carregarem (lê um bloco no meio de cada chunk a cada 4 ticks). Devolve os que faltaram (vazio = tudo pronto).
  * @param {Dimension} dim @param {{ from: { x: number, z: number }, to: { x: number, z: number } }} a @param {number} ticks
  */
 function esperarArea(dim, a, ticks) {
@@ -1105,16 +1106,17 @@ function esperarArea(dim, a, ticks) {
     for (let cz = Math.floor(a.from.z / 16); cz <= Math.floor(a.to.z / 16); cz++) pontos.push({ x: cx * 16 + 8, y: CHAO, z: cz * 16 + 8 });
   }
   const max = Math.max(1, Math.ceil(ticks / 4));
+  /** @type {Promise<{ x: number, y: number, z: number }[]>} */
   return new Promise((resolve) => {
     let n = 0;
     const confere = () => {
-      let faltam = pontos.length;
+      let faltam = pontos;
       try {
-        faltam = pontos.filter((p) => !(dim.isChunkLoaded(p) && !!dim.getBlock(p))).length;
+        faltam = pontos.filter((p) => !(dim.isChunkLoaded(p) && !!dim.getBlock(p)));
       } catch {
-        faltam = pontos.length;
+        faltam = pontos;
       }
-      if (faltam === 0 || ++n >= max) return resolve(faltam);
+      if (faltam.length === 0 || ++n >= max) return resolve(faltam);
       system.runTimeout(confere, 4);
     };
     confere();
@@ -1172,7 +1174,7 @@ export async function construirArenas(quem, todas = false) {
         }
         // só constrói com TODOS os chunks da arena carregados (antes conferia só o meio, e os cantos falhavam)
         const faltam = await esperarArea(dim, a, 20 * 60);
-        if (faltam > 0) throw new Error(`a área não terminou de carregar (${faltam} chunk(s) faltando); tente de novo`);
+        if (faltam.length > 0) throw new Error(`a área não terminou de carregar (${faltam.length} chunk(s) faltando, ex.: x ${faltam[0].x} z ${faltam[0].z}); tente de novo`);
         const r = await executarArena(dim, vaga, (passo) => {
           progressoTexto = textos.PROGRESSO(i + 1, alvo.length, mapa, Math.min(99, Math.round((passo / PASSOS_ESTIMADOS) * 100)), "construindo");
         });
