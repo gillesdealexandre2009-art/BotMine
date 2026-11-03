@@ -1173,7 +1173,7 @@ export async function construirArenas(quem, todas = false) {
           }
         }
         // só constrói com TODOS os chunks da arena carregados (antes conferia só o meio, e os cantos falhavam)
-        const faltam = await esperarArea(dim, a, 20 * 60);
+        const faltam = await esperarArea(dim, a, 20 * 240); // neste servidor a última fileira de chunks pode levar mais de 1 minuto
         if (faltam.length > 0) throw new Error(`a área não terminou de carregar (${faltam.length} chunk(s) faltando, ex.: x ${faltam[0].x} z ${faltam[0].z}); tente de novo`);
         const r = await executarArena(dim, vaga, (passo) => {
           progressoTexto = textos.PROGRESSO(i + 1, alvo.length, mapa, Math.min(99, Math.round((passo / PASSOS_ESTIMADOS) * 100)), "construindo");
