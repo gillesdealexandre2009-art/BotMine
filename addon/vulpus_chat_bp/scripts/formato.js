@@ -3,6 +3,8 @@
 // Cópia própria das tabelas da spec (docs/spec/03_spec_fase2.md §4.2, §8.1 e §8.2) e dos temas de cor
 // (vulpus_bp/scripts/cores.js, spec 04): packs não compartilham módulos. Mudou lá, mude aqui.
 
+import { comEmojis } from "./emojis.js";
+
 /** @typedef {import("./canal.js").Identidade} Identidade */
 
 /** Códigos dos glyphs do RP usados no chat (tabela 4.2). */
@@ -165,5 +167,6 @@ export function montarLinha(nome, identidade, mensagem, marca = "") {
     : "";
   const corMensagem = identidade.msgCor ? `§${identidade.msgCor}` : "§f";
   const recompensa = identidade.recompensa > 0 ? `§8[${glyph(G.CAVEIRA)}§c${curto(identidade.recompensa)}§8] ` : "";
-  return `${marca}${selo}${kitsune} ${recompensa}${cla}${nomeFinal}§8 » ${corMensagem}${mensagem}`;
+  // emojis do servidor (:nome:) viram glyph DEPOIS do saneamento: ninguém cola glyph à mão, só os da tabela gerada
+  return `${marca}${selo}${kitsune} ${recompensa}${cla}${nomeFinal}§8 » ${corMensagem}${comEmojis(mensagem, corMensagem)}`;
 }

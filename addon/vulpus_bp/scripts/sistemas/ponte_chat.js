@@ -12,10 +12,11 @@ import { aoFalarNoChat } from "./boas_vindas.js";
 import { tagDe } from "./cla_dados.js";
 import { registrarErro } from "../core/util.js";
 import * as textos from "../textos/vinculo.js";
+import { comEmojis } from "../emojis.js";
 
 /** @typedef {{ t: string, [campo: string]: any }} EventoChat  evento para o Discord (os campos de cada tipo estão em cogs_minecraft/ponte.py, validar_evento) */
 
-const TIPOS = new Set(["msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "hollow_conclusao", "staff_modo", "ban", "desban"]);
+const TIPOS = new Set(["msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "hollow_conclusao", "staff_modo", "ban", "desban", "duelo"]);
 
 const INTERVALO_TICKS = 40;
 const MAX_FILA = 150;
@@ -150,7 +151,7 @@ async function buscar() {
     for (const m of Array.isArray(r.corpo.mensagens) ? r.corpo.mensagens : []) {
       const nome = limpar(String(m?.nome ?? "")).slice(0, 32);
       const texto = limpar(String(m?.texto ?? ""));
-      if (nome && texto) world.sendMessage(textos.LINHA_DISCORD(nome, texto));
+      if (nome && texto) world.sendMessage(textos.LINHA_DISCORD(nome, comEmojis(texto, "§f")));
     }
   } catch (e) {
     registrarErro("Ponte do chat (busca)", e);

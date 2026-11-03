@@ -782,6 +782,17 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.23.0",
+        "Duelos e kills no Discord",
+        [
+            "⚔️ O seu **ranking de duelos** do Minecraft aparece no `/perfil` (divisão, ELO, vitórias e derrotas) e ganhou placar próprio no canal de placares",
+            "🗡️ Novo **placar de abates PvP**: quem mais venceu outros jogadores no mundo. A mesma dupla vale no máximo 3 vezes por hora (combinar morte não sobe ninguém)",
+            "😀 **Emojis do servidor no Minecraft:** emoji do Discord chega no jogo como `:nome:` (e vira a imagem quando a equipe gerar a folha de emojis), e `:nome:` escrito no jogo aparece como o emoji de verdade aqui",
+            "📈 A **Central da Administração** mostra o TPS do servidor de Minecraft (20 = sem lag)",
+            "🛠️ Correções e polimento nos painéis da equipe",
+        ],
+    ),
+    (
         "1.22.0",
         "Permissões da equipe, suspensão preventiva, transparência, honeypot e painel do líder",
         [
@@ -1055,6 +1066,24 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_03_duelos_v2_habilidades",
+        "⚔️ Minecraft · 03/11/2026: Duelos 2.0, Pontos de Habilidade e placar de kills",
+        "⚔️ **Duelos 2.0** (Atividades › Duelos):\n"
+        "• **Uma fila rankeada só**: ninguém precisa escolher o mesmo kit para se achar. O kit é sorteado entre os que nenhum dos dois **vetou** (cada um veta 1).\n"
+        "• **5 arenas novas** com cenário (Coliseu Vulpino, Templo Kitsune, Ruínas da Floresta, Forja do Nether e Pico Gelado), **10 duelos ao mesmo tempo**.\n"
+        "• **6 kits** com prévia: Clássico, Diamante, Machado, Arqueiro, Maça e vento, e Lança.\n"
+        "• **Colocação** (5 partidas), divisões com subdivisões (Bronze III a Diamante I) e **Nove Caudas**, **temporadas**, ranking e placar no lobby.\n"
+        "• **Desafie** alguém pelo nome, peça **revanche**, **assista** duelos e **visite** as arenas.\n"
+        "• Tela de VS, vida do oponente na tela e resumo da luta (dano, golpes, maçãs). Sair ou desistir no rankeado tira ELO extra.\n\n"
+        "⭐ **Pontos de Habilidade** (Atividades › Habilidades): Mineração, Lenhador, Fazendeiro, Combate e PvP sobem com o que você faz (e morrer tira um pouco). "
+        "Benefícios, sempre **agachado** com a ferramenta certa: **VeinMiner** (picareta quebra o veio todo), **Tree Capitator** (machado derruba a árvore; casas de tronco nunca caem), "
+        "**colheita em área** (enxada colhe e replanta), XP extra contra monstros e títulos de PvP. Fortuna e Toque de Seda valem; dá para desligar cada benefício.\n\n"
+        "🗡️ **Placar de kills** (Atividades): quem mais venceu outros jogadores no mundo. Também no Discord.\n\n"
+        "😀 **Emojis do Discord no chat:** escreva `:nome:` de um emoji do servidor e ele aparece no Discord; o que vem de lá chega como `:nome:` (e como imagem quando a folha de emojis for gerada).\n"
+        "📈 A equipe ganhou um painel de **desempenho** (TPS real, o que mais pesa no mundo e limpeza de itens soltos com aviso), para atacar o lag pela causa.\n\n"
+        "🐞 **Correção:** no Bedwars (e nos outros minigames e duelos) quem era do mesmo clã não conseguia bater no colega. O fogo amigo de clã agora vale só no mundo.",
+    ),
     (
         "mc_2026_10_31_colecao_kitsune_forja",
         "🦊 Minecraft · 31/10/2026: coleção KITSUNE, Forja Kitsune e novidades",
@@ -2189,6 +2218,12 @@ PLACAR_SESSAO_TITULO = "⏱️ Maior jogada seguida"
 PLACAR_SESSAO_DESC = "A maior sequência de Minecraft sem sair do servidor."
 PLACAR_TOTAL_TITULO = "🕹️ Mais tempo de jogo"
 PLACAR_TOTAL_DESC = "Quem mais passou tempo jogando Minecraft na Vulpus, somando tudo."
+PLACAR_DUELOS_TITULO = "⚔️ Ranking de duelos"
+PLACAR_DUELOS_DESC = "ELO do rankeado da temporada (no jogo: Atividades › Duelos). Só aparece quem terminou as 5 partidas de colocação."
+PLACAR_ABATES_TITULO = "🗡️ Placar de abates PvP"
+PLACAR_ABATES_DESC = "Quem mais venceu outros jogadores no mundo (minigames e duelos não contam). A mesma dupla vale no máximo 3 vezes por hora."
+PERFIL_DUELOS = "{div} · {elo} ELO ({v}V/{d}D)"
+PERFIL_ABATES = "{k} abate(s) · {m} morte(s) em PvP"
 
 
 # --- Mimos dos Kitsunes (sala de voz, votações, mural) ---

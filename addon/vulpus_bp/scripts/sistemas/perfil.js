@@ -16,6 +16,8 @@ import { conquistasDe } from "./conquistas.js";
 import { CARGOS, cargoDe, ehKitsune, selo } from "./identidade.js";
 import { apelidoDe, nomeExibido } from "./kitsune.js";
 import { linhaPerfilDuelos } from "./duelos.js";
+import { linhaPerfilAbates } from "./placar_abates.js";
+import { linhaPerfilHabilidades, menuHabilidades } from "./habilidades.js";
 import { infoNivel, menuNivel } from "./niveis.js";
 
 /**
@@ -55,10 +57,11 @@ export async function menuPerfil(player, voltar, alvoId) {
       casas: dados.casas.length,
       limiteCasas: config().limiteCasas,
       conquistas: conquistasDe(alvoOnline ?? id),
-    }) + linhaPerfilDuelos(id),
+    }) + linhaPerfilHabilidades(id) + linhaPerfilDuelos(id) + linhaPerfilAbates(id),
   );
   lista.botao(textos.BOTAO_NIVEL, ICONES.nivel, (p) => menuNivel(p, aqui, alvoId));
   if (proprio) lista.botao("Caudas", ICONES.caudas, (p) => menuCaudas(p, aqui));
+  if (proprio) lista.botao("⭐ Habilidades", ICONES.nivel, (p) => menuHabilidades(p, aqui));
   if (proprio) lista.botao(textos.BOTAO_OUTRO, ICONES.online, (p) => escolherJogador(p, () => menuPerfil(p, voltar)));
   await lista.voltar(voltar).abrir(player);
 }

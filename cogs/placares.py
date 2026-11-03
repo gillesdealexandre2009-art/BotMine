@@ -1,4 +1,4 @@
-"""Placares fixos no canal #placares: mais tempo em call, maior sessão de jogo seguida e mais tempo de jogo no total.
+"""Placares fixos no canal #placares: mais tempo em call, maior sessão de jogo seguida, mais tempo de jogo no total, ranking de duelos e abates PvP.
 
 Cada placar é uma mensagem que a Kiza edita (nunca posta de novo) a cada 10 minutos, e só quando algo mudou. O tempo em call vale
 para qualquer sala de voz (menos AFK), com gente suficiente e sem estar ensurdecido (mesma regra da fidelidade); o tempo de jogo vem
@@ -107,10 +107,14 @@ class Placares(commands.Cog):
         voz = [(self._nome_discord(guild, int(r["user_id"]), kit), tempo_em_call(int(r["minutos"]))) for r in await banco.voz_ranking(guild.id, TOP)]
         sessao = [(await self._nome_do_jogador(guild, r["nome"], kit), duracao(int(r["maior_s"]))) for r in await banco.mc_tempo_ranking(guild.id, "maior_s", TOP)]
         total = [(await self._nome_do_jogador(guild, r["nome"], kit), duracao(int(r["total_s"]))) for r in await banco.mc_tempo_ranking(guild.id, "total_s", TOP)]
+        duelos = [(await self._nome_do_jogador(guild, r["nome"], kit), f"{r['elo']} ELO · {r['divisao']}") for r in await banco.duelos_ranking(guild.id, TOP)]
+        abates = [(await self._nome_do_jogador(guild, r["nome"], kit), f"{r['kills']} abate(s)") for r in await banco.abates_ranking(guild.id, TOP)]
         return {
             "voz": embed(textos.PLACAR_VOZ_TITULO, textos.PLACAR_VOZ_DESC + "\n\n" + linhas_do_placar(voz), config.COR_PRINCIPAL),
             "sessao": embed(textos.PLACAR_SESSAO_TITULO, textos.PLACAR_SESSAO_DESC + "\n\n" + linhas_do_placar(sessao), config.COR_INFO),
             "total": embed(textos.PLACAR_TOTAL_TITULO, textos.PLACAR_TOTAL_DESC + "\n\n" + linhas_do_placar(total), config.COR_PRINCIPAL),
+            "duelos": embed(textos.PLACAR_DUELOS_TITULO, textos.PLACAR_DUELOS_DESC + "\n\n" + linhas_do_placar(duelos), config.COR_AVISO),
+            "abates": embed(textos.PLACAR_ABATES_TITULO, textos.PLACAR_ABATES_DESC + "\n\n" + linhas_do_placar(abates), config.COR_ERRO),
         }
 
     async def _canal(self, guild: discord.Guild) -> Optional[discord.TextChannel]:

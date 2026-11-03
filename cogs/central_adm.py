@@ -173,7 +173,9 @@ class PainelView(DonoView):
         ultimos = await self.bot.banco.auditoria_listar(gid, limite=4)
         e.add_field(name="Últimos acontecimentos", value=truncar("\n".join(linha_auditoria(r) for r in ultimos) or "Nada ainda.", 1000), inline=False)
         ponte = self.bot.get_cog("Ponte")
-        e.set_footer(text="Ponte com o jogo: " + ("ativa" if ponte is not None else "desligada"))
+        tps = getattr(ponte, "tps", None) if ponte is not None else None
+        servidor = f" · TPS {tps['atual']} (média {tps['media']}, pior {tps['pior']})" if tps else ""
+        e.set_footer(text="Ponte com o jogo: " + ("ativa" if ponte is not None else "desligada") + servidor)
         return e
 
     @discord.ui.button(label="Atualizar", emoji="🔄", style=discord.ButtonStyle.secondary)

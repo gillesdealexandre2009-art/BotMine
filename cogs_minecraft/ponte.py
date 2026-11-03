@@ -41,6 +41,7 @@ from database.codigos import normalizar_codigo
 from utils import incidentes as inc_regras
 from utils import permissoes
 from utils.divulgacao import ID_JOGO_BASE
+from utils.emojis_mc import discord_para_jogo, jogo_para_discord, mapa_de_emojis
 from utils.helpers import arquivo_banner, formatar_moeda, formatar_numero, hoje_e_ontem, nivel_por_xp, publicar_ou_editar, responder
 from utils.permissoes import checar_membro, exigir_nivel
 from utils.pix import assinatura_valida
@@ -175,6 +176,30 @@ def validar_evento(bruto: Any) -> Optional[dict[str, Any]]:
             return None
         if t == "ban" and not ev["motivo"]:
             ev["motivo"] = "Banimento pelo jogo"
+    elif t == "duelo":
+        # resultado de um duelo (sistemas/duelos.js): o jogo é a fonte da verdade do ELO; aqui só se guarda a foto
+        modo = str(bruto.get("modo", ""))
+        if modo not in {"rankeado", "casual", "desafio"}:
+            return None
+        ev["modo"] = modo
+        ev["kit"], ev["mapa"], ev["motivo"] = txt("kit"), txt("mapa"), txt("motivo")
+        ev["vencedor"] = bruto.get("vencedor") if bruto.get("vencedor") in {"a", "b"} else ""
+        ev["treino"] = bruto.get("treino") is True
+        ev["dur"] = num("dur", 3600)
+        for lado in ("a", "b"):
+            x = bruto.get(lado)
+            if not isinstance(x, dict):
+                return None
+            try:
+                elo = max(0, min(int(x.get("elo", 0)), 5000))
+                delta = max(-200, min(int(x.get("d", 0)), 200))
+                v, p = max(0, int(x.get("v", 0))), max(0, int(x.get("p", 0)))
+            except (TypeError, ValueError):
+                return None
+            lid, nome = limpar_texto(x.get("id", ""), 64), limpar_texto(x.get("nome", ""), 40)
+            if not lid or not nome:
+                return None
+            ev[lado] = {"id": lid, "nome": nome, "elo": elo, "d": delta, "v": v, "p": p, "div": limpar_texto(x.get("div", ""), 30)}
     elif t == "guerra_inicio":
         ev["a"], ev["b"] = txt("a", 8), txt("b", 8)
         if not ev["a"] or not ev["b"]:
@@ -273,6 +298,8 @@ class Ponte(commands.Cog):
         self._tarefas: set[asyncio.Task] = set()  # tarefas soltas (atualizar painel e contador depois de um status)
         self._resumo_site: Optional[tuple[float, dict[str, Any]]] = None  # (monotonic de quando montou, resumo)
         self._resumo_trava = asyncio.Lock()
+        self._abates_recentes: dict[tuple[int, str, str], list[float]] = {}  # freio de farm do placar de abates
+        self.tps: Optional[dict[str, float]] = None  # último TPS que o servidor mandou no status (Central da Administração)
 
     # ------------------------------------------------------------------ ciclo de vida do servidor HTTP
     def criar_app(self) -> web.Application:
@@ -429,8 +456,10 @@ class Ponte(commands.Cog):
             return False
         avatar = ctx.avatar_url if ctx.kitsune and ctx.avatar_url else config.MC_AVATAR_PADRAO
         try:
+            guild = self.bot.get_guild(guild_id)
+            mapa = mapa_de_emojis(getattr(guild, "emojis", ()) or ())  # sem servidor ou sem emojis: o texto vai como está
             await webhook.send(
-                content=discord.utils.escape_mentions(ev["texto"]),
+                content=jogo_para_discord(discord.utils.escape_mentions(ev["texto"]), mapa),  # :nome: escrito no jogo vira o emoji do servidor
                 username=self.nome_de_exibicao(self.nome_com_marcas(ev)),
                 avatar_url=avatar,
                 allowed_mentions=discord.AllowedMentions.none(),
@@ -795,6 +824,11 @@ class Ponte(commands.Cog):
         for ev in validados:
             if ev is None or ev["t"] in ("ban", "desban"):
                 continue
+            if ev["t"] == "duelo":
+                await self._registrar_duelo(gid, ev)
+                continue
+            if ev["t"] == "morte" and ev.get("matador_tipo") == "jogador" and ev.get("matador"):
+                await self._registrar_abate(gid, ev["matador"], ev["nome"])
             if ev["t"] == "staff_modo":
                 await self.bot.banco.adm_registrar(gid, ev["nome"], ev["acao"], ev.get("alvo", ""), ev.get("dur", 0))
             ctx = await self.contexto_de(gid, ev["nome"], com_perfil=ev["t"] == "entrada") if "nome" in ev else Contexto()
@@ -810,6 +844,35 @@ class Ponte(commands.Cog):
         if bans:
             resposta["ban_ok"] = ban_ok
         return web.json_response(resposta)
+
+    async def _registrar_duelo(self, gid: int, ev: dict[str, Any]) -> None:
+        """Só o rankeado mexe no ELO; a foto dos dois vai para o /perfil e para o placar de duelos."""
+        if ev["modo"] != "rankeado" or ev.get("treino"):
+            return
+        try:
+            for lado in ("a", "b"):
+                await self.bot.banco.duelo_registrar(gid, ev[lado])
+        except Exception:
+            log.exception("Erro ao registrar o duelo")
+
+    async def _registrar_abate(self, gid: int, matador: str, vitima: str) -> None:
+        """Placar de abates PvP. Freio de farm: a mesma dupla (quem matou, quem morreu) conta no máximo 3 vezes por hora."""
+        if self.bot.banco.norm_mc(matador) == self.bot.banco.norm_mc(vitima):
+            return
+        agora_ = time.monotonic()
+        chave = (gid, self.bot.banco.norm_mc(matador), self.bot.banco.norm_mc(vitima))
+        recentes = [t for t in self._abates_recentes.get(chave, []) if agora_ - t < 3600]
+        if len(recentes) >= 3:
+            self._abates_recentes[chave] = recentes
+            return
+        recentes.append(agora_)
+        self._abates_recentes[chave] = recentes
+        if len(self._abates_recentes) > 5000:
+            self._abates_recentes = {k: v for k, v in self._abates_recentes.items() if v and agora_ - v[-1] < 3600}
+        try:
+            await self.bot.banco.abate_registrar(gid, matador, vitima)
+        except Exception:
+            log.exception("Erro ao registrar o abate")
 
     async def _processar_ban(self, gid: int, ev: dict[str, Any]) -> bool:
         """Ban/desban pedido pelo jogo: entra na lista única e vai ao Discord (se a conta estiver ligada). False = tente de novo mais tarde."""
@@ -855,6 +918,12 @@ class Ponte(commands.Cog):
             self.status["clas"] = clas
             self.status["guerras"] = guerras or 0
         await self._kitsunes_do_status(gid, corpo.get("kitsunes"))
+        t = corpo.get("tps")
+        if isinstance(t, dict):
+            try:
+                self.tps = {k: max(0.0, min(float(t.get(k, 0)), 20.0)) for k in ("atual", "media", "pior")}
+            except (TypeError, ValueError):
+                self.tps = None
         if mudou:
             self._depois_do_status()
         resposta: dict[str, Any] = {"ok": True}
@@ -989,7 +1058,7 @@ class Ponte(commands.Cog):
         canal_id = await self.bot.banco.get_config_int(mensagem.guild.id, "canal_mc_chat") or config.MC_CANAIS_PADRAO["mc_chat"]
         if mensagem.channel.id != canal_id:
             return
-        texto = limpar_texto(mensagem.clean_content, MAX_TEXTO_DISCORD)
+        texto = limpar_texto(discord_para_jogo(mensagem.clean_content), MAX_TEXTO_DISCORD)  # <:nome:id> vira :nome: (o jogo mostra o glyph)
         if mensagem.attachments:
             texto = f"{texto} {textos.MC_MSG_DISCORD_ANEXO}".strip()
         if not texto:

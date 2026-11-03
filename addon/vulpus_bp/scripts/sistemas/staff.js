@@ -34,6 +34,8 @@ import { menuPetsStaff } from "./pets.js";
 import { menuMgStaff } from "./mg_menu.js";
 import { menuModeracao } from "./banimento.js";
 import { menuDuelosStaff } from "./duelos.js";
+import { menuPlacarAbatesStaff } from "./placar_abates.js";
+import { menuDesempenho } from "./desempenho.js";
 import { BOTAO_STAFF as BOTAO_MG_STAFF } from "../textos/mg.js";
 import { BOTAO_STAFF as BOTAO_PETS_STAFF } from "../textos/pets.js";
 import { BOTAO_STAFF as BOTAO_YUKI } from "../textos/aventura.js";
@@ -582,6 +584,8 @@ export async function menuStaff(player, voltar) {
     .botao(textosModo.TITULO, ICONES.jogador, (p) => menuModoStaff(p, aqui))
     .botao("Moderação: ban e exílio", ICONES.nao, (p) => menuModeracao(p, aqui))
     .botao("Duelos (staff)", ICONES.trofeu, (p) => menuDuelosStaff(p, aqui))
+    .botao("Placar de kills (staff)", ICONES.trofeu, (p) => menuPlacarAbatesStaff(p, aqui))
+    .botao("Desempenho (TPS e lag)", ICONES.tempo, (p) => menuDesempenho(p, aqui))
     .botao(textosDenuncias.BOTAO_ABERTOS, ICONES.historico, (p) => menuIncidentesAbertos(p, aqui))
     .botao(textos.BOTAO_CARGOS, ICONES.cargos, (p) => menuCargos(p, aqui))
     .botao(textos.BOTAO_ECONOMIA, ICONES.caudas, (p) => menuEconomia(p, aqui))

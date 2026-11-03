@@ -4,6 +4,32 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 03/11/2026: Duelos 2.0, Pontos de Habilidade e placar de kills
+
+⚔️ **Duelos 2.0** (Atividades › Duelos)
+- **Uma fila rankeada só**: ninguém precisa escolher o mesmo kit para se achar. O kit de cada partida é sorteado entre os que **nenhum dos dois vetou** (em Kits, cada um veta 1).
+- **5 arenas novas** com cenário de verdade, duas de cada (10 duelos ao mesmo tempo): **Coliseu Vulpino**, **Templo Kitsune**, **Ruínas da Floresta**, **Forja do Nether** e **Pico Gelado**. Prévias em `docs/previas/duelo_*.png`.
+- **6 kits** com prévia do que vem em cada um: Clássico, Diamante, Machado, Arqueiro, Maça e vento, e Lança.
+- **Colocação** (as 5 primeiras partidas da temporada valem mais), divisões com subdivisões (Bronze III até Diamante I) e o topo **Nove Caudas**. **Temporadas**, ranking e um placar flutuante que a equipe pode pôr no lobby.
+- **Desafie** alguém pelo nome (com kit e mapa), peça **revanche**, **assista** duelos e **visite** as arenas antes de jogar.
+- Tela de **VS**, contagem, vida do oponente na tela e **resumo** no fim (dano, golpes, flechas, maçãs). Sair do jogo ou desistir no rankeado tira ELO extra e dá 2 minutos de espera.
+- O seu ELO aparece no perfil do jogo e no `/perfil` do Discord.
+
+⭐ **Pontos de Habilidade** (Atividades › Habilidades, ou no Perfil)
+- **Mineração, Lenhador, Fazendeiro, Combate e PvP** sobem com o que você faz; morrer para monstro tira um pouco de Combate, morrer em PvP tira um pouco de PvP.
+- Benefícios (sempre **agachado** com a ferramenta certa, e dá para desligar cada um): **VeinMiner** (a picareta quebra o veio inteiro, até 48 blocos no nível 10), **Tree Capitator** (o machado derruba a árvore; casas de tronco nunca caem), **colheita em área** (a enxada colhe e replanta 3x3 ou 5x5), XP extra contra monstros e **títulos de PvP**.
+- Justo: Fortuna e Toque de Seda valem, a ferramenta gasta durabilidade em cada bloco, bloco que você mesmo colocou não rende, cada habilidade tem teto por minuto e nada funciona dentro de base de clã alheia nem no lobby.
+
+🗡️ **Placar de kills** (Atividades): quem mais venceu outros jogadores no mundo. A mesma dupla vale no máximo 3 vezes por hora. Também no canal de placares do Discord.
+
+😀 **Emojis do Discord no chat:** escreva `:nome:` de um emoji do servidor no chat do jogo e ele aparece como o emoji no Discord. O que vem de lá chega como `:nome:` e vira a imagem do emoji quando a equipe gerar a folha (`tools/emojis_mc.py`).
+
+📈 **Desempenho (equipe):** Staff › Desempenho mostra o TPS de verdade (20 = sem lag), o que mais pesa no mundo (tipos de entidade) e limpa itens soltos com 15 s de aviso. O TPS também aparece na Central da Administração do Discord.
+
+🐞 **Correção:** no **Bedwars** (e nos outros minigames e nos duelos) quem era do mesmo clã não conseguia bater no colega. O fogo amigo de clã agora vale só no mundo normal.
+
+---
+
 ## 03/11/2026: Exílio, ban ligado ao Discord e canal de clã
 
 🛠️ **Painéis da equipe:** em Staff › **Moderação: ban e exílio** a equipe exila, bane (só Admin e Dono) e libera por formulário, sem decorar comando, e vê quem está impedido. Em Staff › **Duelos (staff)** há o estado das arenas, construir arenas (Dono), encerrar duelos, limpar a fila e visitar uma arena.

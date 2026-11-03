@@ -100,6 +100,14 @@ class Economia(commands.Cog):
         e.add_field(name="🔥 Sequência do daily", value=f"{perfil['daily_streak']} dia(s)")
         if perfil["casado_com"]:
             e.add_field(name="🤝 Dupla de toca", value=f"<@{perfil['casado_com']}>", inline=False)
+        vinculo = await self.bot.banco.mc_vinculo_de_usuario(interaction.guild.id, alvo.id)
+        if vinculo is not None:  # o que vem do Minecraft: duelos (ELO) e abates PvP
+            duelo = await self.bot.banco.duelo_de_jogador(interaction.guild.id, str(vinculo["mc_id"]), str(vinculo["mc_nome"]))
+            if duelo is not None:
+                e.add_field(name="⚔️ Duelos", value=textos.PERFIL_DUELOS.format(div=duelo["divisao"], elo=duelo["elo"], v=duelo["v"], d=duelo["d"]))
+            abates = await self.bot.banco.abates_de(interaction.guild.id, str(vinculo["mc_nome"]))
+            if abates is not None and abates["kills"]:
+                e.add_field(name="🗡️ Abates PvP", value=textos.PERFIL_ABATES.format(k=abates["kills"], m=abates["mortes"]))
         if await eh_kitsune(self.bot, alvo):
             e.set_footer(text="🦊 Kitsune")
         await interaction.response.send_message(embed=e)

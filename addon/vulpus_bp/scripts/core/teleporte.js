@@ -130,6 +130,14 @@ export function marcarCombate(entity) {
 }
 
 /**
+ * Esquece o combate (um duelo que acabou não deve deixar a pessoa "em combate" no mundo normal).
+ * @param {Player} player
+ */
+export function limparCombate(player) {
+  ultimoCombate.delete(player.id);
+}
+
+/**
  * Está numa contagem de teleporte ou acabou de ver o aviso de cancelamento (a HUD pausa).
  * @param {Player} player
  */

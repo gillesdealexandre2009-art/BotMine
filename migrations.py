@@ -1067,3 +1067,36 @@ MIGRACOES.append((
 ALTER TABLE cla_discord ADD COLUMN resumo TEXT NOT NULL DEFAULT '{}';
 """,
 ))
+
+
+# Duelos (foto do ELO vinda do jogo, para o /perfil e o placar) e placar de abates PvP (contado das mortes que o jogo manda).
+MIGRACOES.append((
+    32,
+    """
+CREATE TABLE mc_duelos (
+    guild_id   INTEGER NOT NULL,
+    mc_id      TEXT    NOT NULL,
+    nome       TEXT    NOT NULL,
+    nome_norm  TEXT    NOT NULL,
+    elo        INTEGER NOT NULL,
+    v          INTEGER NOT NULL DEFAULT 0,
+    d          INTEGER NOT NULL DEFAULT 0,
+    divisao    TEXT    NOT NULL DEFAULT '',
+    atualizado INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, mc_id)
+);
+CREATE INDEX ix_mc_duelos_elo ON mc_duelos (guild_id, elo DESC);
+CREATE INDEX ix_mc_duelos_nome ON mc_duelos (guild_id, nome_norm);
+
+CREATE TABLE mc_abates (
+    guild_id   INTEGER NOT NULL,
+    nome_norm  TEXT    NOT NULL,
+    nome       TEXT    NOT NULL,
+    kills      INTEGER NOT NULL DEFAULT 0,
+    mortes     INTEGER NOT NULL DEFAULT 0,
+    atualizado INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, nome_norm)
+);
+CREATE INDEX ix_mc_abates ON mc_abates (guild_id, kills DESC);
+""",
+))

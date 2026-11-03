@@ -1,77 +1,148 @@
 // @ts-check
-// Duelos 1x1 rankeados (ELO) e casuais, numa dimensão própria (vulpus:duelos), com várias arenas funcionando ao mesmo tempo.
+// Duelos 1x1 (v2): rankeado com ELO, casual, desafio direto, revanche e espectadores, numa dimensão própria (vulpus:duelos) com 10 arenas
+// funcionando ao mesmo tempo.
 //
-// Como protege quem joga: a pessoa entra pelo mesmo guarda-volumes dos minigames (sistemas/mg.js: admitir/liberar), que COPIA tudo para
-// cofres, confere a cópia e só então limpa o inventário; ao sair devolve tudo e recupera quem caiu no meio. O Sobrevivência não é tocado.
-// Ninguém "morre" de verdade: o golpe fatal é cancelado, a luta acaba e os dois voltam inteiros.
+// Segurança de quem joga: a pessoa entra pelo guarda-volumes dos minigames (sistemas/mg.js: admitir/liberar), que COPIA tudo para cofres,
+// confere a cópia e só então limpa o inventário; ao sair devolve tudo (e recupera quem caiu no meio). O Sobrevivência não é tocado.
+// Ninguém "morre" de verdade: o golpe fatal é cancelado e a luta acaba. Fogo amigo de clã não vale aqui (cla_guerra.js).
 //
-// Fluxo: fila (continua jogando) → pareamento por ELO → admitir os dois → arena livre (fixa, sem blocos que mudem) → kit → 5 s de preparo
-// → luta (até 5 min) → resultado, ELO → liberar os dois. As contas do ELO ficam em duelos_elo.js; os mapas em duelos_mapas.js.
-import { EnchantmentType, EquipmentSlot, ItemStack, Player, system, world } from "@minecraft/server";
+// Fluxo: fila (continua jogando no mundo) → pareamento → "duelo encontrado" (3 s) → admitir os dois → arena livre → kit → 5 s de preparo
+// parado (VS) → luta (até 5 min) → resultado, ELO e resumo → devolve os dois (e oferece revanche no casual/desafio).
+// Contas puras em duelos_elo.js; mapas em duelos_mapas.js.
+import { EnchantmentType, EquipmentSlot, InputPermissionCategory, ItemStack, Player, system, world } from "@minecraft/server";
 import { ICONES } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
+import { lerMundo, salvarMundo } from "../core/db.js";
 import { ehDono } from "../core/dono.js";
+import { emitir } from "../core/eventos.js";
+import { manterTexto } from "../core/flutuante.js";
 import { Lista, confirmar, perguntar } from "../core/forms.js";
 import { ehStaff } from "../core/permissoes.js";
-import { emCombate } from "../core/teleporte.js";
+import { emCombate, limparCombate } from "../core/teleporte.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { erro, msg, ok, registrarErro } from "../core/util.js";
-import { lerMundo, salvarMundo } from "../core/db.js";
 import * as textos from "../textos/duelos.js";
-import { ELO_INICIAL, DIVISOES, anotarDupla, atualizarTop, divisaoDe, duplaCongelada, parear, resolver } from "./duelos_elo.js";
-import { DIM_DUELOS, VAGAS, areaDaVaga, construirArena, dentroDaArena, mapaDaVaga, nascimentos } from "./duelos_mapas.js";
+import {
+  ELO_INICIAL,
+  DIVISOES,
+  PARTIDAS_COLOCACAO,
+  anotarDupla,
+  atualizarTop,
+  chaveDupla,
+  divisaoDe,
+  duplaCongelada,
+  eloNovaTemporada,
+  kitCasual,
+  parear,
+  relogio,
+  resolver,
+  rotuloDivisao,
+  sortearKit,
+} from "./duelos_elo.js";
+import { DIM_DUELOS, MAPAS, VAGAS, areaDaVaga, construirArena, dentroDaArena, mapaDaVaga, nascimentos, vagasDoMapa } from "./duelos_mapas.js";
 import { PincelMundo } from "./obras_pincel.js";
 import { guardaDe } from "./mg_cofre.js";
 import { emMinigame } from "./mg_estado.js";
 import { admitir, esperarCarga, ganchos, liberar } from "./mg.js";
 
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
-/** @typedef {{ e: number, v: number, d: number, x: number, s: number, m: number, j: number, n: string, t: number }} Reg  e = ELO, v/d/x = vitórias/derrotas/empates, s = sequência de vitórias, m = maior ELO, j = partidas rankeadas */
-/** @typedef {{ id: string, nome: string, elo: number, j: number, ok: boolean }} Part */
-/** @typedef {{ id: number, vaga: number, modo: "rankeado" | "casual", kit: string, estado: "admitindo" | "preparo" | "luta" | "fim" | "cancelado", a: Part, b: Part, t0: number, tLuta: number, ultimoSeg: number }} Duelo */
+/**
+ * @typedef {object} Reg  o que fica guardado de cada pessoa
+ * @property {number} e  ELO
+ * @property {number} v  vitórias rankeadas
+ * @property {number} d  derrotas rankeadas
+ * @property {number} x  empates rankeados
+ * @property {number} s  sequência de vitórias (rankeado)
+ * @property {number} ms  maior sequência
+ * @property {number} m  maior ELO
+ * @property {number} j  partidas rankeadas no total
+ * @property {number} jt  partidas rankeadas nesta temporada
+ * @property {number} t  temporada a que jt se refere
+ * @property {number} cv  vitórias casuais/desafios
+ * @property {number} cd  derrotas casuais/desafios
+ * @property {Record<string, [number, number]>} k  por kit: [vitórias, derrotas] (rankeado e casual)
+ * @property {string} veto  kit vetado no rankeado ("" = nenhum)
+ * @property {string} n  último nome
+ * @property {number} ts  último duelo (s)
+ */
+/** @typedef {{ dano: number, golpes: number, flechas: number, macas: number }} Stats */
+/** @typedef {{ id: string, nome: string, elo: number, j: number, jt: number, ok: boolean, rot: string }} Part */
+/**
+ * @typedef {object} Duelo
+ * @property {number} id
+ * @property {number} vaga
+ * @property {"rankeado" | "casual" | "desafio"} modo
+ * @property {string} kit
+ * @property {"encontrado" | "admitindo" | "preparo" | "luta" | "fim" | "cancelado"} estado
+ * @property {Part} a
+ * @property {Part} b
+ * @property {number} t0
+ * @property {number} tLuta
+ * @property {number} ultimoSeg
+ * @property {Record<string, Stats>} stats
+ */
 
-const CH_PRONTO = "vulpus:duelos:pronto";
+const CH_PRONTO = "vulpus:duelos:pronto2";
 const CH_TOP = "vulpus:duelos:top";
+const CH_TEMPORADA = "vulpus:duelos:temporada";
+const CH_HIST = "vulpus:duelos:historico";
+const CH_PLACAR = "vulpus:duelos:placar";
+const TAG_PLACAR = "vulpus_duelos_placar";
 const chReg = (/** @type {string} */ id) => `vulpus:duelos:p:${id}`;
 
 const TICKS_PAREAR = 40;
 const TICKS_PASSO = 10;
+const AVISO_TICKS = 60;
 const PREPARO_SEG = 5;
 const LUTA_MAX_SEG = 300;
-const FIM_TICKS = 80;
+const FIM_TICKS = 100;
 const ADMISSAO_MAX_TICKS = 20 * 25;
+const DESAFIO_VALIDADE_MS = 45 * 1000;
+const COOLDOWN_ABANDONO_TICKS = 20 * 120;
+const VISITA_MAX_TICKS = 20 * 120;
 
 // ------------------------------------------------------------------------------------------------ kits
 /**
  * @typedef {{ item: string, n?: number, enc?: Record<string, number> }} ItemKit
- * @typedef {{ id: string, nome: string, capacete: ItemKit, peitoral: ItemKit, calca: ItemKit, botas: ItemKit, escudo?: boolean, itens: ItemKit[] }} Kit
+ * @typedef {{ id: string, nome: string, icone: string, desc: string, capacete: ItemKit, peitoral: ItemKit, calca: ItemKit, botas: ItemKit, escudo?: boolean, itens: ItemKit[] }} Kit
  */
+const FERRO = { capacete: { item: "minecraft:iron_helmet" }, peitoral: { item: "minecraft:iron_chestplate" }, calca: { item: "minecraft:iron_leggings" }, botas: { item: "minecraft:iron_boots" } };
+const COMIDA = { item: "minecraft:cooked_beef", n: 8 };
 /** @type {readonly Kit[]} */
 export const KITS = Object.freeze([
   {
-    id: "classico", nome: "Clássico",
-    capacete: { item: "minecraft:iron_helmet" }, peitoral: { item: "minecraft:iron_chestplate" }, calca: { item: "minecraft:iron_leggings" }, botas: { item: "minecraft:iron_boots" },
-    escudo: true,
-    itens: [{ item: "minecraft:iron_sword" }, { item: "minecraft:bow" }, { item: "minecraft:golden_apple", n: 4 }, { item: "minecraft:arrow", n: 16 }],
+    id: "classico", nome: "Clássico", icone: "textures/items/iron_sword", desc: "Ferro, espada, arco e escudo: o equilíbrio de sempre.",
+    ...FERRO, escudo: true,
+    itens: [{ item: "minecraft:iron_sword" }, { item: "minecraft:bow" }, { item: "minecraft:golden_apple", n: 3 }, COMIDA, { item: "minecraft:arrow", n: 12 }],
   },
   {
-    id: "diamante", nome: "Diamante",
+    id: "diamante", nome: "Diamante", icone: "textures/items/diamond_sword", desc: "Armadura e espada de diamante. Luta longa, corpo a corpo.",
     capacete: { item: "minecraft:diamond_helmet" }, peitoral: { item: "minecraft:diamond_chestplate" }, calca: { item: "minecraft:diamond_leggings" }, botas: { item: "minecraft:diamond_boots" },
     escudo: true,
-    itens: [{ item: "minecraft:diamond_sword" }, { item: "minecraft:golden_apple", n: 3 }],
+    itens: [{ item: "minecraft:diamond_sword" }, { item: "minecraft:golden_apple", n: 3 }, COMIDA],
   },
   {
-    id: "machado", nome: "Machado",
-    capacete: { item: "minecraft:iron_helmet" }, peitoral: { item: "minecraft:iron_chestplate" }, calca: { item: "minecraft:iron_leggings" }, botas: { item: "minecraft:iron_boots" },
-    escudo: true,
-    itens: [{ item: "minecraft:diamond_axe" }, { item: "minecraft:golden_apple", n: 3 }],
+    id: "machado", nome: "Machado", icone: "textures/items/diamond_axe", desc: "Machado de diamante contra escudo: quem acerta o tempo, quebra a defesa.",
+    ...FERRO, escudo: true,
+    itens: [{ item: "minecraft:diamond_axe" }, { item: "minecraft:golden_apple", n: 3 }, COMIDA],
   },
   {
-    id: "arqueiro", nome: "Arqueiro",
+    id: "arqueiro", nome: "Arqueiro", icone: "textures/items/bow_standby", desc: "Cota de malha, arco Força II e muitas flechas. Use a cobertura.",
     capacete: { item: "minecraft:chainmail_helmet" }, peitoral: { item: "minecraft:chainmail_chestplate" }, calca: { item: "minecraft:chainmail_leggings" }, botas: { item: "minecraft:chainmail_boots" },
-    itens: [{ item: "minecraft:stone_sword" }, { item: "minecraft:bow", enc: { power: 2 } }, { item: "minecraft:arrow", n: 64 }, { item: "minecraft:golden_apple", n: 2 }],
+    itens: [{ item: "minecraft:stone_sword" }, { item: "minecraft:bow", enc: { power: 2 } }, { item: "minecraft:golden_apple", n: 2 }, COMIDA, { item: "minecraft:arrow", n: 48 }],
+  },
+  {
+    id: "maca", nome: "Maça e vento", icone: "textures/items/mace", desc: "Maça e cargas de vento: suba no ar e caia com tudo.",
+    ...FERRO,
+    itens: [{ item: "minecraft:mace" }, { item: "minecraft:wind_charge", n: 12 }, { item: "minecraft:iron_sword" }, { item: "minecraft:golden_apple", n: 2 }, COMIDA],
+  },
+  {
+    id: "lanca", nome: "Lança", icone: "textures/items/trident", desc: "Lança de ferro e escudo: alcance e investida.",
+    ...FERRO, escudo: true,
+    itens: [{ item: "minecraft:iron_spear" }, { item: "minecraft:golden_apple", n: 3 }, COMIDA],
   },
 ]);
+export const KITS_RANKEADO = KITS.map((k) => k.id);
 const kitDe = (/** @type {string} */ id) => KITS.find((k) => k.id === id) ?? KITS[0];
 
 /** @param {ItemKit} d */
@@ -81,7 +152,7 @@ function criarItem(d) {
   return it;
 }
 
-/** Equipa e põe os itens na hotbar (a pessoa chega com o inventário vazio, guardado no cofre). @param {Player} p @param {Kit} k */
+/** Equipa, põe os itens e tira efeitos (a saturação dos minigames regeneraria vida rápido demais). @param {Player} p @param {Kit} k */
 function darKit(p, k) {
   const eq = p.getComponent("minecraft:equippable");
   const inv = p.getComponent("minecraft:inventory")?.container;
@@ -91,34 +162,61 @@ function darKit(p, k) {
   eq.setEquipment(EquipmentSlot.Chest, criarItem(k.peitoral));
   eq.setEquipment(EquipmentSlot.Legs, criarItem(k.calca));
   eq.setEquipment(EquipmentSlot.Feet, criarItem(k.botas));
-  if (k.escudo) eq.setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:shield", 1));
+  eq.setEquipment(EquipmentSlot.Offhand, k.escudo ? new ItemStack("minecraft:shield", 1) : undefined);
   k.itens.forEach((d, i) => inv.setItem(i, criarItem(d)));
+  for (const e of p.getEffects()) p.removeEffect(e.typeId);
+  p.getComponent("minecraft:health")?.resetToMaxValue();
 }
 
-// ------------------------------------------------------------------------------------------------ dados (ELO guardado no mundo)
-/** @param {string} id @returns {Reg} */
+/** Linha legível de um item do kit. @param {ItemKit} d */
+const nomeItem = (d) => `${d.n && d.n > 1 ? `${d.n}x ` : ""}${textos.NOME_ITEM[d.item.replace("minecraft:", "")] ?? d.item.replace("minecraft:", "")}${d.enc ? ` §d(${Object.entries(d.enc).map(([e, n]) => `${textos.NOME_ENCANTO[e] ?? e} ${n}`).join(", ")})§r` : ""}`;
+
+// ------------------------------------------------------------------------------------------------ dados guardados
+export const temporadaAtual = () => {
+  const t = lerMundo(CH_TEMPORADA, 1);
+  return Number.isInteger(t) && t >= 1 ? t : 1;
+};
+
+/** Registro da pessoa (aplica a virada de temporada na primeira leitura depois dela). @param {string} id @returns {Reg} */
 export function regDe(id) {
   const r = lerMundo(chReg(id), undefined);
   const num = (/** @type {any} */ v, /** @type {number} */ pad) => (Number.isFinite(v) ? Math.floor(v) : pad);
-  if (!r || typeof r !== "object") return { e: ELO_INICIAL, v: 0, d: 0, x: 0, s: 0, m: ELO_INICIAL, j: 0, n: "", t: 0 };
-  return { e: num(r.e, ELO_INICIAL), v: num(r.v, 0), d: num(r.d, 0), x: num(r.x, 0), s: num(r.s, 0), m: num(r.m, ELO_INICIAL), j: num(r.j, 0), n: String(r.n ?? "").slice(0, 24), t: num(r.t, 0) };
+  const temp = temporadaAtual();
+  /** @type {Reg} */
+  const reg = !r || typeof r !== "object"
+    ? { e: ELO_INICIAL, v: 0, d: 0, x: 0, s: 0, ms: 0, m: ELO_INICIAL, j: 0, jt: 0, t: temp, cv: 0, cd: 0, k: {}, veto: "", n: "", ts: 0 }
+    : {
+      e: num(r.e, ELO_INICIAL), v: num(r.v, 0), d: num(r.d, 0), x: num(r.x, 0), s: num(r.s, 0), ms: num(r.ms, 0), m: num(r.m, ELO_INICIAL),
+      j: num(r.j, 0), jt: num(r.jt, num(r.j, 0)), t: num(r.t, temp), cv: num(r.cv, 0), cd: num(r.cd, 0),
+      k: r.k && typeof r.k === "object" ? r.k : {}, veto: typeof r.veto === "string" && KITS_RANKEADO.includes(r.veto) ? r.veto : "", n: String(r.n ?? "").slice(0, 24), ts: num(r.ts, 0),
+    };
+  if (reg.t !== temp) {
+    reg.e = eloNovaTemporada(reg.e);
+    reg.jt = 0;
+    reg.t = temp;
+  }
+  return reg;
 }
 /** @param {string} id @param {Reg} r */
-function gravarReg(id, r) {
-  salvarMundo(chReg(id), r);
-}
+const gravarReg = (id, r) => salvarMundo(chReg(id), r);
+
 /** @returns {{ id: string, n: string, e: number }[]} */
 export function topDuelos() {
   const t = lerMundo(CH_TOP, []);
   return Array.isArray(t) ? t.filter((x) => x && typeof x.id === "string" && Number.isFinite(x.e)) : [];
 }
 
+/** Rótulo colorido da divisão da pessoa ("§eOuro II" ou "§dColocação 2/5"). @param {Reg} r */
+const divisao = (r) => {
+  const d = rotuloDivisao(r.e, r.jt);
+  return `${d.cor}${d.texto}`;
+};
+
 /** Linha para o perfil (vazia se a pessoa nunca duelou). @param {string} id */
 export function linhaPerfilDuelos(id) {
   const r = regDe(id);
-  if (r.v + r.d + r.x === 0) return "";
-  const dv = divisaoDe(r.e);
-  return textos.LINHA_PERFIL(`${dv.cor}${dv.nome}`, r.e, r.v, r.d);
+  if (r.v + r.d + r.x + r.cv + r.cd === 0) return "";
+  return textos.LINHA_PERFIL(divisao(r), r.e, r.v, r.d, r.m);
 }
 
 // ------------------------------------------------------------------------------------------------ estado em memória
@@ -132,6 +230,16 @@ const porJogador = new Map();
 const vagasUsadas = new Set();
 /** @type {Map<string, number[]>} */
 const historicoDuplas = new Map();
+/** @type {Map<string, string>} dupla → último kit rankeado */
+const ultimoKit = new Map();
+/** @type {Map<string, { de: string, deNome: string, kit: string, mapa: string, expira: number }>} alvo → desafio */
+const desafios = new Map();
+/** @type {Map<string, { duelo: number, ate: number }>} espectador → duelo (-1 = só visitando a arena) */
+const espectadores = new Map();
+/** @type {Map<string, number>} quem abandonou → tick até poder voltar à fila rankeada */
+const castigo = new Map();
+/** @type {Set<string>} */
+const admitindoEspectador = new Set();
 let seq = 0;
 let construindo = false;
 
@@ -145,21 +253,45 @@ function dimDuelos() {
   }
 }
 
-let registrada = false;
 system.beforeEvents.startup.subscribe(({ dimensionRegistry }) => {
   if (!dimensionRegistry) return;
   try {
     dimensionRegistry.registerCustomDimension(DIM_DUELOS);
-    registrada = true;
   } catch (e) {
     registrarErro("Duelos: registrar dimensão", e);
   }
 });
 
-// ------------------------------------------------------------------------------------------------ fila
+/** @param {string} id */
+function jogadorPorId(id) {
+  for (const p of world.getAllPlayers()) if (p.id === id) return p;
+  return undefined;
+}
+
+/** Trava ou solta o andar (preparo). Nunca lança. @param {Player} p @param {boolean} livre */
+function andar(p, livre) {
+  try {
+    p.inputPermissions.setPermissionCategory(InputPermissionCategory.Movement, livre);
+  } catch {
+    // jogador saindo
+  }
+}
+
+/** @param {Player | undefined} p @param {string} id @param {number} [tom] */
+function tocar(p, id, tom = 1) {
+  try {
+    p?.playSound(id, { volume: 0.8, pitch: tom });
+  } catch {
+    // sem som
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ fila e desafios
 /** @param {Player} p @returns {string | undefined} motivo de não poder */
 function impedimento(p) {
   if (!pronto() || !dimDuelos()) return textos.NAO_PODE.desligado;
+  if (porJogador.has(p.id)) return textos.JA_EM_DUELO;
+  if (espectadores.has(p.id) || admitindoEspectador.has(p.id)) return textos.NAO_PODE.assistindo;
   if (emMinigame(p)) return textos.NAO_PODE.minigame;
   if (guardaDe(p.id)) return textos.NAO_PODE.guarda;
   if (emCombate(p)) return textos.NAO_PODE.combate;
@@ -168,29 +300,67 @@ function impedimento(p) {
   return undefined;
 }
 
-/** @param {Player} p @param {"rankeado" | "casual"} modo @param {string} kitId */
-export function entrarNaFila(p, modo, kitId) {
-  if (porJogador.has(p.id)) return erro(p, textos.JA_EM_DUELO);
+/** @param {Player} p @param {"rankeado" | "casual"} modo @param {string} [kitId] ("qualquer" no casual) */
+export function entrarNaFila(p, modo, kitId = "qualquer") {
   if (fila.has(p.id)) return erro(p, textos.JA_NA_FILA);
   const imp = impedimento(p);
   if (imp) return erro(p, imp);
-  const kit = kitDe(kitId);
-  fila.set(p.id, { id: p.id, nome: p.name, modo, kit: kit.id, desde: system.currentTick });
-  ok(p, textos.ENTROU_FILA(textos.MODOS[modo], kit.nome));
+  const c = castigo.get(p.id) ?? 0;
+  if (modo === "rankeado" && c > system.currentTick) return erro(p, textos.CASTIGO(Math.ceil((c - system.currentTick) / 20)));
+  fila.set(p.id, { id: p.id, nome: p.name, modo, kit: modo === "rankeado" ? "" : kitId, desde: system.currentTick });
+  const veto = regDe(p.id).veto;
+  ok(p, modo === "rankeado" ? textos.ENTROU_RANK(veto ? kitDe(veto).nome : "") : textos.ENTROU_CASUAL(kitId === "qualquer" ? textos.QUALQUER : kitDe(kitId).nome));
+  tocar(p, "random.orb", 1.4);
 }
 
-/** @param {Player} p */
+/** Sai da fila, desiste do duelo (conta como abandono) ou para de assistir. @param {Player} p */
 export function sairDaFilaOuDesistir(p) {
   if (fila.delete(p.id)) return msg(p, textos.SAIU_FILA);
+  if (espectadores.has(p.id)) return pararDeAssistir(p);
   const d = duelos.get(porJogador.get(p.id) ?? -1);
-  if (!d) return erro(p, "Você não está na fila nem em duelo.");
+  if (!d) return erro(p, textos.NADA_PARA_SAIR);
   if (d.estado === "luta" || d.estado === "preparo") {
     msg(p, textos.DESISTIU);
-    terminar(d, p.id === d.a.id ? d.b.id : d.a.id, "desistiu");
-  } else erro(p, "Aguarde: o duelo ainda está sendo preparado.");
+    terminar(d, p.id === d.a.id ? d.b.id : d.a.id, "desistiu", p.id);
+  } else if (d.estado === "encontrado") {
+    cancelar(d, p.id);
+    msg(p, textos.SAIU_FILA);
+  } else erro(p, textos.AGUARDE_PREPARO);
 }
 
-// ------------------------------------------------------------------------------------------------ pareamento e início
+/** @param {Player} de @param {Player} alvo @param {string} kitId @param {string} mapaId ("" = aleatório) */
+export function desafiar(de, alvo, kitId, mapaId) {
+  if (alvo.id === de.id) return erro(de, textos.DESAFIO_SI);
+  const imp = impedimento(de) ?? (fila.has(de.id) ? textos.SAIA_DA_FILA : undefined);
+  if (imp) return erro(de, imp);
+  if (impedimento(alvo) || fila.has(alvo.id)) return erro(de, textos.ALVO_OCUPADO(alvo.name));
+  desafios.set(alvo.id, { de: de.id, deNome: de.name, kit: kitId, mapa: mapaId, expira: Date.now() + DESAFIO_VALIDADE_MS });
+  ok(de, textos.DESAFIO_ENVIADO(alvo.name));
+  msg(alvo, textos.DESAFIO_RECEBIDO(de.name, kitDe(kitId).nome, mapaId ? MAPAS.find((m) => m.id === mapaId)?.nome ?? "" : textos.ALEATORIO));
+  tocar(alvo, "note.pling", 1.2);
+  mostrarTitulo(alvo, textos.TITULO_DESAFIO, { subtitulo: textos.SUB_DESAFIO(de.name), entrada: 5, fica: 50, saida: 10 });
+}
+
+/** @param {Player} alvo @param {boolean} aceitar */
+export function responderDesafio(alvo, aceitar) {
+  const dsf = desafios.get(alvo.id);
+  desafios.delete(alvo.id);
+  if (!dsf || dsf.expira < Date.now()) return erro(alvo, textos.DESAFIO_EXPIROU);
+  const de = jogadorPorId(dsf.de);
+  if (!de) return erro(alvo, textos.DESAFIANTE_SAIU);
+  if (!aceitar) {
+    msg(alvo, textos.DESAFIO_RECUSOU_VOCE);
+    return msg(de, textos.DESAFIO_RECUSADO(alvo.name));
+  }
+  const imp = impedimento(de) ?? impedimento(alvo);
+  if (imp) return erro(alvo, imp);
+  const vaga = vagaLivre(dsf.mapa);
+  if (vaga < 0) return erro(alvo, textos.SEM_ARENA);
+  fila.delete(de.id);
+  iniciar({ id: de.id, nome: de.name }, { id: alvo.id, nome: alvo.name }, { modo: "desafio", kit: dsf.kit, vaga });
+}
+
+// ------------------------------------------------------------------------------------------------ pareamento
 system.runInterval(() => {
   try {
     pareamento();
@@ -200,55 +370,53 @@ system.runInterval(() => {
 }, TICKS_PAREAR);
 
 function pareamento() {
-  if (fila.size === 0) return;
   const agora = system.currentTick;
-  /** @type {Map<string, typeof fila extends Map<any, infer V> ? V[] : never>} */
-  const grupos = new Map();
+  for (const [alvo, dsf] of desafios) if (dsf.expira < Date.now()) desafios.delete(alvo);
+  if (fila.size === 0) return;
+  /** @type {Record<string, { id: string, nome: string, modo: "rankeado" | "casual", kit: string, desde: number }[]>} */
+  const grupos = { rankeado: [], casual: [] };
   for (const e of [...fila.values()]) {
     const p = jogadorPorId(e.id);
-    if (!p || porJogador.has(e.id) || impedimento(p)) {
+    const imp = p ? impedimento(p) : "saiu";
+    if (!p || imp) {
       fila.delete(e.id);
-      if (p) msg(p, textos.SAIU_FILA);
+      if (p) msg(p, `${textos.SAIU_FILA_MOTIVO} ${imp}`);
       continue;
     }
-    const k = `${e.modo}:${e.kit}`;
-    const g = grupos.get(k) ?? [];
-    g.push(e);
-    grupos.set(k, g);
-    if (agora - e.desde > 0 && (agora - e.desde) % (20 * 30) < TICKS_PAREAR) {
-      p.sendMessage(textos.NA_FILA(textos.MODOS[e.modo], kitDe(e.kit).nome, g.length));
-    }
+    grupos[e.modo].push(e);
+    const espera = agora - e.desde;
+    if (espera > 0 && espera % (20 * 20) < TICKS_PAREAR) p.onScreenDisplay.setActionBar(textos.NA_FILA(textos.MODOS[e.modo], relogio(espera / 20)));
   }
-  for (const lista of grupos.values()) {
-    const rank = lista[0].modo === "rankeado";
+  const rng = Math.random;
+  const tem = Date.now();
+  for (const [modo, lista] of Object.entries(grupos)) {
+    if (lista.length < 2) continue;
+    const rank = modo === "rankeado";
     const itens = lista.map((e) => ({ id: e.id, elo: regDe(e.id).e, espera: Math.floor((agora - e.desde) / 20) }));
-    for (const [ida, idb] of parear(itens, rank)) {
-      const vaga = vagaLivre();
+    for (const [ida, idb] of parear(itens, rank, (a, b) => duplaCongelada(historicoDuplas, a, b, tem))) {
+      const ea = fila.get(ida), eb = fila.get(idb);
+      if (!ea || !eb) continue;
+      const vaga = vagaLivre("");
       if (vaga < 0) return; // sem arena livre: continuam na fila
-      const a = fila.get(ida);
-      const b = fila.get(idb);
-      if (!a || !b) continue;
-      iniciar(a, b, vaga);
+      const kit = rank ? sortearKit(KITS_RANKEADO, regDe(ida).veto, regDe(idb).veto, rng, ultimoKit.get(chaveDupla(ida, idb))) : kitCasual(ea.kit || "qualquer", eb.kit || "qualquer", KITS_RANKEADO, rng);
+      iniciar(ea, eb, { modo: rank ? "rankeado" : "casual", kit, vaga });
     }
   }
 }
 
-/** @param {string} id */
-function jogadorPorId(id) {
-  for (const p of world.getAllPlayers()) if (p.id === id) return p;
-  return undefined;
-}
-function vagaLivre() {
-  for (let i = 0; i < VAGAS; i++) if (!vagasUsadas.has(i)) return i;
-  return -1;
+/** Vaga livre (de um mapa, ou de qualquer um, sorteando entre as livres). @param {string} mapaId */
+function vagaLivre(mapaId) {
+  const livres = (mapaId ? vagasDoMapa(mapaId) : Array.from({ length: VAGAS }, (_, i) => i)).filter((i) => !vagasUsadas.has(i));
+  if (livres.length === 0) return -1;
+  return livres[Math.floor(Math.random() * livres.length)];
 }
 
 /**
- * @param {{ id: string, nome: string, modo: "rankeado" | "casual", kit: string }} ea
- * @param {{ id: string, nome: string }} eb
- * @param {number} vaga
+ * Anuncia o duelo e, 3 s depois, leva os dois.
+ * @param {{ id: string, nome: string }} ea @param {{ id: string, nome: string }} eb
+ * @param {{ modo: "rankeado" | "casual" | "desafio", kit: string, vaga: number }} op
  */
-function iniciar(ea, eb, vaga) {
+function iniciar(ea, eb, op) {
   const pa = jogadorPorId(ea.id), pb = jogadorPorId(eb.id);
   if (!pa || !pb) return;
   fila.delete(ea.id);
@@ -256,18 +424,38 @@ function iniciar(ea, eb, vaga) {
   const ra = regDe(ea.id), rb = regDe(eb.id);
   /** @type {Duelo} */
   const d = {
-    id: ++seq, vaga, modo: ea.modo, kit: ea.kit, estado: "admitindo", t0: system.currentTick, tLuta: 0, ultimoSeg: -1,
-    a: { id: ea.id, nome: pa.name, elo: ra.e, j: ra.j, ok: false }, b: { id: eb.id, nome: pb.name, elo: rb.e, j: rb.j, ok: false },
+    id: ++seq, vaga: op.vaga, modo: op.modo, kit: op.kit, estado: "encontrado", t0: system.currentTick, tLuta: 0, ultimoSeg: -1, stats: {},
+    a: { id: ea.id, nome: pa.name, elo: ra.e, j: ra.j, jt: ra.jt, ok: false, rot: divisao(ra) },
+    b: { id: eb.id, nome: pb.name, elo: rb.e, j: rb.j, jt: rb.jt, ok: false, rot: divisao(rb) },
   };
+  d.stats[d.a.id] = { dano: 0, golpes: 0, flechas: 0, macas: 0 };
+  d.stats[d.b.id] = { dano: 0, golpes: 0, flechas: 0, macas: 0 };
   duelos.set(d.id, d);
-  vagasUsadas.add(vaga);
+  vagasUsadas.add(op.vaga);
   porJogador.set(ea.id, d.id);
   porJogador.set(eb.id, d.id);
-  msg(pa, textos.ACHOU(pb.name, rb.e, d.modo === "rankeado"));
-  msg(pb, textos.ACHOU(pa.name, ra.e, d.modo === "rankeado"));
+  const rank = d.modo === "rankeado";
+  for (const [p, outro] of /** @type {const} */ ([[pa, d.b], [pb, d.a]])) {
+    mostrarTitulo(p, textos.ENCONTRADO, { subtitulo: textos.ENCONTRADO_SUB(outro.nome, rank ? outro.rot : ""), entrada: 3, fica: 50, saida: 8 });
+    msg(p, textos.ACHOU(outro.nome, rank ? `${outro.rot} §7· ${outro.elo}` : "", kitDe(d.kit).nome, mapaDaVaga(d.vaga).nome));
+    tocar(p, "random.levelup", 1.6);
+  }
+  system.runTimeout(() => admitirDupla(d), AVISO_TICKS);
+}
+
+/** @param {Duelo} d */
+function admitirDupla(d) {
+  if (d.estado !== "encontrado") return;
+  const pa = jogadorPorId(d.a.id), pb = jogadorPorId(d.b.id);
   for (const [parte, p] of /** @type {const} */ ([[d.a, pa], [d.b, pb]])) {
+    if (!p || emMinigame(p) || guardaDe(p.id)) return cancelar(d, parte.id);
+  }
+  d.estado = "admitindo";
+  d.t0 = system.currentTick;
+  for (const [parte, p] of /** @type {const} */ ([[d.a, pa], [d.b, pb]])) {
+    if (!p) continue;
     admitir(p, (certo, motivo) => {
-      if (d.estado === "cancelado") {
+      if (d.estado === "cancelado" || d.estado === "fim") {
         if (certo && p.isValid) liberar(p); // chegou tarde: o duelo já foi desfeito, devolve na hora
         return;
       }
@@ -282,24 +470,25 @@ function iniciar(ea, eb, vaga) {
 }
 
 /**
- * Desfaz um duelo que não chegou a começar. Quem já foi admitido é devolvido e volta para a fila.
- * @param {Duelo} d @param {string} [culpado] quem falhou (não volta para a fila)
+ * Desfaz um duelo que não chegou a começar. Quem não teve culpa volta para a fila (na frente).
+ * @param {Duelo} d @param {string} [culpado]
  */
 function cancelar(d, culpado) {
   if (d.estado === "cancelado" || d.estado === "fim") return;
+  const estavaAdmitindo = d.estado !== "encontrado";
   d.estado = "cancelado";
   for (const parte of [d.a, d.b]) {
     porJogador.delete(parte.id);
     const p = jogadorPorId(parte.id);
     if (!p) continue;
-    if (parte.ok) {
-      liberar(p, () => {
-        if (parte.id !== culpado && p.isValid) {
-          msg(p, textos.REENTRA);
-          if (!fila.has(p.id) && !impedimento(p)) fila.set(p.id, { id: p.id, nome: p.name, modo: d.modo, kit: d.kit, desde: system.currentTick });
-        }
-      });
-    }
+    andar(p, true);
+    const volta = () => {
+      if (parte.id === culpado || !p.isValid || d.modo === "desafio") return;
+      msg(p, textos.REENTRA);
+      if (!fila.has(p.id) && !impedimento(p)) fila.set(p.id, { id: p.id, nome: p.name, modo: d.modo === "rankeado" ? "rankeado" : "casual", kit: d.modo === "rankeado" ? "" : d.kit, desde: system.currentTick - 20 * 60 });
+    };
+    if (estavaAdmitindo && parte.ok) liberar(p, volta);
+    else volta();
   }
   liberarVaga(d);
 }
@@ -310,14 +499,12 @@ function liberarVaga(d) {
   vagasUsadas.delete(d.vaga);
 }
 
-/** Os dois estão guardados e no hub dos minigames: leva para a arena, dá o kit e começa o preparo. @param {Duelo} d */
+/** Leva os dois (o chão só carrega com alguém perto), espera a carga, dá o kit e trava o andar para o preparo. @param {Duelo} d */
 function preparar(d) {
   const dim = dimDuelos();
   const pa = jogadorPorId(d.a.id), pb = jogadorPorId(d.b.id);
   if (!dim || !pa || !pb) return cancelar(d);
   const sp = nascimentos(d.vaga);
-  // O chão da arena só existe carregado quando alguém está perto: primeiro leva as duas pessoas (o jogo carrega a área ao chegar) e SÓ DEPOIS
-  // espera a carga. Enquanto o duelo está "admitindo", ninguém leva nem causa dano.
   try {
     pa.teleport(sp.a, { dimension: dim, facingLocation: sp.meio });
     pb.teleport(sp.b, { dimension: dim, facingLocation: sp.meio });
@@ -331,13 +518,13 @@ function preparar(d) {
       const a = jogadorPorId(d.a.id), b = jogadorPorId(d.b.id);
       if (!carregou || !a || !b) return cancelar(d);
       const kit = kitDe(d.kit);
-      for (const [p, ponto] of /** @type {const} */ ([[a, sp.a], [b, sp.b]])) {
+      const mapa = mapaDaVaga(d.vaga).nome;
+      for (const [p, ponto, eu, outro] of /** @type {const} */ ([[a, sp.a, d.a, d.b], [b, sp.b, d.b, d.a]])) {
         p.teleport(ponto, { dimension: dim, facingLocation: sp.meio });
         darKit(p, kit);
-        p.getComponent("minecraft:health")?.resetToMaxValue();
-        p.addEffect("slowness", 20 * (PREPARO_SEG + 2), { amplifier: 250, showParticles: false });
-        p.addEffect("jump_boost", 20 * (PREPARO_SEG + 2), { amplifier: 200, showParticles: false });
-        mostrarTitulo(p, textos.TITULO, { subtitulo: textos.ABERTURA(p.id === a.id ? d.b.nome : d.a.nome, kit.nome, mapaDaVaga(d.vaga).nome), entrada: 5, fica: 50, saida: 10 });
+        andar(p, false);
+        mostrarTitulo(p, textos.VS(eu.nome, outro.nome), { subtitulo: textos.VS_SUB(d.modo === "rankeado" ? `${outro.rot} §7(${outro.elo})` : textos.MODOS[d.modo], kit.nome, mapa), entrada: 5, fica: 50, saida: 10 });
+        msg(p, textos.ABERTURA(outro.nome, kit.nome, mapa, textos.MODOS[d.modo]));
       }
       d.estado = "preparo";
       d.t0 = system.currentTick;
@@ -348,7 +535,7 @@ function preparar(d) {
   });
 }
 
-// ------------------------------------------------------------------------------------------------ passo do duelo (a cada 0,5 s)
+// ------------------------------------------------------------------------------------------------ passo (a cada 0,5 s)
 system.runInterval(() => {
   const agora = system.currentTick;
   for (const d of [...duelos.values()]) {
@@ -359,17 +546,25 @@ system.runInterval(() => {
       terminar(d, null, "erro");
     }
   }
+  for (const [id, e] of espectadores) {
+    if (e.duelo === -1 && agora > e.ate) {
+      const p = jogadorPorId(id);
+      if (p) pararDeAssistir(p);
+      else espectadores.delete(id);
+    }
+  }
 }, TICKS_PASSO);
 
 /** @param {Duelo} d @param {number} agora */
 function passo(d, agora) {
+  if (d.estado === "encontrado" || d.estado === "fim" || d.estado === "cancelado") return;
   if (d.estado === "admitindo") {
     if (agora - d.t0 > ADMISSAO_MAX_TICKS) cancelar(d);
     return;
   }
   const pa = jogadorPorId(d.a.id), pb = jogadorPorId(d.b.id);
+  if (!pa || !pb) return terminar(d, pa ? d.a.id : pb ? d.b.id : null, "saiu", pa ? d.b.id : d.a.id);
   if (d.estado === "preparo") {
-    if (!pa || !pb) return terminar(d, pa ? d.a.id : pb ? d.b.id : null, "saiu");
     const sp = nascimentos(d.vaga);
     for (const [p, ponto] of /** @type {const} */ ([[pa, sp.a], [pb, sp.b]])) {
       if (Math.hypot(p.location.x - ponto.x, p.location.z - ponto.z) > 1.5) p.teleport(ponto, { dimension: p.dimension, facingLocation: sp.meio });
@@ -377,27 +572,39 @@ function passo(d, agora) {
     const resta = PREPARO_SEG - Math.floor((agora - d.t0) / 20);
     if (resta !== d.ultimoSeg) {
       d.ultimoSeg = resta;
-      if (resta > 0) for (const p of [pa, pb]) mostrarTitulo(p, `§e${resta}`, { entrada: 0, fica: 18, saida: 2 });
-      else comecarLuta(d, pa, pb);
+      if (resta > 0 && resta <= 3) {
+        for (const p of [pa, pb]) {
+          mostrarTitulo(p, `§e${resta}`, { entrada: 0, fica: 18, saida: 2 });
+          tocar(p, "note.hat", 0.8 + (3 - resta) * 0.2);
+        }
+      } else if (resta <= 0) comecarLuta(d, pa, pb);
     }
     return;
   }
-  if (d.estado !== "luta") return;
-  if (!pa || !pb) return terminar(d, pa ? d.a.id : pb ? d.b.id : null, "saiu");
+  // luta
   const dentroA = dentroDaArena(d.vaga, pa.location), dentroB = dentroDaArena(d.vaga, pb.location);
   if (!dentroA || !dentroB) {
-    const queda = (/** @type {Player} */ p) => p.location.y < nascimentos(d.vaga).a.y - 4;
     const perdeu = !dentroA ? pa : pb;
-    return terminar(d, perdeu.id === d.a.id ? d.b.id : d.a.id, queda(perdeu) ? "queda" : "fora");
+    const caiu = perdeu.location.y < nascimentos(d.vaga).a.y - 4;
+    return terminar(d, perdeu.id === d.a.id ? d.b.id : d.a.id, caiu ? "queda" : "fora");
   }
   const decorrido = Math.floor((agora - d.tLuta) / 20);
   if (decorrido >= LUTA_MAX_SEG) return terminar(d, null, "tempo");
   if (agora % 20 < TICKS_PASSO) {
-    const resta = LUTA_MAX_SEG - decorrido;
-    const tempo = `${Math.floor(resta / 60)}:${String(resta % 60).padStart(2, "0")}`;
-    pa.onScreenDisplay.setActionBar(textos.HUD(d.b.nome, tempo));
-    pb.onScreenDisplay.setActionBar(textos.HUD(d.a.nome, tempo));
+    const tempo = relogio(LUTA_MAX_SEG - decorrido);
+    pa.onScreenDisplay.setActionBar(textos.HUD(d.b.nome, vida(pb), tempo));
+    pb.onScreenDisplay.setActionBar(textos.HUD(d.a.nome, vida(pa), tempo));
+    for (const [id, e] of espectadores) {
+      if (e.duelo !== d.id) continue;
+      jogadorPorId(id)?.onScreenDisplay.setActionBar(textos.HUD_ESPECTADOR(d.a.nome, vida(pa), d.b.nome, vida(pb), tempo));
+    }
   }
+}
+
+/** @param {Player} p */
+function vida(p) {
+  const v = p.getComponent("minecraft:health");
+  return v ? Math.max(0, Math.ceil(v.currentValue)) : 0;
 }
 
 /** @param {Duelo} d @param {Player} pa @param {Player} pb */
@@ -405,124 +612,255 @@ function comecarLuta(d, pa, pb) {
   d.estado = "luta";
   d.tLuta = system.currentTick;
   for (const p of [pa, pb]) {
-    for (const e of ["slowness", "jump_boost"]) p.removeEffect(e);
+    andar(p, true);
     mostrarTitulo(p, textos.VALENDO, { entrada: 0, fica: 20, saida: 5 });
-    try {
-      p.playSound("random.levelup", { volume: 0.6 });
-    } catch {}
+    tocar(p, "mob.wither.spawn", 1.6);
   }
 }
 
 // ------------------------------------------------------------------------------------------------ resultado
 /**
- * Fecha a luta. `vencedorId` null = empate.
- * @param {Duelo} d @param {string | null} vencedorId @param {keyof typeof textos.MOTIVOS} motivo
+ * Fecha a luta. `vencedorId` null = empate. `abandonouId`: quem saiu ou desistiu (perde um pouco mais e espera para a próxima rankeada).
+ * @param {Duelo} d @param {string | null} vencedorId @param {keyof typeof textos.MOTIVOS} motivo @param {string} [abandonouId]
  */
-export function terminar(d, vencedorId, motivo) {
-  if (d.estado === "fim" || d.estado === "cancelado" || d.estado === "admitindo") return;
+export function terminar(d, vencedorId, motivo, abandonouId) {
+  if (d.estado !== "luta" && d.estado !== "preparo") return;
   d.estado = "fim";
   const rank = d.modo === "rankeado";
   const empate = vencedorId === null;
-  const [v, p] = empate ? [d.a, d.b] : vencedorId === d.a.id ? [d.a, d.b] : [d.b, d.a];
+  const venceA = vencedorId === d.a.id;
   const ra = regDe(d.a.id), rb = regDe(d.b.id);
   ra.n = d.a.nome;
   rb.n = d.b.nome;
   const agora = Date.now();
   let dA = 0, dB = 0, treino = false;
+  const antesA = rotuloDivisao(ra.e, ra.jt).texto, antesB = rotuloDivisao(rb.e, rb.jt).texto;
   if (rank && motivo !== "erro") {
     treino = duplaCongelada(historicoDuplas, d.a.id, d.b.id, agora);
-    const r = resolver({ elo: ra.e, j: ra.j }, { elo: rb.e, j: rb.j }, empate ? 0.5 : vencedorId === d.a.id ? 1 : 0, treino);
+    const r = resolver({ elo: ra.e, jt: ra.jt, j: ra.j }, { elo: rb.e, jt: rb.jt, j: rb.j }, empate ? 0.5 : venceA ? 1 : 0, {
+      congelado: treino, abandonou: abandonouId === d.a.id ? "a" : abandonouId === d.b.id ? "b" : undefined,
+    });
     dA = r.da;
     dB = r.db;
-    const antesA = divisaoDe(ra.e), antesB = divisaoDe(rb.e);
     ra.e = r.a;
     rb.e = r.b;
     if (!treino) {
       ra.j++;
       rb.j++;
+      ra.jt++;
+      rb.jt++;
       anotarDupla(historicoDuplas, d.a.id, d.b.id, agora);
+      ultimoKit.set(chaveDupla(d.a.id, d.b.id), d.kit);
     }
     ra.m = Math.max(ra.m, ra.e);
     rb.m = Math.max(rb.m, rb.e);
-    anunciarSubida(antesA, ra, d.a.nome);
-    anunciarSubida(antesB, rb, d.b.nome);
   }
-  if (!treino || !rank) {
-    if (empate) {
-      ra.x++;
-      rb.x++;
-      ra.s = rb.s = 0;
-    } else {
-      const rv = v.id === d.a.id ? ra : rb, rp = v.id === d.a.id ? rb : ra;
-      rv.v++;
-      rv.s++;
-      rp.d++;
-      rp.s = 0;
+  if (abandonouId && rank) castigo.set(abandonouId, system.currentTick + COOLDOWN_ABANDONO_TICKS);
+  if (motivo !== "erro" && !(rank && treino)) {
+    for (const [reg, eu] of /** @type {const} */ ([[ra, d.a.id], [rb, d.b.id]])) {
+      const venceu = !empate && vencedorId === eu;
+      const kitReg = Array.isArray(reg.k[d.kit]) ? reg.k[d.kit] : /** @type {[number, number]} */ ([0, 0]);
+      if (!empate) kitReg[venceu ? 0 : 1]++;
+      reg.k[d.kit] = kitReg;
+      if (rank) {
+        if (empate) reg.x++;
+        else if (venceu) {
+          reg.v++;
+          reg.s++;
+          reg.ms = Math.max(reg.ms, reg.s);
+        } else {
+          reg.d++;
+          reg.s = 0;
+        }
+      } else if (!empate) {
+        if (venceu) reg.cv++;
+        else reg.cd++;
+      }
     }
   }
-  ra.t = rb.t = Math.floor(agora / 1000);
+  ra.ts = rb.ts = Math.floor(agora / 1000);
   try {
     gravarReg(d.a.id, ra);
     gravarReg(d.b.id, rb);
-    if (rank && !treino && (ra.j >= 1 || rb.j >= 1)) {
+    if (rank && !treino) {
       let top = topDuelos();
-      top = atualizarTop(top, { id: d.a.id, n: ra.n, e: ra.e });
-      top = atualizarTop(top, { id: d.b.id, n: rb.n, e: rb.e });
+      for (const [id, reg] of /** @type {const} */ ([[d.a.id, ra], [d.b.id, rb]])) if (reg.jt >= PARTIDAS_COLOCACAO) top = atualizarTop(top, { id, n: reg.n, e: reg.e });
       salvarMundo(CH_TOP, top);
+      atualizarPlacar();
     }
   } catch (e) {
     registrarErro("Duelos: gravar", e);
   }
-  for (const [parte, reg, delta] of /** @type {const} */ ([[d.a, ra, dA], [d.b, rb, dB]])) {
+  const duracao = d.tLuta ? Math.floor((system.currentTick - d.tLuta) / 20) : 0;
+  const nomeV = empate ? "" : venceA ? d.a.nome : d.b.nome, nomeP = empate ? "" : venceA ? d.b.nome : d.a.nome;
+  for (const [parte, reg, delta, antes, outro] of /** @type {const} */ ([[d.a, ra, dA, antesA, d.b], [d.b, rb, dB, antesB, d.a]])) {
     const jog = jogadorPorId(parte.id);
     if (!jog) continue;
-    const venceu = !empate && v.id === parte.id;
-    mostrarTitulo(jog, empate ? textos.EMPATE : venceu ? textos.VITORIA : textos.DERROTA, { subtitulo: rank && !treino ? textos.VAR_ELO(delta, reg.e, `${divisaoDe(reg.e).cor}${divisaoDe(reg.e).nome}`) : "", entrada: 3, fica: 50, saida: 10 });
-    jog.sendMessage(empate ? `§6[Duelo] §fEmpate (${textos.MOTIVOS[motivo]}).` : textos.FIM_LINHA(v.nome, p.nome, textos.MOTIVOS[motivo]));
-    jog.sendMessage(rank ? (treino ? textos.TREINO : textos.VAR_ELO(delta, reg.e, `${divisaoDe(reg.e).cor}${divisaoDe(reg.e).nome}`)) : textos.CASUAL_FIM);
+    andar(jog, true);
+    const venceu = !empate && vencedorId === parte.id;
+    const novaDiv = divisao(reg);
+    const subiu = rank && !treino && rotuloDivisao(reg.e, reg.jt).texto !== antes;
+    mostrarTitulo(jog, empate ? textos.EMPATE : venceu ? textos.VITORIA : textos.DERROTA, {
+      subtitulo: rank ? (treino ? textos.SUB_TREINO : textos.VAR_ELO(delta, reg.e, novaDiv)) : textos.MODOS[d.modo], entrada: 3, fica: 60, saida: 10,
+    });
+    tocar(jog, venceu ? "random.totem" : empate ? "note.bass" : "mob.villager.no", 1);
+    const s = d.stats[parte.id], so = d.stats[outro.id];
+    jog.sendMessage(textos.RESUMO({
+      empate, venceu, motivo: textos.MOTIVOS[motivo], oponente: outro.nome, kit: kitDe(d.kit).nome, mapa: mapaDaVaga(d.vaga).nome, duracao: relogio(duracao),
+      dano: Math.round(s.dano), danoOutro: Math.round(so.dano), golpes: s.golpes, flechas: s.flechas, macas: s.macas,
+      elo: rank ? (treino ? textos.TREINO : textos.VAR_ELO(delta, reg.e, novaDiv)) : textos.CASUAL_FIM,
+    }));
+    if (subiu) jog.sendMessage(textos.NOVA_DIVISAO(novaDiv));
   }
+  for (const [id, e] of espectadores) if (e.duelo === d.id) msg(jogadorPorId(id), empate ? textos.ESP_EMPATE : textos.FIM_LINHA(nomeV, nomeP, textos.MOTIVOS[motivo]));
+  if (rank && !treino) {
+    for (const [reg, nome, antes] of /** @type {const} */ ([[ra, d.a.nome, antesA], [rb, d.b.nome, antesB]])) {
+      const dv = divisaoDe(reg.e);
+      if (reg.jt >= PARTIDAS_COLOCACAO && DIVISOES.indexOf(dv) >= 3 && !antes.startsWith(dv.nome)) world.sendMessage(textos.SUBIU_DIVISAO(nome, `${dv.cor}${dv.nome}`));
+    }
+  }
+  emitir("duelo", {
+    modo: d.modo, kit: kitDe(d.kit).nome, mapa: mapaDaVaga(d.vaga).nome, motivo, dur: duracao, treino,
+    a: { id: d.a.id, nome: d.a.nome, elo: ra.e, d: dA, div: rotuloDivisao(ra.e, ra.jt).texto, v: ra.v, p: ra.d },
+    b: { id: d.b.id, nome: d.b.nome, elo: rb.e, d: dB, div: rotuloDivisao(rb.e, rb.jt).texto, v: rb.v, p: rb.d },
+    vencedor: empate ? "" : venceA ? "a" : "b",
+  });
   system.runTimeout(() => finalizar(d), FIM_TICKS);
 }
 
-/** @param {ReturnType<typeof divisaoDe>} antes @param {Reg} reg @param {string} nome */
-function anunciarSubida(antes, reg, nome) {
-  const depois = divisaoDe(reg.e);
-  if (DIVISOES.indexOf(depois) > DIVISOES.indexOf(antes) && DIVISOES.indexOf(depois) >= 3) world.sendMessage(textos.SUBIU_DIVISAO(nome, `${depois.cor}${depois.nome}`));
-}
-
-/** Tira o que sobrou na arena e devolve os dois a onde estavam. @param {Duelo} d */
+/** Recolhe o que sobrou na arena, devolve os dois (e quem assistia) e oferece a revanche fora do rankeado. @param {Duelo} d */
 function finalizar(d) {
   limparArena(d.vaga);
   let faltam = 0;
+  const voltaram = new Set();
   const concluir = () => {
     if (--faltam > 0) return;
     liberarVaga(d);
+    if (d.modo !== "rankeado" && voltaram.size === 2) void oferecerRevanche(d);
   };
   for (const parte of [d.a, d.b]) {
     porJogador.delete(parte.id);
     const p = jogadorPorId(parte.id);
     if (!p) continue; // saiu do jogo: as coisas voltam no próximo login (recuperação do guarda-volumes)
     faltam++;
-    liberar(p, () => concluir());
+    andar(p, true);
+    liberar(p, (certo) => {
+      if (certo && p.isValid) {
+        limparCombate(p);
+        voltaram.add(p.id);
+      }
+      concluir();
+    });
+  }
+  for (const [id, e] of [...espectadores]) {
+    if (e.duelo !== d.id) continue;
+    const p = jogadorPorId(id);
+    if (p) pararDeAssistir(p);
+    else espectadores.delete(id);
   }
   if (faltam === 0) liberarVaga(d);
   else system.runTimeout(() => liberarVaga(d), 20 * 30); // se algo travar, a arena não fica presa para sempre
 }
 
-/** Remove itens, flechas e pérolas soltos da arena. @param {number} vaga */
+/** Os dois de volta e online: pergunta a cada um se quer revanche (vale se os dois aceitarem em 20 s). @param {Duelo} d */
+async function oferecerRevanche(d) {
+  const pa = jogadorPorId(d.a.id), pb = jogadorPorId(d.b.id);
+  if (!pa || !pb) return;
+  const pergunta = (/** @type {Player} */ p, /** @type {string} */ outro) => confirmar(p, { titulo: textos.REVANCHE_TITULO, texto: textos.REVANCHE_TEXTO(outro, kitDe(d.kit).nome), sim: textos.REVANCHE_SIM, nao: textos.REVANCHE_NAO });
+  const t0 = Date.now();
+  const [sa, sb] = await Promise.all([pergunta(pa, d.b.nome), pergunta(pb, d.a.nome)]);
+  if (!sa || !sb || Date.now() - t0 > 20000) {
+    for (const p of [pa, pb]) if (p.isValid) msg(p, textos.REVANCHE_NAO_ROLOU);
+    return;
+  }
+  const a = jogadorPorId(d.a.id), b = jogadorPorId(d.b.id);
+  if (!a || !b) return;
+  const imp = impedimento(a) ?? impedimento(b);
+  if (imp) return msg(a, imp);
+  const vaga = vagaLivre(mapaDaVaga(d.vaga).id);
+  if (vaga < 0) return msg(a, textos.SEM_ARENA);
+  iniciar({ id: a.id, nome: a.name }, { id: b.id, nome: b.name }, { modo: d.modo === "casual" ? "casual" : "desafio", kit: d.kit, vaga });
+}
+
+/** Remove itens, flechas, pérolas e cargas de vento soltos da arena. @param {number} vaga */
 function limparArena(vaga) {
   const dim = dimDuelos();
   if (!dim) return;
-  const c = nascimentos(vaga).meio;
   try {
-    for (const e of dim.getEntities({ location: c, maxDistance: 40 })) if (!(e instanceof Player)) e.remove();
+    for (const e of dim.getEntities({ location: nascimentos(vaga).meio, maxDistance: 40 })) if (!(e instanceof Player)) e.remove();
   } catch (e) {
     registrarErro("Duelos: limpar arena", e);
   }
 }
 
+// ------------------------------------------------------------------------------------------------ espectadores
+/**
+ * Assiste um duelo (`duelo` = id) ou só visita uma arena livre (`duelo` = -1, por 2 minutos). Entra pelo guarda-volumes, como espectador.
+ * @param {Player} p @param {number} duelo @param {number} vaga
+ */
+export function assistir(p, duelo, vaga) {
+  const imp = impedimento(p) ?? (fila.has(p.id) ? textos.SAIA_DA_FILA : undefined);
+  if (imp) return erro(p, imp);
+  const dim = dimDuelos();
+  if (!dim) return erro(p, textos.NAO_PODE.desligado);
+  admitindoEspectador.add(p.id);
+  admitir(p, (certo, motivo) => {
+    admitindoEspectador.delete(p.id);
+    if (!certo) return erro(p, motivo ?? textos.FALHA_ENTRADA);
+    if (duelo !== -1 && !duelos.has(duelo)) {
+      erro(p, textos.DUELO_ACABOU);
+      return liberar(p);
+    }
+    try {
+      const sp = nascimentos(vaga);
+      p.setGameMode(/** @type {any} */ ("Spectator"));
+      p.teleport(sp.camarote, { dimension: dim, facingLocation: sp.meio });
+      espectadores.set(p.id, { duelo, ate: system.currentTick + VISITA_MAX_TICKS });
+      msg(p, duelo === -1 ? textos.VISITANDO(mapaDaVaga(vaga).nome) : textos.ASSISTINDO);
+    } catch (e) {
+      registrarErro("Duelos: assistir", e);
+      liberar(p);
+    }
+  });
+}
+
+/** @param {Player} p */
+function pararDeAssistir(p) {
+  espectadores.delete(p.id);
+  liberar(p, () => {
+    if (p.isValid) msg(p, textos.PAROU_DE_ASSISTIR);
+  });
+}
+
+// ------------------------------------------------------------------------------------------------ estatísticas da luta
+world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource, damage }) => {
+  try {
+    if (!(hurtEntity instanceof Player)) return;
+    const atq = damageSource.damagingEntity;
+    if (!(atq instanceof Player)) return;
+    const d = duelos.get(porJogador.get(hurtEntity.id) ?? -1);
+    if (!d || d.estado !== "luta" || porJogador.get(atq.id) !== d.id) return;
+    const s = d.stats[atq.id];
+    if (!s) return;
+    s.dano += damage;
+    if (String(damageSource.cause) === "projectile") s.flechas++;
+    else s.golpes++;
+  } catch {
+    // estatística não é essencial
+  }
+});
+world.afterEvents.itemCompleteUse.subscribe(({ source, itemStack }) => {
+  try {
+    if (itemStack.typeId !== "minecraft:golden_apple") return;
+    const d = duelos.get(porJogador.get(source.id) ?? -1);
+    if (d?.stats[source.id]) d.stats[source.id].macas++;
+  } catch {
+    // idem
+  }
+});
+
 // ------------------------------------------------------------------------------------------------ regras dentro da dimensão
-const livre = (/** @type {Player} */ p) => ehStaff(p) && !porJogador.has(p.id) && String(p.getGameMode()) === "Creative";
+const livre = (/** @type {Player} */ p) => ehStaff(p) && !porJogador.has(p.id) && !espectadores.has(p.id) && String(p.getGameMode()) === "Creative";
 
 /** Dano: só o oponente fere, só durante a luta; o golpe fatal vira fim de duelo (ninguém morre de verdade). */
 world.beforeEvents.entityHurt.subscribe((ev) => {
@@ -530,7 +868,10 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
     const alvo = ev.hurtEntity;
     if (!(alvo instanceof Player)) return;
     const did = porJogador.get(alvo.id);
-    if (did === undefined) return;
+    if (did === undefined) {
+      if (alvo.dimension.id === DIM_DUELOS && !livre(alvo)) ev.cancel = true; // espectador ou visitante nunca leva dano
+      return;
+    }
     const d = duelos.get(did);
     if (!d || d.estado !== "luta") {
       ev.cancel = true;
@@ -542,8 +883,8 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
       ev.cancel = true;
       return;
     }
-    const vida = alvo.getComponent("minecraft:health");
-    if (vida && vida.currentValue - ev.damage <= 0) {
+    const vidaC = alvo.getComponent("minecraft:health");
+    if (vidaC && vidaC.currentValue - ev.damage <= 0) {
       ev.cancel = true;
       system.run(() => terminar(d, oponente, "morte"));
     }
@@ -563,7 +904,7 @@ world.beforeEvents.explosion.subscribe((ev) => {
 });
 
 /** O que pode existir na dimensão: o resto (monstros) some ao nascer. */
-const PERMITIDOS = new Set(["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:ender_pearl", "minecraft:snowball", "minecraft:egg", "minecraft:thrown_trident", "minecraft:splash_potion"]);
+const PERMITIDOS = new Set(["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:ender_pearl", "minecraft:snowball", "minecraft:egg", "minecraft:thrown_trident", "minecraft:splash_potion", "minecraft:wind_charge_projectile", "minecraft:breeze_wind_charge_projectile"]);
 world.afterEvents.entitySpawn.subscribe((ev) => {
   try {
     const e = ev.entity;
@@ -575,31 +916,46 @@ world.afterEvents.entitySpawn.subscribe((ev) => {
   }
 });
 
-// quem sai do jogo no meio: perde (rankeado) ou cancela (se ainda nem entrou). As coisas voltam no próximo login.
+// quem sai do jogo no meio: perde (e no rankeado leva a penalidade de abandono). As coisas voltam no próximo login.
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   try {
     fila.delete(playerId);
+    desafios.delete(playerId);
+    espectadores.delete(playerId);
+    admitindoEspectador.delete(playerId);
     const d = duelos.get(porJogador.get(playerId) ?? -1);
     if (!d) return;
-    if (d.estado === "admitindo") return cancelar(d, playerId);
-    if (d.estado === "preparo" || d.estado === "luta") terminar(d, playerId === d.a.id ? d.b.id : d.a.id, "saiu");
+    if (d.estado === "encontrado" || d.estado === "admitindo") return cancelar(d, playerId);
+    if (d.estado === "preparo" || d.estado === "luta") terminar(d, playerId === d.a.id ? d.b.id : d.a.id, "saiu", playerId);
     else porJogador.delete(playerId);
   } catch (e) {
     registrarErro("Duelos: saída", e);
   }
 });
 
-// renascimento inesperado (algo matou de verdade): não deixa a pessoa presa, encerra e devolve
+// entrada no servidor: garante que ninguém fique com o andar travado (servidor caiu no meio do preparo)
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-  if (initialSpawn) return;
+  if (initialSpawn) return void andar(player, true);
+  // renascimento inesperado (algo matou de verdade): não deixa a pessoa presa, encerra e devolve
   const d = duelos.get(porJogador.get(player.id) ?? -1);
-  if (!d || d.estado === "admitindo") return;
-  if (d.estado === "luta" || d.estado === "preparo") terminar(d, player.id === d.a.id ? d.b.id : d.a.id, "erro");
+  if (d && (d.estado === "luta" || d.estado === "preparo")) terminar(d, player.id === d.a.id ? d.b.id : d.a.id, "erro");
 });
 
-// /vulpus:sairminigame também desiste do duelo
+// /vulpus:sairminigame também sai da fila, desiste ou para de assistir
 const sairAntigo = ganchos.sair;
-ganchos.sair = (p) => (emDuelo(p) || fila.has(p.id) ? sairDaFilaOuDesistir(p) : sairAntigo(p));
+ganchos.sair = (p) => (emDuelo(p) || fila.has(p.id) || espectadores.has(p.id) ? sairDaFilaOuDesistir(p) : sairAntigo(p));
+
+// ------------------------------------------------------------------------------------------------ placar flutuante (a staff põe no lobby)
+function textoPlacar() {
+  const top = topDuelos().slice(0, 10);
+  const linhas = top.map((t, i) => textos.PLACAR_LINHA(i + 1, t.n, `${divisaoDe(t.e).cor}${rotuloDivisao(t.e).texto}`, t.e));
+  return textos.PLACAR(temporadaAtual(), linhas);
+}
+function atualizarPlacar() {
+  const pt = lerMundo(CH_PLACAR, undefined);
+  if (pt && typeof pt === "object") manterTexto(TAG_PLACAR, pt, textoPlacar());
+}
+world.afterEvents.worldLoad.subscribe(() => system.runTimeout(atualizarPlacar, 200));
 
 // ------------------------------------------------------------------------------------------------ construção das arenas (Dono)
 /** @param {Dimension} dim @param {{ x: number, y: number, z: number }[]} pontos @returns {Promise<boolean>} */
@@ -626,12 +982,13 @@ function executarArena(dim, vaga) {
 /** @param {Player} quem */
 export async function construirArenas(quem) {
   if (!ehDono(quem)) return erro(quem, textos.SO_DONO);
-  if (construindo || duelos.size > 0) return erro(quem, textos.OCUPADO);
+  if (construindo || duelos.size > 0 || espectadores.size > 0) return erro(quem, textos.OCUPADO);
   const dim = dimDuelos();
   if (!dim) return erro(quem, textos.SEM_DIMENSAO);
   construindo = true;
   salvarMundo(CH_PRONTO, false);
-  msg(quem, textos.CONSTRUINDO);
+  fila.clear();
+  msg(quem, textos.CONSTRUINDO(VAGAS));
   const gerente = world.tickingAreaManager;
   let feitas = 0;
   try {
@@ -651,7 +1008,7 @@ export async function construirArenas(quem) {
           // já removida
         }
       }
-      if (quem.isValid) quem.onScreenDisplay.setActionBar(`§7Arenas de duelo: §f${feitas}/${VAGAS}`);
+      if (quem.isValid) quem.onScreenDisplay.setActionBar(`§7Arenas de duelo: §f${feitas}/${VAGAS} §7(${mapaDaVaga(vaga).nome})`);
     }
     salvarMundo(CH_PRONTO, true);
     if (quem.isValid) ok(quem, textos.CONSTRUIDO(feitas));
@@ -663,85 +1020,226 @@ export async function construirArenas(quem) {
   }
 }
 
-// ------------------------------------------------------------------------------------------------ menus e comandos
+/** Nova temporada (Dono): guarda o top 3, zera o ranking; cada ELO volta metade do caminho a 1000 na próxima vez que a pessoa jogar. @param {Player} quem */
+export function novaTemporada(quem) {
+  if (!ehDono(quem)) return erro(quem, textos.SO_DONO);
+  const t = temporadaAtual();
+  const hist = lerMundo(CH_HIST, []);
+  const lista = Array.isArray(hist) ? hist : [];
+  lista.unshift({ t, top: topDuelos().slice(0, 3).map((x) => ({ n: x.n, e: x.e })), fim: Date.now() });
+  salvarMundo(CH_HIST, lista.slice(0, 12));
+  salvarMundo(CH_TOP, []);
+  salvarMundo(CH_TEMPORADA, t + 1);
+  atualizarPlacar();
+  world.sendMessage(textos.TEMPORADA_NOVA(t + 1, lista[0].top));
+}
+
+// ------------------------------------------------------------------------------------------------ menus do jogador
 /** @param {Player} player @param {() => any} [voltar] */
 export async function menuDuelos(player, voltar) {
   const aqui = () => menuDuelos(player, voltar);
   const r = regDe(player.id);
-  const dv = divisaoDe(r.e);
   const naFila = fila.get(player.id);
-  const lista = new Lista(textos.TITULO).texto(textos.CORPO_MENU(`${dv.cor}${dv.nome}`, r.e, r.v, r.d, r.x, r.s) + (naFila ? `\n\n${textos.NA_FILA(textos.MODOS[naFila.modo], kitDe(naFila.kit).nome, fila.size)}` : ""));
-  if (naFila || emDuelo(player)) lista.botao(textos.BOTAO_SAIR_FILA, ICONES.voltar, (p) => sairDaFilaOuDesistir(p));
-  else {
-    lista.botao(textos.BOTAO_RANKEADO, ICONES.trofeu, (p) => escolherKit(p, "rankeado", aqui));
-    lista.botao(textos.BOTAO_CASUAL, ICONES.nova, (p) => escolherKit(p, "casual", aqui));
+  const top = topDuelos();
+  const pos = top.findIndex((t) => t.id === player.id);
+  const dsf = desafios.get(player.id);
+  const lista = new Lista(textos.TITULO).texto(
+    textos.CORPO_MENU({
+      divisao: divisao(r), elo: r.e, v: r.v, d: r.d, x: r.x, seq: r.s, temporada: temporadaAtual(), pos: pos >= 0 ? pos + 1 : 0,
+      fila: naFila ? textos.NA_FILA(textos.MODOS[naFila.modo], relogio((system.currentTick - naFila.desde) / 20)) : "", ativos: duelos.size,
+    }),
+  );
+  if (dsf && dsf.expira > Date.now()) {
+    lista.botao(textos.BOTAO_ACEITAR(dsf.deNome), ICONES.sim, (p) => responderDesafio(p, true));
+    lista.botao(textos.BOTAO_RECUSAR, ICONES.nao, (p) => responderDesafio(p, false));
   }
+  if (naFila || emDuelo(player) || espectadores.has(player.id)) lista.botao(textos.BOTAO_SAIR_FILA, ICONES.voltar, (p) => sairDaFilaOuDesistir(p));
+  else {
+    lista.botao(textos.BOTAO_RANKEADO, ICONES.trofeu, (p) => entrarNaFila(p, "rankeado"));
+    lista.botao(textos.BOTAO_CASUAL, ICONES.nova, (p) => escolherKitCasual(p, aqui));
+    lista.botao(textos.BOTAO_DESAFIAR, ICONES.jogador, (p) => menuDesafiar(p, aqui));
+  }
+  lista.botao(textos.BOTAO_ASSISTIR(duelos.size), ICONES.online, (p) => menuAssistir(p, aqui));
+  lista.botao(textos.BOTAO_KITS, ICONES.nova, (p) => menuKits(p, aqui));
+  lista.botao(textos.BOTAO_ARENAS, ICONES.mundo, (p) => menuArenas(p, aqui));
   lista.botao(textos.BOTAO_RANKING, ICONES.trofeu, (p) => menuRankingDuelos(p, aqui));
+  lista.botao(textos.BOTAO_STATS, ICONES.perfil, (p) => menuEstatisticas(p, aqui));
   lista.botao(textos.BOTAO_COMO, ICONES.regras, (p) => new Lista(textos.BOTAO_COMO).texto(textos.COMO).voltar(aqui).abrir(p));
   await lista.voltar(voltar).abrir(player);
 }
 
-/** @param {Player} player @param {"rankeado" | "casual"} modo @param {() => any} voltar */
-async function escolherKit(player, modo, voltar) {
-  const r = await perguntar(player, textos.ESCOLHA_KIT, [{ tipo: "lista", rotulo: "Kit", opcoes: KITS.map((k) => k.nome), padrao: 0 }]);
+/** @param {Player} player @param {() => any} voltar */
+async function escolherKitCasual(player, voltar) {
+  const opcoes = [textos.QUALQUER, ...KITS.map((k) => k.nome)];
+  const r = await perguntar(player, textos.ESCOLHA_KIT, [{ tipo: "lista", rotulo: textos.ROTULO_KIT, opcoes, padrao: 0 }]);
   if (!r) return voltar();
-  entrarNaFila(player, modo, KITS[r[0]].id);
+  entrarNaFila(player, "casual", r[0] === 0 ? "qualquer" : KITS[r[0] - 1].id);
+}
+
+/** @param {Player} player @param {() => any} voltar */
+async function menuDesafiar(player, voltar) {
+  const outros = world.getAllPlayers().filter((p) => p.id !== player.id && !porJogador.has(p.id) && !espectadores.has(p.id));
+  if (outros.length === 0) {
+    erro(player, textos.NINGUEM_PARA_DESAFIAR);
+    return voltar();
+  }
+  const r = await perguntar(player, textos.BOTAO_DESAFIAR, [
+    { tipo: "lista", rotulo: textos.ROTULO_JOGADOR, opcoes: outros.map((p) => p.name), padrao: 0 },
+    { tipo: "lista", rotulo: textos.ROTULO_KIT, opcoes: KITS.map((k) => k.nome), padrao: 0 },
+    { tipo: "lista", rotulo: textos.ROTULO_MAPA, opcoes: [textos.ALEATORIO, ...MAPAS.map((m) => m.nome)], padrao: 0 },
+  ]);
+  if (!r) return voltar();
+  const alvo = outros[r[0]];
+  if (!alvo?.isValid) return erro(player, textos.ALVO_OCUPADO("?"));
+  desafiar(player, alvo, KITS[r[1]].id, r[2] === 0 ? "" : MAPAS[r[2] - 1].id);
+}
+
+/** @param {Player} player @param {() => any} voltar */
+async function menuAssistir(player, voltar) {
+  const ativos = [...duelos.values()].filter((d) => d.estado === "preparo" || d.estado === "luta");
+  const lista = new Lista(textos.TITULO_ASSISTIR).texto(ativos.length ? textos.ASSISTIR_CORPO : textos.NENHUM_DUELO);
+  for (const d of ativos) {
+    lista.botao(textos.LINHA_DUELO(d.a.nome, d.b.nome, kitDe(d.kit).nome, mapaDaVaga(d.vaga).nome, textos.MODOS[d.modo]), ICONES.online, (p) => assistir(p, d.id, d.vaga));
+  }
+  await lista.voltar(voltar).abrir(player);
+}
+
+/** Prévia dos kits e o veto do rankeado. @param {Player} player @param {() => any} voltar */
+async function menuKits(player, voltar) {
+  const aqui = () => menuKits(player, voltar);
+  const r = regDe(player.id);
+  const lista = new Lista(textos.TITULO_KITS).texto(textos.KITS_CORPO(r.veto ? kitDe(r.veto).nome : ""));
+  for (const k of KITS) {
+    const [v, d] = Array.isArray(r.k[k.id]) ? r.k[k.id] : /** @type {[number, number]} */ ([0, 0]);
+    lista.botao(textos.BOTAO_KIT(k.nome, k.id === r.veto, v, d), k.icone, (p) => menuKit(p, k, aqui));
+  }
+  await lista.voltar(voltar).abrir(player);
+}
+
+/** @param {Player} player @param {Kit} k @param {() => any} voltar */
+async function menuKit(player, k, voltar) {
+  const r = regDe(player.id);
+  const vetado = r.veto === k.id;
+  const itens = [nomeItem(k.capacete), nomeItem(k.peitoral), nomeItem(k.calca), nomeItem(k.botas), ...(k.escudo ? [textos.NOME_ITEM.shield] : []), ...k.itens.map(nomeItem)];
+  const lista = new Lista(k.nome).texto(textos.KIT_DETALHE(k.desc, itens));
+  lista.botao(vetado ? textos.BOTAO_TIRAR_VETO : textos.BOTAO_VETAR, vetado ? ICONES.sim : ICONES.nao, (p) => {
+    const reg = regDe(p.id);
+    reg.veto = vetado ? "" : k.id;
+    gravarReg(p.id, reg);
+    msg(p, vetado ? textos.VETO_TIRADO : textos.VETO_POSTO(k.nome));
+    return voltar();
+  });
+  await lista.voltar(voltar).abrir(player);
+}
+
+/** Prévia das arenas: descrição e visita (espectador) a uma arena livre. @param {Player} player @param {() => any} voltar */
+async function menuArenas(player, voltar) {
+  const lista = new Lista(textos.TITULO_ARENAS).texto(textos.ARENAS_CORPO);
+  for (const m of MAPAS) {
+    lista.botao(m.nome, ICONES.mundo, async (p) => {
+      const tela = new Lista(m.nome).texto(`§f${m.desc}\n\n${textos.ARENA_VISITA}`);
+      tela.botao(textos.BOTAO_VISITAR, ICONES.tpa, (q) => {
+        const vaga = vagaLivre(m.id);
+        if (vaga < 0) return erro(q, textos.ARENA_OCUPADA);
+        assistir(q, -1, vaga);
+      });
+      await tela.voltar(() => menuArenas(p, voltar)).abrir(p);
+    });
+  }
+  await lista.voltar(voltar).abrir(player);
 }
 
 /** @param {Player} player @param {() => any} voltar */
 async function menuRankingDuelos(player, voltar) {
   const top = topDuelos();
-  const corpo = top.length ? top.map((t, i) => textos.RANKING_LINHA(i + 1, t.n, `${divisaoDe(t.e).cor}${divisaoDe(t.e).nome}`, t.e)).join("\n") : textos.RANKING_VAZIO;
-  await new Lista(textos.RANKING_TITULO).texto(corpo).voltar(voltar).abrir(player);
+  const linhas = top.map((t, i) => textos.RANKING_LINHA(i + 1, t.n, `${divisaoDe(t.e).cor}${rotuloDivisao(t.e).texto}`, t.e, t.id === player.id));
+  const hist = lerMundo(CH_HIST, []);
+  const anterior = Array.isArray(hist) && hist[0] ? textos.TEMPORADA_ANTERIOR(hist[0].t, hist[0].top) : "";
+  await new Lista(textos.RANKING_TITULO(temporadaAtual())).texto((linhas.length ? linhas.join("\n") : textos.RANKING_VAZIO) + anterior).voltar(voltar).abrir(player);
 }
 
-/** Painel da staff: estado, construir arenas (Dono), encerrar duelos, limpar a fila e visitar uma arena. @param {Player} player @param {() => any} [voltar] */
+/** @param {Player} player @param {() => any} voltar */
+async function menuEstatisticas(player, voltar) {
+  const r = regDe(player.id);
+  const porKit = KITS.map((k) => {
+    const [v, d] = Array.isArray(r.k[k.id]) ? r.k[k.id] : /** @type {[number, number]} */ ([0, 0]);
+    return v + d ? textos.STATS_KIT(k.nome, v, d) : "";
+  }).filter(Boolean);
+  await new Lista(textos.BOTAO_STATS).texto(textos.STATS({ divisao: divisao(r), elo: r.e, m: r.m, v: r.v, d: r.d, x: r.x, s: r.s, ms: r.ms, cv: r.cv, cd: r.cd, jt: r.jt, j: r.j, porKit })).voltar(voltar).abrir(player);
+}
+
+// ------------------------------------------------------------------------------------------------ painel da staff
+/** @param {Player} player @param {() => any} [voltar] */
 export async function menuDuelosStaff(player, voltar) {
-  if (!ehStaff(player)) return erro(player, "Só a equipe usa este painel.");
+  if (!ehStaff(player)) return erro(player, textos.SO_EQUIPE);
   const aqui = () => menuDuelosStaff(player, voltar);
   const ativos = [...duelos.values()];
   const corpo = [
-    `§7Arenas: ${pronto() ? "§aprontas" : "§cnão construídas"}§7 · dimensão: ${dimDuelos() ? "§aok" : "§causente (reinicie o servidor)"}`,
-    `§7Duelos em andamento: §f${ativos.length}§7/${VAGAS} · na fila: §f${fila.size}`,
-    ...ativos.map((d) => `§8- §f${d.a.nome} §7x §f${d.b.nome} §7(${textos.MODOS[d.modo]}, ${d.estado}, arena ${d.vaga + 1})`),
+    `§7Arenas: ${pronto() ? "§aprontas" : "§cnão construídas"}§7 · dimensão: ${dimDuelos() ? "§aok" : "§causente (reinicie o servidor)"} · temporada §f${temporadaAtual()}`,
+    `§7Duelos: §f${ativos.length}§7/${VAGAS} · fila: §f${fila.size}§7 · assistindo: §f${espectadores.size}`,
+    ...ativos.map((d) => `§8- §f${d.a.nome} §7x §f${d.b.nome} §7(${textos.MODOS[d.modo]}, ${d.estado}, ${mapaDaVaga(d.vaga).nome})`),
   ].join("\n");
-  const lista = new Lista("Duelos (staff)").texto(corpo);
+  const lista = new Lista(textos.TITULO_STAFF).texto(corpo);
   if (ehDono(player)) {
-    lista.botao("Construir ou reconstruir as arenas", ICONES.nova, async (p) => {
+    lista.botao(textos.BOTAO_CONSTRUIR, ICONES.nova, async (p) => {
       if (!ehDono(p)) return;
-      if (await confirmar(p, { titulo: "Construir arenas", texto: "Isto reescreve as 6 arenas de duelo (leva um tempo). Só é possível sem duelos em andamento. Continuar?" })) await construirArenas(p);
+      if (await confirmar(p, { titulo: textos.BOTAO_CONSTRUIR, texto: textos.CONFIRMA_CONSTRUIR(VAGAS) })) await construirArenas(p);
+    });
+    lista.botao(textos.BOTAO_TEMPORADA, ICONES.trofeu, async (p) => {
+      if (!ehDono(p)) return;
+      if (await confirmar(p, { titulo: textos.BOTAO_TEMPORADA, texto: textos.CONFIRMA_TEMPORADA(temporadaAtual()) })) novaTemporada(p);
       await aqui();
     });
   }
-  lista.botao("Encerrar duelos em andamento", ICONES.apagar, async (p) => {
+  lista.botao(textos.BOTAO_PLACAR_AQUI, ICONES.spawn, async (p) => {
+    const l = p.location;
+    salvarMundo(CH_PLACAR, { x: Math.floor(l.x) + 0.5, y: Math.floor(l.y) + 2.2, z: Math.floor(l.z) + 0.5, d: p.dimension.id });
+    atualizarPlacar();
+    ok(p, textos.PLACAR_POSTO);
+    await aqui();
+  });
+  if (lerMundo(CH_PLACAR, undefined)) {
+    lista.botao(textos.BOTAO_PLACAR_TIRAR, ICONES.apagar, async (p) => {
+      salvarMundo(CH_PLACAR, undefined);
+      manterTexto(TAG_PLACAR, undefined, "");
+      ok(p, textos.PLACAR_TIRADO);
+      await aqui();
+    });
+  }
+  lista.botao(textos.BOTAO_ENCERRAR, ICONES.apagar, async (p) => {
     if (!ehStaff(p)) return;
     let n = 0;
     for (const d of [...duelos.values()]) {
-      if (d.estado === "admitindo") cancelar(d);
+      if (d.estado === "encontrado" || d.estado === "admitindo") cancelar(d);
       else terminar(d, null, "erro");
       n++;
     }
-    msg(p, n ? `§7${n} duelo(s) encerrado(s) como empate sem ELO; os jogadores estão voltando.` : "§7Nenhum duelo em andamento.");
+    msg(p, n ? textos.ENCERRADOS(n) : textos.NENHUM_DUELO);
     await aqui();
   });
-  lista.botao("Limpar a fila", ICONES.voltar, async (p) => {
+  lista.botao(textos.BOTAO_LIMPAR_FILA, ICONES.voltar, async (p) => {
     const n = fila.size;
     fila.clear();
-    msg(p, `§7Fila limpa (${n}).`);
+    msg(p, textos.FILA_LIMPA(n));
     await aqui();
   });
-  lista.botao("Visitar uma arena", ICONES.tpa, async (p) => {
+  lista.botao(textos.BOTAO_VISITAR_STAFF, ICONES.tpa, async (p) => {
     const dim = dimDuelos();
     if (!dim || !pronto()) {
       erro(p, textos.NAO_PODE.desligado);
       return aqui();
     }
-    const r = await perguntar(p, "Visitar arena", [{ tipo: "lista", rotulo: "Arena", opcoes: Array.from({ length: VAGAS }, (_, i) => `${i + 1}: ${mapaDaVaga(i).nome}`), padrao: 0 }]);
-    if (r) p.teleport({ x: nascimentos(r[0]).meio.x, y: nascimentos(r[0]).meio.y + 10, z: nascimentos(r[0]).meio.z }, { dimension: dim });
+    const r = await perguntar(p, textos.BOTAO_VISITAR_STAFF, [{ tipo: "lista", rotulo: textos.ROTULO_MAPA, opcoes: Array.from({ length: VAGAS }, (_, i) => `${i + 1}: ${mapaDaVaga(i).nome}`), padrao: 0 }]);
+    if (r) p.teleport(nascimentos(r[0]).camarote, { dimension: dim, facingLocation: nascimentos(r[0]).meio });
   });
   await lista.voltar(voltar).abrir(player);
 }
 
 registrarComando({ nome: "duelos", descricao: textos.CMD_DUELOS }, (p) => menuDuelos(p));
 registrarComando({ nome: "sairduelo", descricao: textos.CMD_SAIR }, (p) => sairDaFilaOuDesistir(p));
+registrarComando({ nome: "desafiar", descricao: textos.CMD_DESAFIAR, parametros: [{ nome: "jogador", tipo: "jogador" }] }, (p, [alvo]) => {
+  if (!(alvo instanceof Player)) return erro(p, textos.ALVO_OCUPADO("?"));
+  desafiar(p, alvo, KITS[0].id, "");
+});
+registrarComando({ nome: "aceitarduelo", descricao: textos.CMD_ACEITAR }, (p) => responderDesafio(p, true));
 registrarComando({ nome: "duelosconstruir", descricao: textos.CMD_CONSTRUIR, staff: true }, (p) => construirArenas(p));

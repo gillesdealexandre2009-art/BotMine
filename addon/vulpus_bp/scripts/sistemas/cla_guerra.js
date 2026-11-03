@@ -16,6 +16,7 @@ import * as textos from "../textos/clas.js";
 import { PREFIXO } from "../textos/geral.js";
 import { claDe, claPorId, editarCla, membroDe, moverBanco, pode, problemaBandeira } from "./cla_dados.js";
 import { lerCtf, prepararCtf } from "./ctf_estado.js";
+import { emMinigame } from "./mg_estado.js";
 
 /** @typedef {import("./cla_dados.js").Cla} Cla */
 /** @typedef {"a" | "b"} Lado  a = quem declarou, b = o alvo */
@@ -648,11 +649,13 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
 });
 
 // Fogo amigo: quem é do mesmo clã não se fere (a não ser que o clã ligue o fogo amigo). Modo restrito: só lê.
+// Vale só no mundo: em minigame (Bedwars, Skywars...) e em duelo cada jogo decide quem é time; o clã não protege ninguém lá.
 world.beforeEvents.entityHurt.subscribe((ev) => {
   try {
     const vitima = ev.hurtEntity;
     const atacante = ev.damageSource.damagingEntity;
     if (!(vitima instanceof Player) || !(atacante instanceof Player) || atacante.id === vitima.id) return;
+    if (emMinigame(vitima) || emMinigame(atacante) || vitima.dimension.id.startsWith("vulpus:")) return;
     const cla = claDe(vitima);
     if (cla && !cla.fogoAmigo && claDe(atacante)?.id === cla.id) ev.cancel = true;
   } catch (e) {

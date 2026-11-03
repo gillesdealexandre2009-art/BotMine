@@ -1,53 +1,63 @@
-"""Duelos rankeados: ELO, divisões, pareamento, freio de farm (JS de verdade em Node) e as regras de segurança do motor (leitura do código)."""
+"""Duelos v2: ELO, colocação, divisões, temporada, pareamento em fila única, sorteio de kit com veto, freio de farm (JS de verdade em
+Node), mapas (construídos em memória e conferidos contra a lista oficial de blocos e estados) e as regras de segurança do motor."""
 import json
-import re
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parent.parent / "addon/vulpus_bp/scripts"
+ADDON = Path(__file__).resolve().parent.parent / "addon"
+SCRIPTS = ADDON / "vulpus_bp/scripts"
 ELO = (SCRIPTS / "sistemas/duelos_elo.js").as_uri()
+MAPAS = (SCRIPTS / "sistemas/duelos_mapas.js").as_uri()
 
 SCRIPT = rf"""
 import * as e from "{ELO}";
+import * as m from "{MAPAS}";
 const s = {{}};
-// iguais: o vencedor ganha metade de K (novato K=40 -> +20, o outro -20); simétrico
-s.iguais = e.resolver({{ elo: 1000, j: 0 }}, {{ elo: 1000, j: 0 }}, 1);
-// favorito que vence ganha pouco (mas pelo menos 1); zebra que vence ganha muito
-s.favorito = e.resolver({{ elo: 1800, j: 50 }}, {{ elo: 1000, j: 50 }}, 1);
-s.zebra = e.resolver({{ elo: 1000, j: 50 }}, {{ elo: 1800, j: 50 }}, 1);
-s.empate = e.resolver({{ elo: 1200, j: 50 }}, {{ elo: 1200, j: 50 }}, 0.5);
-// piso do ELO
-s.piso = e.resolver({{ elo: 100, j: 50 }}, {{ elo: 1500, j: 50 }}, 0);
-s.congelado = e.resolver({{ elo: 1000, j: 0 }}, {{ elo: 1000, j: 0 }}, 1, true);
-s.divisoes = [0, 999, 1000, 1399, 1400, 1999, 2000, 3500].map((x) => e.divisaoDe(x).id);
-// pareamento rankeado: respeita a janela (100 no início) e escolhe o mais próximo
-s.p1 = e.parear([{{ id: "a", elo: 1000, espera: 0 }}, {{ id: "b", elo: 1500, espera: 0 }}, {{ id: "c", elo: 1080, espera: 0 }}], true);
-// quem espera 90 s aceita qualquer um
-s.p2 = e.parear([{{ id: "a", elo: 1000, espera: 95 }}, {{ id: "b", elo: 2500, espera: 95 }}], true);
-// longe demais dos dois lados: ninguém é pareado
+const L = (elo, jt, j) => ({{ elo, jt, j }});
+// colocação (K=48): iguais -> +24/-24
+s.colocacao = e.resolver(L(1000, 0, 0), L(1000, 0, 0), 1);
+// fora da colocação e com mais de 20 jogos: K=24
+s.normal = e.resolver(L(1200, 10, 40), L(1200, 10, 40), 1);
+// topo (>=1800): K=16
+s.topo = e.resolver(L(1900, 10, 40), L(1900, 10, 40), 1);
+s.favorito = e.resolver(L(1800, 10, 50), L(1000, 10, 50), 1);
+s.empate = e.resolver(L(1200, 10, 50), L(1200, 10, 50), 0.5);
+s.piso = e.resolver(L(100, 10, 50), L(1500, 10, 50), 0);
+s.abandono = e.resolver(L(1200, 10, 50), L(1200, 10, 50), 0, {{ abandonou: "a" }});
+s.congelado = e.resolver(L(1000, 0, 0), L(1000, 0, 0), 1, {{ congelado: true }});
+s.rotulos = [[0, 9], [1000, 9], [1066, 9], [1067, 9], [1150, 9], [1450, 9], [2100, 9], [1500, 2]].map(([x, jt]) => e.rotuloDivisao(x, jt).texto);
+s.temporada = [2000, 1000, 600].map(e.eloNovaTemporada);
+// pareamento: fila única, janela começa em 150
+s.p1 = e.parear([{{ id: "a", elo: 1000, espera: 0 }}, {{ id: "b", elo: 1500, espera: 0 }}, {{ id: "c", elo: 1120, espera: 0 }}], true);
+s.p2 = e.parear([{{ id: "a", elo: 1000, espera: 65 }}, {{ id: "b", elo: 2500, espera: 65 }}], true);
 s.p3 = e.parear([{{ id: "a", elo: 1000, espera: 0 }}, {{ id: "b", elo: 2500, espera: 0 }}], true);
-// casual: ordem de chegada, sem repetir ninguém
-s.p4 = e.parear([{{ id: "a", elo: 1, espera: 0 }}, {{ id: "b", elo: 3000, espera: 0 }}, {{ id: "c", elo: 5, espera: 0 }}], false);
-// freio: a 3a vez contra a mesma pessoa na janela congela; depois de 1 hora libera
+// evita a dupla repetida quando há alternativa
+s.p4 = e.parear([{{ id: "a", elo: 1000, espera: 0 }}, {{ id: "b", elo: 1010, espera: 0 }}, {{ id: "c", elo: 1100, espera: 0 }}], true, (x, y) => (x === "a" && y === "b") || (x === "b" && y === "a"));
+s.p5 = e.parear([{{ id: "a", elo: 1, espera: 0 }}, {{ id: "b", elo: 3000, espera: 0 }}, {{ id: "c", elo: 5, espera: 0 }}], false);
+// sorteio do kit com veto: nunca sai kit vetado; com tudo vetado ainda sai algo; evita repetir o último
+const kits = ["k1", "k2", "k3"];
+let r = 0;
+const rng = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+s.kits = Array.from({{ length: 300 }}, () => e.sortearKit(kits, "k1", "k2", rng));
+s.kitsUltimo = Array.from({{ length: 200 }}, () => e.sortearKit(kits, "", "", rng, "k3"));
+s.kitTudoVetado = e.sortearKit(["k1"], "k1", "k1", rng);
+s.casual = [e.kitCasual("k1", "k1", kits, rng), e.kitCasual("qualquer", "k2", kits, rng), e.kitCasual("k3", "qualquer", kits, rng)];
+s.casualDiferente = Array.from({{ length: 100 }}, () => e.kitCasual("k1", "k2", kits, rng));
+// freio de farm
 const h = new Map();
-const t0 = 1_000_000;
 s.freio = [];
-for (let i = 0; i < 4; i++) {{
-  s.freio.push(e.duplaCongelada(h, "x", "y", t0 + i));
-  e.anotarDupla(h, "x", "y", t0 + i);
-}}
-s.freioOutraDupla = e.duplaCongelada(h, "x", "z", t0 + 10);
-s.freioDepois = e.duplaCongelada(h, "y", "x", t0 + e.JANELA_DUPLA_MS + 100);
-// ranking: ordena, não duplica a pessoa e corta no máximo
-let top = [];
-top = e.atualizarTop(top, {{ id: "a", n: "Ana", e: 1100 }});
-top = e.atualizarTop(top, {{ id: "b", n: "Bia", e: 1300 }});
-top = e.atualizarTop(top, {{ id: "a", n: "Ana", e: 1500 }});
-s.top = top.map((x) => x.id + ":" + x.e);
-s.corte = e.atualizarTop(Array.from({{ length: 15 }}, (_, i) => ({{ id: "p" + i, n: "p" + i, e: 1000 + i }})), {{ id: "novo", n: "N", e: 1 }}, 15).length;
+for (let i = 0; i < 4; i++) {{ s.freio.push(e.duplaCongelada(h, "x", "y", 1e6 + i)); e.anotarDupla(h, "x", "y", 1e6 + i); }}
+s.freioDepois = e.duplaCongelada(h, "y", "x", 1e6 + e.JANELA_DUPLA_MS + 100);
+// mapas
+s.vagas = m.VAGAS;
+s.mapas = m.MAPAS.map((x) => x.id);
+s.porMapa = m.MAPAS.map((x) => m.vagasDoMapa(x.id).length);
+s.ns = [0, 1, 7].map((v) => m.nascimentos(v));
+s.dentro = [m.dentroDaArena(0, m.nascimentos(0).a), m.dentroDaArena(0, {{ x: 30, y: 101, z: 0 }}), m.dentroDaArena(0, {{ x: 0, y: 90, z: 0 }}), m.dentroDaArena(1, m.nascimentos(0).a)];
+s.relogio = [e.relogio(65), e.relogio(0), e.relogio(299.9)];
 console.log(JSON.stringify(s));
 """
 
@@ -61,106 +71,124 @@ def s():
     return json.loads(r.stdout)
 
 
-def test_elo_basico(s):
-    assert (s["iguais"]["da"], s["iguais"]["db"]) == (20, -20)
-    assert s["favorito"]["da"] >= 1 and s["favorito"]["da"] < 5  # favorito vencendo ganha pouco, mas ganha
-    assert s["zebra"]["da"] > 18
-    assert s["empate"]["da"] == 0 and s["empate"]["db"] == 0
-    assert s["piso"]["a"] == 100  # ninguém cai abaixo do piso
-    assert s["congelado"]["da"] == 0 and s["congelado"]["db"] == 0 and s["congelado"]["congelado"] is True
+def test_elo_k_dinamico_abandono_e_piso(s):
+    assert (s["colocacao"]["da"], s["colocacao"]["db"]) == (24, -24)  # colocação: K=48
+    assert (s["normal"]["da"], s["normal"]["db"]) == (12, -12)  # K=24
+    assert s["topo"]["da"] == 8  # topo: K=16, ranking estável
+    assert 1 <= s["favorito"]["da"] < 5  # favorito que vence ganha pouco, mas ganha
+    assert s["empate"]["da"] == 0
+    assert s["piso"]["a"] == 100
+    assert s["abandono"]["da"] == -12 - 10 and s["abandono"]["db"] == 12  # abandonar tira 10 a mais; o outro não ganha a mais
+    assert s["congelado"]["da"] == 0 and s["congelado"]["congelado"] is True
 
 
-def test_divisoes(s):
-    assert s["divisoes"] == ["filhote", "filhote", "bronze", "prata", "ouro", "diamante", "nove_caudas", "nove_caudas"]
+def test_divisoes_com_subdivisao_e_colocacao(s):
+    assert s["rotulos"] == ["Filhote", "Bronze III", "Bronze III", "Bronze II", "Bronze I", "Ouro III", "Nove Caudas", "Colocação 2/5"]
 
 
-def test_pareamento(s):
-    assert s["p1"] == [["a", "c"]]  # b está longe demais; c é o mais próximo
-    assert s["p2"] == [["a", "b"]]  # esperou 90 s: aceita qualquer ELO
+def test_temporada_puxa_metade_do_caminho(s):
+    assert s["temporada"] == [1500, 1000, 800]
+
+
+def test_fila_unica_e_pareamento(s):
+    assert s["p1"] == [["a", "c"]]
+    assert s["p2"] == [["a", "b"]]  # 60 s de espera: aceita qualquer ELO (poucos jogadores online)
     assert s["p3"] == []
-    assert s["p4"] == [["a", "b"]]  # c sobra: ninguém entra duas vezes
+    assert s["p4"] == [["a", "c"]]  # a dupla repetida é evitada quando há outra opção
+    assert s["p5"] == [["a", "b"]]
 
 
-def test_freio_de_farm_por_dupla(s):
-    assert s["freio"] == [False, False, False, True]  # a partir da 3a partida registrada, congela
-    assert s["freioOutraDupla"] is False
-    assert s["freioDepois"] is False  # passou a janela de 1 hora
+def test_kit_sorteado_respeita_os_vetos(s):
+    assert set(s["kits"]) == {"k3"}  # k1 e k2 vetados: só sobra k3
+    assert "k3" not in s["kitsUltimo"] and set(s["kitsUltimo"]) == {"k1", "k2"}  # não repete o último kit da dupla
+    assert s["kitTudoVetado"] == "k1"  # nunca trava a partida
+    assert s["casual"] == ["k1", "k2", "k3"]
+    assert set(s["casualDiferente"]) == {"k1", "k2"}  # escolhas diferentes: sorteia entre as duas
 
 
-def test_ranking(s):
-    assert s["top"] == ["a:1500", "b:1300"]
-    assert s["corte"] == 15
+def test_freio_de_farm(s):
+    assert s["freio"] == [False, False, False, True]
+    assert s["freioDepois"] is False
 
 
-# ------------------------------------------------------------------ segurança do motor (leitura do código)
+def test_mapas_vagas_e_nascimentos(s):
+    assert s["vagas"] == 10 and s["mapas"] == ["coliseu", "templo", "ruinas", "forja", "pico"] and s["porMapa"] == [2] * 5
+    for ns in s["ns"]:
+        assert ns["a"]["y"] == ns["b"]["y"] and ns["b"]["x"] - ns["a"]["x"] == 30 and ns["a"]["z"] == ns["b"]["z"]  # simétricos
+    assert s["dentro"] == [True, False, False, False]  # fora do muro, abaixo do chão ou em outra arena não vale
+    assert s["relogio"] == ["1:05", "0:00", "4:59"]
+
+
+def test_todos_os_blocos_e_estados_das_arenas_existem_no_jogo():
+    """O erro real do servidor ("377 blocos não puderam ser colocados") foi um id errado. Constrói as 5 arenas em memória e confere tudo."""
+    if shutil.which("node") is None:
+        pytest.skip("Node não instalado")
+    r = subprocess.run(["node", "tools/duelos_previa.mjs"], capture_output=True, text=True, encoding="utf-8", timeout=120, cwd=ADDON)
+    assert r.returncode == 0, r.stderr
+    resumo = json.loads(r.stdout)
+    assert len(resumo) == 5
+    for m in resumo:
+        assert m["erros"] == [], m
+        assert m["blocos"] > 20000, m  # arena + cenário de verdade, não um chão vazio
+
+
+def test_kits_existem_e_sao_justos():
+    if shutil.which("node") is None:
+        pytest.skip("Node não instalado")
+    script = r"""
+import fs from "node:fs";
+import * as v from "@minecraft/vanilla-data";
+const I = new Set(Object.values(v.MinecraftItemTypes));
+const t = fs.readFileSync("vulpus_bp/scripts/sistemas/duelos.js", "utf8");
+const kits = t.slice(t.indexOf("const FERRO"), t.indexOf("export const KITS_RANKEADO"));
+const ids = [...new Set([...kits.matchAll(/"(minecraft:[a-z_0-9]+)"/g)].map((x) => x[1]))];
+console.log(JSON.stringify({ invalidos: ids.filter((x) => !I.has(x)), n: [...kits.matchAll(/id: "/g)].length }));
+"""
+    r = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, encoding="utf-8", timeout=60, cwd=ADDON)
+    assert r.returncode == 0, r.stderr
+    d = json.loads(r.stdout)
+    assert d["invalidos"] == [] and d["n"] >= 6
+    js = (SCRIPTS / "sistemas/duelos.js").read_text(encoding="utf-8")
+    kits = js[js.index("const FERRO"):js.index("export const KITS_RANKEADO")]
+    assert "vulpus:" not in kits and "netherite" not in kits and "Kitsune" not in kits  # sem item customizado nem vantagem rara
+
+
+# ------------------------------------------------------------------ motor (leitura do código)
 def codigo(nome):
     return (SCRIPTS / "sistemas" / nome).read_text(encoding="utf-8")
 
 
 def test_motor_protege_os_itens_e_o_sobrevivencia():
     js = codigo("duelos.js")
-    assert "admitir(p," in js and "liberar(p" in js  # guarda-volumes dos minigames: copia, confere e só então limpa
-    assert js.count("ev.cancel = true") >= 5  # dano fora da luta, golpe fatal, quebrar, interagir, explodir
-    assert 'estado !== "luta"' in js and "terminar(d, oponente" in js  # ninguém morre de verdade
-    assert "d.estado === \"cancelado\"" in js and "liberar(p); // chegou tarde" in js  # admissão que chega depois do cancelamento é devolvida
-    assert "playerLeave" in js and "ganchos.sair" in js
-    assert "e.remove()" in js and "PERMITIDOS" in js  # monstros somem da dimensão
-    assert "Kitsune" not in js  # kits não incluem itens da coleção cosmética (zero P2W)
+    assert "admitir(p," in js and "liberar(p" in js
+    assert 'd.estado !== "luta"' in js and "terminar(d, oponente" in js  # ninguém morre de verdade
+    assert "liberar(p); // chegou tarde" in js
+    assert "playerLeave" in js and "ganchos.sair" in js and "e.remove()" in js
+    assert "InputPermissionCategory.Movement" in js and "if (initialSpawn) return void andar(player, true)" in js  # nunca fica travado
+    assert "limparCombate(p)" in js  # duelo não deixa a pessoa "em combate" no mundo
+    assert "removeEffect" in js  # sem a saturação dos minigames (regeneração rápida)
 
 
-def test_mapas_fechados_e_simetricos():
-    js = codigo("duelos_mapas.js")
-    assert 'DIM_DUELOS = "vulpus:duelos"' in js and "VAGAS = 6" in js
-    # nascimentos simétricos em x e dentro da arena
-    m = re.search(r"METADE = (\d+)", js)
-    assert m and int(m.group(1)) >= 15 + 3
-    assert "ALTURA_MURO" in js and "construirArena" in js
-
-
-def test_kits_sem_itens_proibidos():
-    js = codigo("duelos.js")
-    kits = js[js.index("export const KITS"):js.index("const kitDe")]
-    assert "vulpus:" not in kits  # só itens do jogo base, nenhum item customizado
-    assert "netherite" not in kits  # sem vantagem de equipamento raro
-    assert kits.count('id: "') >= 4
-
-
-def test_pacote_registra_modulo_e_perfil_mostra_elo():
-    assert 'import "./sistemas/duelos.js";' in (SCRIPTS / "main.js").read_text(encoding="utf-8")
-    assert "linhaPerfilDuelos(id)" in codigo("perfil.js")
-    assert "menuDuelos" in codigo("menu_atividades.js")
-
-
-def test_todos_os_ids_de_blocos_e_itens_existem_no_jogo():
-    """O erro real do servidor ("377 blocos não puderam ser colocados") foi um id errado (red_nether_bricks). Confere tudo contra a lista oficial."""
-    if shutil.which("node") is None:
-        pytest.skip("Node não instalado")
-    script = r"""
-import fs from "node:fs";
-import * as v from "@minecraft/vanilla-data";
-const B = new Set(Object.values(v.MinecraftBlockTypes)), I = new Set(Object.values(v.MinecraftItemTypes));
-const ids = (t) => [...new Set([...t.matchAll(/"(minecraft:[a-z_0-9]+)"/g)].map((x) => x[1]))];
-const mapas = fs.readFileSync("vulpus_bp/scripts/sistemas/duelos_mapas.js", "utf8");
-const motor = fs.readFileSync("vulpus_bp/scripts/sistemas/duelos.js", "utf8");
-const kits = motor.slice(motor.indexOf("export const KITS"), motor.indexOf("const kitDe"));
-console.log(JSON.stringify({ blocos: ids(mapas).filter((x) => !B.has(x)), itens: ids(kits).filter((x) => !I.has(x)), n: ids(mapas).length }));
-"""
-    r = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, encoding="utf-8", timeout=60, cwd=SCRIPTS.parent.parent)
-    assert r.returncode == 0, r.stderr
-    s = json.loads(r.stdout)
-    assert s["blocos"] == [] and s["itens"] == [] and s["n"] > 15
-
-
-def test_paineis_de_moderacao_e_duelos_no_menu_da_staff():
-    staff = codigo("staff.js")
-    assert "menuModeracao" in staff and "menuDuelosStaff" in staff
-    ban = codigo("banimento.js")
-    assert "export async function menuModeracao" in ban and "podeBanir" in ban and "SO_ADMIN_BANE" in ban  # ban permanente só Admin/Dono, como no Discord
-    assert "export async function menuDuelosStaff" in codigo("duelos.js")
-
-
-def test_motor_leva_as_pessoas_antes_de_esperar_a_carga_da_arena():
-    """A arena só carrega com alguém perto: esperar a carga ANTES de teleportar nunca termina (o duelo seria cancelado sempre)."""
+def test_motor_ordem_teleporte_e_fila_unica():
     js = codigo("duelos.js")
     corpo = js[js.index("function preparar(d)"):js.index("// ---", js.index("function preparar(d)"))]
     assert corpo.index("pa.teleport(sp.a") < corpo.index("esperarCarga(dim")
+    assert "grupos = { rankeado: [], casual: [] }" in js  # UMA fila rankeada (não separa por kit)
+    assert "sortearKit(KITS_RANKEADO, regDe(ida).veto, regDe(idb).veto" in js
+
+
+def test_fogo_amigo_de_cla_nao_vale_em_minigame_nem_duelo():
+    """Bug real: no Bedwars quem era do mesmo clã não conseguia bater no outro."""
+    js = codigo("cla_guerra.js")
+    assert 'if (emMinigame(vitima) || emMinigame(atacante) || vitima.dimension.id.startsWith("vulpus:")) return;' in js
+
+
+def test_paineis_e_integracoes():
+    staff = codigo("staff.js")
+    assert "menuModeracao" in staff and "menuDuelosStaff" in staff
+    assert 'import "./sistemas/duelos.js";' in (SCRIPTS / "main.js").read_text(encoding="utf-8")
+    assert "linhaPerfilDuelos(id)" in codigo("perfil.js") and "menuDuelos" in codigo("menu_atividades.js")
+    assert '"duelo"]' in codigo("ponte_chat.js")  # o resultado vai para o Discord
+    js = codigo("duelos.js")
+    for f in ("export function desafiar", "export function assistir", "async function oferecerRevanche", "export function novaTemporada", "function atualizarPlacar"):
+        assert f in js, f
