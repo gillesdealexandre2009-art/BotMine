@@ -782,6 +782,18 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.21.0",
+        "Exílio, ban ligado ao jogo, canal de clã e Central da Administração",
+        [
+            "🚫 Novo **exílio** (`/exilar`): vale **só no Minecraft**, tem prazo (ex.: `3d`, `12h`) e dá para liberar com `/unban`. No Discord a pessoa **não é banida**: só ganha o cargo-tag **Exilado**. Acabou o prazo, o exílio termina sozinho e a tag sai",
+            "🔨 O **banimento** (`/ban`) e o `/vulpus:ban` do jogo agora andam juntos: banir de um lado vale no outro, mesmo sem a conta ligada (pelo nick). Desbanir também. O ban do jogo é uma expulsão repetida a cada entrada",
+            "⚖️ **3 avisos válidos** = reincidência: a Kiza avisa a equipe (cabe exílio permanente). Aviso anulado deixa de contar, e a decisão continua sendo da equipe",
+            "🏰 Clãs **nível 7+**: o líder cria no jogo o espaço do clã no Discord (cargo de Líder, cargo do clã e uma categoria só deles). Quem entra ou sai do clã é acompanhado sozinho",
+            "📜 Toda ação administrativa agora fica numa **auditoria que ninguém consegue editar ou apagar**",
+            "🦊 Nova **Central da Administração** (`/central-adm`, só Admin): números do servidor, banidos, auditoria e busca de jogador",
+        ],
+    ),
+    (
         "1.20.0",
         "Kitsune com regras claras, Forja e daily do Procurado",
         [
@@ -2368,3 +2380,38 @@ SAUDADE_PARAR = (
     "Tudo bem, entendi. Não te mando mais mensagem, prometo. Foi bom ter você por aqui, cuida de você! 💛",
     "Combinado, vou parar por aqui. Obrigada pelo tempo que você ficou com a gente. A porta fica aberta se mudar de ideia. 🦊",
 )
+
+
+# ---- Banimento unificado Discord <-> Minecraft (o ban no jogo é um kick repetido; a lista única fica no bot)
+MOD_BAN_JOGO_NA_LISTA = "\n🎮 **{nick}** entrou na lista de banidos do Minecraft: é expulso toda vez que entrar (quem já está jogando sai em até 1 minuto)."  # {nick}
+MOD_BAN_JOGO_JA = "\n🎮 **{nick}** já estava na lista de banidos do Minecraft."  # {nick}
+MOD_BAN_JOGO_SEM_NICK = (
+    "\n🎮 Não achei conta do Minecraft ligada a essa pessoa, então só o Discord foi banido. "
+    "Se souber o nick, use `nick_minecraft` no `/ban` (ou `/ban-minecraft`)."
+)
+MOD_BAN_MC_OK = "✅ **{nick}** foi banido(a) do Minecraft (caso **#{numero}**). É expulso toda vez que entrar."  # {nick} {numero}
+MOD_BAN_MC_JA = "🦊 **{nick}** já está banido(a) do Minecraft."  # {nick}
+MOD_BAN_MC_DISCORD_OK = "\n🦊 A conta do Discord ligada ({usuario}) também foi banida."  # {usuario}
+MOD_BAN_MC_DISCORD_FALHOU = "\n⚠️ Não consegui banir a conta do Discord ligada ({usuario}); banir à mão se for o caso."  # {usuario}
+MOD_BAN_MC_SEM_DISCORD = "\n🦊 Sem conta do Discord ligada a esse nick: só o Minecraft foi banido."
+MOD_BAN_MC_SEM_KITSUNE = "\n⚠️ Prova registrada, mas sem Discord ligado não há Kitsune para tirar."
+MOD_UNBAN_MC_OK = "✅ **{nick}** foi desbanido(a) (caso **#{numero}**){discord}."  # {nick} {numero} {discord}
+MOD_UNBAN_MC_DISCORD = " e a conta do Discord também"
+MOD_UNBAN_MC_NADA = "🦊 Não achei banimento ativo para **{nick}** (nem na lista do Minecraft, nem no Discord)."  # {nick}
+MOD_UNBAN_JOGO_ANEXO = "\n🎮 Também saiu da lista de banidos do Minecraft."
+MOD_UNBAN_PRECISA = "🦊 Diga o **ID do Discord** ou o **nick do Minecraft** de quem será desbanido."
+MOD_BAN_MANUAL_MOTIVO = "Banimento feito direto no Discord"
+MOD_BANIDOS_VAZIO = "🦊 Ninguém banido agora. Lista limpinha!"
+MOD_BANIDOS_TITULO = "🔨 Banidos (Discord e Minecraft)"
+MOD_BANIDOS_LINHA = "**{nome}** {discord} · {origem} · <t:{quando}:d> · {motivo}"  # {nome} {discord} {origem} {quando} {motivo}
+MOD_BAN_ORIGEM = {"discord": "pelo Discord", "jogo": "pelo jogo"}
+MOD_BAN_JOGO_LOG_TITULO = "🎮 Banimento pelo jogo"
+MOD_BAN_DM_JOGO_EXTRA = "Você também está banido(a) do servidor de Minecraft."
+
+
+def reincidencia_aviso(ativos: int, limite: int) -> str:
+    """Aviso à staff quando a pessoa chega a `limite` avisos válidos. O sistema CONTA e avisa; punir continua sendo decisão da staff."""
+    return (
+        f"\n🚨 **Reincidência:** {ativos} avisos válidos (a regra é {limite}). Pelas regras cabe **exílio permanente**: "
+        "use `/exilar` sem duração (decisão da staff; antes revise os avisos com `/avisos` e anule os indevidos com `/remover-aviso`)."
+    )

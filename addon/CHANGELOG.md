@@ -4,6 +4,18 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 03/11/2026: Exílio, ban ligado ao Discord e canal de clã
+
+⚔️ **Duelos rankeados (novo):** em Atividades › Duelos, ou `/vulpus:duelos`. Duelos 1x1 em arenas próprias, numa dimensão separada do Sobrevivência, com vários duelos ao mesmo tempo sem se atrapalharem. Escolha rankeado (vale **ELO**) ou casual, e um kit (Clássico, Diamante, Machado ou Arqueiro). O que você carrega fica guardado e volta inteiro no fim; ninguém perde item. O ELO e a divisão aparecem no seu perfil, e há um ranking. Divisões: Filhote, Bronze, Prata, Ouro, Platina, Diamante e Nove Caudas. Jogar várias vezes seguidas contra a mesma pessoa deixa de valer ELO.
+
+🚫 **Exílio (novo):** a equipe pode exilar alguém **só do Minecraft**, por um tempo (`/vulpus:exilio nick 3d motivo`). Quando o prazo acaba, a pessoa volta sozinha. No Discord ela não é banida: só ganha uma tag **Exilado**. É para casos que podem ser resolvidos.
+
+🔨 **Banimento:** `/vulpus:ban` e `/vulpus:desban` agora falam com o Discord: banir ou desbanir de um lado vale no outro, também pelo nick. `/vulpus:banidos` mostra a lista.
+
+🏰 **Clãs nível 7+:** o líder vê o botão **Criar canal no Discord** no menu do clã. O clã ganha uma categoria privada (chat, avisos e voz) e os cargos de Líder e de Membro. Só recebe cargo quem ligou a conta do jogo ao Discord (`/minecraft vincular`). Cada clã só pode criar uma vez.
+
+---
+
 ## 31/10/2026: Coleção KITSUNE (armadura, armas e ferramentas) e Forja Kitsune
 
 🦊 Chegou a **coleção Kitsune**: capacete, peitoral, calças, botas, **espada, machado, lança, picareta, pá e enxada** com visual inspirado nas armaduras dos samurais e na mitologia das kitsunes: preto grafite, vermelho escuro, branco perolado e prata envelhecida, com máscara de raposa no peito.

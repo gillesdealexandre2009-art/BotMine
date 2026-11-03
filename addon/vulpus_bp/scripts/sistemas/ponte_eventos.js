@@ -1,6 +1,7 @@
 // @ts-check
 // Eventos do jogo para o Discord: mortes, sequência de abates (killstreak), subida de nível e o status do servidor.
 // Minigames ficam de fora: lá a morte faz parte da partida (e tem placar próprio). Mortes e abates que contam são os do mundo.
+import { aplicarListaDoBot } from "./banimento.js";
 import { EntityDamageCause, Player, system, world } from "@minecraft/server";
 import { aoEvento, emitir } from "../core/eventos.js";
 import { visiveis } from "../core/jogadores.js";
@@ -130,12 +131,14 @@ async function enviarStatus() {
     const clas = todosClas()
       .filter((c) => c.membros.length > 0)
       .map((c) => ({ tag: c.tag, nome: c.nome, membros: c.membros.length, nivel: c.nivel }));
-    await chamar("POST", "/mc/status", {
+    const r = await chamar("POST", "/mc/status", {
       online: nomes,
       kitsunes: selosComPrazo().map((c) => ({ nome: c.nome, ate: c.ate })),
       clas,
       guerras: guerrasAtuais().length,
     });
+    // a resposta traz a lista única de banidos (Discord e Minecraft): o ban do jogo é um kick repetido (sistemas/banimento.js)
+    if (r.status === 200 && Array.isArray(r.corpo?.banidos)) aplicarListaDoBot(r.corpo.banidos);
   } catch (e) {
     registrarErro("Ponte: status", e);
   } finally {

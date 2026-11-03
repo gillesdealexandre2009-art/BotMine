@@ -15,6 +15,7 @@ import { claDe, membroDe, tagPintada } from "./cla_dados.js";
 import { conquistasDe } from "./conquistas.js";
 import { CARGOS, cargoDe, ehKitsune, selo } from "./identidade.js";
 import { apelidoDe, nomeExibido } from "./kitsune.js";
+import { linhaPerfilDuelos } from "./duelos.js";
 import { infoNivel, menuNivel } from "./niveis.js";
 
 /**
@@ -54,7 +55,7 @@ export async function menuPerfil(player, voltar, alvoId) {
       casas: dados.casas.length,
       limiteCasas: config().limiteCasas,
       conquistas: conquistasDe(alvoOnline ?? id),
-    }),
+    }) + linhaPerfilDuelos(id),
   );
   lista.botao(textos.BOTAO_NIVEL, ICONES.nivel, (p) => menuNivel(p, aqui, alvoId));
   if (proprio) lista.botao("Caudas", ICONES.caudas, (p) => menuCaudas(p, aqui));

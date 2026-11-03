@@ -160,6 +160,21 @@ def validar_evento(bruto: Any) -> Optional[dict[str, Any]]:
         ev["dur"] = num("dur", 7 * 24 * 3600)
         if not ev["nome"] or not ev["acao"] or (ev["acao"] == "tp" and not ev["alvo"]):
             return None
+    elif t in {"ban", "desban"}:
+        # ban/desban feito por STAFF no jogo: `k` é a chave do pedido (o addon repete até receber o aceite; repetir é inofensivo)
+        ev["nome"], ev["id"], ev["por"] = txt("nome"), txt("id", 64), txt("por")
+        ev["motivo"] = limpar_texto(bruto.get("motivo", ""), 300)
+        ev["prova"] = limpar_texto(bruto.get("prova", ""), 500)
+        ev["k"] = limpar_texto(bruto.get("k", ""), 40)
+        ev["tipo"] = "exilio" if bruto.get("tipo") == "exilio" else "ban"  # exílio = só o Minecraft (+ cargo Exilado), temporário
+        try:
+            ev["dur"] = max(0, min(int(bruto.get("dur", 0)), 365 * 86400))
+        except (TypeError, ValueError):
+            ev["dur"] = 0
+        if (not ev["nome"] and not ev["id"]) or not ev["k"]:
+            return None
+        if t == "ban" and not ev["motivo"]:
+            ev["motivo"] = "Banimento pelo jogo"
     elif t == "guerra_inicio":
         ev["a"], ev["b"] = txt("a", 8), txt("b", 8)
         if not ev["a"] or not ev["b"]:
@@ -275,6 +290,7 @@ class Ponte(commands.Cog):
                 web.post("/mc/incidentes/avisos", self.rota_incidente_avisos),
                 web.get("/mc/incidentes/abertos", self.rota_incidentes_abertos),
                 web.post("/mc/blocos", self.rota_blocos),
+                web.post("/mc/cla/discord", self.rota_cla_discord),
                 web.get("/mc/chat", self.rota_chat),
                 web.post("/pix/webhook", self.rota_pix),
                 web.get("/site/resumo", self.rota_site_resumo),
@@ -768,12 +784,16 @@ class Ponte(commands.Cog):
         gid = self.guild_id()
         if gid is None:
             return web.json_response({"ok": False, "erro": "sem_servidor"}, status=503)
+        validados = [validar_evento(bruto) for bruto in eventos[:LIMITE_EVENTOS]]
+        bans = [ev for ev in validados if ev is not None and ev["t"] in ("ban", "desban")]
+        ban_ok = [ev["k"] for ev in bans if await self._processar_ban(gid, ev)]  # aceite: o jogo para de repetir só o que entrou aqui
         if await self.canal_mc(gid, "mc_chat") is None:
+            if bans:  # ban não depende do canal do chat
+                return web.json_response({"ok": True, "enviados": 0, "ban_ok": ban_ok})
             return web.json_response({"ok": False, "erro": "sem_canal"}, status=503)
         enviados = 0
-        for bruto in eventos[:LIMITE_EVENTOS]:
-            ev = validar_evento(bruto)
-            if ev is None:
+        for ev in validados:
+            if ev is None or ev["t"] in ("ban", "desban"):
                 continue
             if ev["t"] == "staff_modo":
                 await self.bot.banco.adm_registrar(gid, ev["nome"], ev["acao"], ev.get("alvo", ""), ev.get("dur", 0))
@@ -786,7 +806,33 @@ class Ponte(commands.Cog):
             for chave, texto, embed in embeds.montar_evento(ev, ctx):
                 if await self._enviar(gid, chave, texto, embed):
                     enviados += 1
-        return web.json_response({"ok": True, "enviados": enviados})
+        resposta: dict[str, Any] = {"ok": True, "enviados": enviados}
+        if bans:
+            resposta["ban_ok"] = ban_ok
+        return web.json_response(resposta)
+
+    async def _processar_ban(self, gid: int, ev: dict[str, Any]) -> bool:
+        """Ban/desban pedido pelo jogo: entra na lista única e vai ao Discord (se a conta estiver ligada). False = tente de novo mais tarde."""
+        guild = self.bot.get_guild(gid)
+        if guild is None:
+            return False
+        from cogs.moderacao import _mod_id_do_jogo, ban_pelo_jogo, desbanir_unificado  # import tardio: moderacao importa a ponte indiretamente
+
+        try:
+            if ev["t"] == "ban":
+                await ban_pelo_jogo(
+                    self.bot, guild, nick=ev["nome"], mc_id=ev["id"], motivo=ev["motivo"], prova=ev["prova"], por_nome=ev["por"], tipo=ev.get("tipo", "ban"), duracao_s=ev.get("dur", 0)
+                )
+            else:
+                por_id = await _mod_id_do_jogo(self.bot, gid, ev["por"])
+                await desbanir_unificado(
+                    self.bot, guild, nick=ev["nome"], mc_id=ev["id"], por=ev["por"] or "jogo", por_id=por_id,
+                    motivo=ev["motivo"] or "Desbanimento pelo jogo", origem="jogo",
+                )
+            return True
+        except Exception:
+            log.exception("Erro ao processar %s vindo do jogo (%s)", ev["t"], ev.get("nome"))
+            return False
 
     async def rota_status(self, request: web.Request) -> web.Response:
         corpo = await self._json(request)
@@ -811,7 +857,27 @@ class Ponte(commands.Cog):
         await self._kitsunes_do_status(gid, corpo.get("kitsunes"))
         if mudou:
             self._depois_do_status()
-        return web.json_response({"ok": True})
+        resposta: dict[str, Any] = {"ok": True}
+        if gid is not None:  # a lista única de banidos: o addon expulsa quem estiver nela, em toda entrada (vale com ou sem vínculo)
+            try:
+                resposta["banidos"] = await self.bot.banco.ban_lista_jogo(gid)
+            except Exception:
+                log.exception("Erro ao montar a lista de banidos do jogo")
+        return web.json_response(resposta)
+
+    async def rota_cla_discord(self, request: web.Request) -> web.Response:
+        """Canal Discord do clã (nível 7+): criar, sync e arquivar. Veja cogs_minecraft/clas_discord.py."""
+        from cogs_minecraft import clas_discord
+
+        corpo = await self._json(request)
+        gid = self.guild_id()
+        guild = self.bot.get_guild(gid) if gid is not None else None
+        if guild is None:
+            return web.json_response({"ok": False, "erro": "sem_servidor"}, status=503)
+        pedido = clas_discord.validar(corpo)
+        if pedido is None:
+            return web.json_response({"ok": False, "erro": "pedido_invalido"}, status=400)
+        return web.json_response(await clas_discord.processar(self.bot, guild, pedido))
 
     async def rota_chat(self, request: web.Request) -> web.Response:
         gid = self.guild_id()

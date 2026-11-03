@@ -3,6 +3,7 @@
 import { ICONES } from "../config.js";
 import { Lista } from "../core/forms.js";
 import { menuCacada } from "./cacada.js";
+import { menuDuelos } from "./duelos.js";
 import { menuMinigames } from "./mg_menu.js";
 import { dadosPet } from "./pets_bonus.js";
 import { menuColecao } from "./pets.js";
@@ -20,6 +21,7 @@ export async function menuAtividades(player, voltar) {
     .texto(`§7Explore, caçe e divirta-se!\n§fPets: §e${Object.keys(d.own).length}§7 · fichas: §d${d.fichas}`)
     .botao("Caçada", ICONES.cacada, (p) => menuCacada(p, aqui))
     .botao("Minigames", ICONES.minigames, (p) => menuMinigames(p, aqui))
+    .botao("Duelos", ICONES.trofeu, (p) => menuDuelos(p, aqui))
     .botao("Meus pets", ICONES.perfil, (p) => menuColecao(p, aqui))
     .voltar(voltar)
     .abrir(player);

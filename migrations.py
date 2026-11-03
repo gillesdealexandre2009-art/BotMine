@@ -915,3 +915,95 @@ CREATE TABLE kitsune_perdido (
 );
 """,
 ))
+
+# Banimento unificado Discord <-> Minecraft: UMA lista (o bot é a fonte da verdade). No jogo o ban é um kick repetido: o addon recebe esta lista
+# e expulsa quem estiver nela toda vez que entra. Vale sem vínculo (só pelo nick do jogo, ou só pelo Discord). `origem` diz de onde veio o ban
+# (para nunca reenviar ao lado de onde ele nasceu).
+MIGRACOES.append((
+    27,
+    """
+CREATE TABLE banimentos (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id         INTEGER NOT NULL,
+    mc_id            TEXT    NOT NULL DEFAULT '',
+    mc_nome          TEXT    NOT NULL DEFAULT '',
+    mc_nome_norm     TEXT    NOT NULL DEFAULT '',
+    user_id          INTEGER NOT NULL DEFAULT 0,
+    motivo           TEXT    NOT NULL,
+    prova            TEXT    NOT NULL DEFAULT '',
+    caso_numero      INTEGER NOT NULL DEFAULT 0,
+    origem           TEXT    NOT NULL CHECK (origem IN ('discord', 'jogo')),
+    aplicado_por     TEXT    NOT NULL DEFAULT '',
+    criado_em        INTEGER NOT NULL,
+    ativo            INTEGER NOT NULL DEFAULT 1,
+    desbanido_em     INTEGER,
+    desbanido_por    TEXT,
+    desbanido_motivo TEXT,
+    desbanido_origem TEXT
+);
+CREATE INDEX ix_banimentos_ativos ON banimentos (guild_id, ativo);
+CREATE INDEX ix_banimentos_user ON banimentos (guild_id, user_id);
+CREATE INDEX ix_banimentos_nome ON banimentos (guild_id, mc_nome_norm);
+""",
+))
+
+
+# Canal Discord dos clãs (nível 7+): um clã do jogo (id estável) = uma categoria + 2 cargos no Discord. UNIQUE(guild, cla_id) é o que garante
+# que clicar duas vezes (ou o evento chegar repetido) nunca cria recursos duplicados. Ids 0 = recurso ainda não criado ou apagado à mão.
+# Auditoria administrativa: só se acrescenta. Os gatilhos recusam UPDATE e DELETE: erro se corrige com um evento novo, nunca editando o antigo.
+MIGRACOES.append((
+    28,
+    """
+CREATE TABLE cla_discord (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id      INTEGER NOT NULL,
+    cla_id        TEXT    NOT NULL,
+    cla_tag       TEXT    NOT NULL,
+    cla_nome      TEXT    NOT NULL,
+    categoria_id  INTEGER NOT NULL DEFAULT 0,
+    cargo_lider   INTEGER NOT NULL DEFAULT 0,
+    cargo_membro  INTEGER NOT NULL DEFAULT 0,
+    canais        TEXT    NOT NULL DEFAULT '{}',
+    estado        TEXT    NOT NULL DEFAULT 'ativo' CHECK (estado IN ('ativo', 'arquivado')),
+    hash_sync     TEXT    NOT NULL DEFAULT '',
+    criado_por    TEXT    NOT NULL DEFAULT '',
+    criado_em     INTEGER NOT NULL,
+    atualizado_em INTEGER NOT NULL,
+    UNIQUE (guild_id, cla_id)
+);
+
+CREATE TABLE auditoria (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id   INTEGER NOT NULL,
+    ts         INTEGER NOT NULL,
+    ator_tipo  TEXT    NOT NULL CHECK (ator_tipo IN ('discord', 'jogo', 'sistema')),
+    ator_id    TEXT    NOT NULL DEFAULT '',
+    ator_nome  TEXT    NOT NULL DEFAULT '',
+    acao       TEXT    NOT NULL,
+    alvo_tipo  TEXT    NOT NULL DEFAULT '',
+    alvo_id    TEXT    NOT NULL DEFAULT '',
+    alvo_nome  TEXT    NOT NULL DEFAULT '',
+    antes      TEXT    NOT NULL DEFAULT '',
+    depois     TEXT    NOT NULL DEFAULT '',
+    motivo     TEXT    NOT NULL DEFAULT '',
+    resultado  TEXT    NOT NULL DEFAULT 'ok' CHECK (resultado IN ('ok', 'falha', 'negado'))
+);
+CREATE INDEX ix_auditoria_ts   ON auditoria (guild_id, ts);
+CREATE INDEX ix_auditoria_alvo ON auditoria (guild_id, alvo_tipo, alvo_id, ts);
+CREATE INDEX ix_auditoria_ator ON auditoria (guild_id, ator_id, ts);
+CREATE TRIGGER auditoria_sem_update BEFORE UPDATE ON auditoria BEGIN SELECT RAISE(ABORT, 'auditoria e imutavel: registre um evento novo'); END;
+CREATE TRIGGER auditoria_sem_delete BEFORE DELETE ON auditoria BEGIN SELECT RAISE(ABORT, 'auditoria e imutavel: registre um evento novo'); END;
+""",
+))
+
+
+# Exílio: banimento SÓ do Minecraft (kick repetido), temporário e resolvível. No Discord a pessoa não é banida: ganha o cargo "Exilado" (a tag).
+# tipo 'ban' = o de sempre (Discord + jogo, permanente); tipo 'exilio' = só o jogo + cargo. expira_em em segundos Unix (0 = sem prazo).
+MIGRACOES.append((
+    29,
+    """
+ALTER TABLE banimentos ADD COLUMN tipo TEXT NOT NULL DEFAULT 'ban' CHECK (tipo IN ('ban', 'exilio'));
+ALTER TABLE banimentos ADD COLUMN expira_em INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX ix_banimentos_expira ON banimentos (ativo, expira_em);
+""",
+))

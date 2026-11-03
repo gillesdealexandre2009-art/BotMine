@@ -15,6 +15,8 @@ import * as textos from "../textos/clas.js";
 import * as textosKitsune from "../textos/kitsune.js";
 import { saldo } from "./caudas.js";
 import * as acoes from "./cla_acoes.js";
+import { claTemCanal, fluxoCanalDiscord, NIVEL_CANAL_DISCORD } from "./cla_discord.js";
+import * as textosDiscord from "../textos/cla_discord.js";
 import {
   CARGOS_CLA,
   claDe,
@@ -102,6 +104,9 @@ export async function menuCla(player, voltar) {
   if (pode(cla, player.id, "editar")) {
     lista.botao(textos.BOTAO_AJUSTES, ICONES.ajustes, (p) => menuAjustesCla(p, aqui));
     if (info.proximo) lista.botao(textos.BOTAO_EVOLUIR(info.proximo.nivel), ICONES.nivel, (p) => menuEvoluir(p, aqui));
+  }
+  if (cla.dono === player.id && cla.nivel >= NIVEL_CANAL_DISCORD) {
+    lista.botao(claTemCanal(cla.id) ? textosDiscord.BOTAO_JA_TEM : textosDiscord.BOTAO_CRIAR, ICONES.convites, (p) => fluxoCanalDiscord(p, aqui));
   }
   lista.botao(textos.BOTAO_RANKING, ICONES.ranking, (p) => menuRanking(p, aqui));
   if (cla.dono === player.id) lista.botao(textos.BOTAO_DISSOLVER, ICONES.apagar, (p) => fluxoDissolver(p, aqui));

@@ -32,6 +32,7 @@ Os canais vêm do `/setup` (`canal_<chave>`) ou, sem isso, de `config.MC_CANAIS_
 | `POST /mc/eventos` `{eventos: [...]}` | posta nos canais (tipos em `embeds.TIPOS_EVENTO`, campos em `ponte.validar_evento`). `staff_modo` `{nome, acao: entrou|saiu|tp, cargo, alvo, dur}` vai para o canal `canal_adm_modo` (criado por `/administracao setup`) e para a tabela `adm_atividade` |
 | `POST /mc/status` `{online: [...]}` | atualiza o painel do ip-e-porta |
 | `GET /mc/chat?desde=N` | mensagens do chat-bridge depois de N (`-1` = só o marcador) |
+| `POST /mc/cla/discord` `{acao: criar|sync|arquivar, cla_id, tag, nome, nivel, dono, por, membros}` | canal Discord do clã (nível 7+): categoria + cargos Líder e Membro. Idempotente (UNIQUE por clã + trava), só o líder cria, desfaz tudo se falhar no meio. Código em `clas_discord.py`, tabela `cla_discord` (migração 28) |
 | `GET /mc/saude` | `{ok: true}` |
 | `POST /pix/webhook` | aviso do Mercado Pago (sem o token da ponte): manda o cog `apoio` conferir o pagamento na API. Veja o README da raiz, seção 8.1 |
 
@@ -75,3 +76,9 @@ O jogo manda `POST /mc/prox` (`{pos:[{id,nome,d,x,y,z,livre}]}`) a cada ~3 s qua
 - Só move quem já está numa sala da categoria (entrar na sala de entrada é o "sim"); nunca puxa gente de outras calls.
 - `/proximidade configurar` (admin) cria a categoria e a entrada; `/proximidade pausar|retomar` (qualquer um); `/proximidade status` (staff). Ajustes em `/ajustes`: `prox_ligada`, `prox_entrar` (48), `prox_sair` (64), `prox_espera_seg` (6), `prox_max_salas` (15). O bot precisa de **Gerenciar canais** e **Mover membros**.
 - No jogo: `proximidadeLigada` (painel da staff, grupo do vínculo). O pack da ponte (0.1.1) passou a aceitar o caminho `/mc/prox`.
+
+## Banimento e exílio (migrações 27 e 29)
+- Lista única `banimentos` (fonte da verdade: o bot). `tipo='ban'`: Discord + jogo, permanente. `tipo='exilio'`: **só o jogo** (kick repetido) com prazo (`expira_em`), e no Discord só o cargo-tag **Exilado** (`cargo_exilado` na configuração, criado sozinho). Prazo vencido: a lista do jogo já o ignora na hora e a rotina de 1 minuto (`encerrar_exilios`) fecha o caso, tira a tag e audita.
+- Jogo: `/vulpus:ban`, `/vulpus:exilio nick 3d motivo`, `/vulpus:desban`, `/vulpus:banidos`. Discord: `/ban`, `/ban-minecraft`, `/exilar`, `/unban`, `/banidos`. Pedidos do jogo vão em `POST /mc/eventos` (tipos `ban`/`desban`, `tipo`, `dur`) e repetem até o aceite (`ban_ok`).
+- Limite honesto: o servidor não tem ban nativo. Conta nova com outro nick escapa de um ban só por nick; com vínculo, o id da conta é usado.
+- `auditoria` (migração 28) é só-acrescentar: gatilhos recusam UPDATE e DELETE.
