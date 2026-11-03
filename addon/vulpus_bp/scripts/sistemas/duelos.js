@@ -39,7 +39,7 @@ import {
   rotuloDivisao,
   sortearKit,
 } from "./duelos_elo.js";
-import { DIM_DUELOS, MAPAS, VAGAS, areaDaVaga, construirArena, dentroDaArena, mapaDaVaga, nascimentos, vagasDoMapa } from "./duelos_mapas.js";
+import { CHAO, DIM_DUELOS, MAPAS, VAGAS, areaDaVaga, construirArena, dentroDaArena, mapaDaVaga, nascimentos, vagasDoMapa } from "./duelos_mapas.js";
 import { PincelMundo } from "./obras_pincel.js";
 import { guardaDe } from "./mg_cofre.js";
 import { emMinigame } from "./mg_estado.js";
@@ -971,8 +971,6 @@ function atualizarPlacar() {
 world.afterEvents.worldLoad.subscribe(() => system.runTimeout(atualizarPlacar, 200));
 
 // ------------------------------------------------------------------------------------------------ construção das arenas (Dono)
-/** @param {Dimension} dim @param {{ x: number, y: number, z: number }[]} pontos @returns {Promise<boolean>} */
-const carregar = (dim, pontos) => new Promise((resolve) => esperarCarga(dim, pontos, 75, resolve));
 
 /** Promessa com tempo-limite (a criação da área carregada às vezes nunca responde). @template T @param {Promise<T>} p @param {number} ms @param {string} oque */
 function comLimite(p, ms, oque) {
@@ -1026,6 +1024,60 @@ function executarArena(dim, vaga, aoPasso) {
   });
 }
 
+/**
+ * Abre a área carregada da arena por COMANDO (o createTickingArea do script fica pendurado em certos chunks da dimensão própria, como
+ * nos Ecos). Nunca lança. @param {Dimension} dim @param {string} nome @param {{ from: { x: number, z: number }, to: { x: number, z: number } }} a
+ */
+function abrirArea(dim, nome, a) {
+  try {
+    const r = dim.runCommand(`tickingarea add ${a.from.x} ${CHAO} ${a.from.z} ${a.to.x} ${CHAO} ${a.to.z} ${nome}`);
+    return r && r.successCount > 0 ? { ok: true, erro: "" } : { ok: false, erro: "o comando tickingarea não foi aceito" };
+  } catch (e) {
+    return { ok: false, erro: String(e).slice(0, 80) };
+  }
+}
+
+/** Solta a área da arena (pelo comando e pelo script). @param {Dimension} dim @param {string} nome */
+function soltarArea(dim, nome) {
+  try {
+    dim.runCommand(`tickingarea remove ${nome}`);
+  } catch {
+    // não existia
+  }
+  try {
+    if (world.tickingAreaManager.getTickingArea(nome)) world.tickingAreaManager.removeTickingArea(nome);
+  } catch {
+    // já saiu
+  }
+}
+
+/**
+ * Espera todos os chunks da área carregarem (lê um bloco no meio de cada chunk a cada 4 ticks). Devolve quantos faltaram (0 = tudo pronto).
+ * @param {Dimension} dim @param {{ from: { x: number, z: number }, to: { x: number, z: number } }} a @param {number} ticks
+ */
+function esperarArea(dim, a, ticks) {
+  /** @type {{ x: number, y: number, z: number }[]} */
+  const pontos = [];
+  for (let cx = Math.floor(a.from.x / 16); cx <= Math.floor(a.to.x / 16); cx++) {
+    for (let cz = Math.floor(a.from.z / 16); cz <= Math.floor(a.to.z / 16); cz++) pontos.push({ x: cx * 16 + 8, y: CHAO, z: cz * 16 + 8 });
+  }
+  const max = Math.max(1, Math.ceil(ticks / 4));
+  return new Promise((resolve) => {
+    let n = 0;
+    const confere = () => {
+      let faltam = pontos.length;
+      try {
+        faltam = pontos.filter((p) => !(dim.isChunkLoaded(p) && !!dim.getBlock(p))).length;
+      } catch {
+        faltam = pontos.length;
+      }
+      if (faltam === 0 || ++n >= max) return resolve(faltam);
+      system.runTimeout(confere, 4);
+    };
+    confere();
+  });
+}
+
 /** Passos aproximados de cada arena (para a porcentagem do progresso). */
 const PASSOS_ESTIMADOS = 60;
 let progressoTexto = "";
@@ -1062,12 +1114,19 @@ export async function construirArenas(quem, todas = false) {
       const mapa = mapaDaVaga(vaga).nome;
       progressoTexto = textos.PROGRESSO(i + 1, alvo.length, mapa, 0, "carregando a área");
       try {
-        try {
-          if (!gerente.getTickingArea(nome)) await comLimite(gerente.createTickingArea(nome, { dimension: dim, from: a.from, to: a.to }), 20000, "área carregada");
-        } catch (e) {
-          registrarErro("Duelos: área carregada (segue mesmo assim)", e);
+        soltarArea(dim, nome); // sobra de uma tentativa anterior (as áreas sobrevivem a um reinício)
+        const aberta = abrirArea(dim, nome, a);
+        if (!aberta.ok) {
+          // sem o comando: tenta pelo script (com tempo-limite; na dimensão própria ele às vezes nunca responde)
+          try {
+            await comLimite(gerente.createTickingArea(nome, { dimension: dim, from: a.from, to: a.to }), 20000, "área carregada");
+          } catch (e) {
+            throw new Error(`não consegui carregar a área (${aberta.erro}; ${String(e).slice(0, 60)})`);
+          }
         }
-        if (!(await carregar(dim, [nascimentos(vaga).meio]))) throw new Error("a área não carregou");
+        // só constrói com TODOS os chunks da arena carregados (antes conferia só o meio, e os cantos falhavam)
+        const faltam = await esperarArea(dim, a, 20 * 60);
+        if (faltam > 0) throw new Error(`a área não terminou de carregar (${faltam} chunk(s) faltando); tente de novo`);
         const r = await executarArena(dim, vaga, (passo) => {
           progressoTexto = textos.PROGRESSO(i + 1, alvo.length, mapa, Math.min(99, Math.round((passo / PASSOS_ESTIMADOS) * 100)), "construindo");
         });
@@ -1080,11 +1139,7 @@ export async function construirArenas(quem, todas = false) {
         falhas.push(`${vaga + 1} (${mapa}): ${String(e).slice(0, 80)}`);
         if (quem.isValid) erro(quem, textos.ARENA_FALHOU(vaga + 1, mapa, String(e).slice(0, 120)));
       } finally {
-        try {
-          gerente.removeTickingArea(nome);
-        } catch {
-          // já removida
-        }
+        soltarArea(dim, nome);
       }
     }
     if (quem.isValid) {
