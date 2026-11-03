@@ -8,6 +8,7 @@ import { config, salvarConfig } from "../core/db.js";
 import { dimensaoIntervalo, estadoConstrucao, intervaloConstruido, construirIntervalo, pontoChegada } from "./intervalo.js";
 import { PONTOS } from "./intervalo_mapa.js";
 import { JOGOS, construir, diagnostico, estadoPartida } from "./mg_motor.js";
+import { construirArenas } from "./duelos.js";
 
 /** @param {string} t */
 const log = (t) => console.warn(`[DEV] ${t}`);
@@ -85,6 +86,11 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
     salvarConfig({ hollowInicio: PADROES.hollowInicio, hollowFim: PADROES.hollowFim });
     const c = config();
     log(`hollow_data: início=${new Date(c.hollowInicio).toISOString()} fim=${new Date(c.hollowFim).toISOString()}`);
+    return;
+  }
+  if (cmd === "duelos" || cmd === "duelos_todas") {
+    // constrói as arenas de duelo que faltam (ou todas) sem precisar de alguém no jogo
+    construirArenas(undefined, cmd === "duelos_todas").catch((e) => log(`erro nos duelos: ${e}`));
     return;
   }
   const rodar = cmd === "intervalo" ? intervalo : cmd === "minigames" ? minigames : undefined;

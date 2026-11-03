@@ -167,6 +167,42 @@ function darKit(p, k) {
   p.getComponent("minecraft:health")?.resetToMaxValue();
 }
 
+/** Pontos de armadura de cada peça (Bedrock: cada ponto tira 4% do dano, no máximo 80%). */
+const PONTOS_ARMADURA = /** @type {Record<string, number>} */ ({
+  leather_helmet: 1, leather_chestplate: 3, leather_leggings: 2, leather_boots: 1,
+  chainmail_helmet: 2, chainmail_chestplate: 5, chainmail_leggings: 4, chainmail_boots: 1,
+  iron_helmet: 2, iron_chestplate: 6, iron_leggings: 5, iron_boots: 2,
+  golden_helmet: 2, golden_chestplate: 5, golden_leggings: 3, golden_boots: 1,
+  diamond_helmet: 3, diamond_chestplate: 8, diamond_leggings: 6, diamond_boots: 3,
+  netherite_helmet: 3, netherite_chestplate: 8, netherite_leggings: 6, netherite_boots: 3,
+});
+const PECAS = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
+
+/** Quanto a armadura vestida tira do golpe (0 a 0,8). @param {Player} p */
+function reducaoArmadura(p) {
+  let pontos = 0;
+  try {
+    const eq = p.getComponent("minecraft:equippable");
+    for (const s of PECAS) pontos += PONTOS_ARMADURA[(eq?.getEquipment(s)?.typeId ?? "").replace("minecraft:", "")] ?? 0;
+  } catch {
+    pontos = 0;
+  }
+  return Math.min(0.8, pontos * 0.04);
+}
+
+/** Veste de novo a armadura do kit que faltar (algo do jogo às vezes tira a peça no teleporte). @param {Player} p @param {Kit} k */
+function garantirArmadura(p, k) {
+  try {
+    const eq = p.getComponent("minecraft:equippable");
+    if (!eq) return;
+    const pecas = /** @type {const} */ ([[EquipmentSlot.Head, k.capacete], [EquipmentSlot.Chest, k.peitoral], [EquipmentSlot.Legs, k.calca], [EquipmentSlot.Feet, k.botas]]);
+    for (const [slot, d] of pecas) if (eq.getEquipment(slot)?.typeId !== d.item) eq.setEquipment(slot, criarItem(d));
+    if (k.escudo && eq.getEquipment(EquipmentSlot.Offhand)?.typeId !== "minecraft:shield") eq.setEquipment(EquipmentSlot.Offhand, new ItemStack("minecraft:shield", 1));
+  } catch (e) {
+    registrarErro("Duelos: conferir armadura", e);
+  }
+}
+
 /** Linha legível de um item do kit. @param {ItemKit} d */
 const nomeItem = (d) => `${d.n && d.n > 1 ? `${d.n}x ` : ""}${textos.NOME_ITEM[d.item.replace("minecraft:", "")] ?? d.item.replace("minecraft:", "")}${d.enc ? ` §d(${Object.entries(d.enc).map(([e, n]) => `${textos.NOME_ENCANTO[e] ?? e} ${n}`).join(", ")})§r` : ""}`;
 
@@ -535,6 +571,7 @@ function preparar(d) {
       for (const [p, ponto, eu, outro] of /** @type {const} */ ([[a, sp.a, d.a, d.b], [b, sp.b, d.b, d.a]])) {
         p.teleport(ponto, { dimension: dim, facingLocation: sp.meio });
         darKit(p, kit);
+        system.runTimeout(() => p.isValid && garantirArmadura(p, kit), 10);
         andar(p, false);
         mostrarTitulo(p, textos.VS(eu.nome, outro.nome), { subtitulo: textos.VS_SUB(d.modo === "rankeado" ? `${outro.rot} §7(${outro.elo})` : textos.MODOS[d.modo], kit.nome, mapa), entrada: 5, fica: 50, saida: 10 });
         msg(p, textos.ABERTURA(outro.nome, kit.nome, mapa, textos.MODOS[d.modo]));
@@ -625,6 +662,8 @@ function comecarLuta(d, pa, pb) {
   d.estado = "luta";
   d.tLuta = system.currentTick;
   for (const p of [pa, pb]) {
+    garantirArmadura(p, kitDe(d.kit));
+    p.getComponent("minecraft:health")?.resetToMaxValue(); // os dois começam a luta com a vida cheia
     andar(p, true);
     mostrarTitulo(p, textos.VALENDO, { entrada: 0, fica: 20, saida: 5 });
     tocar(p, "mob.wither.spawn", 1.6);
@@ -897,9 +936,13 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
       return;
     }
     const vidaC = alvo.getComponent("minecraft:health");
-    if (vidaC && vidaC.currentValue - ev.damage <= 0) {
+    if (!vidaC) return;
+    const efetivo = ev.damage * (1 - reducaoArmadura(alvo)); // o jogo tira a armadura do dano depois deste evento
+    if (vidaC.currentValue - efetivo <= 0) {
       ev.cancel = true;
       system.run(() => terminar(d, oponente, "morte"));
+    } else if (vidaC.currentValue - ev.damage <= 0) {
+      ev.damage = Math.max(0, vidaC.currentValue - 1); // segurança: ninguém morre de verdade no duelo (o próximo golpe decide)
     }
   } catch (e) {
     registrarErro("Duelos: dano", e);
@@ -1085,26 +1128,29 @@ let progressoTexto = "";
 /**
  * Constrói as arenas. `todas`: reconstrói tudo; senão só as que faltam. Cada arena é independente: uma que falhar é avisada e a
  * construção segue para a próxima; as prontas já valem para duelar.
- * @param {Player} quem @param {boolean} [todas]
+ * Sem `quem` (console do servidor: `scriptevent vulpus:dev duelos`), os avisos vão para o log.
+ * @param {Player | undefined} quem @param {boolean} [todas]
  */
 export async function construirArenas(quem, todas = false) {
-  if (!ehDono(quem)) return erro(quem, textos.SO_DONO);
-  if (construindo) return erro(quem, textos.OCUPADO);
-  if (todas && (duelos.size > 0 || espectadores.size > 0)) return erro(quem, textos.OCUPADO);
+  /** @param {(p: Player, texto: string) => any} fn @param {string} texto */
+  const diz = (fn, texto) => (quem?.isValid ? fn(quem, texto) : console.warn(`[Duelos] ${texto.replace(/§./g, "")}`));
+  if (quem && !ehDono(quem)) return diz(erro, textos.SO_DONO);
+  if (construindo) return diz(erro, textos.OCUPADO);
+  if (todas && (duelos.size > 0 || espectadores.size > 0)) return diz(erro, textos.OCUPADO);
   const dim = dimDuelos();
-  if (!dim) return erro(quem, textos.SEM_DIMENSAO);
+  if (!dim) return diz(erro, textos.SEM_DIMENSAO);
   const prontas = vagasProntas();
   const alvo = Array.from({ length: VAGAS }, (_, i) => i).filter((v) => todas || !prontas.has(v));
-  if (alvo.length === 0) return ok(quem, textos.TODAS_PRONTAS(VAGAS));
+  if (alvo.length === 0) return diz(ok, textos.TODAS_PRONTAS(VAGAS));
   construindo = true;
   if (todas) salvarMundo(CH_VAGAS, []);
-  msg(quem, textos.CONSTRUINDO(alvo.length));
+  diz(msg, textos.CONSTRUINDO(alvo.length));
   const gerente = world.tickingAreaManager;
   let feitas = 0;
   /** @type {string[]} */
   const falhas = [];
   const mostrar = () => {
-    if (quem.isValid && progressoTexto) quem.onScreenDisplay.setActionBar(progressoTexto);
+    if (quem?.isValid && progressoTexto) quem.onScreenDisplay.setActionBar(progressoTexto);
   };
   const relogio = system.runInterval(mostrar, 20);
   try {
@@ -1133,19 +1179,17 @@ export async function construirArenas(quem, todas = false) {
         if (r.falhas > 60) throw new Error(`${r.falhas} blocos falharam (primeira: ${r.primeira || "?"})`);
         marcarVaga(vaga, true);
         feitas++;
-        if (quem.isValid) msg(quem, textos.ARENA_PRONTA(vaga + 1, mapa, feitas, alvo.length));
+        diz(msg, textos.ARENA_PRONTA(vaga + 1, mapa, feitas, alvo.length));
       } catch (e) {
         registrarErro(`Duelos: arena ${vaga + 1}`, e);
         falhas.push(`${vaga + 1} (${mapa}): ${String(e).slice(0, 80)}`);
-        if (quem.isValid) erro(quem, textos.ARENA_FALHOU(vaga + 1, mapa, String(e).slice(0, 120)));
+        diz(erro, textos.ARENA_FALHOU(vaga + 1, mapa, String(e).slice(0, 120)));
       } finally {
         soltarArea(dim, nome);
       }
     }
-    if (quem.isValid) {
-      if (falhas.length === 0) ok(quem, textos.CONSTRUIDO(feitas));
-      else erro(quem, textos.CONSTRUCAO_PARCIAL(feitas, alvo.length));
-    }
+    if (falhas.length === 0) diz(ok, textos.CONSTRUIDO(feitas));
+    else diz(erro, textos.CONSTRUCAO_PARCIAL(feitas, alvo.length));
   } finally {
     system.clearRun(relogio);
     progressoTexto = "";

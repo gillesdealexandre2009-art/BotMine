@@ -1091,7 +1091,8 @@ CHANGELOG_MC = [
         "**Colheita Farta**, **Adubo Natural**, **Foice Larga** (colheita 7x7), mais XP de monstro, **Couro Grosso** (perde menos ao morrer), **Ritmo** (Pressa ao minerar ou cortar rápido), "
         "**Fôlego de Caçador**, **Embalo** (ações seguidas dão mais pontos), **Primeiro Raio do Dia** (os primeiros pontos do dia valem em dobro) e **Raposa Sábia**.\n"
         "A árvore inteira custa bem mais do que dá para juntar: escolha com carinho. **Redistribuir** é grátis uma vez a cada 7 dias. Nenhum talento dá vantagem em PvP e nada se compra.\n\n"
-        "⚔️ **Duelos consertados:** a montagem das arenas não trava mais. Cada arena vale assim que fica pronta, o progresso aparece na tela e a equipe pode construir só as que faltam.",
+        "⚔️ **Duelos consertados:** a montagem das arenas não trava mais (cada arena vale assim que fica pronta). O golpe final agora conta a armadura: "
+        "antes o duelo acabava cedo demais, como se ninguém estivesse de armadura. A armadura do kit é conferida no começo da luta e os dois começam com a vida cheia.",
     ),
     (
         "mc_2026_11_03_duelos_v2_habilidades",

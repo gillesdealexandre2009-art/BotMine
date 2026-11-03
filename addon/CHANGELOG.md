@@ -15,6 +15,8 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ⚔️ **Duelos consertados:** a montagem das arenas não fica mais "construindo" para sempre. Cada arena vale assim que fica pronta (dá para duelar com só algumas prontas), o progresso aparece na tela, uma arena que falha não para as outras, e o painel da equipe mostra quantas estão prontas e tem "Construir as que faltam" e "Destravar a construção".
 
+⚔️ **Dano dos duelos corrigido:** o golpe final agora conta a armadura. Antes o duelo acabava cedo demais (um golpe de espada de ferro podia encerrar a luta, como se ninguém estivesse de armadura). A armadura do kit é conferida de novo no começo da luta, e os dois começam a luta com a vida cheia.
+
 ---
 
 ## 03/11/2026: Duelos 2.0, Pontos de Habilidade e placar de kills
