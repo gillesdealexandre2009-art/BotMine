@@ -35,7 +35,7 @@ class BanimentosMixin:
 
     async def ban_registrar(
         self, guild_id: int, *, user_id: int = 0, mc_id: str = "", mc_nome: str = "", motivo: str, prova: str = "",
-        caso_numero: int = 0, origem: str, aplicado_por: str = "", tipo: str = "ban", expira_em: int = 0,
+        caso_numero: int = 0, origem: str, aplicado_por: str = "", tipo: str = "ban", expira_em: int = 0, preventiva: bool = False,
     ) -> tuple[int, bool]:
         """Põe na lista. Devolve (id, novo). Se já havia um ativo da mesma pessoa, completa o que faltava (id da conta, Discord) e não duplica."""
         if origem not in ("discord", "jogo"):
@@ -56,9 +56,9 @@ class BanimentosMixin:
             return int(existente["id"]), False
         async with self._tx() as conn:  # type: ignore[attr-defined]
             cur = await conn.execute(
-                "INSERT INTO banimentos (guild_id, mc_id, mc_nome, mc_nome_norm, user_id, motivo, prova, caso_numero, origem, aplicado_por, criado_em, tipo, expira_em) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (guild_id, mc_id, mc_nome, norm, user_id, motivo, prova, caso_numero, origem, aplicado_por, agora(), tipo, max(0, int(expira_em))),
+                "INSERT INTO banimentos (guild_id, mc_id, mc_nome, mc_nome_norm, user_id, motivo, prova, caso_numero, origem, aplicado_por, criado_em, tipo, expira_em, preventiva) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (guild_id, mc_id, mc_nome, norm, user_id, motivo, prova, caso_numero, origem, aplicado_por, agora(), tipo, max(0, int(expira_em)), 1 if preventiva else 0),
             )
             novo_id = cur.lastrowid
             await cur.close()

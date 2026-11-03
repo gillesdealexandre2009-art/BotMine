@@ -36,3 +36,21 @@ const prazo = (seg) => (seg >= 86400 ? `${Math.floor(seg / 86400)} dia(s)` : seg
 /** @param {string} nome @param {boolean} online @param {number} seg */
 export const EXILADO_OK = (nome, online, seg) =>
   `§a✔ §e${nome}§a exilado(a) por ${prazo(seg)}.§r ${online ? "Foi expulso agora e " : ""}será expulso até o prazo acabar. No Discord ele(a) só ganha a tag Exilado.`;
+
+export const TITULO_PAINEL = "Moderação: ban e exílio";
+/** @param {number} n @param {boolean} podeBanir */
+export const CORPO_PAINEL = (n, podeBanir) =>
+  `§7Impedidos de entrar agora: §f${n}\n§7Exílio é temporário e pode ser resolvido; banimento é permanente${podeBanir ? "" : " (só Admin e Dono banem)"}.\n§7Tudo fica registrado no log da equipe e na auditoria do Discord. Suspeita não é prova: registre o motivo com clareza.`;
+export const BOTAO_EXILAR = "Exilar (temporário)";
+export const BOTAO_BANIR = "Banir (permanente)";
+export const BOTAO_LIBERAR = "Liberar (desexilar ou desbanir)";
+export const BOTAO_VER_LISTA = "Ver quem está impedido";
+export const SEM_MOTIVO = "Informe o motivo: toda medida precisa de justificativa.";
+export const SO_ADMIN_BANE = "Banimento permanente é decisão de Admin ou Dono. Use o exílio, ou peça a um Admin.";
+/** @param {number} ms */
+const dataCurta = (ms) => {
+  const d = new Date(ms - 3 * 3600_000); // Brasília
+  return `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")} ${String(d.getUTCHours()).padStart(2, "0")}h`;
+};
+/** @param {string} nome @param {string} motivo @param {number} ate */
+export const LISTA_LINHA_PAINEL = (nome, motivo, ate) => `§f- ${nome}§7: ${motivo || MOTIVO_PADRAO}${ate ? ` §e(exílio até ${dataCurta(ate)})` : " §c(permanente)"}`;

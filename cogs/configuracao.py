@@ -41,6 +41,7 @@ SECOES = {
     "ajustes": ("⚙️ Ajustes de feedback e códigos", "Caudas, validade, espera e limites"),
     "apelidos": (textos.NICK_SETUP_TITULO, textos.NICK_SETUP_SECAO_DESC),
     "seguranca": (textos.SEG_SETUP_TITULO, textos.SEG_SETUP_SECAO_DESC),
+    "permissoes": ("🔐 Permissões da administração", "Quem pode exilar, suspender, banir e ver a auditoria (só o Dono)"),
 }
 
 # o que publicar: chave -> (nome do cog, método, rótulo)
@@ -359,6 +360,79 @@ class SecaoSeguranca(SecaoAjustes):
         if not await self.cog.bot.banco.get_config_int(self.guild.id, "canal_logs_mod"):
             extra += "\n" + textos.SEG_SETUP_SEM_CANAL
         e.description = truncar((e.description or "") + extra, 4000)
+        return e
+
+
+# ---------------------------------------------------------------- permissões da administração (só o Dono)
+class BotaoPermissao(discord.ui.Button):
+    def __init__(self, rotulo: str, emoji: str, estilo: discord.ButtonStyle, efeito: Optional[str]) -> None:
+        super().__init__(label=rotulo, emoji=emoji, style=estilo, row=2)
+        self.efeito = efeito
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        v: SecaoPermissoes = self.view  # type: ignore[assignment]
+        if interaction.user.id != v.guild.owner_id:
+            await responder(interaction, "⛔ Só o Dono do servidor altera permissões.")
+            return
+        if v.chave is None or v.cargo_id is None:
+            await responder(interaction, "Escolha primeiro a permissão e o cargo.")
+            return
+        banco = v.cog.bot.banco
+        antes = next(iter(await banco.perm_dos_cargos(v.guild.id, [v.cargo_id], v.chave)), "padrão")
+        if self.efeito is None:
+            await banco.perm_limpar(v.guild.id, v.cargo_id, v.chave)
+            depois = "padrão"
+        else:
+            await banco.perm_definir(v.guild.id, v.cargo_id, v.chave, self.efeito, str(interaction.user))
+            depois = self.efeito
+        cargo = v.guild.get_role(v.cargo_id)
+        await banco.auditar(
+            v.guild.id, ator_tipo="discord", ator_id=interaction.user.id, ator_nome=str(interaction.user), acao="permissao_alterada", alvo_tipo="cargo",
+            alvo_id=v.cargo_id, alvo_nome=cargo.name if cargo else "", antes=f"{v.chave}: {antes}", depois=f"{v.chave}: {depois}",
+        )
+        await v.atualizar(interaction)
+
+
+class SelecaoCargoPermissao(discord.ui.RoleSelect):
+    def __init__(self) -> None:
+        super().__init__(placeholder="2) Para qual cargo?", min_values=1, max_values=1, row=1)
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        v: SecaoPermissoes = self.view  # type: ignore[assignment]
+        v.cargo_id = self.values[0].id
+        await v.atualizar(interaction)
+
+
+class SecaoPermissoes(SecaoBase):
+    """Catálogo de permissões da administração. O padrão de cada uma é o nível de antes; o Dono pode conceder ou negar por cargo."""
+
+    def __init__(self, cog: "Configuracao", dono_id: int, guild: discord.Guild) -> None:
+        super().__init__(cog, dono_id, guild)
+        from utils.permissoes import PERMISSOES
+
+        self.cargo_id: Optional[int] = None
+        self.add_item(SelecaoChave([(k, f"{k} · {v[1]}") for k, v in PERMISSOES.items()], "1) Qual permissão?"))
+        self.add_item(SelecaoCargoPermissao())
+        self.add_item(BotaoPermissao("Conceder", "✅", discord.ButtonStyle.success, "conceder"))
+        self.add_item(BotaoPermissao("Negar", "⛔", discord.ButtonStyle.danger, "negar"))
+        self.add_item(BotaoPermissao("Voltar ao padrão", "↩️", discord.ButtonStyle.secondary, None))
+        self.add_item(BotaoVoltar())
+
+    async def construir_embed(self) -> discord.Embed:
+        from utils.permissoes import PERMISSOES, PERMISSOES_APLICADAS
+
+        nomes = {config.NIVEL_HELPER: "Helper", config.NIVEL_STAFF: "Staff", config.NIVEL_ADMIN: "Admin"}
+        linhas = [
+            f"{'👉 ' if k == self.chave else ''}`{k}` · padrão **{nomes.get(v[0], v[0])}**" + ("" if k in PERMISSOES_APLICADAS else " _(catálogo)_")
+            for k, v in PERMISSOES.items()
+        ]
+        excecoes = await self.cog.bot.banco.perm_do_servidor(self.guild.id)
+        ex = "\n".join(f"<@&{r['role_id']}> · `{r['permissao']}` · **{r['efeito']}**" for r in excecoes) or "Nenhuma."
+        e = embed("🔐 Permissões da administração", truncar("\n".join(linhas), 3500))
+        e.add_field(name="Exceções por cargo", value=truncar(ex, 1000), inline=False)
+        sel = f"{self.chave or '—'} → " + (f"<@&{self.cargo_id}>" if self.cargo_id else "—")
+        e.add_field(name="Seleção", value=sel, inline=False)
+        e.set_footer(text="Só o Dono altera. Conceder: o cargo passa a poder. Negar: o cargo deixa de poder. (catálogo) = ainda não guarda nenhum comando.")
         return e
 
 
@@ -823,6 +897,7 @@ SECAO_CLASSES = {
     "ajustes": SecaoAjustes,
     "apelidos": SecaoApelidos,
     "seguranca": SecaoSeguranca,
+    "permissoes": SecaoPermissoes,
 }
 
 

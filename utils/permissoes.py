@@ -167,3 +167,63 @@ async def eh_kitsune(bot: "Kiza", membro: discord.Member) -> bool:
     """Tem o cargo Kitsune (VIP cosmético com bônus pequenos)."""
     cargo_id = await bot.banco.get_config_int(membro.guild.id, "cargo_kitsune")
     return cargo_id is not None and any(r.id == cargo_id for r in membro.roles)
+
+
+# ------------------------------------------------------------------ permissões granulares
+# Cada permissão tem um nível PADRÃO (o mesmo de antes, nada muda para quem não configurou). Um cargo pode CONCEDER (quem tem o cargo passa
+# a poder, mesmo abaixo do nível) ou NEGAR (quem tem o cargo deixa de poder). O Dono do servidor sempre pode tudo. A checagem é sempre
+# feita aqui, no backend: o que o Discord mostra ou esconde não vale.
+PERMISSOES: dict[str, tuple[int, str]] = {
+    "player.view": (config.NIVEL_HELPER, "Ver ficha e histórico de jogadores"),
+    "player.manage": (config.NIVEL_ADMIN, "Gerenciar contas ligadas e dados de jogadores"),
+    "punishment.warn": (config.NIVEL_HELPER, "Aplicar aviso"),
+    "punishment.exile": (config.NIVEL_STAFF, "Aplicar exílio"),
+    "punishment.suspend": (config.NIVEL_STAFF, "Aplicar suspensão preventiva"),
+    "punishment.ban": (config.NIVEL_ADMIN, "Aplicar banimento"),
+    "punishment.revoke": (config.NIVEL_ADMIN, "Revogar punição"),
+    "transparency.create": (config.NIVEL_ADMIN, "Redigir transparência"),
+    "transparency.publish": (config.NIVEL_ADMIN, "Publicar e retificar transparência"),
+    "tickets.manage": (config.NIVEL_STAFF, "Atender e transferir tíquetes"),
+    "staff.manage": (config.NIVEL_ADMIN, "Gerenciar a equipe"),
+    "clans.manage": (config.NIVEL_ADMIN, "Gerenciar clãs"),
+    "partnerships.manage": (config.NIVEL_ADMIN, "Gerenciar parcerias"),
+    "logs.view": (config.NIVEL_ADMIN, "Ver auditoria e a Central da Administração"),
+    "security.manage": (config.NIVEL_ADMIN, "Configurar a segurança (honeypot e afins)"),
+    "settings.manage": (config.NIVEL_ADMIN, "Alterar configurações do servidor"),
+}
+# Quais delas já são EXIGIDAS por algum comando hoje (as demais existem no catálogo, mas ainda não guardam nenhum comando).
+PERMISSOES_APLICADAS = frozenset({"punishment.exile", "punishment.suspend", "logs.view", "transparency.create", "transparency.publish", "security.manage", "settings.manage"})
+
+
+async def tem_permissao(bot: "Kiza", membro: discord.Member, permissao: str) -> bool:
+    """O membro pode? Dono sempre; cargo com 'negar' perde; cargo com 'conceder' ganha; senão vale o nível padrão."""
+    if permissao not in PERMISSOES:
+        return False  # permissão desconhecida nunca libera nada
+    if membro.guild.owner_id == membro.id:
+        return True
+    efeitos = await bot.banco.perm_dos_cargos(membro.guild.id, [r.id for r in membro.roles], permissao)
+    if "negar" in efeitos:
+        return False
+    if "conceder" in efeitos:
+        return True
+    return await nivel_do_membro(bot, membro) >= PERMISSOES[permissao][0]
+
+
+def exigir_permissao(permissao: str):
+    """Decorator de slash command: exige a permissão granular. Tentativa negada vai para a auditoria."""
+    if permissao not in PERMISSOES:
+        raise ValueError(f"permissão desconhecida: {permissao}")
+
+    async def predicate(interaction: discord.Interaction) -> bool:
+        if interaction.guild is None or not isinstance(interaction.user, discord.Member):
+            raise app_commands.NoPrivateMessage()
+        bot = interaction.client
+        if await tem_permissao(bot, interaction.user, permissao):  # type: ignore[arg-type]
+            return True
+        await bot.banco.auditar(  # type: ignore[attr-defined]
+            interaction.guild.id, ator_tipo="discord", ator_id=interaction.user.id, ator_nome=str(interaction.user), acao="acesso_negado",
+            alvo_tipo="permissao", alvo_id=permissao, resultado="negado", motivo=f"comando /{interaction.command.qualified_name if interaction.command else '?'}",
+        )
+        raise SemPermissao(PERMISSOES[permissao][0])
+
+    return app_commands.check(predicate)

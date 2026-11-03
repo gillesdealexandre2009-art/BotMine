@@ -13,8 +13,8 @@ from discord import app_commands
 from discord.ext import commands
 
 import config
-from utils.helpers import embed, responder, truncar
-from utils.permissoes import exigir_nivel, nivel_do_membro
+from utils.helpers import embed, formatar_duracao, parse_duracao, responder, truncar
+from utils.permissoes import exigir_permissao, tem_permissao
 from utils.views import DonoView
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -88,10 +88,68 @@ class BuscaModal(discord.ui.Modal, title="Buscar jogador"):
 
 
 async def _e_admin(bot: "Kiza", interaction: discord.Interaction) -> bool:
-    if isinstance(interaction.user, discord.Member) and await nivel_do_membro(bot, interaction.user) >= config.NIVEL_ADMIN:
+    if isinstance(interaction.user, discord.Member) and await tem_permissao(bot, interaction.user, "logs.view"):
         return True
-    await responder(interaction, "⛔ Só Admin usa a Central da Administração.")
+    await responder(interaction, "⛔ Você não tem a permissão `logs.view` para usar a Central da Administração.")
     return False
+
+
+ACOES = {
+    "exilar": ("Exilar do Minecraft", "punishment.exile", True, "Exílio temporário só do Minecraft (no Discord a pessoa ganha o cargo Exilado)."),
+    "suspender": ("Suspensão preventiva", "punishment.suspend", True, "Restrição de até 7 dias enquanto o caso é analisado. Não é declaração de culpa."),
+    "banir": ("Banir (Minecraft + Discord ligado)", "punishment.ban", False, "Banimento permanente. Com prova anexada ao caso, a pessoa perde o Kitsune."),
+    "liberar": ("Liberar (desexilar ou desbanir)", "punishment.revoke", False, "Encerra exílio, suspensão ou banimento do Minecraft e do Discord ligado."),
+}
+
+
+class AcaoModal(discord.ui.Modal):
+    """Mesmas ações dos comandos /exilar, /suspender, /ban-minecraft e /unban, pelo painel. A permissão é conferida de novo ao enviar."""
+
+    def __init__(self, bot: "Kiza", chave: str) -> None:
+        titulo, _, com_duracao, _ = ACOES[chave]
+        super().__init__(title=titulo[:45])
+        self.bot, self.chave, self.com_duracao = bot, chave, com_duracao
+        self.nick = discord.ui.TextInput(label="Nick no Minecraft", min_length=2, max_length=40)
+        self.add_item(self.nick)
+        if com_duracao:
+            self.duracao = discord.ui.TextInput(label="Duração (3d, 12h; suspensão: até 7d)", default="3d", max_length=12, required=chave == "suspender")
+            self.add_item(self.duracao)
+        self.motivo = discord.ui.TextInput(label="Motivo (fica registrado)", style=discord.TextStyle.paragraph, min_length=5 if chave != "suspender" else 10, max_length=500)
+        self.add_item(self.motivo)
+        if chave == "banir":
+            self.prova = discord.ui.TextInput(label="Prova (link ou descrição; opcional)", required=False, max_length=500)
+            self.add_item(self.prova)
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        from cogs.moderacao import ban_pelo_jogo, desbanir_unificado, texto_do_ban_do_jogo
+
+        guild = interaction.guild
+        _, permissao, _, _ = ACOES[self.chave]
+        if guild is None or not isinstance(interaction.user, discord.Member) or not await tem_permissao(self.bot, interaction.user, permissao):
+            await responder(interaction, f"⛔ Você não tem a permissão `{permissao}`.")
+            return
+        nick, motivo = str(self.nick).strip(), str(self.motivo).strip()
+        seg = 0
+        if self.com_duracao and str(self.duracao).strip():
+            seg = parse_duracao(str(self.duracao)) or 0
+            if not seg or seg > (7 if self.chave == "suspender" else 365) * 86400:
+                await responder(interaction, "⚠️ Duração inválida para esta medida.")
+                return
+        if self.chave == "suspender" and not seg:
+            await responder(interaction, "⚠️ A suspensão preventiva exige prazo (até 7 dias).")
+            return
+        await interaction.response.defer(ephemeral=True)
+        por = str(interaction.user)
+        if self.chave == "liberar":
+            r = await desbanir_unificado(self.bot, guild, nick=nick, por=por, por_id=interaction.user.id, motivo=motivo, origem="discord")
+            texto = "✅ Medida encerrada nos dois lados." if r["estado"] == "desbanido" else "Nenhuma medida ativa para esse nick."
+        elif self.chave == "banir":
+            r = await ban_pelo_jogo(self.bot, guild, nick=nick, motivo=motivo, prova=str(self.prova).strip(), por_nome=por, origem="discord")
+            texto = texto_do_ban_do_jogo(r)
+        else:
+            r = await ban_pelo_jogo(self.bot, guild, nick=nick, motivo=motivo, por_nome=por, origem="discord", tipo="exilio", duracao_s=seg, preventiva=self.chave == "suspender")
+            texto = texto_do_ban_do_jogo(r)
+        await interaction.followup.send(texto, ephemeral=True)
 
 
 class PainelView(DonoView):
@@ -105,7 +163,7 @@ class PainelView(DonoView):
 
     async def painel(self, gid: int) -> discord.Embed:
         n = await numeros(self.bot, gid)
-        e = embed("🦊 Central da Administração", "Privado. Só leitura: punir continua nos comandos de moderação (todos auditados).", config.COR_PRINCIPAL)
+        e = embed("🦊 Central da Administração", "Privado. As ações (exilar, suspender, banir, liberar) exigem a permissão de cada uma e ficam todas na auditoria.", config.COR_PRINCIPAL)
         e.add_field(name="👥 Contas ligadas", value=str(n["vinculados"]))
         e.add_field(name="⛔ Banidos agora", value=str(n["banidos"]))
         e.add_field(name="🚨 Denúncias abertas", value=str(n["denuncias"]))
@@ -136,6 +194,29 @@ class PainelView(DonoView):
             self.antes_de = int(linhas[-1]["id"])
         await interaction.response.send_message(embed=embed_auditoria(linhas), ephemeral=True, view=AuditoriaView(self.bot, interaction.user.id, self.antes_de))
 
+    @discord.ui.button(label="Exilar", emoji="🚫", style=discord.ButtonStyle.secondary, row=1)
+    async def b_exilar(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._abrir(interaction, "exilar")
+
+    @discord.ui.button(label="Suspender", emoji="⏸️", style=discord.ButtonStyle.secondary, row=1)
+    async def b_suspender(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._abrir(interaction, "suspender")
+
+    @discord.ui.button(label="Banir", emoji="🔨", style=discord.ButtonStyle.danger, row=1)
+    async def b_banir(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._abrir(interaction, "banir")
+
+    @discord.ui.button(label="Liberar", emoji="♻️", style=discord.ButtonStyle.success, row=1)
+    async def b_liberar(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._abrir(interaction, "liberar")
+
+    async def _abrir(self, interaction: discord.Interaction, chave: str) -> None:
+        _, permissao, _, _ = ACOES[chave]
+        if isinstance(interaction.user, discord.Member) and await tem_permissao(self.bot, interaction.user, permissao):
+            await interaction.response.send_modal(AcaoModal(self.bot, chave))
+        else:
+            await responder(interaction, f"⛔ Você não tem a permissão `{permissao}` para esta ação.")
+
     @discord.ui.button(label="Buscar jogador", emoji="🔎", style=discord.ButtonStyle.primary)
     async def buscar(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await interaction.response.send_modal(BuscaModal(self.bot))
@@ -165,7 +246,7 @@ class CentralAdm(commands.Cog):
 
     @app_commands.command(name="central-adm", description="(Admin) Central da Administração: números, banidos, auditoria e busca de jogador.")
     @app_commands.guild_only()
-    @exigir_nivel(config.NIVEL_ADMIN)
+    @exigir_permissao("logs.view")
     async def central(self, interaction: discord.Interaction) -> None:
         view = PainelView(self.bot, interaction.user.id)
         await interaction.response.defer(ephemeral=True)

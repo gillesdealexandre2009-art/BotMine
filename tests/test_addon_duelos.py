@@ -129,3 +129,38 @@ def test_pacote_registra_modulo_e_perfil_mostra_elo():
     assert 'import "./sistemas/duelos.js";' in (SCRIPTS / "main.js").read_text(encoding="utf-8")
     assert "linhaPerfilDuelos(id)" in codigo("perfil.js")
     assert "menuDuelos" in codigo("menu_atividades.js")
+
+
+def test_todos_os_ids_de_blocos_e_itens_existem_no_jogo():
+    """O erro real do servidor ("377 blocos não puderam ser colocados") foi um id errado (red_nether_bricks). Confere tudo contra a lista oficial."""
+    if shutil.which("node") is None:
+        pytest.skip("Node não instalado")
+    script = r"""
+import fs from "node:fs";
+import * as v from "@minecraft/vanilla-data";
+const B = new Set(Object.values(v.MinecraftBlockTypes)), I = new Set(Object.values(v.MinecraftItemTypes));
+const ids = (t) => [...new Set([...t.matchAll(/"(minecraft:[a-z_0-9]+)"/g)].map((x) => x[1]))];
+const mapas = fs.readFileSync("vulpus_bp/scripts/sistemas/duelos_mapas.js", "utf8");
+const motor = fs.readFileSync("vulpus_bp/scripts/sistemas/duelos.js", "utf8");
+const kits = motor.slice(motor.indexOf("export const KITS"), motor.indexOf("const kitDe"));
+console.log(JSON.stringify({ blocos: ids(mapas).filter((x) => !B.has(x)), itens: ids(kits).filter((x) => !I.has(x)), n: ids(mapas).length }));
+"""
+    r = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, encoding="utf-8", timeout=60, cwd=SCRIPTS.parent.parent)
+    assert r.returncode == 0, r.stderr
+    s = json.loads(r.stdout)
+    assert s["blocos"] == [] and s["itens"] == [] and s["n"] > 15
+
+
+def test_paineis_de_moderacao_e_duelos_no_menu_da_staff():
+    staff = codigo("staff.js")
+    assert "menuModeracao" in staff and "menuDuelosStaff" in staff
+    ban = codigo("banimento.js")
+    assert "export async function menuModeracao" in ban and "podeBanir" in ban and "SO_ADMIN_BANE" in ban  # ban permanente só Admin/Dono, como no Discord
+    assert "export async function menuDuelosStaff" in codigo("duelos.js")
+
+
+def test_motor_leva_as_pessoas_antes_de_esperar_a_carga_da_arena():
+    """A arena só carrega com alguém perto: esperar a carga ANTES de teleportar nunca termina (o duelo seria cancelado sempre)."""
+    js = codigo("duelos.js")
+    corpo = js[js.index("function preparar(d)"):js.index("// ---", js.index("function preparar(d)"))]
+    assert corpo.index("pa.teleport(sp.a") < corpo.index("esperarCarga(dim")

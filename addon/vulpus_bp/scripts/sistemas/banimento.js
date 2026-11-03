@@ -11,12 +11,16 @@
 // Limites: a lista guarda até MAX_LISTA nomes (o mundo não grava acima de 30.000 caracteres). O kick usa /kick pelo servidor: se o comando
 // falhar, o erro vai ao Content Log e a varredura tenta de novo 10 s depois.
 import { world, system } from "@minecraft/server";
+import { ICONES } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
+import { ehDono } from "../core/dono.js";
+import { Lista, perguntar } from "../core/forms.js";
 import { lerMundo, salvarMundo } from "../core/db.js";
 import { ehStaff } from "../core/permissoes.js";
 import { chamar, ponteViva } from "../core/ponte_cliente.js";
 import { erro, msg, ok, registrarErro } from "../core/util.js";
 import * as textos from "../textos/banimento.js";
+import { cargoDe } from "./identidade.js";
 import { registrarLogEquipe } from "./log_equipe.js";
 
 /** @typedef {{ id: string, n: string, nome: string, motivo: string, ate: number }} Banido  id = id da conta ("" se só se sabe o nick), n = nick normalizado, ate = fim do exílio em ms (0 = sem prazo) */
@@ -33,6 +37,9 @@ const TICKS_ENVIO = 30 * 20;
 const POR_ENVIO = 5;
 /** Não repete o kick do mesmo jogador antes disso (ticks): o /kick leva um instante para valer. */
 const TICKS_ENTRE_KICKS = 3 * 20;
+
+/** Banimento permanente: só Admin e Dono. @param {import("@minecraft/server").Player} p */
+export const podeBanir = (p) => ehDono(p) || cargoDe(p) === "admin";
 
 /** Nick normalizado igual ao do bot (norm_mc): minúsculas e espaços repetidos viram um só. @param {unknown} nome */
 export function normalizarNick(nome) {
@@ -229,7 +236,9 @@ const novaChave = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 
  * @param {"ban" | "exilio"} [tipo]  exílio = temporário e resolvível (no Discord a pessoa só ganha a tag Exilado)
  * @param {number} [durSeg]  duração do exílio em segundos (0 = até a staff liberar)
  */
-function banir(staff, nick, motivo, prova, tipo = "ban", durSeg = 0) {
+export function banir(staff, nick, motivo, prova, tipo = "ban", durSeg = 0) {
+  // Banimento permanente é de Admin e Dono (igual ao /ban do Discord); exílio e liberação são da equipe.
+  if (tipo === "ban" && !podeBanir(staff)) return erro(staff, textos.SO_ADMIN_BANE);
   const nome = curto(nick, 40);
   if (!nome) return erro(staff, textos.SEM_NICK);
   const alvo = world.getAllPlayers().find((p) => normalizarNick(p.name) === normalizarNick(nome));
@@ -255,7 +264,7 @@ function banir(staff, nick, motivo, prova, tipo = "ban", durSeg = 0) {
  * @param {string} nick
  * @param {string} motivo
  */
-function desbanir(staff, nick, motivo) {
+export function desbanir(staff, nick, motivo) {
   const nome = curto(nick, 40);
   if (!nome) return erro(staff, textos.SEM_NICK);
   const alvo = { id: "", n: normalizarNick(nome), nome };
@@ -356,3 +365,55 @@ system.runInterval(() => {
   }
 }, TICKS_VARREDURA);
 system.runInterval(() => void enviarPendentes(), TICKS_ENVIO);
+
+// ------------------------------------------------------------------------------------------------ painel (tudo que é comando, em menu)
+/** Nome escolhido na lista dos online OU digitado (o digitado vale mais). @param {string[]} online @param {number} indice @param {string} digitado */
+const escolherNick = (online, indice, digitado) => digitado.trim() || (indice > 0 ? online[indice - 1] : "");
+
+/** @param {import("@minecraft/server").Player} staff @param {() => any} [voltar] */
+export async function menuModeracao(staff, voltar) {
+  if (!ehStaff(staff)) return erro(staff, "Só a equipe usa este painel.");
+  const aqui = () => menuModeracao(staff, voltar);
+  const lista = new Lista(textos.TITULO_PAINEL).texto(textos.CORPO_PAINEL(lerLista().length, podeBanir(staff)));
+  const campos = () => {
+    const nomes = world.getAllPlayers().map((p) => p.name);
+    return { nomes, nick: [{ tipo: "lista", rotulo: "Jogador online", opcoes: ["(digitar o nick abaixo)", ...nomes], padrao: 0 }, { tipo: "texto", rotulo: "Ou digite o nick", dica: "nick exato" }] };
+  };
+  lista.botao(textos.BOTAO_EXILAR, ICONES.nao, async (p) => {
+    if (!ehStaff(p)) return;
+    const { nomes, nick } = campos();
+    const r = await perguntar(p, textos.BOTAO_EXILAR, [...nick, { tipo: "texto", rotulo: "Duração (3d, 12h, 30m)", padrao: "3d" }, { tipo: "texto", rotulo: "Motivo", dica: "obrigatório" }]);
+    if (r) {
+      const alvo = escolherNick(nomes, r[0], String(r[1]));
+      const dur = lerDuracao(String(r[2]));
+      if (!dur) erro(p, textos.DURACAO_INVALIDA);
+      else if (!String(r[3]).trim()) erro(p, textos.SEM_MOTIVO);
+      else banir(p, alvo, String(r[3]), "", "exilio", dur);
+    }
+    await aqui();
+  });
+  if (podeBanir(staff)) {
+    lista.botao(textos.BOTAO_BANIR, ICONES.apagar, async (p) => {
+      if (!podeBanir(p)) return;
+      const { nomes, nick } = campos();
+      const r = await perguntar(p, textos.BOTAO_BANIR, [...nick, { tipo: "texto", rotulo: "Motivo", dica: "obrigatório" }, { tipo: "texto", rotulo: "Prova (opcional: link ou descrição)" }]);
+      if (r) {
+        if (!String(r[2]).trim()) erro(p, textos.SEM_MOTIVO);
+        else banir(p, escolherNick(nomes, r[0], String(r[1])), String(r[2]), String(r[3] ?? ""));
+      }
+      await aqui();
+    });
+  }
+  lista.botao(textos.BOTAO_LIBERAR, ICONES.sim, async (p) => {
+    if (!ehStaff(p)) return;
+    const r = await perguntar(p, textos.BOTAO_LIBERAR, [{ tipo: "texto", rotulo: "Nick de quem será liberado", dica: "exilado ou banido" }, { tipo: "texto", rotulo: "Motivo", padrao: "Revisão pela equipe" }]);
+    if (r && String(r[0]).trim()) desbanir(p, String(r[0]), String(r[1]));
+    await aqui();
+  });
+  lista.botao(textos.BOTAO_VER_LISTA, ICONES.historico, async (p) => {
+    const l = lerLista();
+    const corpo = l.length === 0 ? textos.LISTA_VAZIA : l.slice(0, 40).map((b) => textos.LISTA_LINHA_PAINEL(b.nome || b.n || b.id, b.motivo, b.ate)).join("\n");
+    await new Lista(textos.TITULO_PAINEL).texto(corpo).voltar(aqui).abrir(p);
+  });
+  await lista.voltar(voltar).abrir(staff);
+}

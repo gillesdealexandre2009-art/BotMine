@@ -1007,3 +1007,63 @@ ALTER TABLE banimentos ADD COLUMN expira_em INTEGER NOT NULL DEFAULT 0;
 CREATE INDEX ix_banimentos_expira ON banimentos (ativo, expira_em);
 """,
 ))
+
+
+# Permissões granulares por cargo (conceder ou negar sobre o padrão do nível), transparência administrativa com histórico de revisões e
+# suspensão preventiva (exílio com prazo curto e reavaliação; não é declaração de culpa).
+MIGRACOES.append((
+    30,
+    """
+CREATE TABLE adm_permissoes (
+    guild_id  INTEGER NOT NULL,
+    role_id   INTEGER NOT NULL,
+    permissao TEXT    NOT NULL,
+    efeito    TEXT    NOT NULL CHECK (efeito IN ('conceder', 'negar')),
+    por       TEXT    NOT NULL DEFAULT '',
+    criado_em INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, role_id, permissao)
+);
+
+CREATE TABLE transparencia (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id      INTEGER NOT NULL,
+    categoria     TEXT    NOT NULL,
+    titulo        TEXT    NOT NULL,
+    contexto      TEXT    NOT NULL,
+    decisao       TEXT    NOT NULL,
+    justificativa TEXT    NOT NULL,
+    referencias   TEXT    NOT NULL DEFAULT '',
+    situacao      TEXT    NOT NULL DEFAULT 'publicada' CHECK (situacao IN ('publicada', 'editada', 'retificada')),
+    autor_id      INTEGER NOT NULL,
+    canal_id      INTEGER NOT NULL DEFAULT 0,
+    mensagem_id   INTEGER NOT NULL DEFAULT 0,
+    criado_em     INTEGER NOT NULL,
+    atualizado_em INTEGER NOT NULL
+);
+CREATE INDEX ix_transparencia ON transparencia (guild_id, id DESC);
+
+-- Cada edição guarda o texto ANTERIOR e quem editou (nada se perde, nada se apaga).
+CREATE TABLE transparencia_revisoes (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_id   INTEGER NOT NULL REFERENCES transparencia (id),
+    ator_id   INTEGER NOT NULL,
+    tipo      TEXT    NOT NULL CHECK (tipo IN ('edicao', 'retificacao')),
+    antes     TEXT    NOT NULL,
+    depois    TEXT    NOT NULL,
+    motivo    TEXT    NOT NULL DEFAULT '',
+    criado_em INTEGER NOT NULL
+);
+
+ALTER TABLE banimentos ADD COLUMN preventiva INTEGER NOT NULL DEFAULT 0;
+""",
+))
+
+
+# Painel do líder no canal do clã: foto do clã (nível, líder, membros e quem ainda não ligou a conta) guardada a cada sync, para o painel mostrar sem
+# precisar perguntar ao jogo.
+MIGRACOES.append((
+    31,
+    """
+ALTER TABLE cla_discord ADD COLUMN resumo TEXT NOT NULL DEFAULT '{}';
+""",
+))

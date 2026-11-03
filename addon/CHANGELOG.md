@@ -6,6 +6,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ## 03/11/2026: Exílio, ban ligado ao Discord e canal de clã
 
+🛠️ **Painéis da equipe:** em Staff › **Moderação: ban e exílio** a equipe exila, bane (só Admin e Dono) e libera por formulário, sem decorar comando, e vê quem está impedido. Em Staff › **Duelos (staff)** há o estado das arenas, construir arenas (Dono), encerrar duelos, limpar a fila e visitar uma arena.
+
+🛠️ **Painel do líder (Discord):** no canal do clã, o líder tem um painel com resumo do clã, aviso para os membros e até 3 canais extras.
+
+🐞 **Duelos:** corrigido um erro ao montar as arenas (o bloco do Templo Kitsune tinha um nome errado).
+
 ⚔️ **Duelos rankeados (novo):** em Atividades › Duelos, ou `/vulpus:duelos`. Duelos 1x1 em arenas próprias, numa dimensão separada do Sobrevivência, com vários duelos ao mesmo tempo sem se atrapalharem. Escolha rankeado (vale **ELO**) ou casual, e um kit (Clássico, Diamante, Machado ou Arqueiro). O que você carrega fica guardado e volta inteiro no fim; ninguém perde item. O ELO e a divisão aparecem no seu perfil, e há um ranking. Divisões: Filhote, Bronze, Prata, Ouro, Platina, Diamante e Nove Caudas. Jogar várias vezes seguidas contra a mesma pessoa deixa de valer ELO.
 
 🚫 **Exílio (novo):** a equipe pode exilar alguém **só do Minecraft**, por um tempo (`/vulpus:exilio nick 3d motivo`). Quando o prazo acaba, a pessoa volta sozinha. No Discord ela não é banida: só ganha uma tag **Exilado**. É para casos que podem ser resolvidos.

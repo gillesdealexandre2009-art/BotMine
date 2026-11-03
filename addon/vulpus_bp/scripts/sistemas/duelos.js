@@ -11,7 +11,7 @@ import { EnchantmentType, EquipmentSlot, ItemStack, Player, system, world } from
 import { ICONES } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { ehDono } from "../core/dono.js";
-import { Lista, perguntar } from "../core/forms.js";
+import { Lista, confirmar, perguntar } from "../core/forms.js";
 import { ehStaff } from "../core/permissoes.js";
 import { emCombate } from "../core/teleporte.js";
 import { mostrarTitulo } from "../core/tela.js";
@@ -316,7 +316,16 @@ function preparar(d) {
   const pa = jogadorPorId(d.a.id), pb = jogadorPorId(d.b.id);
   if (!dim || !pa || !pb) return cancelar(d);
   const sp = nascimentos(d.vaga);
-  esperarCarga(dim, [sp.a, sp.b], 40, (carregou) => {
+  // O chão da arena só existe carregado quando alguém está perto: primeiro leva as duas pessoas (o jogo carrega a área ao chegar) e SÓ DEPOIS
+  // espera a carga. Enquanto o duelo está "admitindo", ninguém leva nem causa dano.
+  try {
+    pa.teleport(sp.a, { dimension: dim, facingLocation: sp.meio });
+    pb.teleport(sp.b, { dimension: dim, facingLocation: sp.meio });
+  } catch (e) {
+    registrarErro("Duelos: teleportar para a arena", e);
+    return cancelar(d);
+  }
+  esperarCarga(dim, [sp.a, sp.b], 60, (carregou) => {
     try {
       if (d.estado !== "admitindo") return;
       const a = jogadorPorId(d.a.id), b = jogadorPorId(d.b.id);
@@ -596,7 +605,7 @@ ganchos.sair = (p) => (emDuelo(p) || fila.has(p.id) ? sairDaFilaOuDesistir(p) : 
 /** @param {Dimension} dim @param {{ x: number, y: number, z: number }[]} pontos @returns {Promise<boolean>} */
 const carregar = (dim, pontos) => new Promise((resolve) => esperarCarga(dim, pontos, 75, resolve));
 
-/** @param {Dimension} dim @param {number} vaga @returns {Promise<number>} falhas */
+/** @param {Dimension} dim @param {number} vaga @returns {Promise<{ falhas: number, primeira: string }>} */
 function executarArena(dim, vaga) {
   return new Promise((resolve, reject) => {
     const pincel = new PincelMundo(dim);
@@ -605,7 +614,7 @@ function executarArena(dim, vaga) {
       (function* () {
         try {
           for (const _ of gen) yield;
-          resolve(pincel.falhas);
+          resolve({ falhas: pincel.falhas, primeira: pincel.primeiraFalha });
         } catch (e) {
           reject(e);
         }
@@ -632,8 +641,8 @@ export async function construirArenas(quem) {
       if (!gerente.getTickingArea(nome)) await gerente.createTickingArea(nome, { dimension: dim, from: a.from, to: a.to });
       try {
         if (!(await carregar(dim, [nascimentos(vaga).meio]))) throw new Error(`a arena ${vaga + 1} não carregou`);
-        const falhas = await executarArena(dim, vaga);
-        if (falhas > 60) throw new Error(`${falhas} blocos não puderam ser colocados na arena ${vaga + 1}`);
+        const { falhas, primeira } = await executarArena(dim, vaga);
+        if (falhas > 60) throw new Error(`${falhas} blocos não puderam ser colocados na arena ${vaga + 1} (primeira falha: ${primeira || "?"})`);
         feitas++;
       } finally {
         try {
@@ -684,6 +693,53 @@ async function menuRankingDuelos(player, voltar) {
   const top = topDuelos();
   const corpo = top.length ? top.map((t, i) => textos.RANKING_LINHA(i + 1, t.n, `${divisaoDe(t.e).cor}${divisaoDe(t.e).nome}`, t.e)).join("\n") : textos.RANKING_VAZIO;
   await new Lista(textos.RANKING_TITULO).texto(corpo).voltar(voltar).abrir(player);
+}
+
+/** Painel da staff: estado, construir arenas (Dono), encerrar duelos, limpar a fila e visitar uma arena. @param {Player} player @param {() => any} [voltar] */
+export async function menuDuelosStaff(player, voltar) {
+  if (!ehStaff(player)) return erro(player, "Só a equipe usa este painel.");
+  const aqui = () => menuDuelosStaff(player, voltar);
+  const ativos = [...duelos.values()];
+  const corpo = [
+    `§7Arenas: ${pronto() ? "§aprontas" : "§cnão construídas"}§7 · dimensão: ${dimDuelos() ? "§aok" : "§causente (reinicie o servidor)"}`,
+    `§7Duelos em andamento: §f${ativos.length}§7/${VAGAS} · na fila: §f${fila.size}`,
+    ...ativos.map((d) => `§8- §f${d.a.nome} §7x §f${d.b.nome} §7(${textos.MODOS[d.modo]}, ${d.estado}, arena ${d.vaga + 1})`),
+  ].join("\n");
+  const lista = new Lista("Duelos (staff)").texto(corpo);
+  if (ehDono(player)) {
+    lista.botao("Construir ou reconstruir as arenas", ICONES.nova, async (p) => {
+      if (!ehDono(p)) return;
+      if (await confirmar(p, { titulo: "Construir arenas", texto: "Isto reescreve as 6 arenas de duelo (leva um tempo). Só é possível sem duelos em andamento. Continuar?" })) await construirArenas(p);
+      await aqui();
+    });
+  }
+  lista.botao("Encerrar duelos em andamento", ICONES.apagar, async (p) => {
+    if (!ehStaff(p)) return;
+    let n = 0;
+    for (const d of [...duelos.values()]) {
+      if (d.estado === "admitindo") cancelar(d);
+      else terminar(d, null, "erro");
+      n++;
+    }
+    msg(p, n ? `§7${n} duelo(s) encerrado(s) como empate sem ELO; os jogadores estão voltando.` : "§7Nenhum duelo em andamento.");
+    await aqui();
+  });
+  lista.botao("Limpar a fila", ICONES.voltar, async (p) => {
+    const n = fila.size;
+    fila.clear();
+    msg(p, `§7Fila limpa (${n}).`);
+    await aqui();
+  });
+  lista.botao("Visitar uma arena", ICONES.tpa, async (p) => {
+    const dim = dimDuelos();
+    if (!dim || !pronto()) {
+      erro(p, textos.NAO_PODE.desligado);
+      return aqui();
+    }
+    const r = await perguntar(p, "Visitar arena", [{ tipo: "lista", rotulo: "Arena", opcoes: Array.from({ length: VAGAS }, (_, i) => `${i + 1}: ${mapaDaVaga(i).nome}`), padrao: 0 }]);
+    if (r) p.teleport({ x: nascimentos(r[0]).meio.x, y: nascimentos(r[0]).meio.y + 10, z: nascimentos(r[0]).meio.z }, { dimension: dim });
+  });
+  await lista.voltar(voltar).abrir(player);
 }
 
 registrarComando({ nome: "duelos", descricao: textos.CMD_DUELOS }, (p) => menuDuelos(p));

@@ -782,6 +782,18 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.22.0",
+        "Permissões da equipe, suspensão preventiva, transparência, honeypot e painel do líder",
+        [
+            "🔐 **Permissões por cargo** (`/permissoes`, só o Dono): a equipe passa a ter permissões separadas (exilar, suspender, banir, ver auditoria etc.), que o Dono pode conceder ou negar por cargo. Tudo que muda fica registrado",
+            "⏸️ **Suspensão preventiva** (`/suspender`, `/reavaliar`): restrição de até 7 dias enquanto um caso é analisado. **Não é declaração de culpa** e precisa ser reavaliada. Sem provas suficientes, não há punição definitiva",
+            "📋 **Transparência** (`/transparencia`): a equipe publica explicações de decisões, com histórico de edições e retificações. Dados pessoais e identificadores internos são barrados",
+            "🛡️ **Honeypot:** um canal-isca e um detector de spam em vários canais removem (expulsam, sem banir) contas comprometidas que saem postando links. Equipe é imune e a ação fica registrada para análise",
+            "🏰 Os líderes de clã ganham um **painel no canal do clã**: resumo, aviso para os membros e canais extras (até 3)",
+            "🦊 A **Central da Administração** agora também exila, suspende, bane e libera por botões, com a permissão de cada ação conferida",
+        ],
+    ),
+    (
         "1.21.0",
         "Exílio, ban ligado ao jogo, canal de clã e Central da Administração",
         [

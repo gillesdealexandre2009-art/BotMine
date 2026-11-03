@@ -15,7 +15,7 @@ from discord.ext import commands, tasks
 import config
 import textos
 from utils.helpers import agora_ts, embed, enviar_log, formatar_duracao, parse_duracao, responder, truncar
-from utils.permissoes import exigir_nivel, nivel_do_membro
+from utils.permissoes import exigir_nivel, exigir_permissao, nivel_do_membro
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
@@ -31,6 +31,8 @@ TIPOS_CASO = {
     "unban": ("♻️ Desbanimento", config.COR_OK),
     "exilio": ("🚫 Exílio (Minecraft)", 0xD35400),
     "fim_exilio": ("🕊️ Exílio encerrado", config.COR_OK),
+    "suspensao": ("⏸️ Suspensão preventiva", 0xE59866),
+    "reavaliacao": ("🔎 Reavaliação", config.COR_INFO),
     "limpar": ("🧹 Limpeza", config.COR_INFO),
     "automod": ("🤖 Automod", config.COR_AVISO),
 }
@@ -158,7 +160,7 @@ async def _marcar_exilado(bot: "Kiza", guild: discord.Guild, user_id: int, pôr:
 
 async def ban_pelo_jogo(
     bot: "Kiza", guild: discord.Guild, *, nick: str, mc_id: str = "", motivo: str, prova: str = "", por_nome: str = "", origem: str = "jogo",
-    tipo: str = "ban", duracao_s: int = 0,
+    tipo: str = "ban", duracao_s: int = 0, preventiva: bool = False,
 ) -> dict:
     """Bane um nick do Minecraft (staff do jogo ou /ban-minecraft). Entra na lista única (o addon expulsa toda vez que a pessoa entrar) e,
     se a conta estiver ligada a um Discord, bane lá também. Funciona SEM vínculo. `origem` marca de onde veio (nunca reenvia para lá)."""
@@ -174,21 +176,22 @@ async def ban_pelo_jogo(
     mod_id = await _mod_id_do_jogo(bot, guild.id, por_nome) if origem == "jogo" else (bot.user.id if bot.user else 0)
     expira = int(agora_ts() + duracao_s) if tipo == "exilio" and duracao_s > 0 else 0
     ban_id, _ = await banco.ban_registrar(
-        guild.id, user_id=user_id, mc_id=mc_id_res, mc_nome=mc_nome, motivo=motivo, prova=prova, origem=origem, aplicado_por=por_nome, tipo=tipo, expira_em=expira
+        guild.id, user_id=user_id, mc_id=mc_id_res, mc_nome=mc_nome, motivo=motivo, prova=prova, origem=origem, aplicado_por=por_nome, tipo=tipo, expira_em=expira, preventiva=preventiva
     )
     discord_estado = "sem_vinculo"
     if tipo == "exilio":  # SÓ o Minecraft: no Discord a pessoa fica com a tag, sem ban, sem perder o Kitsune
         if user_id:
             discord_estado = "tag" if await _marcar_exilado(bot, guild, user_id, True) == "ok" else "falhou"
-        quem = f"[Exílio{' pelo jogo' if origem == 'jogo' else ''}, {por_nome or 'staff'}] {motivo} (nick: {mc_nome})"
-        numero = await registrar_caso(bot, guild, "exilio", user_id, mod_id, quem, duracao_s=duracao_s or None)
+        rotulo = "Suspensão preventiva" if preventiva else "Exílio"
+        quem = f"[{rotulo}{' pelo jogo' if origem == 'jogo' else ''}, {por_nome or 'staff'}] {motivo} (nick: {mc_nome})"
+        numero = await registrar_caso(bot, guild, "suspensao" if preventiva else "exilio", user_id, mod_id, quem, duracao_s=duracao_s or None)
         await banco.ban_atualizar(ban_id, caso_numero=numero)
         await banco.auditar(
-            guild.id, ator_tipo="jogo" if origem == "jogo" else "discord", ator_nome=por_nome, acao="exilio", alvo_tipo="jogador", alvo_id=user_id or mc_id_res,
+            guild.id, ator_tipo="jogo" if origem == "jogo" else "discord", ator_nome=por_nome, acao="suspensao_preventiva" if preventiva else "exilio", alvo_tipo="jogador", alvo_id=user_id or mc_id_res,
             alvo_nome=mc_nome, antes="sem exílio", depois=f"exilado {formatar_duracao(duracao_s) if duracao_s else 'sem prazo'} (caso #{numero}; discord: {discord_estado})", motivo=motivo,
             resultado="falha" if discord_estado == "falhou" else "ok",
         )
-        return {"estado": "banido", "tipo": "exilio", "ban_id": ban_id, "nick": mc_nome, "user_id": user_id, "discord": discord_estado, "numero": numero, "duracao_s": duracao_s}
+        return {"estado": "banido", "tipo": "exilio", "ban_id": ban_id, "nick": mc_nome, "user_id": user_id, "discord": discord_estado, "numero": numero, "duracao_s": duracao_s, "preventiva": preventiva}
     if user_id:
         membro = guild.get_member(user_id)
         if membro is not None:
@@ -263,6 +266,12 @@ def texto_do_ban_do_jogo(r: dict, mencao_staff: str = "") -> str:
     nick = r["nick"]
     if r["estado"] == "ja_banido":
         return textos.MOD_BAN_MC_JA.format(nick=nick)
+    if r.get("preventiva"):
+        return (
+            f"⏸️ **{nick}** está em **suspensão preventiva** por **{formatar_duracao(r['duracao_s'])}** (caso **#{r['numero']}**). "
+            "Isto **não é declaração de culpa**: o acesso foi restringido enquanto o caso é analisado. Reavalie antes do fim do prazo com `/reavaliar`; "
+            "sem prova suficiente, não há punição definitiva."
+        )
     if r.get("tipo") == "exilio":
         prazo = formatar_duracao(r["duracao_s"]) if r.get("duracao_s") else "sem prazo (até a staff liberar)"
         tag = {"tag": " O Discord continua livre: ficou só com o cargo **Exilado**.", "falhou": " ⚠️ Não consegui pôr o cargo **Exilado** no Discord.", "sem_vinculo": " Sem conta ligada ao Discord: vale só no jogo."}.get(r["discord"], "")
@@ -723,7 +732,7 @@ class Moderacao(commands.Cog):
     @app_commands.command(name="exilar", description="Exila do Minecraft (temporário e resolvível). No Discord a pessoa só ganha o cargo Exilado.")
     @app_commands.guild_only()
     @app_commands.describe(nick="Nick do jogador no Minecraft", motivo="Por quê", duracao="Quanto tempo (ex.: 3d, 12h). Vazio = até a staff liberar")
-    @exigir_nivel(config.NIVEL_STAFF)
+    @exigir_permissao("punishment.exile")
     async def exilar(
         self, interaction: discord.Interaction, nick: app_commands.Range[str, 2, 40], motivo: app_commands.Range[str, 3, 500], duracao: Optional[str] = None
     ) -> None:
@@ -738,6 +747,44 @@ class Moderacao(commands.Cog):
         await interaction.response.defer(ephemeral=True)
         r = await ban_pelo_jogo(self.bot, guild, nick=nick.strip(), motivo=motivo, por_nome=str(interaction.user), origem="discord", tipo="exilio", duracao_s=seg)
         await interaction.followup.send(texto_do_ban_do_jogo(r), ephemeral=True)
+
+    @app_commands.command(name="suspender", description="Suspensão preventiva do Minecraft enquanto um caso é analisado (máx. 7 dias; não é culpa).")
+    @app_commands.guild_only()
+    @app_commands.describe(nick="Nick do jogador no Minecraft", motivo="Por que a suspensão é necessária agora", duracao="Até 7 dias (ex.: 2d, 12h)")
+    @exigir_permissao("punishment.suspend")
+    async def suspender(self, interaction: discord.Interaction, nick: app_commands.Range[str, 2, 40], motivo: app_commands.Range[str, 10, 500], duracao: str) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        seg = parse_duracao(duracao) or 0
+        if not seg or seg > 7 * 86400:
+            await responder(interaction, "⚠️ Duração inválida. A suspensão preventiva dura no máximo 7 dias (ex.: `2d`, `12h`). Se a investigação precisar de mais, reavalie e renove com justificativa.")
+            return
+        await interaction.response.defer(ephemeral=True)
+        r = await ban_pelo_jogo(self.bot, guild, nick=nick.strip(), motivo=motivo, por_nome=str(interaction.user), origem="discord", tipo="exilio", duracao_s=seg, preventiva=True)
+        await interaction.followup.send(texto_do_ban_do_jogo(r), ephemeral=True)
+
+    @app_commands.command(name="reavaliar", description="Reavalia uma suspensão preventiva ou exílio: encerrar ou manter (fica registrado).")
+    @app_commands.guild_only()
+    @app_commands.describe(nick="Nick do jogador no Minecraft", decisao="O que decidir", nota="Fundamentação da decisão")
+    @app_commands.choices(decisao=[app_commands.Choice(name="Encerrar (liberar agora)", value="encerrar"), app_commands.Choice(name="Manter até o fim do prazo", value="manter")])
+    @exigir_permissao("punishment.suspend")
+    async def reavaliar(self, interaction: discord.Interaction, nick: app_commands.Range[str, 2, 40], decisao: app_commands.Choice[str], nota: app_commands.Range[str, 10, 500]) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        await interaction.response.defer(ephemeral=True)
+        ban = await self.bot.banco.ban_ativo_de(guild.id, nome=nick.strip())
+        if ban is None or ban["tipo"] != "exilio":
+            await interaction.followup.send("Não há suspensão ou exílio ativo para esse nick.", ephemeral=True)
+            return
+        await self.bot.banco.auditar(
+            guild.id, ator_tipo="discord", ator_id=interaction.user.id, ator_nome=str(interaction.user), acao="reavaliacao", alvo_tipo="jogador",
+            alvo_id=ban["user_id"] or ban["mc_id"], alvo_nome=ban["mc_nome"], antes="suspensão preventiva" if ban["preventiva"] else "exílio", depois=decisao.value, motivo=nota,
+        )
+        if decisao.value == "manter":
+            await interaction.followup.send("✅ Reavaliação registrada: a medida continua até o fim do prazo.", ephemeral=True)
+            return
+        r = await desbanir_unificado(self.bot, guild, nick=nick.strip(), por=str(interaction.user), por_id=interaction.user.id, motivo=f"Reavaliação: {nota}", origem="discord")
+        await interaction.followup.send("✅ Reavaliação registrada e a medida foi encerrada." if r["estado"] == "desbanido" else "Reavaliação registrada.", ephemeral=True)
 
     @app_commands.command(name="banidos", description="Lista quem está banido agora (Discord e Minecraft).")
     @app_commands.guild_only()

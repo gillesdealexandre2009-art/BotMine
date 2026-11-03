@@ -113,8 +113,8 @@ function* templo(p, cx, cz) {
     chao: (dx, dz) => {
       const d = Math.hypot(dx, dz);
       if (d <= 2.5) return "minecraft:gilded_blackstone";
-      if (d <= 4.5) return "minecraft:red_nether_bricks";
-      if (Math.max(Math.abs(dx), Math.abs(dz)) >= METADE - 1) return "minecraft:red_nether_bricks";
+      if (d <= 4.5) return "minecraft:red_nether_brick";
+      if (Math.max(Math.abs(dx), Math.abs(dz)) >= METADE - 1) return "minecraft:red_nether_brick";
       return (dx + dz) % 2 === 0 ? "minecraft:polished_blackstone_bricks" : "minecraft:polished_blackstone";
     },
     muro: "minecraft:blackstone",

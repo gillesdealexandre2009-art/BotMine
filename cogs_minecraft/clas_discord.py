@@ -145,6 +145,8 @@ async def _garantir_recursos(bot: "Kiza", guild: discord.Guild, linha: Any, p: d
         "chat": ("💬・chat", "texto", {}),
         "avisos": ("📢・avisos", "texto", {membro: discord.PermissionOverwrite(send_messages=False), lider: discord.PermissionOverwrite(send_messages=True)}),
         "voz": ("🔊 Voz do clã", "voz", {}),
+        # só o líder (e a equipe) vê: o painel de gerenciamento do clã (cogs_minecraft/clas_painel.py)
+        "painel": ("🛠️・painel-do-líder", "texto", {membro: discord.PermissionOverwrite(view_channel=False), lider: discord.PermissionOverwrite(view_channel=True, send_messages=False, read_message_history=True)}),
     }
     for chave, (nome, tipo, extra) in defs.items():
         canal = guild.get_channel(canais.get(chave, 0)) if canais.get(chave) else None
@@ -157,6 +159,14 @@ async def _garantir_recursos(bot: "Kiza", guild: discord.Guild, linha: Any, p: d
             criados.append(chave)
             await bot.banco.cla_dc_atualizar(guild.id, cid, canais=canais)
     await bot.banco.cla_dc_atualizar(guild.id, cid, cla_tag=p["tag"], cla_nome=p["nome"])
+    painel = guild.get_channel(canais.get("painel", 0))
+    if isinstance(painel, discord.TextChannel):
+        from cogs_minecraft.clas_painel import garantir_painel  # import tardio: o painel importa este pacote
+
+        try:
+            await garantir_painel(bot, guild, await bot.banco.cla_dc_obter(guild.id, cid), painel)
+        except discord.HTTPException:
+            log.warning("Não consegui postar o painel do líder do clã %s", cid, exc_info=True)
     return criados
 
 
@@ -179,6 +189,9 @@ async def _aplicar_cargos(bot: "Kiza", guild: discord.Guild, linha: Any, p: dict
         quer_membro.add(uid)
         if m["id"] == p["dono"]["id"]:
             quer_lider.add(uid)
+    from cogs_minecraft.clas_painel import resumo_de
+
+    await bot.banco.cla_dc_atualizar(guild.id, p["cla_id"], resumo=resumo_de(p, sem_vinculo, fora))
     mudou = {"deu": 0, "tirou": 0}
     for cargo, quer in ((lider, quer_lider), (membro, quer_membro)):
         if cargo is None:

@@ -11,6 +11,9 @@ class ClaDiscordMixin:
     async def cla_dc_obter(self, guild_id: int, cla_id: str):
         return await self._um("SELECT * FROM cla_discord WHERE guild_id = ? AND cla_id = ?", (guild_id, cla_id))  # type: ignore[attr-defined]
 
+    async def cla_dc_da_categoria(self, guild_id: int, categoria_id: int):
+        return await self._um("SELECT * FROM cla_discord WHERE guild_id = ? AND categoria_id = ? AND estado = 'ativo'", (guild_id, categoria_id))  # type: ignore[attr-defined]
+
     async def cla_dc_ativos(self, guild_id: int):
         return await self._todos("SELECT * FROM cla_discord WHERE guild_id = ? AND estado = 'ativo' ORDER BY id", (guild_id,))  # type: ignore[attr-defined]
 
@@ -27,10 +30,10 @@ class ClaDiscordMixin:
         return novo
 
     async def cla_dc_atualizar(self, guild_id: int, cla_id: str, **campos: Any) -> None:
-        permitidos = {"cla_tag", "cla_nome", "categoria_id", "cargo_lider", "cargo_membro", "estado", "hash_sync"}
+        permitidos = {"cla_tag", "cla_nome", "categoria_id", "cargo_lider", "cargo_membro", "estado", "hash_sync", "resumo"}
         sets, params = [], []
         for k, v in campos.items():
-            if k == "canais":
+            if k in ("canais",):
                 sets.append("canais = ?")
                 params.append(json.dumps(v, separators=(",", ":")))
             elif k in permitidos:

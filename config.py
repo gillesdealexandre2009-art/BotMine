@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.21.0"
+VERSAO = "1.22.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -80,6 +80,9 @@ COGS_PADRAO = [
     "logs",
     "moderacao",
     "central_adm",
+    "permissoes_adm",
+    "transparencia",
+    "honeypot",
     "automod",
     "canais",
     "xp",
@@ -208,6 +211,8 @@ CANAIS_CONFIG = {
     "changelog_mc": "Updates do Minecraft (changelog do jogo)",
     "midia": "Mídias (onde a Kiza reage a imagens e vídeos)",
     "publicacoes": "Publicações (canal de posts que contam para a fidelidade)",
+    "honeypot": "Honeypot (canal-isca: quem escrever é expulso; a equipe é imune)",
+    "transparencia": "Transparência (decisões e explicações da equipe)",
 }
 MAX_OPCOES_MENU = 25  # limite do Discord por menu de seleção: o /setup divide os canais em blocos deste tamanho
 
@@ -269,6 +274,7 @@ CARGOS_BASE = {
     "helper": "Helper (dado pela staff no tíquete Solicitar rank)",
     "header_staff": "Header Staff (líder da Staff: leva o cargo Staff e os extras de líder, no Discord e no jogo)",
     "header_helper": "Header Helper (líder dos Helpers: leva o cargo Helper e os extras de líder, no Discord e no jogo)",
+    "exilado": "Exilado (cargo-tag de quem está em exílio do Minecraft; criado sozinho se não houver)",
     "apoiador": "Apoiador (quem já doou por PIX; a Kiza dá sozinha)",
     "halloween": "Halloween (quem concluiu O Último Outono de Hollow; a Kiza dá sozinha)",
     "novato": "Novato (dado a quem entra e tirado sozinho depois de alguns dias)",
