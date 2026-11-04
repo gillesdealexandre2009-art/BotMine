@@ -1154,3 +1154,15 @@ MIGRACOES.append((
 DELETE FROM cerebro_memorias;
 """,
 ))
+
+# 36: o placar de kills e o de duelos passam a ser cópia fiel do jogo (o jogo manda os números dele): id do jogo, maior sequência,
+# temporada e partidas na temporada
+MIGRACOES.append((
+    36,
+    """
+ALTER TABLE mc_abates ADD COLUMN mc_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE mc_abates ADD COLUMN seq_max INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE mc_duelos ADD COLUMN temporada INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE mc_duelos ADD COLUMN jogos_temporada INTEGER NOT NULL DEFAULT 0;
+""",
+))

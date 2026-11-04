@@ -15,6 +15,7 @@ import { todosClas } from "./cla_dados.js";
 import { guerrasAtuais } from "./cla_guerra.js";
 import { emMinigame } from "./mg_estado.js";
 import { aoSubirNivel } from "./niveis.js";
+import { quemMatou } from "./placar_abates.js";
 
 const DIM_MINIGAMES = "vulpus:minigames";
 /** Sequências que viram anúncio: 3, 5, 7, 10 e depois de 5 em 5. */
@@ -85,8 +86,8 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     if (!(deadEntity instanceof Player) || nosMinigames(deadEntity)) return;
     const vitima = deadEntity;
     const causador = damageSource.damagingEntity;
-    // flecha e afins: o dono do projétil é quem abateu
-    const matador = causador instanceof Player ? causador : undefined;
+    // flecha e afins: o dono do projétil; queda, lava ou void logo depois de apanhar: quem bateu por último (igual ao placar de kills)
+    const matador = quemMatou(vitima, damageSource);
     const antes = sequencias.get(vitima.id) ?? 0;
     sequencias.delete(vitima.id);
     /** @type {Record<string, any>} */

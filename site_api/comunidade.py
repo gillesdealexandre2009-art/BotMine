@@ -37,7 +37,7 @@ TIPOS_RANKING = {
     "sessao": "Maior sessão",
     "call": "Tempo em call",
     "duelos": "Duelos (ELO)",
-    "abates": "Abates PvP",
+    "abates": "Kills PvP",
 }
 _DATA_MC = re.compile(r"mc_(\d{4})_(\d{2})_(\d{2})")
 

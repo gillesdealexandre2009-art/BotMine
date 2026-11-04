@@ -108,7 +108,7 @@ class Placares(commands.Cog):
         sessao = [(await self._nome_do_jogador(guild, r["nome"], kit), duracao(int(r["maior_s"]))) for r in await banco.mc_tempo_ranking(guild.id, "maior_s", TOP)]
         total = [(await self._nome_do_jogador(guild, r["nome"], kit), duracao(int(r["total_s"]))) for r in await banco.mc_tempo_ranking(guild.id, "total_s", TOP)]
         duelos = [(await self._nome_do_jogador(guild, r["nome"], kit), f"{r['elo']} ELO · {r['divisao']}") for r in await banco.duelos_ranking(guild.id, TOP)]
-        abates = [(await self._nome_do_jogador(guild, r["nome"], kit), f"{r['kills']} abate(s)") for r in await banco.abates_ranking(guild.id, TOP)]
+        abates = [(await self._nome_do_jogador(guild, r["nome"], kit), f"{r['kills']} kill(s)") for r in await banco.abates_ranking(guild.id, TOP)]
         return {
             "voz": embed(textos.PLACAR_VOZ_TITULO, textos.PLACAR_VOZ_DESC + "\n\n" + linhas_do_placar(voz), config.COR_PRINCIPAL),
             "sessao": embed(textos.PLACAR_SESSAO_TITULO, textos.PLACAR_SESSAO_DESC + "\n\n" + linhas_do_placar(sessao), config.COR_INFO),

@@ -1,7 +1,10 @@
 // @ts-check
-// Placar de abates PvP (sugestão da comunidade): quem mais venceu outros jogadores NO MUNDO. Minigames, duelos e eventos não contam (lá
+// Placar de kills PvP (sugestão da comunidade): quem mais venceu outros jogadores NO MUNDO. Minigames, duelos e eventos não contam (lá
 // ninguém morre de verdade, e cada modo tem o seu ranking). A mesma dupla (quem matou, quem morreu) vale no máximo 3 vezes por hora:
-// combinar mortes entre amigos não sobe ninguém no placar. O Discord monta o mesmo placar pelos eventos de morte da ponte.
+// combinar mortes entre amigos não sobe ninguém no placar.
+// Quem leva a kill: quem deu o golpe final; se a pessoa morreu de queda, lava, fogo, void etc. até 10 s depois de apanhar de alguém,
+// a kill é de quem bateu por último (como no Minecraft Java).
+// Este é o placar oficial: o Discord e o site recebem estes mesmos números (placar_ponte.js).
 import { Player, system, world } from "@minecraft/server";
 import { ICONES } from "../config.js";
 import { lerMundo, salvarMundo } from "../core/db.js";
@@ -11,6 +14,7 @@ import { ehStaff } from "../core/permissoes.js";
 import { erro, ok, registrarErro } from "../core/util.js";
 import * as textos from "../textos/placar_abates.js";
 import { emMinigame } from "./mg_estado.js";
+import { marcarKills } from "./placar_ponte.js";
 
 const CH_TOP = "vulpus:abates:top";
 const CH_PLACAR = "vulpus:abates:placar";
@@ -49,6 +53,35 @@ export function atualizarTopAbates(top, reg, max = TOP) {
 
 /** @type {Map<string, number[]>} */
 const duplas = new Map();
+/** Último golpe de outro jogador que cada pessoa levou: vítima → { quem, tick }. @type {Map<string, { id: string, t: number }>} */
+const ultimoGolpe = new Map();
+/** Até quanto tempo depois do golpe a morte ainda é kill de quem bateu. */
+export const TICKS_CREDITO = 10 * 20;
+
+world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => {
+  try {
+    if (!(hurtEntity instanceof Player)) return;
+    const a = damageSource.damagingEntity;
+    if (a instanceof Player && a.id !== hurtEntity.id) ultimoGolpe.set(hurtEntity.id, { id: a.id, t: system.currentTick });
+  } catch {
+    // não essencial
+  }
+});
+world.afterEvents.playerSpawn.subscribe(({ player }) => ultimoGolpe.delete(player.id));
+world.afterEvents.playerLeave.subscribe(({ playerId }) => ultimoGolpe.delete(playerId));
+
+/**
+ * Quem leva a kill desta morte: o jogador que deu o golpe final ou, se a morte veio de outra coisa (queda, lava, fogo, void),
+ * quem bateu por último nos últimos 10 s. @param {Player} vitima @param {import("@minecraft/server").EntityDamageSource} fonte
+ * @returns {Player | undefined}
+ */
+export function quemMatou(vitima, fonte) {
+  const direto = fonte.damagingEntity;
+  if (direto instanceof Player) return direto.id === vitima.id ? undefined : direto;
+  const g = ultimoGolpe.get(vitima.id);
+  if (!g || system.currentTick - g.t > TICKS_CREDITO) return undefined;
+  return world.getPlayers().find((p) => p.id === g.id);
+}
 /**
  * A dupla ainda pode contar? (e anota). Puro sobre o mapa dado.
  * @param {Map<string, number[]>} mapa @param {string} matador @param {string} vitima @param {number} agora
@@ -69,14 +102,15 @@ export function contaAbate(mapa, matador, vitima, agora) {
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
   try {
     if (!(deadEntity instanceof Player)) return;
-    const matador = damageSource.damagingEntity;
-    if (!(matador instanceof Player) || matador.id === deadEntity.id) return;
+    const matador = quemMatou(deadEntity, damageSource);
+    if (!matador) return;
     if (!MUNDO.has(deadEntity.dimension.id) || emMinigame(deadEntity) || emMinigame(matador)) return;
     const vit = abatesDe(deadEntity.id);
     vit.m++;
     vit.s = 0;
     vit.n = deadEntity.name;
     salvarMundo(chReg(deadEntity.id), vit);
+    marcarKills(deadEntity.id);
     if (!contaAbate(duplas, matador.id, deadEntity.id, Date.now())) return;
     const r = abatesDe(matador.id);
     r.k++;
@@ -84,6 +118,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     r.ms = Math.max(r.ms, r.s);
     r.n = matador.name;
     salvarMundo(chReg(matador.id), r);
+    marcarKills(matador.id);
     salvarMundo(CH_TOP, atualizarTopAbates(topAbates(), { id: matador.id, n: r.n, k: r.k }));
     atualizarPlacar();
   } catch (e) {

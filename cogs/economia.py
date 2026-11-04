@@ -107,7 +107,7 @@ class Economia(commands.Cog):
                 e.add_field(name="⚔️ Duelos", value=textos.PERFIL_DUELOS.format(div=duelo["divisao"], elo=duelo["elo"], v=duelo["v"], d=duelo["d"]))
             abates = await self.bot.banco.abates_de(interaction.guild.id, str(vinculo["mc_nome"]))
             if abates is not None and abates["kills"]:
-                e.add_field(name="🗡️ Abates PvP", value=textos.PERFIL_ABATES.format(k=abates["kills"], m=abates["mortes"]))
+                e.add_field(name="🗡️ Kills PvP", value=textos.PERFIL_ABATES.format(k=abates["kills"], m=abates["mortes"]))
         if await eh_kitsune(self.bot, alvo):
             e.set_footer(text="🦊 Kitsune")
         await interaction.response.send_message(embed=e)

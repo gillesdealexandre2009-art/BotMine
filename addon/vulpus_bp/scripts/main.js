@@ -17,6 +17,7 @@ import "./sistemas/mg_menu.js";
 import "./sistemas/mg_portal.js";
 import "./sistemas/duelos.js";
 import "./sistemas/placar_abates.js";
+import "./sistemas/placar_ponte.js";
 import "./sistemas/habilidades.js";
 import "./sistemas/desempenho.js";
 import "./sistemas/tiro.js";

@@ -1,4 +1,4 @@
-"""Bot: o resultado dos duelos e as mortes PvP que o jogo manda viram o /perfil e os placares de duelos e de abates."""
+"""Bot: o placar que o jogo manda (kills PvP e duelos) vira, igualzinho, o /perfil, os placares do Discord e o site."""
 import asyncio
 import os
 import tempfile
@@ -65,17 +65,48 @@ def test_registrar_duelo_rankeado_e_ignorar_casual_e_treino():
     com_banco(corpo)
 
 
-def test_abates_com_freio_de_farm():
+PLACAR = {
+    "t": "placar", "ini": True, "tp": 2,
+    "k": [{"i": "a1", "n": "Luiz", "k": 7, "m": 2, "s": 4}, {"i": "b1", "n": "Ana", "k": 3, "m": 9, "s": 1}, {"i": "", "n": "SemId", "k": 1}],
+    "du": [{"i": "a1", "n": "Luiz", "e": 1320, "v": 9, "d": 3, "j": 7, "dv": "Prata I"}, {"i": "b1", "n": "Ana", "e": 1000, "v": 1, "d": 1, "j": 2, "dv": "Colocação 2/5"}],
+}
+
+
+def test_placar_do_jogo_e_copia_fiel():
     async def corpo(b):
+        await b.abate_registrar(G, "Velho", "Ana")  # o que o bot contava sozinho (pelas mensagens de morte) some na cópia completa
+        ev = validar_evento(PLACAR)
+        assert ev["inicio"] and ev["temporada"] == 2 and len(ev["kills"]) == 2  # sem id não entra
+        await b.placar_do_jogo(G, ev["kills"], ev["duelos"], ev["temporada"], ev["inicio"])
+        assert [(r["nome"], r["kills"], r["mortes"], r["seq_max"]) for r in await b.abates_ranking(G)] == [("Luiz", 7, 2, 4), ("Ana", 3, 9, 1)]
+        assert await b.abates_de(G, "velho") is None
+        # lote seguinte (sem "ini"): só atualiza; trocou de nick, a linha antiga sai
+        ev2 = validar_evento({"t": "placar", "tp": 2, "k": [{"i": "a1", "n": "LuizNovo", "k": 8, "m": 2, "s": 4}], "du": []})
+        await b.placar_do_jogo(G, ev2["kills"], ev2["duelos"], ev2["temporada"], ev2["inicio"])
+        assert [r["nome"] for r in await b.abates_ranking(G)] == ["LuizNovo", "Ana"] and await b.abates_de(G, "luiz") is None
+        # duelos: só a temporada atual do jogo e quem terminou a colocação (igual ao placar do jogo)
+        assert [r["nome"] for r in await b.duelos_ranking(G)] == ["Luiz"]
+        await b.placar_do_jogo(G, [], [{"i": "b1", "n": "Ana", "e": 1500, "v": 6, "d": 1, "j": 5, "dv": "Ouro III"}], 3, False)
+        assert [r["nome"] for r in await b.duelos_ranking(G)] == ["Ana"]  # temporada 3: o Luiz ainda não jogou nela
+        assert (await b.duelo_de_jogador(G, "a1", "Luiz"))["elo"] == 1320  # o perfil continua achando o registro
+
+    com_banco(corpo)
+
+
+def test_rota_de_eventos_aplica_placar_sem_canal_de_chat():
+    async def corpo(b):
+        from aiohttp.test_utils import make_mocked_request
+
         p = ponte_de(b)
-        for _ in range(5):
-            await p._registrar_abate(G, "Luiz", "Ana")
-        await p._registrar_abate(G, "Ana", "Luiz")
-        await p._registrar_abate(G, "Luiz", "luiz")  # suicídio / mesmo nick não conta
-        luiz, ana = await b.abates_de(G, "luiz"), await b.abates_de(G, "ana")
-        assert luiz["kills"] == 3 and ana["mortes"] == 3  # a mesma dupla vale no máximo 3 vezes por hora
-        assert ana["kills"] == 1 and luiz["mortes"] == 1
-        assert [r["nome"] for r in await b.abates_ranking(G)] == ["Luiz", "Ana"]
+        p.guild_id = lambda: G
+        p.canal_mc = AsyncMock(return_value=None)  # sem canal do chat: o placar entra mesmo assim
+        req = make_mocked_request("POST", "/mc/eventos")
+        p._json = AsyncMock(return_value={"eventos": [PLACAR]})
+        r = await p.rota_eventos(req)
+        import json
+
+        assert r.status == 200 and json.loads(r.body)["placar_ok"] is True
+        assert [r_["nome"] for r_ in await b.abates_ranking(G)] == ["Luiz", "Ana"]
 
     com_banco(corpo)
 
@@ -100,21 +131,25 @@ def test_placares_e_perfil_tem_duelos_e_abates():
         b.mc_vinculo_por_nome = AsyncMock(return_value=None)
         embeds = await cog.montar(guild)
         assert "Luiz" in embeds["duelos"].description and "1250 ELO" in embeds["duelos"].description
-        assert "Luiz" in embeds["abates"].description and "1 abate" in embeds["abates"].description
+        assert "Luiz" in embeds["abates"].description and "1 kill" in embeds["abates"].description
 
     com_banco(corpo)
 
 
-def test_rota_de_eventos_trata_duelo_e_morte_pvp():
+def test_rota_de_eventos_trata_duelo_e_nao_conta_kill_pelas_mortes():
     fonte = (RAIZ / "cogs_minecraft" / "ponte.py").read_text(encoding="utf-8")
     assert 'if ev["t"] == "duelo":' in fonte and "await self._registrar_duelo(gid, ev)" in fonte
-    assert 'ev.get("matador_tipo") == "jogador"' in fonte and "await self._registrar_abate(gid" in fonte
+    assert "_registrar_abate" not in fonte  # o placar de kills vem pronto do jogo
 
 
 def test_placar_de_kills_no_jogo():
     js = (RAIZ / "addon/vulpus_bp/scripts/sistemas/placar_abates.js").read_text(encoding="utf-8")
     assert "emMinigame(deadEntity) || emMinigame(matador)" in js and "MAX_DUPLA = 3" in js
-    assert "contaAbate(duplas, matador.id, deadEntity.id" in js
+    assert "contaAbate(duplas, matador.id, deadEntity.id" in js and "quemMatou(deadEntity, damageSource)" in js
+    assert js.count("marcarKills(") == 2  # quem morreu e quem matou vão para o Discord e o site
+    ponte_js = (RAIZ / "addon/vulpus_bp/scripts/sistemas/placar_ponte.js").read_text(encoding="utf-8")
+    assert '"/mc/eventos"' in ponte_js and "TETO_CORPO" in ponte_js and "ini = true" in ponte_js
+    assert "marcarDuelo(id)" in (RAIZ / "addon/vulpus_bp/scripts/sistemas/duelos.js").read_text(encoding="utf-8")
     assert 'import "./sistemas/placar_abates.js";' in (RAIZ / "addon/vulpus_bp/scripts/main.js").read_text(encoding="utf-8")
 
 

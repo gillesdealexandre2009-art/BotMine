@@ -782,6 +782,15 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.24.1",
+        "Correção: placar de kills e de duelos igual ao do jogo",
+        [
+            "🗡️ O placar de **kills** (antes chamado de abates) do Discord, do `/perfil` e do site agora mostra **exatamente os mesmos números do placar do jogo**. Antes o bot contava sozinho pelas mensagens de morte e dava diferença. O jogo mandou o placar inteiro e o antigo foi substituído",
+            "⚔️ O ranking de **duelos** no Discord e no site agora segue a **temporada atual** do jogo, e quem ainda está na colocação não aparece, igual ao placar do jogo",
+            "💬 As mensagens de sequência no chat do Discord agora falam em kills",
+        ],
+    ),
+    (
         "1.24.0",
         "Kiza mais esperta, Árvore de Talentos no site e cores novas",
         [
@@ -1080,6 +1089,15 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_04_correcao_kills_duelos",
+        "🛠️ Minecraft · 04/11/2026: correções no placar de kills e nos duelos",
+        "🗡️ **Placar de kills:** morreu de queda, lava, fogo ou void até 10 s depois de apanhar de alguém? Agora a kill é de quem bateu por último (antes não contava para ninguém). "
+        "Flecha continua valendo para quem atirou.\n\n"
+        "🔗 **Os mesmos números em todo lugar:** o placar de kills e o ranking de duelos do Discord, do `/perfil` e do site agora são uma cópia do placar do jogo, atualizada a cada 30 segundos. "
+        "Antes o Discord contava do jeito dele e não batia.\n\n"
+        "⚔️ **Duelos:** as 10 arenas estão construídas; o golpe final conta a armadura; a armadura do kit é conferida no começo da luta; os dois começam com a vida cheia.",
+    ),
     (
         "mc_2026_11_03_arvore_de_talentos",
         "🌳 Minecraft · 03/11/2026: Árvore de Talentos (no site), duelos consertados e bônus de habilidade",
@@ -1848,9 +1866,9 @@ MC_MORTE_FRASES = {
 }
 MC_MORTE_LOCAL = "📍 {local}"
 MC_STREAK_TITULO = "🔥 {nome} está imparável"
-MC_STREAK_DESC = "**{nome}** está numa sequência de **{n}** abates sem morrer!"
+MC_STREAK_DESC = "**{nome}** está numa sequência de **{n}** kills sem morrer!"
 MC_STREAK_FIM_TITULO = "💥 Sequência encerrada"
-MC_STREAK_FIM_DESC = "**{matador}** acabou com a sequência de **{n}** abates de **{vitima}**."
+MC_STREAK_FIM_DESC = "**{matador}** acabou com a sequência de **{n}** kills de **{vitima}**."
 MC_NIVEL_TITULO = "⬆️ {nome} subiu de nível"
 MC_NIVEL_DESC = "**{nome}** chegou ao nível **{nivel}** · {rank}"
 MC_CONQUISTA_TITULO = "🏅 Conquista de {nome}"
@@ -2248,10 +2266,10 @@ PLACAR_TOTAL_TITULO = "🕹️ Mais tempo de jogo"
 PLACAR_TOTAL_DESC = "Quem mais passou tempo jogando Minecraft na Vulpus, somando tudo."
 PLACAR_DUELOS_TITULO = "⚔️ Ranking de duelos"
 PLACAR_DUELOS_DESC = "ELO do rankeado da temporada (no jogo: Atividades › Duelos). Só aparece quem terminou as 5 partidas de colocação."
-PLACAR_ABATES_TITULO = "🗡️ Placar de abates PvP"
-PLACAR_ABATES_DESC = "Quem mais venceu outros jogadores no mundo (minigames e duelos não contam). A mesma dupla vale no máximo 3 vezes por hora."
+PLACAR_ABATES_TITULO = "🗡️ Placar de kills PvP"
+PLACAR_ABATES_DESC = "Os mesmos números do placar de kills do jogo: quem mais venceu outros jogadores no mundo (minigames e duelos não contam). A mesma dupla vale no máximo 3 vezes por hora."
 PERFIL_DUELOS = "{div} · {elo} ELO ({v}V/{d}D)"
-PERFIL_ABATES = "{k} abate(s) · {m} morte(s) em PvP"
+PERFIL_ABATES = "{k} kill(s) · {m} morte(s) em PvP"
 
 
 # --- Mimos dos Kitsunes (sala de voz, votações, mural) ---

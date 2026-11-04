@@ -44,6 +44,7 @@ import { PincelMundo } from "./obras_pincel.js";
 import { guardaDe } from "./mg_cofre.js";
 import { emMinigame } from "./mg_estado.js";
 import { admitir, esperarCarga, ganchos, liberar } from "./mg.js";
+import { marcarDuelo, marcarTodos } from "./placar_ponte.js";
 
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
 /**
@@ -233,7 +234,10 @@ export function regDe(id) {
   return reg;
 }
 /** @param {string} id @param {Reg} r */
-const gravarReg = (id, r) => salvarMundo(chReg(id), r);
+const gravarReg = (id, r) => {
+  salvarMundo(chReg(id), r);
+  marcarDuelo(id); // o Discord e o site recebem os mesmos números (placar_ponte.js)
+};
 
 /** @returns {{ id: string, n: string, e: number }[]} */
 export function topDuelos() {
@@ -1231,6 +1235,7 @@ export function novaTemporada(quem) {
   salvarMundo(CH_HIST, lista.slice(0, 12));
   salvarMundo(CH_TOP, []);
   salvarMundo(CH_TEMPORADA, t + 1);
+  marcarTodos(false, true); // na temporada nova todo mundo volta para a colocação: o Discord e o site também
   atualizarPlacar();
   world.sendMessage(textos.TEMPORADA_NOVA(t + 1, lista[0].top));
 }

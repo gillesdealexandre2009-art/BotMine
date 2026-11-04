@@ -1,5 +1,5 @@
 // @ts-check
-// Textos do placar de abates PvP.
+// Textos do placar de kills PvP.
 
 export const TITULO = "Placar de kills";
 export const TITULO_STAFF = "Placar de kills (staff)";
@@ -11,7 +11,8 @@ export const CORPO = (linhas, k, m, s, ms, pos) =>
     "",
     ...(linhas.length ? linhas : ["§7Ninguém ainda."]),
     "",
-    "§7Só contam vitórias contra outros jogadores no mundo (minigames, duelos e eventos não). A mesma dupla vale no máximo 3 vezes por hora.",
+    "§7Só contam kills em outros jogadores no mundo (minigames, duelos e eventos não). Morreu de queda, lava ou void até 10 s depois de apanhar? A kill é de quem bateu. A mesma dupla vale no máximo 3 vezes por hora.",
+    "§8Os mesmos números aparecem no Discord e no site.",
   ].join("\n");
 /** @param {number} pos @param {string} nome @param {number} k @param {boolean} eu */
 export const LINHA = (pos, nome, k, eu) => `${pos <= 3 ? ["§6", "§f", "§c"][pos - 1] : "§e"}${pos}. ${eu ? "§a" : "§f"}${nome} §7· §f${k}`;

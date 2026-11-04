@@ -4,6 +4,19 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 04/11/2026: correções no placar de kills e nos duelos
+
+🗡️ **Placar de kills**
+- Morreu de queda, lava, fogo ou void até 10 s depois de apanhar de alguém? A kill agora é de quem bateu por último (antes não contava para ninguém). Flecha continua valendo para quem atirou. A mensagem de morte no Discord segue o mesmo critério.
+- O nome ficou **kills** em todo lugar (antes aparecia "abates" no Discord e no site).
+
+🔗 **Os mesmos números no jogo, no Discord e no site**
+- O placar de kills e o ranking de duelos do Discord, do `/perfil` e do site agora são uma cópia do placar do jogo, atualizada a cada 30 segundos. Antes o bot contava sozinho pelas mensagens de morte (com regras um pouco diferentes) e os números não batiam.
+- Na primeira vez, o jogo mandou o placar inteiro e o antigo do Discord foi trocado por ele.
+- O ranking de duelos do Discord e do site segue a temporada atual do jogo; quem ainda está na colocação não aparece.
+
+⚔️ **Duelos:** as 10 arenas estão construídas (a área de cada uma agora carrega inteira antes de montar).
+
 ## 03/11/2026: Árvore de Talentos (no site), duelos consertados e bônus de habilidade
 
 🌳 **Árvore de Talentos**

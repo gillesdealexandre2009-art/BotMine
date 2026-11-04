@@ -176,6 +176,25 @@ def validar_evento(bruto: Any) -> Optional[dict[str, Any]]:
             return None
         if t == "ban" and not ev["motivo"]:
             ev["motivo"] = "Banimento pelo jogo"
+    elif t == "placar":
+        # placar do jogo (sistemas/placar_ponte.js): cópia fiel dos números de kills e de duelos de cada jogador
+        ev["inicio"] = bruto.get("ini") is True
+        ev["temporada"] = num("tp", 10_000)
+
+        def inteiro(x: Any, campo: str, lim: int) -> int:
+            v = x.get(campo, 0)
+            return max(0, min(int(v), lim)) if isinstance(v, (int, float)) and not isinstance(v, bool) else 0
+
+        ev["kills"], ev["duelos"] = [], []
+        for x in (bruto.get("k") if isinstance(bruto.get("k"), list) else [])[:40]:
+            if isinstance(x, dict) and limpar_texto(x.get("i", ""), 64) and limpar_texto(x.get("n", ""), 40):
+                ev["kills"].append({"i": limpar_texto(x["i"], 64), "n": limpar_texto(x["n"], 40), "k": inteiro(x, "k", 10**7), "m": inteiro(x, "m", 10**7), "s": inteiro(x, "s", 10**6)})
+        for x in (bruto.get("du") if isinstance(bruto.get("du"), list) else [])[:40]:
+            if isinstance(x, dict) and limpar_texto(x.get("i", ""), 64) and limpar_texto(x.get("n", ""), 40):
+                ev["duelos"].append({
+                    "i": limpar_texto(x["i"], 64), "n": limpar_texto(x["n"], 40), "e": inteiro(x, "e", 5000), "v": inteiro(x, "v", 10**6),
+                    "d": inteiro(x, "d", 10**6), "j": inteiro(x, "j", 10**6), "dv": limpar_texto(x.get("dv", ""), 40),
+                })
     elif t == "duelo":
         # resultado de um duelo (sistemas/duelos.js): o jogo é a fonte da verdade do ELO; aqui só se guarda a foto
         modo = str(bruto.get("modo", ""))
@@ -298,7 +317,6 @@ class Ponte(commands.Cog):
         self._tarefas: set[asyncio.Task] = set()  # tarefas soltas (atualizar painel e contador depois de um status)
         self._resumo_site: Optional[tuple[float, dict[str, Any]]] = None  # (monotonic de quando montou, resumo)
         self._resumo_trava = asyncio.Lock()
-        self._abates_recentes: dict[tuple[int, str, str], list[float]] = {}  # freio de farm do placar de abates
         self.tps: Optional[dict[str, float]] = None  # último TPS que o servidor mandou no status (Central da Administração)
 
     # ------------------------------------------------------------------ ciclo de vida do servidor HTTP
@@ -826,6 +844,17 @@ class Ponte(commands.Cog):
         if gid is None:
             return web.json_response({"ok": False, "erro": "sem_servidor"}, status=503)
         validados = [validar_evento(bruto) for bruto in eventos[:LIMITE_EVENTOS]]
+        # placar do jogo: não depende do canal do chat (é dado, não mensagem)
+        for ev in validados:
+            if ev is not None and ev["t"] == "placar":
+                try:
+                    await self.bot.banco.placar_do_jogo(gid, ev["kills"], ev["duelos"], ev["temporada"], ev["inicio"])
+                except Exception:
+                    log.exception("Erro ao aplicar o placar do jogo")
+                    return web.json_response({"ok": False, "erro": "placar"}, status=500)  # o jogo manda de novo
+        validados = [ev for ev in validados if ev is None or ev["t"] != "placar"]
+        if not any(ev is not None for ev in validados) and eventos and all(isinstance(b, dict) and b.get("t") == "placar" for b in eventos[:LIMITE_EVENTOS]):
+            return web.json_response({"ok": True, "enviados": 0, "placar_ok": True})  # o jogo só dá por entregue com esta confirmação
         bans = [ev for ev in validados if ev is not None and ev["t"] in ("ban", "desban")]
         ban_ok = [ev["k"] for ev in bans if await self._processar_ban(gid, ev)]  # aceite: o jogo para de repetir só o que entrou aqui
         if await self.canal_mc(gid, "mc_chat") is None:
@@ -839,8 +868,6 @@ class Ponte(commands.Cog):
             if ev["t"] == "duelo":
                 await self._registrar_duelo(gid, ev)
                 continue
-            if ev["t"] == "morte" and ev.get("matador_tipo") == "jogador" and ev.get("matador"):
-                await self._registrar_abate(gid, ev["matador"], ev["nome"])
             if ev["t"] == "staff_modo":
                 await self.bot.banco.adm_registrar(gid, ev["nome"], ev["acao"], ev.get("alvo", ""), ev.get("dur", 0))
             ctx = await self.contexto_de(gid, ev["nome"], com_perfil=ev["t"] == "entrada") if "nome" in ev else Contexto()
@@ -866,25 +893,6 @@ class Ponte(commands.Cog):
                 await self.bot.banco.duelo_registrar(gid, ev[lado])
         except Exception:
             log.exception("Erro ao registrar o duelo")
-
-    async def _registrar_abate(self, gid: int, matador: str, vitima: str) -> None:
-        """Placar de abates PvP. Freio de farm: a mesma dupla (quem matou, quem morreu) conta no máximo 3 vezes por hora."""
-        if self.bot.banco.norm_mc(matador) == self.bot.banco.norm_mc(vitima):
-            return
-        agora_ = time.monotonic()
-        chave = (gid, self.bot.banco.norm_mc(matador), self.bot.banco.norm_mc(vitima))
-        recentes = [t for t in self._abates_recentes.get(chave, []) if agora_ - t < 3600]
-        if len(recentes) >= 3:
-            self._abates_recentes[chave] = recentes
-            return
-        recentes.append(agora_)
-        self._abates_recentes[chave] = recentes
-        if len(self._abates_recentes) > 5000:
-            self._abates_recentes = {k: v for k, v in self._abates_recentes.items() if v and agora_ - v[-1] < 3600}
-        try:
-            await self.bot.banco.abate_registrar(gid, matador, vitima)
-        except Exception:
-            log.exception("Erro ao registrar o abate")
 
     async def _processar_ban(self, gid: int, ev: dict[str, Any]) -> bool:
         """Ban/desban pedido pelo jogo: entra na lista única e vai ao Discord (se a conta estiver ligada). False = tente de novo mais tarde."""
