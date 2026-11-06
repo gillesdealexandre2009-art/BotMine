@@ -5,9 +5,13 @@
 // (vulpus:moldura_item) sem caixa, sem sombra e sem dano, criada e removida aqui junto com o bloco.
 // - Clicar com um item na mão põe o item (se já tem, troca). Mão vazia gira o item (45 graus). Agachado + mão vazia tira o item.
 // - Agachado com um bloco na mão, o clique constrói normalmente do lado da moldura.
-// - Quebrar a moldura devolve a moldura e o item. Respeita as bases de clã e o lobby como qualquer construção.
+// - Quebrar a moldura devolve a moldura e o item. Respeita as bases de clã e o lobby como qualquer construção (a staff e o dono passam).
+// - O item de cada moldura fica também registrado no mundo: se algo tirar ou mover a entidade de exibição (limpeza, comando, outro
+//   sistema), a varredura refaz a entidade no lugar certo.
 // - As molduras antigas (entidade vulpus:moldura) viram bloco sozinhas (migração no fim deste arquivo).
 import { BlockPermutation, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+import { lerMundo, salvarMundo } from "../core/db.js";
+import { ehStaff } from "../core/permissoes.js";
 import { msg, registrarErro, som } from "../core/util.js";
 import { ID_INVISIVEL, MOLDURAS } from "../textos/loja_molduras.js";
 import { bloqueio } from "./cla_terreno.js";
@@ -17,12 +21,13 @@ import { dentro as noLobby } from "./lobby.js";
 /** @typedef {import("@minecraft/server").Block} Block */
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
 
-const PREFIXO = "vulpus:moldura_";
 const EXIBIDOR = "vulpus:moldura_item";
 const ANTIGA = "vulpus:moldura";
 const TODAS = new Set([ID_INVISIVEL, ...MOLDURAS.map((m) => m.id)]);
 /** id do item antigo -> índice do estilo da entidade antiga (0 = invisível). */
 const ID_DO_ESTILO = new Map([[0, ID_INVISIVEL], ...MOLDURAS.map((m) => /** @type {[number, string]} */ ([m.estilo, m.id]))]);
+const CHAVE_INDICE = "vulpus:molduras_itens";
+const MAX_REGISTROS = 400;
 
 /** Direção para onde a frente da moldura olha (a face clicada) -> [dx, dy, dz, giro da entidade (yaw)]. */
 const FACES = /** @type {Record<string, [number, number, number, number]>} */ ({
@@ -35,7 +40,7 @@ const FACES = /** @type {Record<string, [number, number, number, number]>} */ ({
 });
 /** Giro da entidade pela direção do jogador (só vale no chão e no teto; é o mesmo desenho dos blocos de decoração). */
 const GIRO_CARDINAL = /** @type {Record<string, number>} */ ({ north: 180, west: 90, south: 0, east: 270 });
-/** Deslocamento da moldura de antigamente (entidade) em relação à parede: serve só para converter. */
+/** Giro da moldura de antigamente (entidade) -> face em que ela estava: serve só para converter. */
 const ANTIGA_LADOS = /** @type {Record<number, string>} */ ({ 180: "north", 0: "south", 270: "east", 90: "west" });
 
 const mensagens = {
@@ -47,6 +52,7 @@ const mensagens = {
 /** @param {Player} p @param {Dimension} dim @param {{ x: number, y: number, z: number }} pos */
 function protegido(p, dim, pos) {
   try {
+    if (ehStaff(p)) return false; // a staff e o dono mexem em qualquer lugar (inclusive no lobby)
     if (noLobby(dim.id, pos)) return true;
     return !!bloqueio(p, dim.id, pos, "construir");
   } catch {
@@ -75,7 +81,7 @@ function posturaDe(b) {
 
 /** @param {Dimension} dim @param {{ x: number, y: number, z: number }} c @returns {Entity | undefined} */
 function exibidorEm(dim, c) {
-  for (const e of dim.getEntities({ type: EXIBIDOR, location: c, maxDistance: 0.4 })) if (e.isValid) return e;
+  for (const e of dim.getEntities({ type: EXIBIDOR, location: c, maxDistance: 0.45 })) if (e.isValid) return e;
   return undefined;
 }
 
@@ -88,6 +94,24 @@ function itemDe(e) {
   }
 }
 
+// ───────────────────────────── registro do item de cada moldura (para refazer a entidade se ela sumir)
+/** @param {string} dimId @param {{ x: number, y: number, z: number }} p */
+const chaveDe = (dimId, p) => `${dimId}|${Math.floor(p.x)}|${Math.floor(p.y)}|${Math.floor(p.z)}`;
+
+/** @returns {Record<string, { id: string, nome: string, giro: number }>} */
+function lerIndice() {
+  const v = lerMundo(CHAVE_INDICE);
+  return v && typeof v === "object" ? v : {};
+}
+
+/** @param {string} chave @param {{ id: string, nome: string, giro: number } | undefined} reg */
+function gravarRegistro(chave, reg) {
+  const indice = lerIndice();
+  if (reg) indice[chave] = reg;
+  else delete indice[chave];
+  if (Object.keys(indice).length <= MAX_REGISTROS) salvarMundo(CHAVE_INDICE, indice);
+}
+
 /** Estado "cheia" do bloco (a invisível some de vez quando tem item). @param {Block} b @param {boolean} cheia */
 function marcarCheia(b, cheia) {
   try {
@@ -98,31 +122,41 @@ function marcarCheia(b, cheia) {
   }
 }
 
+/** Cria a entidade de exibição já com o item. @param {Block} b @param {ItemStack} item @param {number} giro @returns {Entity} */
+function criarExibidor(b, item, giro) {
+  const { yaw, lado } = posturaDe(b);
+  const ex = b.dimension.spawnEntity(EXIBIDOR, centro(b));
+  ex.setRotation({ x: 0, y: yaw });
+  ex.setProperty("vulpus:lado", lado);
+  ex.setProperty("vulpus:giro", giro);
+  ex.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, item);
+  return ex;
+}
+
 /** Põe (ou troca) o item mostrado. Devolve o item que estava antes. @param {Block} b @param {ItemStack} item @returns {ItemStack | undefined} */
 function guardar(b, item) {
-  const dim = b.dimension;
   const c = centro(b);
-  let ex = exibidorEm(dim, c);
+  const ex = exibidorEm(b.dimension, c);
   const antes = ex ? itemDe(ex) : undefined;
-  if (!ex) {
-    const { yaw, lado } = posturaDe(b);
-    ex = dim.spawnEntity(EXIBIDOR, c);
-    ex.setRotation({ x: 0, y: yaw });
-    ex.setProperty("vulpus:lado", lado);
-    ex.setProperty("vulpus:giro", 0);
+  if (ex) {
+    ex.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, item);
+  } else {
+    criarExibidor(b, item, 0);
   }
-  ex.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, item);
   marcarCheia(b, true);
+  const giro = ex ? Number(ex.getProperty("vulpus:giro") ?? 0) : 0;
+  gravarRegistro(chaveDe(b.dimension.id, b.location), { id: item.typeId, nome: item.nameTag ?? "", giro });
   return antes;
 }
 
 /** Tira o item mostrado e some com a entidade. @param {Block} b @returns {ItemStack | undefined} */
 function esvaziar(b) {
   const ex = exibidorEm(b.dimension, centro(b));
+  gravarRegistro(chaveDe(b.dimension.id, b.location), undefined);
+  marcarCheia(b, false);
   if (!ex) return undefined;
   const item = itemDe(ex);
   ex.remove();
-  marcarCheia(b, false);
   return item;
 }
 
@@ -167,13 +201,18 @@ world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
 });
 
 // ───────────────────────────── pôr, girar e tirar o item
+let avisosDeDiagnostico = 0;
 world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   const { player, block, itemStack } = ev;
   if (!ehMoldura(block.typeId)) return;
   const agachado = player.isSneaking;
-  const mao = itemStack;
-  if (agachado && mao) return; // agachado com algo na mão: constrói normalmente do lado da moldura
+  if (agachado && itemStack) return; // agachado com algo na mão: constrói normalmente do lado da moldura
   ev.cancel = true;
+  if (!ev.isFirstEvent) return; // segurar o toque repete o evento: só o primeiro vale (senão o item entra e já gira ou troca)
+  if (avisosDeDiagnostico < 12) {
+    avisosDeDiagnostico++;
+    console.warn(`[Vulpus][Moldura] clique de ${player.name} em ${block.typeId} com ${itemStack?.typeId ?? "a mão vazia"} (agachado: ${agachado})`);
+  }
   system.run(() => {
     try {
       if (!player.isValid || !block.isValid) return;
@@ -198,10 +237,13 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
       } else if (dentro) {
         const giro = (Number(dentro.getProperty("vulpus:giro") ?? 0) + 1) % 8;
         dentro.setProperty("vulpus:giro", giro);
+        const reg = lerIndice()[chaveDe(block.dimension.id, block.location)];
+        if (reg) gravarRegistro(chaveDe(block.dimension.id, block.location), { ...reg, giro });
         som(player, "random.click", { volume: 0.5, pitch: 1 + giro * 0.08 });
       }
     } catch (e) {
       registrarErro("Molduras: item", e);
+      msg(player, "§cA moldura deu um erro. Avise a staff (ficou no registro).");
     }
   });
 });
@@ -211,6 +253,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, p
   try {
     if (!ehMoldura(brokenBlockPermutation.type.id)) return;
     const c = centro(block);
+    gravarRegistro(chaveDe(block.dimension.id, block.location), undefined);
     const ex = exibidorEm(block.dimension, c);
     if (!ex) return;
     const dentro = itemDe(ex);
@@ -222,7 +265,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, p
   }
 });
 
-// ───────────────────────────── varredura: exibidor sem moldura (explosão, pistão, comando) solta o item; moldura antiga vira bloco
+// ───────────────────────────── varredura: refaz a entidade que sumiu ou saiu do lugar; exibidor sem moldura solta o item; moldura antiga vira bloco
 /** @param {Entity} e a moldura antiga (entidade) */
 function converterAntiga(e) {
   const dim = e.dimension;
@@ -252,8 +295,42 @@ function converterAntiga(e) {
   }
 }
 
+/** Confere o registro: a entidade de cada moldura com item precisa existir, no centro do bloco. */
+function conferirRegistros() {
+  const indice = lerIndice();
+  for (const [chave, reg] of Object.entries(indice)) {
+    try {
+      const [dimId, sx, sy, sz] = chave.split("|");
+      const pos = { x: Number(sx), y: Number(sy), z: Number(sz) };
+      const dim = world.getDimension(dimId);
+      if (!dim.isChunkLoaded(pos)) continue;
+      const b = dim.getBlock(pos);
+      if (!b) continue;
+      if (!ehMoldura(b.typeId)) {
+        // a moldura não está mais lá (explosão, comando): o item cai e o registro some
+        const ex = exibidorEm(dim, { x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 });
+        if (ex) ex.remove();
+        dim.spawnItem(new ItemStack(reg.id, 1), { x: pos.x + 0.5, y: pos.y + 0.5, z: pos.z + 0.5 });
+        gravarRegistro(chave, undefined);
+        continue;
+      }
+      const ex = exibidorEm(dim, centro(b));
+      if (!ex) {
+        const item = new ItemStack(reg.id, 1);
+        if (reg.nome) item.nameTag = reg.nome;
+        criarExibidor(b, item, reg.giro ?? 0);
+        marcarCheia(b, true);
+      }
+    } catch (e) {
+      registrarErro("Molduras: registro", e);
+    }
+  }
+}
+
+let rodada = 0;
 system.runInterval(() => {
   try {
+    rodada++;
     for (const nome of ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"]) {
       const dim = world.getDimension(nome);
       for (const e of dim.getEntities({ type: ANTIGA })) {
@@ -263,12 +340,19 @@ system.runInterval(() => {
         if (!e.isValid) continue;
         const l = e.location;
         const b = dim.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) });
-        if (!b || ehMoldura(b.typeId)) continue; // chunk sem bloco carregado ou moldura ainda no lugar
-        const dentro = itemDe(e);
-        e.remove();
-        if (dentro) dim.spawnItem(dentro, l);
+        if (!b || !ehMoldura(b.typeId)) {
+          if (!b) continue; // chunk sem bloco carregado
+          // exibidor fora do centro de uma moldura (algo o moveu): se o registro conhece uma moldura sem entidade, a conferência refaz
+          const dentro = itemDe(e);
+          e.remove();
+          if (dentro && !lerIndice()[chaveDe(dim.id, l)]) dim.spawnItem(dentro, l);
+          continue;
+        }
+        const c = centro(b);
+        if (Math.hypot(l.x - c.x, l.y - c.y, l.z - c.z) > 0.2) e.teleport(c, { dimension: dim }); // moveram a entidade: volta para o centro
       }
     }
+    if (rodada % 2 === 0) conferirRegistros();
   } catch (e) {
     registrarErro("Molduras: varredura", e);
   }

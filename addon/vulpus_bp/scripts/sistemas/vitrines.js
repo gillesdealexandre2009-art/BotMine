@@ -7,6 +7,7 @@
 // Tudo é só enfeite: nada aqui mexe em clã, guerra ou bandeira de verdade (ctf.js ignora as de vitrine).
 import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
 import { registrarComando } from "../core/comandos.js";
+import { lerMundo, salvarMundo } from "../core/db.js";
 import { ehDono } from "../core/dono.js";
 import { erro, ok, registrarErro } from "../core/util.js";
 import { pintar, temasDoGrupo } from "../cores.js";
@@ -15,11 +16,14 @@ import { ESTILOS_BANDEIRA } from "./cla_dados.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("@minecraft/server").Entity} Entity */
+/** @typedef {import("@minecraft/server").Dimension} Dimension */
 
 /** Tag de toda entidade de vitrine (a bandeira do clã de verdade nunca tem). */
 export const TAG_VITRINE = "vulpus:vitrine";
 const TAG_TIPO = "vulpus:vit:";
 const TAG_TEXTO = "vulpus:vit_txt";
+const TAG_ID = "vulpus:vit_id:";
+const CHAVE_VITRINES = "vulpus:vitrines";
 const DIMENSOES = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
 const PASSO = 6; // ticks entre as atualizações (anima as cores "onda")
 const TICKS_BANDEIRA = 120; // 6 s por estilo
@@ -41,6 +45,7 @@ const cache = new Map();
 /** @type {Map<string, string>} id da entidade → último texto escrito (só escreve quando muda) */
 const escrito = new Map();
 let proximaBusca = 0;
+let proximaConferencia = 0;
 
 /** Temas do Kitsune, na ordem do menu: normais e depois os animados. @returns {[string, { nome: string }][]} */
 const temasKitsune = () => [...temasDoGrupo("comum"), ...temasDoGrupo("animado")];
@@ -66,14 +71,41 @@ function achar(tipo) {
   return todos;
 }
 
-/** O texto que paira acima do boneco: acha (ou cria) a entidade de texto ligada a ele. @param {Entity} boneco @returns {Entity | undefined} */
+/** @param {Entity} e @returns {string | undefined} id do registro da vitrine */
+const idDe = (e) => e.getTags().find((x) => x.startsWith(TAG_ID))?.slice(TAG_ID.length);
+
+/** @returns {{ id: string, tipo: string, d: string, x: number, y: number, z: number, yaw: number }[]} */
+function lerRegistros() {
+  const v = lerMundo(CHAVE_VITRINES);
+  return Array.isArray(v) ? v : [];
+}
+
+/** @param {ReturnType<typeof lerRegistros>} lista */
+function gravarRegistros(lista) {
+  salvarMundo(CHAVE_VITRINES, lista);
+}
+
+/** O texto que paira acima do boneco: acha (ou cria) a entidade de texto ligada à vitrine pelo id do registro e a mantém no lugar. @param {Entity} boneco @returns {Entity | undefined} */
 function textoDe(boneco) {
-  const marca = `${TAG_TEXTO}:${boneco.id}`;
+  const id = idDe(boneco);
+  if (!id) return undefined;
+  const marca = `${TAG_TEXTO}:${id}`;
   const dim = boneco.dimension;
   const l = boneco.location;
-  for (const e of dim.getEntities({ type: "vulpus:texto", tags: [marca], location: l, maxDistance: 4 })) if (e.isValid) return e;
+  const alvo = { x: l.x, y: l.y + 1.75, z: l.z };
+  /** @type {Entity | undefined} */
+  let achado;
+  for (const e of dim.getEntities({ type: "vulpus:texto", tags: [marca] })) {
+    if (!achado && e.isValid) achado = e;
+    else e.remove(); // sobra
+  }
+  if (achado) {
+    const m = achado.location;
+    if (Math.hypot(m.x - alvo.x, m.y - alvo.y, m.z - alvo.z) > 0.3) achado.teleport(alvo, { dimension: dim }); // moveram o texto: volta
+    return achado;
+  }
   try {
-    const t = dim.spawnEntity("vulpus:texto", { x: l.x, y: l.y + 1.75, z: l.z });
+    const t = dim.spawnEntity("vulpus:texto", alvo);
     t.addTag(TAG_VITRINE);
     t.addTag(TAG_TEXTO);
     t.addTag(marca);
@@ -127,10 +159,49 @@ system.runInterval(() => {
     for (const [tipo, lista] of cache) {
       for (const e of lista) if (e.isValid) animar(tipo, e, tick);
     }
+    if (tick >= proximaConferencia) {
+      proximaConferencia = tick + REBUSCA;
+      conferirRegistros();
+    }
   } catch (e) {
     registrarErro("Vitrines: animação", e);
   }
 }, PASSO);
+
+/** Cria a entidade de uma vitrine. @param {Dimension} dim @param {ReturnType<typeof lerRegistros>[number]} r @returns {Entity} */
+function criar(dim, r) {
+  const bandeira = r.tipo.startsWith("bandeira");
+  const e = dim.spawnEntity(bandeira ? "vulpus:bandeira" : "minecraft:armor_stand", { x: r.x, y: r.y, z: r.z });
+  e.addTag(TAG_VITRINE);
+  e.addTag(TAG_TIPO + r.tipo);
+  e.addTag(TAG_ID + r.id);
+  e.setRotation({ x: 0, y: r.yaw });
+  if (bandeira) e.setProperty("vulpus:cor", 0);
+  else vestir(e, r.tipo === "nomes_booster" ? { red: 255, green: 126, blue: 182 } : { red: 240, green: 130, blue: 40 });
+  return e;
+}
+
+/** Cada vitrine registrada precisa ter a sua entidade, parada no ponto certo: se algo a apagar ou mover (limpeza, comando, outro sistema), volta. */
+function conferirRegistros() {
+  for (const r of lerRegistros()) {
+    try {
+      const dim = world.getDimension(r.d);
+      if (!dim.isChunkLoaded({ x: r.x, y: r.y, z: r.z })) continue;
+      const achadas = dim.getEntities({ tags: [TAG_ID + r.id] }).filter((e) => !e.hasTag(TAG_TEXTO));
+      const [principal, ...sobras] = achadas;
+      for (const s of sobras) s.remove();
+      if (!principal) {
+        criar(dim, r);
+        proximaBusca = 0;
+        continue;
+      }
+      const l = principal.location;
+      if (Math.hypot(l.x - r.x, l.y - r.y, l.z - r.z) > 0.3) principal.teleport({ x: r.x, y: r.y, z: r.z }, { dimension: dim, rotation: { x: 0, y: r.yaw } });
+    } catch (e) {
+      registrarErro("Vitrine: conferir", e);
+    }
+  }
+}
 
 /** Veste o boneco: peças de couro tingidas. @param {Entity} boneco @param {{ red: number, green: number, blue: number }} cor */
 function vestir(boneco, cor) {
@@ -174,14 +245,11 @@ export function colocarVitrine(player, tipo) {
     const l = player.location;
     const pos = { x: Math.floor(l.x) + 0.5, y: Math.floor(l.y), z: Math.floor(l.z) + 0.5 };
     const dim = player.dimension;
-    const giro = player.getRotation().y + 180;
-    const bandeira = tipo.startsWith("bandeira");
-    const e = dim.spawnEntity(bandeira ? "vulpus:bandeira" : "minecraft:armor_stand", pos);
-    e.addTag(TAG_VITRINE);
-    e.addTag(TAG_TIPO + tipo);
-    e.setRotation({ x: 0, y: giro });
-    if (bandeira) e.setProperty("vulpus:cor", 0);
-    else vestir(e, tipo === "nomes_booster" ? { red: 255, green: 126, blue: 182 } : { red: 240, green: 130, blue: 40 });
+    const registro = { id: `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, tipo, d: dim.id, x: pos.x, y: pos.y, z: pos.z, yaw: player.getRotation().y + 180 };
+    const lista = lerRegistros();
+    lista.push(registro);
+    gravarRegistros(lista);
+    criar(dim, registro);
     proximaBusca = 0; // entra na animação já
     ok(player, `Vitrine colocada: ${TIPOS[tipo]}. Para tirar, chegue perto e use /vulpus:vitrine remover.`);
     return true;
@@ -213,7 +281,11 @@ export function removerVitrine(player) {
       return false;
     }
     const alvo = perto.sort((a, b) => dist(a, player) - dist(b, player))[0];
-    for (const t of dim.getEntities({ tags: [`${TAG_TEXTO}:${alvo.id}`], location: alvo.location, maxDistance: 5 })) t.remove();
+    const id = idDe(alvo);
+    if (id) {
+      gravarRegistros(lerRegistros().filter((r) => r.id !== id));
+      for (const t of dim.getEntities({ tags: [`${TAG_TEXTO}:${id}`] })) t.remove();
+    }
     escrito.delete(alvo.id);
     alvo.remove();
     proximaBusca = 0;

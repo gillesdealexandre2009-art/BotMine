@@ -64,8 +64,8 @@ SELECAO = {"origin": [-8, 0, 8 - PROF - 0.5], "size": [16, 16, PROF + 0.5]}
 # O item mostrado: posição em relação ao centro do bloco, no sistema da ENTIDADE de exibição (frente = +z; o fundo da moldura = -z).
 # AJUSTE DA MÃO: único lugar para acertar a pose do item depois de ver no jogo (posição em px, rotação em graus, escala).
 ITEM_POS = (0, 0, -6.1)
-ITEM_ROT = (0, 0, 0)
-ITEM_ESCALA = 0.9
+ITEM_ROT = (0, 90, 0)  # o item na mão fica de lado (a face chata olha para o lado): 90 graus em Y vira para a frente da moldura
+ITEM_ESCALA = 1.2
 NOME_BLOCO = "geometry.vulpus_moldura_bloco"
 NOME_ITEM = "geometry.vulpus.moldura_item"
 
@@ -225,9 +225,12 @@ def geometria_item() -> dict:
         "minecraft:geometry": [{
             "description": {"identifier": NOME_ITEM, "texture_width": 16, "texture_height": 16, "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0, 0]},
             "bones": [
+                # o jogo procura a mão pelo caminho do esqueleto padrão (waist > body > rightArm > rightItem): com outro caminho o item não aparece
                 {"name": "root", "pivot": [0, 0, 0]},
-                {"name": "rightArm", "parent": "root", "pivot": [0, 0, 0]},
-                # o item segurado sai deste osso (nome que o jogo usa para a mão direita)
+                {"name": "waist", "parent": "root", "pivot": [0, 12, 0]},
+                {"name": "body", "parent": "waist", "pivot": [0, 24, 0]},
+                {"name": "rightArm", "parent": "body", "pivot": [-5, 22, 0]},
+                # o item segurado sai deste osso: a posição e a pose dele se acertam aqui
                 {"name": "rightItem", "parent": "rightArm", "pivot": list(ITEM_POS), "rotation": list(ITEM_ROT)},
             ],
         }],

@@ -6,7 +6,7 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ## 06/11/2026: molduras viraram blocos de verdade
 
-🖼️ As molduras (invisível, Kitsune e Booster) agora são **blocos**: colocam e quebram como bloco, têm a seleção de bloco, dá para pegar com o botão do meio e soltam a si mesmas e o item de dentro. Prendem na parede, no chão e no teto. Com item na mão, clique para pôr ou trocar; de mão vazia, clique para girar o item (45° por clique); agachado e de mão vazia, tira o item. As molduras antigas viram bloco sozinhas, com o item dentro. 😀 Emojis: abas do painel com o desenho certo e mensagem só de emojis do painel não é mais barrada.
+🖼️ As molduras (invisível, Kitsune e Booster) agora são **blocos**: colocam e quebram como bloco, têm a seleção de bloco, dá para pegar com o botão do meio e soltam a si mesmas e o item de dentro. Prendem na parede, no chão e no teto. Com item na mão, clique para pôr ou trocar; de mão vazia, clique para girar o item (45° por clique); agachado e de mão vazia, tira o item. As molduras antigas viram bloco sozinhas, com o item dentro. O item da moldura agora fica guardado no mundo: se algo o apagar ou mover, ele volta sozinho. Segurar o toque não repete mais o clique, e a staff mexe nas molduras até no spawn. 😀 Emojis: abas do painel com o desenho certo e mensagem só de emojis do painel não é mais barrada.
 
 ---
 

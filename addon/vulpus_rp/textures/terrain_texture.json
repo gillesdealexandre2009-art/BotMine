@@ -157,6 +157,12 @@
     "vulpus_decor_mesa_piquenique": {
       "textures": "textures/blocks/decor_mesa_piquenique"
     },
+    "vulpus_plataforma_kitsune": {
+      "textures": "textures/blocks/plataforma_kitsune"
+    },
+    "vulpus_plataforma_booster": {
+      "textures": "textures/blocks/plataforma_booster"
+    },
     "vulpus_moldura_nada": {
       "textures": "textures/blocks/moldura_nada"
     },
@@ -201,12 +207,6 @@
     },
     "vulpus_moldura_booster": {
       "textures": "textures/blocks/moldura_booster"
-    },
-    "vulpus_plataforma_kitsune": {
-      "textures": "textures/blocks/plataforma_kitsune"
-    },
-    "vulpus_plataforma_booster": {
-      "textures": "textures/blocks/plataforma_booster"
     }
   }
 }

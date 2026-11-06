@@ -24,11 +24,29 @@
           ]
         },
         {
-          "name": "rightArm",
+          "name": "waist",
           "parent": "root",
           "pivot": [
             0,
+            12,
+            0
+          ]
+        },
+        {
+          "name": "body",
+          "parent": "waist",
+          "pivot": [
             0,
+            24,
+            0
+          ]
+        },
+        {
+          "name": "rightArm",
+          "parent": "body",
+          "pivot": [
+            -5,
+            22,
             0
           ]
         },
@@ -42,7 +60,7 @@
           ],
           "rotation": [
             0,
-            0,
+            90,
             0
           ]
         }
