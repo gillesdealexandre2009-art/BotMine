@@ -697,7 +697,7 @@ export async function menuArcadeDono(player, voltar) {
     .botao("Ir à Praça do Skybound", "textures/ui/world_glyph_color_2x", (p) => {
       irParaHub(p);
     })
-    .botao("Refazer a minha ilha" + chr(92) + "n§7com a estrutura atual (apaga o que você construiu nela)", "textures/ui/refresh_light", async (p) => {
+    .botao("Refazer a minha ilha\n§7com a estrutura atual (apaga o que você construiu nela)", "textures/ui/refresh_light", async (p) => {
       await refazerIlha(p);
       await aqui();
     })
