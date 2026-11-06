@@ -207,6 +207,24 @@
     },
     "vulpus_moldura_booster": {
       "textures": "textures/blocks/moldura_booster"
+    },
+    "vulpus_maquina_skybound_baixo": {
+      "textures": "textures/blocks/maquina_skybound_baixo"
+    },
+    "vulpus_maquina_skybound_topo": {
+      "textures": "textures/blocks/maquina_skybound_topo"
+    },
+    "vulpus_maquina_backrooms_baixo": {
+      "textures": "textures/blocks/maquina_backrooms_baixo"
+    },
+    "vulpus_maquina_backrooms_topo": {
+      "textures": "textures/blocks/maquina_backrooms_topo"
+    },
+    "vulpus_maquina_hunter_baixo": {
+      "textures": "textures/blocks/maquina_hunter_baixo"
+    },
+    "vulpus_maquina_hunter_topo": {
+      "textures": "textures/blocks/maquina_hunter_topo"
     }
   }
 }

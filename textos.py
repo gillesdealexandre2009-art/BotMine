@@ -1122,6 +1122,13 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_06_arcade_skybound",
+        "🕹️ Minecraft · 06/11/2026: chegou o Arcade e o Skybound",
+        "🕹️ Um **portal no spawn** leva ao **Arcade**: um salão de fliperama em penumbra com três máquinas. A do **Skybound** já está ligada (Backrooms e The Hunter estão dormindo, em breve).\n\n"
+        "☁️ No **Skybound** você ganha uma **ilha pessoal** flutuando no céu, com casinha, jardim e o Núcleo Celeste adormecido. Só você constrói nela; visitas só olham, e você decide quando abrir. Dá para visitar amigos pelo arco amarelo da Praça. Cair no vazio não machuca: o vento te traz de volta.\n\n"
+        "✨ A Kiza guia o primeiro passeio. Menu do Skybound: `/vulpus:skybound`.",
+    ),
+    (
         "mc_2026_11_06_molduras_blocos",
         "🖼️ Minecraft · 06/11/2026: molduras viraram blocos de verdade",
         "🖼️ As **molduras** (invisível, Kitsune e Booster) deixaram de ser bichinhos e agora são **blocos**: colocam e quebram como bloco, aparecem com o contorno de bloco, dá para pegar com o botão do meio e elas soltam a si mesmas e o item de dentro.\n\n"

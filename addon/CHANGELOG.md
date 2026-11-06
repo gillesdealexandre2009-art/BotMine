@@ -4,6 +4,16 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 06/11/2026: Arcade e Skybound (primeira versão)
+
+🕹️ **Arcade:** um portal no spawn leva a um salão de fliperama em penumbra, com cúpula estrelada, globo de cristal no centro e três máquinas. A do **Skybound** já está ligada; **The Backrooms** e **The Hunter** estão "dormindo" (em breve). O portal roxo ao sul volta ao spawn.
+
+☁️ **Skybound:** ao tocar na máquina você chega à Praça, uma ilha no céu com arcos para a **sua ilha pessoal**, para visitar amigos, para as ilhas públicas (em breve) e para voltar ao Arcade. Cada pessoa ganha uma ilha só sua, com casinha, jardim e o Núcleo Celeste adormecido. Só você constrói nela; quem visita só olha (e você abre ou fecha as visitas em `/vulpus:skybound`). Cair no vazio não machuca: o vento te traz de volta.
+
+✨ Tem guia da Kiza na primeira vez, transição suave, títulos, dicas na barra de ação, partículas e neblina própria de cada lugar.
+
+---
+
 ## 06/11/2026: molduras viraram blocos de verdade
 
 🖼️ As molduras (invisível, Kitsune e Booster) agora são **blocos**: colocam e quebram como bloco, têm a seleção de bloco, dá para pegar com o botão do meio e soltam a si mesmas e o item de dentro. Prendem na parede, no chão e no teto. Com item na mão, clique para pôr ou trocar; de mão vazia, clique para girar o item (45° por clique); agachado e de mão vazia, tira o item. As molduras antigas viram bloco sozinhas, com o item dentro. O item da moldura agora fica guardado no mundo: se algo o apagar ou mover, ele volta sozinho. Segurar o toque não repete mais o clique, e a staff mexe nas molduras até no spawn. 😀 Emojis: abas do painel com o desenho certo e mensagem só de emojis do painel não é mais barrada.

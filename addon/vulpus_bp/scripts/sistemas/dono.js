@@ -23,6 +23,8 @@ import { guerraDe, lerEstado } from "./cla_guerra.js";
 import * as acoes from "./dono_acoes.js";
 import * as kitsuneTempo from "./kitsune_tempo.js";
 import { menuArg } from "./arg.js";
+import { menuKits } from "./kit_apresentacao.js";
+import { menuArcadeDono } from "./arcade.js";
 import { menuEras } from "./eras.js";
 import { menuPegadinhas } from "./pegadinhas.js";
 import * as textosBoasVindas from "../textos/boas_vindas.js";
@@ -107,6 +109,8 @@ export async function menuDono(player, voltar) {
       await criarCodigoSeguro(p);
       await aqui();
     })
+    .botao("§dArcade e Skybound", ICONES.nova, (p) => menuArcadeDono(p, aqui))
+    .botao("Kits de apresentação e vitrines", ICONES.nova, (p) => menuKits(p, aqui))
     .botao(textos.BOTAO_DONOS, ICONES.dono, (p) => menuDonos(p, aqui))
     .botao(textos.BOTAO_LOG, ICONES.historico, (p) => menuLog(p, aqui))
     .voltar(voltar)

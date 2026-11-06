@@ -34,6 +34,45 @@ PARES: dict[str, tuple[str, str]] = {
     "bookshelf": ("planks_oak", "bookshelf"),
     "tnt": ("tnt_top", "tnt_side"),
 }
+
+# nome do bloco Bedrock -> (textura do topo, textura do lado) no pacote de recursos; variantes enceradas valem como as normais
+ALIAS: dict[str, tuple[str, str]] = {
+    "deepslate_tiles": ("deepslate_tiles", "deepslate_tiles"), "polished_deepslate": ("polished_deepslate", "polished_deepslate"), "deepslate_bricks": ("deepslate_bricks", "deepslate_bricks"),
+    "cracked_deepslate_bricks": ("cracked_deepslate_bricks", "cracked_deepslate_bricks"), "chiseled_polished_blackstone": ("chiseled_polished_blackstone", "chiseled_polished_blackstone"),
+    "smooth_basalt": ("smooth_basalt", "smooth_basalt"), "mossy_cobblestone": ("cobblestone_mossy", "cobblestone_mossy"), "dark_oak_planks": ("planks_big_oak", "planks_big_oak"),
+    "dark_oak_log": ("log_big_oak_top", "log_big_oak"), "green_concrete": ("concrete_green", "concrete_green"), "red_concrete": ("concrete_red", "concrete_red"),
+    "blue_concrete": ("concrete_blue", "concrete_blue"), "brown_terracotta": ("hardened_clay_stained_brown", "hardened_clay_stained_brown"), "yellow_terracotta": ("hardened_clay_stained_yellow", "hardened_clay_stained_yellow"),
+    "smooth_sandstone": ("sandstone_top", "sandstone_top"), "sandstone": ("sandstone_top", "sandstone_normal"), "snow_block": ("snow", "snow"),
+    "yellow_concrete_powder": ("concrete_powder_yellow", "concrete_powder_yellow"), "yellow_stained_glass": ("glass_yellow", "glass_yellow"), "red_stained_glass": ("glass_red", "glass_red"),
+    "dark_oak_leaves": ("leaves_big_oak", "leaves_big_oak"), "dark_oak_fence": ("planks_big_oak", "planks_big_oak"),
+    "grass_block": ("grass_top", "grass_side_carried"), "dirt": ("dirt", "dirt"), "coarse_dirt": ("coarse_dirt", "coarse_dirt"),
+    "podzol": ("dirt_podzol_top", "dirt_podzol_side"), "rooted_dirt": ("dirt_with_roots", "dirt_with_roots"), "moss_block": ("moss_block", "moss_block"),
+    "stone": ("stone", "stone"), "andesite": ("stone_andesite", "stone_andesite"), "diorite": ("stone_diorite", "stone_diorite"), "granite": ("stone_granite", "stone_granite"),
+    "polished_diorite": ("stone_diorite_smooth", "stone_diorite_smooth"), "polished_andesite": ("stone_andesite_smooth", "stone_andesite_smooth"),
+    "cobblestone": ("cobblestone", "cobblestone"), "stone_bricks": ("stonebrick", "stonebrick"), "mossy_stone_bricks": ("stonebrick_mossy", "stonebrick_mossy"),
+    "cracked_stone_bricks": ("stonebrick_cracked", "stonebrick_cracked"), "tuff": ("tuff", "tuff"), "calcite": ("calcite", "calcite"), "dripstone_block": ("dripstone_block", "dripstone_block"),
+    "quartz_block": ("quartz_block_top", "quartz_block_side"), "smooth_quartz": ("quartz_block_bottom", "quartz_block_bottom"), "quartz_pillar": ("quartz_pillar_top", "quartz_pillar"),
+    "chiseled_quartz_block": ("quartz_block_chiseled_top", "quartz_block_chiseled"), "copper_block": ("copper_block", "copper_block"), "weathered_copper": ("weathered_copper", "weathered_copper"),
+    "exposed_copper": ("exposed_copper", "exposed_copper"), "oxidized_copper": ("oxidized_copper", "oxidized_copper"), "gold_block": ("gold_block", "gold_block"),
+    "sea_lantern": ("sea_lantern", "sea_lantern"), "oak_fence": ("planks_oak", "planks_oak"), "oak_planks": ("planks_oak", "planks_oak"), "spruce_planks": ("planks_spruce", "planks_spruce"),
+    "cherry_log": ("cherry_log_top", "cherry_log_side"), "cherry_leaves": ("cherry_leaves", "cherry_leaves"), "cherry_planks": ("cherry_planks", "cherry_planks"),
+    "deepslate": ("deepslate", "deepslate"), "blackstone": ("blackstone", "blackstone"), "polished_blackstone": ("polished_blackstone", "polished_blackstone"),
+    "obsidian": ("obsidian", "obsidian"), "glowstone": ("glowstone", "glowstone"), "amethyst_block": ("amethyst_block", "amethyst_block"),
+    "white_concrete": ("concrete_white", "concrete_white"), "pink_concrete": ("concrete_pink", "concrete_pink"), "magenta_concrete": ("concrete_magenta", "concrete_magenta"),
+    "light_blue_concrete": ("concrete_light_blue", "concrete_light_blue"), "orange_concrete": ("concrete_orange", "concrete_orange"), "purple_concrete": ("concrete_purple", "concrete_purple"),
+    "black_concrete": ("concrete_black", "concrete_black"), "yellow_concrete": ("concrete_yellow", "concrete_yellow"), "cyan_concrete": ("concrete_cyan", "concrete_cyan"),
+    "pink_terracotta": ("hardened_clay_stained_pink", "hardened_clay_stained_pink"), "white_terracotta": ("hardened_clay_stained_white", "hardened_clay_stained_white"),
+    "pink_wool": ("wool_colored_pink", "wool_colored_pink"), "white_wool": ("wool_colored_white", "wool_colored_white"), "purple_wool": ("wool_colored_purple", "wool_colored_purple"),
+    "light_blue_wool": ("wool_colored_light_blue", "wool_colored_light_blue"), "yellow_wool": ("wool_colored_yellow", "wool_colored_yellow"),
+    "pink_stained_glass": ("glass_pink", "glass_pink"), "light_blue_stained_glass": ("glass_light_blue", "glass_light_blue"), "white_stained_glass": ("glass_white", "glass_white"),
+    "purple_stained_glass": ("glass_purple", "glass_purple"), "magenta_stained_glass": ("glass_magenta", "glass_magenta"), "orange_stained_glass": ("glass_orange", "glass_orange"),
+    "smooth_stone": ("stone_slab_top", "stone_slab_top"), "bookshelf": ("planks_oak", "bookshelf"), "glass": ("glass", "glass"), "ice": ("ice", "ice"), "packed_ice": ("ice_packed", "ice_packed"),
+    "sand": ("sand", "sand"), "sandstone": ("sandstone_top", "sandstone_normal"), "red_sandstone": ("red_sandstone_top", "red_sandstone_normal"), "bone_block": ("bone_block_top", "bone_block_side"),
+    "end_stone": ("end_stone", "end_stone"), "lantern": ("lantern", "lantern"), "lightning_rod": ("lightning_rod", "lightning_rod"), "gravel": ("gravel", "gravel"),
+}
+# coisas que não são cubos (plantas, hastes, placas): somem na prévia leve
+NAO_CUBO = ("light_block", "end_rod", "tulip", "allium", "azure", "short_grass", "tall_grass", "hanging_roots", "poppy", "dandelion", "fern", "candle", "carpet", "pane", "_fence", "lightning_rod", "sapling", "vine", "flower", "petals", "torch")
+COR_BLOCO = {"vulpus:maquina_skybound_baixo": (255, 150, 190), "vulpus:maquina_skybound_topo": (255, 190, 215), "vulpus:maquina_backrooms_baixo": (200, 180, 80), "vulpus:maquina_backrooms_topo": (225, 210, 110), "vulpus:maquina_hunter_baixo": (40, 80, 50), "vulpus:maquina_hunter_topo": (70, 40, 40), "lantern": (255, 200, 90), "light_blue_stained_glass": (150, 200, 255), "pink_stained_glass": (255, 170, 210), "glass": (210, 230, 240)}
 # cor de reserva quando a textura não existe (r, g, b)
 COR: dict[str, tuple[int, int, int]] = {
     "grass": (96, 160, 64), "leaves": (60, 120, 50), "water": (60, 100, 220), "air": (0, 0, 0),
@@ -41,14 +80,16 @@ COR: dict[str, tuple[int, int, int]] = {
     "carpet_yellow": (240, 210, 70), "concrete_white": (235, 238, 240), "concrete_yellow": (240, 200, 40), "concrete_pink": (235, 140, 180),
 }
 # não bloqueiam a vista (transparentes ou luminosos que não ocultam o que está atrás)
-VAZADOS = {"air", "glass", "glass_pane", "leaves", "water", "ice", "barrier"}
-EMISSIVOS = {"sea_lantern", "glowstone", "lantern", "shroomlight", "froglight", "redstone_lamp_on", "lit_redstone_lamp", "beacon"}
+VAZADOS = {"air", "yellow_stained_glass", "red_stained_glass", "glass", "glass_pane", "leaves", "water", "ice", "barrier", "pink_stained_glass", "light_blue_stained_glass", "white_stained_glass", "purple_stained_glass", "magenta_stained_glass", "orange_stained_glass", "short_grass", "hanging_roots"}
+EMISSIVOS = {"lantern", "sea_lantern", "glowstone", "lantern", "shroomlight", "froglight", "redstone_lamp_on", "lit_redstone_lamp", "beacon"}
 
 
 def _textura(nome: str) -> Image.Image:
     """Textura 16x16 RGBA do nome; sem textura, cor sólida da tabela (ou cinza)."""
     CACHE.mkdir(exist_ok=True)
-    arq = CACHE / f"{nome}.png"
+    arq = CACHE / f"{nome.replace(':', '_')}.png"
+    if not arq.exists() and ":" in nome:
+        arq.write_bytes(b"")  # bloco do addon: não existe no pacote vanilla, usa a cor da tabela
     if not arq.exists():
         try:
             req = urllib.request.Request(URL.format(nome), headers={"User-Agent": "VulpusPrevia/1.0"})
@@ -58,12 +99,12 @@ def _textura(nome: str) -> Image.Image:
     if arq.stat().st_size:
         img = Image.open(arq).convert("RGBA")
         return img.crop((0, 0, min(img.width, img.height), min(img.width, img.height))).resize((16, 16), Image.NEAREST)
-    return Image.new("RGBA", (16, 16), COR.get(nome, (150, 150, 160)) + (255,))
+    return Image.new("RGBA", (16, 16), COR_BLOCO.get(nome, COR.get(nome, (150, 150, 160))) + (255,))
 
 
 def _tingir(img: Image.Image, nome: str) -> Image.Image:
     """Grama e folhas vêm em cinza no pacote: pinta de verde."""
-    if nome in ("grass_top", "leaves_oak", "leaves_spruce", "leaves_birch", "leaves"):
+    if nome in ("grass_top", "leaves_oak", "leaves_spruce", "leaves_birch", "leaves", "grass_side_carried"):
         cor = (110, 170, 70) if nome == "grass_top" else (70, 130, 50)
         px = img.load()
         for y in range(img.height):
@@ -143,13 +184,16 @@ class Cena:
 
         def vazado(rx: int, rz: int, y: int) -> bool:
             n = giradas.get((rx, rz, y))
-            return n is None or n in VAZADOS
+            return n is None or n in VAZADOS or (n.replace("waxed_", "") not in ALIAS and any(k in n for k in NAO_CUBO))
 
         cache: dict[tuple[str, str], Image.Image] = {}
         for (rx, rz, y), nome in itens:
             if nome in VAZADOS and nome != "glass":
                 continue
-            topo_n, lado_n = PARES.get(nome, (nome, nome))
+            base_n = nome.replace("waxed_", "")
+            if any(k in base_n for k in NAO_CUBO) and base_n not in ALIAS:
+                continue
+            topo_n, lado_n = ALIAS.get(base_n) or ALIAS.get(base_n.replace("_slab", "").replace("_stairs", "")) or PARES.get(nome, (nome, nome))
             for face in ("topo", "esq", "dir"):
                 viz = {"topo": (rx, rz, y + 1), "esq": (rx, rz + 1, y), "dir": (rx + 1, rz, y)}[face]
                 if not vazado(*viz):
