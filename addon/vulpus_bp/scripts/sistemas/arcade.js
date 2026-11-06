@@ -788,6 +788,9 @@ function textosFixos() {
   }
   const c = somar(ORIGEM_ARCADE, a.centro);
   texto("arcade:centro", { x: c.x + 0.5, y: c.y + 14.5, z: c.z + 0.5 }, DIM_ARCADE, "§d✦ ARCADE ✦\n§7onde os sonhos viram fliperama");
+  const ch = somar(ORIGEM_ARCADE, a.chegada);
+  texto("arcade:boas", { x: ch.x + 0.5, y: ch.y + 3.4, z: ch.z - 5 }, DIM_ARCADE, "§d✦ Bem-vinda(o) ao Arcade ✦
+§7toque nas máquinas para jogar");
   const s = caixa(ORIGEM_ARCADE, a.saida);
   texto("arcade:saida", { x: (s.x1 + s.x2) / 2, y: s.y1 + 4.5, z: s.z1 - 2 }, DIM_ARCADE, "§5Portal de saída\n§7volta ao spawn");
   const h = HUB().ancoras;
@@ -802,6 +805,9 @@ function textosFixos() {
     const b = caixa(ORIGEM_HUB, l);
     texto(`hub:${nome}`, { x: (b.x1 + b.x2) / 2, y: b.y1 + 4.2, z: (b.z1 + b.z2) / 2 }, DIM_SKY, tx);
   }
+  const hc = somar(ORIGEM_HUB, h.chegada);
+  texto("hub:boas", { x: hc.x + 0.5, y: hc.y + 3.4, z: hc.z - 6 }, DIM_SKY, "§b✦ Bem-vinda(o) ao Skybound ✦
+§7o arco rosa leva à sua ilha");
   if (d.portal) {
     const o = { x: d.portal.x, y: d.portal.y, z: d.portal.z };
     texto("portal", { x: o.x + 7.5, y: o.y + 4.2, z: o.z + 4.5 }, d.portal.d, "§d✦ ARCADE ✦\n§7atravesse o véu para jogar");
