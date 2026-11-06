@@ -10,7 +10,7 @@ export const SUBTITULO_ARCADE = "§7onde os sonhos viram fliperama";
 export const TITULO_SKYBOUND = "§b✦ §fSKYBOUND §b✦";
 export const SUBTITULO_SKYBOUND = "§7seu pequeno mundo no céu";
 export const TITULO_ILHA = "§d✦ §fSua ilha §d✦";
-export const SUBTITULO_ILHA = "§7o Núcleo Celeste dorme no centro";
+export const SUBTITULO_ILHA = "§7um cantinho só seu, no céu";
 export const TITULO_VOLTA = "§7O vento te trouxe de volta";
 export const TITULO_SPAWN = "§d✦ §fAté já! §d✦";
 
@@ -28,7 +28,7 @@ export const GUIA_SKYBOUND = [
   `${KIZA} Se cair no vazio, não se preocupe: o vento te traz de volta. Use §d/vulpus:skybound§f para o menu.`,
 ];
 export const GUIA_ILHA = [
-  `${KIZA} Pronto! Essa é a sua ilha. O §dNúcleo Celeste§f, no meio, está adormecido... ele vai acordar aos poucos.`,
+  `${KIZA} Pronto! Essa é a sua ilha. De vez em quando cai uma §destrela cadente§f por aqui: quebre o cristal para juntar §dEssência§f e subir de nível.`,
   `${KIZA} Só você constrói aqui. Quem visitar só olha, a não ser que você libere (em breve).`,
 ];
 
@@ -40,16 +40,15 @@ export const BARRA_ARCO_ILHA = "§d✦ §fMinha ilha §7(atravesse o arco)";
 export const BARRA_ARCO_PUBLICAS = "§b✦ §fIlhas públicas §7(em breve)";
 export const BARRA_ARCO_VISITAS = "§e✦ §fVisitar um amigo §7(atravesse o arco)";
 export const BARRA_ARCO_ARCADE = "§5✦ §fVoltar ao Arcade";
-export const BARRA_NUCLEO = "§d✦ §fNúcleo Celeste §7— dormindo, no seu tempo §d✦";
 
 // ---------------------------------------------------------------- menus
 export const MENU_MAQUINA_TITULO = (/** @type {string} */ nome) => `§d✦ ${nome}`;
 export const MENU_SKYBOUND_CORPO =
-  "§7Uma ilha só sua, flutuando no céu.\n§7Construa, receba amigos e deixe o Núcleo Celeste crescer no seu ritmo.\n\n§8Sem pressa. Sem competição.";
+  "§7Uma ilha só sua, flutuando no céu.\n§7Construa, receba amigos e suba de nível no seu ritmo.\n\n§8Sem pressa. Sem competição.";
 export const BOTAO_ENTRAR = "§dEntrar no Skybound";
 export const BOTAO_COMO = "Como funciona";
 export const COMO_FUNCIONA =
-  "§d✦ Skybound\n\n§f• Você tem uma §dilha pessoal§f, só sua.\n§f• O §dNúcleo Celeste§f cresce com o tempo.\n§f• Quem te visita só olha; você decide o resto.\n§f• Cair no vazio não machuca: o vento te traz de volta.\n\n§7Comando: §d/vulpus:skybound";
+  "§d✦ Skybound\n\n§f• Você tem uma §dilha pessoal§f, só sua.\n§f• Estrelas cadentes dão §dEssência§f e a ilha sobe de nível.\n§f• Quem te visita só olha; você decide o resto.\n§f• Cair no vazio não machuca: o vento te traz de volta.\n\n§7Comando: §d/vulpus:skybound";
 export const BREVE_CORPO = (/** @type {string} */ jogo, /** @type {string} */ frase) => `§7${frase}\n\n§8${jogo} ainda está em construção. Em breve!`;
 export const FRASE_BACKROOMS = "Um lugar que parece um sonho bom... e que sabe que você está lá.";
 export const FRASE_HUNTER = "Uma floresta silenciosa demais. Só dá para escapar se você for esperta(o).";

@@ -81,6 +81,7 @@ import "./sistemas/booster_menu.js";
 import "./sistemas/kit_apresentacao.js";
 import "./sistemas/vitrines.js";
 import "./sistemas/arcade.js";
+import "./sistemas/exportar_dev.js";
 import "./sistemas/sentar_decor.js";
 import "./sistemas/forja_kitsune.js";
 import "./sistemas/banimento.js";

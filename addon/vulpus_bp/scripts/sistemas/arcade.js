@@ -5,7 +5,7 @@
 //    (em breve) e a volta ao Arcade. Cada pessoa tem uma ilha pessoal, criada no primeiro acesso a partir da estrutura vulpus:ilha_pessoal.
 //  - Tudo com transição (fade), título, guia da Kiza, actionbar, partículas, neblina própria, proteção e "o vento te traz de volta" (queda no vazio).
 // As construções vêm de addon/tools/construcao/projetos (estruturas em vulpus_bp/structures/vulpus e pontos de referência em arcade_geo.js).
-// Só o dono monta e coloca o portal (/vulpus:arcade ou Painel de Dono). A teoria completa do Skybound (voz, Núcleo, ilhas públicas) vem depois.
+// Só o dono monta e coloca o portal (/vulpus:arcade ou Painel de Dono). A teoria completa do Skybound (voz, ilhas públicas) vem depois.
 import { BlockTypes, ItemStack, system, world } from "@minecraft/server";
 import { registrarComando } from "../core/comandos.js";
 import { lerMundo, salvarMundo } from "../core/db.js";
@@ -297,6 +297,7 @@ async function menuSkybound(player, voltar) {
   lista.botao(t.BOTAO_HUB, "textures/ui/world_glyph_color_2x", (p) => irParaHub(p));
   lista.botao(t.BOTAO_VISITAR, "textures/ui/FriendsIcon", (p) => menuVisitar(p, () => menuSkybound(p, voltar)));
   if (minha) {
+    lista.botao("§dNível e materiais\n§7Essência, níveis e a loja", "textures/ui/icon_recipe_nature", (p) => menuNivel(p, () => menuSkybound(p, voltar)));
     lista.botao("§dPainel da minha ilha\n§7quem pode voar, construir, quebrar...", "textures/ui/settings_glyph_color_2x", (p) => menuPainelIlha(p, () => menuSkybound(p, voltar)));
     lista.botao(t.BOTAO_ABRIR_ILHA(minha.aberta), "textures/ui/lock_color", async (p) => {
       const i = dados().ilhas[p.id];
@@ -471,15 +472,6 @@ system.runInterval(() => {
           if (Math.hypot(j.x - (c.x1 + c.x2) / 2, j.z - (c.z1 + c.z2) / 2) < 7 && Math.abs(j.y - c.y1) < 5) barra = texto;
           brilhos.push({ x: (c.x1 + c.x2) / 2, y: c.y1 + 8.5, z: (c.z1 + c.z2) / 2 });
         }
-        brilhos.push(somar(ORIGEM_HUB, [h.centro[0], h.centro[1] + 6, h.centro[2]]));
-        // na ilha pessoal: o Núcleo
-        if (j.x > 300) {
-          const n = Math.round((j.x - ESPACO_ILHAS) / ESPACO_ILHAS) + Math.round(j.z / ESPACO_ILHAS) * COLUNAS_ILHAS;
-          const o = origemIlha(Math.max(0, n));
-          const nu = somar(o, ILHA().ancoras.nucleo);
-          brilhos = [{ x: nu.x + 0.5, y: nu.y + 5, z: nu.z + 0.5 }];
-          if (Math.hypot(j.x - nu.x, j.z - nu.z) < 6) barra = t.BARRA_NUCLEO;
-        }
       }
       if (barra && agora % 10 === 0) p.onScreenDisplay.setActionBar(barra);
       if (agora % 20 === 0) {
@@ -575,7 +567,6 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   try {
     const dimId = ev.block.dimension.id;
     if (!ehDimensaoNossa(dimId) || ev.block.typeId.startsWith("vulpus:maquina_")) return;
-    if (nucleoEm(ev.block) !== undefined) return; // o Núcleo tem o seu próprio menu
     const item = ev.itemStack;
     const acao = item && BlockTypes.get(item.typeId) ? "construir" : "usar";
     if (pode(ev.player, dimId, ev.block.location, acao)) return;
@@ -789,41 +780,21 @@ function textosFixos() {
     const b = caixa(ORIGEM_HUB, l);
     texto(`hub:${nome}`, { x: (b.x1 + b.x2) / 2, y: b.y1 + 10.5, z: (b.z1 + b.z2) / 2 }, DIM_SKY, tx);
   }
-  const n = somar(ORIGEM_HUB, h.centro);
-  texto("hub:nucleo", { x: n.x + 0.5, y: n.y + 9.5, z: n.z + 0.5 }, DIM_SKY, "§d✦ Núcleo Celeste ✦\n§7cada ilha tem o seu");
   if (d.portal) {
     const o = { x: d.portal.x, y: d.portal.y, z: d.portal.z };
     texto("portal", { x: o.x + 7.5, y: o.y + 18.5, z: o.z + 3 }, d.portal.d, "§d✦ ARCADE ✦\n§7atravesse o véu para jogar");
   }
 }
 
-/** Texto do Núcleo de cada ilha onde há alguém por perto (nível e essência). */
-function textosIlhas() {
-  const d = dados();
-  const perto = new Set();
-  for (const j of posicoesOnline()) {
-    if (j.d !== DIM_SKY || j.x < 300) continue;
-    perto.add(Math.max(0, Math.round((j.x - ESPACO_ILHAS) / ESPACO_ILHAS) + Math.round(j.z / ESPACO_ILHAS) * COLUNAS_ILHAS));
-  }
-  for (const ilha of Object.values(d.ilhas)) {
-    if (!perto.has(ilha.n)) continue;
-    const nu = somar(origemIlha(ilha.n), ILHA().ancoras.nucleo);
-    const prox = NIVEIS[nivelDe(ilha)] ?? undefined;
-    const faltam = prox === undefined ? "§7no máximo" : `§7${Math.max(0, prox - (ilha.total ?? 0))} para o próximo nível`;
-    texto(`ilha:${ilha.n}`, { x: nu.x + 0.5, y: nu.y + 9, z: nu.z + 0.5 }, DIM_SKY, `§d✦ Núcleo Celeste §fnível ${nivelDe(ilha)} §d✦\n${faltam}`);
-  }
-}
-
 system.runInterval(() => {
   try {
     textosFixos();
-    textosIlhas();
   } catch (e) {
     registrarErro("Arcade: textos", e);
   }
 }, 100);
 
-// ---------------------------------------------------------------- progressão: estrelas cadentes, Essência, Núcleo Celeste e a Loja do Núcleo
+// ---------------------------------------------------------------- progressão: estrelas cadentes, Essência, nível da ilha e a loja de materiais
 /** Essência acumulada para chegar a cada nível (índice 0 = nível 2). */
 const NIVEIS = Object.freeze([8, 20, 40, 70, 110, 160, 230]);
 const NIVEL_MAX = NIVEIS.length + 1;
@@ -836,7 +807,7 @@ function nivelDe(ilha) {
   return Math.min(n, NIVEL_MAX);
 }
 
-/** O que o Núcleo vende: materiais de construção e de enfeite (nada de poder). nivel = nível do Núcleo que libera; custo em Essência. */
+/** O que a loja de materiais vende (nada de poder). nivel = nível da ilha que libera; custo em Essência. */
 const LOJA = Object.freeze([
   { nivel: 1, id: "minecraft:cherry_planks", n: 16, custo: 2, nome: "Tábuas de cerejeira" },
   { nivel: 1, id: "minecraft:white_wool", n: 16, custo: 2, nome: "Lã branca (nuvem)" },
@@ -867,7 +838,7 @@ function ilhaPorIndice(n) {
   return Object.entries(dados().ilhas).find(([, i]) => i.n === n);
 }
 
-/** Dá Essência à ilha e avisa quando o Núcleo sobe de nível. @param {Player} player @param {Ilha} ilha @param {number} qtd */
+/** Dá Essência à ilha e avisa quando ela sobe de nível. @param {Player} player @param {Ilha} ilha @param {number} qtd */
 function darEssencia(player, ilha, qtd) {
   const antes = nivelDe(ilha);
   ilha.total = (ilha.total ?? 0) + qtd;
@@ -876,15 +847,15 @@ function darEssencia(player, ilha, qtd) {
   const depois = nivelDe(ilha);
   player.onScreenDisplay.setActionBar(`§d✦ §f+${qtd} Essência §7(${ilha.saldo} guardadas)`);
   if (depois > antes) {
-    player.onScreenDisplay.setTitle(`§d✦ §fO Núcleo despertou §d✦`, { subtitle: `§7nível ${depois}${depois < NIVEL_MAX ? "" : " (máximo)"}: novos materiais na loja`, fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 25 });
+    player.onScreenDisplay.setTitle(`§d✦ §fSua ilha subiu de nível §d✦`, { subtitle: `§7nível ${depois}${depois < NIVEL_MAX ? "" : " (máximo)"}: novos materiais na loja`, fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 25 });
     som(player, "beacon.activate", { volume: 0.7, pitch: 1.2 });
     const dim = player.dimension;
-    const nu = somar(origemIlha(ilha.n), ILHA().ancoras.nucleo);
+    const l = player.location;
     for (let i = 0; i < 24; i++) {
-      const a = (Math.PI * 2 * i) / 24;
-      dim.spawnParticle("minecraft:endrod", { x: nu.x + 0.5 + Math.cos(a) * 2.5, y: nu.y + 3 + (i % 5) * 0.5, z: nu.z + 0.5 + Math.sin(a) * 2.5 });
+      const ang = (Math.PI * 2 * i) / 24;
+      dim.spawnParticle("minecraft:endrod", { x: l.x + Math.cos(ang) * 2.5, y: l.y + 0.5 + (i % 5) * 0.5, z: l.z + Math.sin(ang) * 2.5 });
     }
-    msg(player, `${t.KIZA} O §dNúcleo Celeste§f subiu para o §dnível ${depois}§f! Toque nele para ver o que ficou disponível.`);
+    msg(player, `${t.KIZA} A sua ilha subiu para o §dnível ${depois}§f! Veja os novos materiais em §d/vulpus:skybound§f > Nível e materiais.`);
   }
 }
 
@@ -904,7 +875,9 @@ system.runInterval(() => {
       const set = estrelas.get(n) ?? new Set();
       if (set.size >= 3) continue;
       const dim = j.p.dimension;
-      const nu = somar(origemIlha(n), ILHA().ancoras.nucleo);
+      const og = origemIlha(n);
+      const g = ILHA().tamanho;
+      const nu = { x: og.x + g[0] / 2 - 0.5, y: og.y + ILHA().ancoras.chegada[1] + 4, z: og.z + g[2] / 2 - 0.5 };
       const ang = Math.random() * Math.PI * 2;
       const r = 5 + Math.random() * 6;
       const x = Math.floor(nu.x + 0.5 + Math.cos(ang) * r);
@@ -941,68 +914,38 @@ world.afterEvents.playerBreakBlock.subscribe(({ player, brokenBlockPermutation, 
   }
 });
 
-/** O Núcleo (blocos do centro da ilha)? Devolve o índice da ilha. @param {import("@minecraft/server").Block} b @returns {number | undefined} */
-function nucleoEm(b) {
-  if (b.dimension.id !== DIM_SKY || b.location.x < 300) return undefined;
-  const n = indiceDe(b.location.x, b.location.z);
-  const nu = somar(origemIlha(n), ILHA().ancoras.nucleo);
-  const dist = Math.hypot(b.location.x - (nu.x + 0.5), b.location.z - (nu.z + 0.5));
-  if (!/amethyst_block|sea_lantern|quartz|end_rod|glass/.test(b.typeId)) return undefined; // só os blocos do próprio Núcleo (o resto da ilha continua construível)
-  return dist <= 4 && b.location.y >= nu.y - 1 && b.location.y <= nu.y + 8 ? n : undefined;
-}
-
-world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
-  const n = nucleoEm(ev.block);
-  if (n === undefined) return;
-  ev.cancel = true;
-  if (!ev.isFirstEvent) return;
-  const player = ev.player;
-  system.run(() => {
-    try {
-      if (player.isValid) menuNucleo(player, n);
-    } catch (e) {
-      registrarErro("Skybound: núcleo", e);
-    }
-  });
-});
-
-/** O Núcleo Celeste: nível, progresso e a loja de materiais (só o dono compra). @param {Player} player @param {number} n */
-async function menuNucleo(player, n) {
-  const par = ilhaPorIndice(n);
-  if (!par) return;
-  const [donoId, ilha] = par;
+/** Nível da ilha: progresso e a loja de materiais (só o dono compra). @param {Player} player @param {() => any} [voltar] */
+async function menuNivel(player, voltar) {
+  const ilha = dados().ilhas[player.id];
+  if (!ilha) return erro(player, "Você ainda não tem uma ilha.");
+  const aqui = () => menuNivel(player, voltar);
   const nivel = nivelDe(ilha);
-  const eDono = donoId === player.id;
   const prox = NIVEIS[nivel - 1];
   const barra = prox === undefined ? "§dnível máximo" : `§7${ilha.total ?? 0}§8/§7${prox} §8de Essência para o nível ${nivel + 1}`;
-  const lista = new Lista("§d✦ Núcleo Celeste").texto(
-    `§f${eDono ? "Seu" : `O de ${ilha.nome}:`} Núcleo está no §dnível ${nivel}§f.\n${barra}\n\n§7Essência guardada: §f${ilha.saldo ?? 0}\n§8Quebre os cristais das estrelas cadentes para ganhar mais.${eDono ? "" : "\n\n§8Só quem é dono da ilha usa a loja."}`,
+  const lista = new Lista("§d✦ Nível da ilha").texto(
+    `§fSua ilha está no §dnível ${nivel}§f.\n${barra}\n\n§7Essência guardada: §f${ilha.saldo ?? 0}\n§8Quebre os cristais das estrelas cadentes para ganhar mais.`,
   );
-  if (eDono) {
-    lista.botao("§dPainel da minha ilha", "textures/ui/settings_glyph_color_2x", (p) => menuPainelIlha(p, () => menuNucleo(p, n)));
-    for (const item of LOJA) {
-      if (item.nivel > nivel) continue;
-      lista.botao(`${item.nome} §8x${item.n}\n§d${item.custo} Essência`, "textures/ui/icon_recipe_nature", async (p) => {
-        const i = dados().ilhas[p.id];
-        if (!i || (i.saldo ?? 0) < item.custo) {
-          erro(p, "Essência insuficiente.");
-          return menuNucleo(p, n);
-        }
-        i.saldo = (i.saldo ?? 0) - item.custo;
-        gravar();
-        const sobra = p.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(item.id, item.n));
-        if (sobra) p.dimension.spawnItem(sobra, p.location);
-        som(p, "random.pop", { volume: 0.6, pitch: 1.4 });
-        ok(p, `Recebeu ${item.n}x ${item.nome}.`);
-        await menuNucleo(p, n);
-      });
-    }
-    const bloqueados = LOJA.filter((x) => x.nivel > nivel);
-    if (bloqueados.length) lista.rotulo(`§8+${bloqueados.length} materiais nos próximos níveis`);
+  for (const item of LOJA) {
+    if (item.nivel > nivel) continue;
+    lista.botao(`${item.nome} §8x${item.n}\n§d${item.custo} Essência`, "textures/ui/icon_recipe_nature", async (p) => {
+      const i = dados().ilhas[p.id];
+      if (!i || (i.saldo ?? 0) < item.custo) {
+        erro(p, "Essência insuficiente.");
+        return aqui();
+      }
+      i.saldo = (i.saldo ?? 0) - item.custo;
+      gravar();
+      const sobra = p.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(item.id, item.n));
+      if (sobra) p.dimension.spawnItem(sobra, p.location);
+      som(p, "random.pop", { volume: 0.6, pitch: 1.4 });
+      ok(p, `Recebeu ${item.n}x ${item.nome}.`);
+      await aqui();
+    });
   }
-  await lista.abrir(player);
+  const bloqueados = LOJA.filter((x) => x.nivel > nivel);
+  if (bloqueados.length) lista.rotulo(`§8+${bloqueados.length} materiais nos próximos níveis`);
+  await lista.voltar(voltar).abrir(player);
 }
-
 
 // ---------------------------------------------------------------- asas de nuvem (voar sem criativo)
 // O servidor não tem o comando `ability` (mayfly) e o Script API não libera voo fora do criativo. Quem pode voar ganha "asas de nuvem":
