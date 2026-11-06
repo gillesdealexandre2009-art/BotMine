@@ -150,16 +150,6 @@ def montar_conquista(ev: dict[str, Any], ctx: Contexto) -> discord.Embed:
     )
 
 
-def montar_hollow_conclusao(ev: dict[str, Any], ctx: Contexto) -> discord.Embed:
-    desc = textos.MC_HOLLOW_CONCLUSAO_DESC.format(nome=esc(ev["nome"]), posicao=ev.get("posicao", 0))
-    return _base(textos.MC_HOLLOW_CONCLUSAO_TITULO, desc, COR_CONQUISTA, ev["nome"], ctx)
-
-
-def montar_hollow_inicio() -> discord.Embed:
-    return _base(textos.MC_HOLLOW_INICIO_TITULO, textos.MC_HOLLOW_INICIO_DESC, COR_CONQUISTA)
-
-
-# ------------------------------------------------------------------ histórico
 def montar_cla_criado(ev: dict[str, Any], ctx: Contexto) -> discord.Embed:
     desc = textos.MC_CLA_CRIADO_DESC.format(tag=esc(ev["cla_tag"]), nome=esc(ev["cla_nome"]), fundador=esc(ev.get("fundador", "?")))
     return _base(textos.MC_CLA_CRIADO_TITULO, desc, COR_CLA_NASCE)
@@ -274,7 +264,7 @@ def tempo_curto(segundos: int) -> str:
 
 # ------------------------------------------------------------------ despacho
 TIPOS_EVENTO = frozenset(
-    {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "hollow_conclusao", "hollow_inicio", "staff_modo", "ban", "desban", "duelo", "placar"}
+    {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "staff_modo", "ban", "desban", "duelo", "placar"}
 )
 
 
@@ -305,10 +295,6 @@ def montar_evento(ev: dict[str, Any], ctx: Contexto, sorteio: random.Random = ra
         return [("mc_historico", None, montar_guerra_inicio(ev, ctx))]
     if t == "guerra_fim":
         return [("mc_historico", None, montar_guerra_fim(ev, ctx))]
-    if t == "hollow_conclusao":
-        return [("mc_chat", None, montar_hollow_conclusao(ev, ctx))]
-    if t == "hollow_inicio":
-        return [("mc_chat", None, montar_hollow_inicio())]
     if t == "staff_modo":
         return [("adm_modo", None, montar_staff_modo(ev, ctx))]
     return []

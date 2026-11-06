@@ -67,7 +67,7 @@ export function colocacaoRecente(dim, x, y, z) {
 function registrar(player, acao, bloco, dimension, l) {
   try {
     if (!config().blocosLogLigado) return;
-    if (dimension.id.startsWith("vulpus:")) return; // dimensões do próprio jogo (minigames, Intervalo, Ecos)
+    if (dimension.id.startsWith("vulpus:")) return; // dimensões do próprio jogo (minigames, Intervalo, duelos)
     if (player.getGameMode() === GameMode.Spectator) return;
     const agora = system.currentTick;
     const chave = `${player.id}|${acao}|${chavePos(dimension.id, l.x, l.y, l.z)}`;

@@ -23,25 +23,7 @@
         "use_duration": 3600,
         "movement_modifier": 1.0
       },
-      "minecraft:durability": {
-        "max_durability": 400
-      },
-      "minecraft:damage": 1,
-      "minecraft:repairable": {
-        "repair_items": [
-          {
-            "items": [
-              "vulpus:fragmento_alma"
-            ],
-            "repair_amount": "query.max_durability * 0.25"
-          }
-        ]
-      },
-      "minecraft:tags": {
-        "tags": [
-          "vulpus:ecos_varinha"
-        ]
-      }
+      "minecraft:damage": 1
     }
   }
 }

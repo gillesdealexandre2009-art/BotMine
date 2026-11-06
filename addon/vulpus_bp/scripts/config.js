@@ -312,43 +312,6 @@ export const PADROES = {
   spleefEficiencia: 5,
   spleefBolas: true,
   spleefRecargaBola: 3,
-  // Evento de Halloween "O Último Outono de Hollow" (editados em Staff > Evento Hollow). Datas em ms (23/10 00:00 a 31/10 23:59:59, Brasília).
-  hollowLigado: true,
-  hollowInicio: Date.UTC(2026, 9, 23, 3, 0, 0),
-  hollowFim: Date.UTC(2026, 10, 1, 2, 59, 59),
-  hollowKitsuneDias: 30,
-  // Código de 4 dígitos do cofre do abrigo (os papelzinhos P1..P4 mostram um dígito cada).
-  hollowCofreCodigo: "2147",
-  hollowVentoLigado: true,
-  hollowVentoRaio: 24,
-  hollowVentoEsperaSeg: 120,
-  // Ecos dos Ausentes: equipamentos permanentes (sistemas/ecos_equip.js; Staff > Configurações > Ecos dos Ausentes: equipamentos).
-  ecosEquipLigado: true,
-  ecosVaraDano: 6,
-  ecosVaraRecargaSeg: 4,
-  ecosVaraPvp: false,
-  ecosBonusConjunto: true,
-  // Telecinese da varinha (segurar e arremessar entidades, jogadores e blocos).
-  ecosVaraTelecinese: true,
-  ecosVaraSegurarMaxSeg: 6,
-  ecosVaraCooldownSeg: 8,
-  ecosVaraForca: 2.5,
-  ecosVaraPegarJogador: true,
-  ecosVaraPegarBloco: true,
-  ecosVaraImunidadeSeg: 10,
-  ecosVaraQuedaSeg: 4,
-  ecosVaraBlocosMax: 12,
-  // Ecos dos Ausentes: o evento (Staff > Ecos dos Ausentes). Janela de exatamente 24 h, em ms (2/11/2026 00:05 a 3/11/2026 00:05, Brasília).
-  ecosLigado: true,
-  ecosInicio: Date.UTC(2026, 10, 2, 3, 5, 0),
-  ecosFim: Date.UTC(2026, 10, 3, 3, 5, 0),
-  ecosTetoCriaturas: 14,
-  ecosReaparecerSeg: 90,
-  ecosDanoMin: 4,
-  // Marcadores do evento: rótulos flutuantes sobre os objetivos e farol (partículas só para quem ainda não fez).
-  ecosRotulos: true,
-  ecosFarol: true,
-  ecosFarolDistancia: 64,
   // Limpeza automática (itens soltos e mobs hostis), editada em Staff > Configurações > Limpeza automática.
   limpezaLigada: true,
   limpezaIntervaloMin: 30,

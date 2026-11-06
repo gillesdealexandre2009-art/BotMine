@@ -16,7 +16,7 @@ import { comEmojis } from "../emojis.js";
 
 /** @typedef {{ t: string, [campo: string]: any }} EventoChat  evento para o Discord (os campos de cada tipo estão em cogs_minecraft/ponte.py, validar_evento) */
 
-const TIPOS = new Set(["msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "hollow_conclusao", "staff_modo", "ban", "desban", "duelo"]);
+const TIPOS = new Set(["msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "staff_modo", "ban", "desban", "duelo"]);
 
 const INTERVALO_TICKS = 40;
 const MAX_FILA = 150;

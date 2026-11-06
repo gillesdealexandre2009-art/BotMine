@@ -4,6 +4,14 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 06/11/2026: fim dos eventos de Halloween e de Finados
+
+🎃 **O Último Outono de Hollow** e 🕯️ **Ecos dos Ausentes** já passaram e saíram do servidor: o diário do Hollow (`/vulpus:hollow`), a dimensão dos Ecos, as criaturas, a Armadura dos Ausentes e os Fragmentos de Alma deixam de existir. As conquistas dos eventos continuam no perfil.
+
+🪄 **Varinha da Administração:** a varinha que levitava blocos e pessoas ficou como ferramenta de admin. Só Admin e Dono usam (pegam em Menu > Staff). Sem limites: alcance de 128 blocos, segura o tempo que quiser, sem recarga e sem durabilidade, em qualquer lugar. Só não pega bloco que guarda itens ou dados (baú, placa, cabeça...) nem porta e cama, para não apagar o que está dentro. Não se fabrica mais.
+
+---
+
 ## 04/11/2026: correções no placar de kills e nos duelos
 
 🗡️ **Placar de kills**

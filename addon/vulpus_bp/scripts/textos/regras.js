@@ -56,7 +56,6 @@ export const COMANDOS = [
   ["/vulpus:cacada", "abre o mural da Caçada"],
   ["/vulpus:recompensa <jogador> <valor>", "põe Caudas na cabeça de alguém"],
   ["/vulpus:spleef [entrar|sair|ranking]", "abre o Spleef (fila, ranking e recordes)"],
-  ["/vulpus:hollow", "abre o diário do evento de Halloween"],
   ["/vulpus:leilao", "abre o leilão"],
   ["/vulpus:vender [preço]", "sem preço vende o item da mão para a Loja; com preço anuncia no leilão"],
   ["/vulpus:ultravender", "vende o inventário todo para a Loja (menos encantados e com nome)"],

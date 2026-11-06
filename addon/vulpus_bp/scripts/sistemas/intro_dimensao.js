@@ -10,10 +10,41 @@ import { teleportar } from "../core/teleporte.js";
 import { erro, formatarCoords, msg, registrarErro } from "../core/util.js";
 import { SO_DONO } from "../textos/dono.js";
 import * as textos from "../textos/intro.js";
-import { ehIntruso, mandarParaSpawn } from "./ecos_dimensao.js";
+import { localSpawn } from "./spawn.js";
 import { emMinigame } from "./mg_estado.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
+
+/** Bichos que não podem existir na dimensão (monstros e passivos que aparecem sozinhos). */
+const PASSIVOS = /^minecraft:(sheep|cow|pig|chicken|horse|donkey|mule|rabbit|llama|trader_llama|goat|bat|squid|glow_squid|cod|salmon|tropical_fish|pufferfish|turtle|panda|fox|parrot|axolotl|frog|tadpole|mooshroom|camel|sniffer|armadillo|polar_bear|strider|happy_ghast)$/;
+
+/** É um bicho que não devia estar aqui? (Jogador, item, suporte de armadura e o que é do addon ficam.) @param {import("@minecraft/server").Entity} e */
+function ehIntruso(e) {
+  try {
+    const id = e.typeId;
+    if (id.startsWith("vulpus:") || id === "minecraft:player" || id === "minecraft:item" || id === "minecraft:armor_stand") return false;
+    if (PASSIVOS.test(id)) return true;
+    return e.matches({ families: ["monster"] });
+  } catch {
+    return false;
+  }
+}
+
+/** Manda a pessoa para o spawn do servidor (ou o do mundo). @param {Player} player */
+function mandarParaSpawn(player) {
+  try {
+    const s = localSpawn();
+    if (s) player.teleport({ x: s.x, y: s.y, z: s.z }, { dimension: world.getDimension(s.d) });
+    else {
+      const d = world.getDefaultSpawnLocation();
+      player.teleport({ x: d.x + 0.5, y: Math.max(d.y, 64), z: d.z + 0.5 }, { dimension: world.getDimension("minecraft:overworld") });
+    }
+    return true;
+  } catch (e) {
+    registrarErro("Introdução: mandar para o spawn", e);
+    return false;
+  }
+}
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
 
 export const DIM_INTRO = "vulpus:intro";

@@ -1,7 +1,7 @@
 """Gera a entidade-bloco `vulpus:ecos_bloco` (telecinese da Varinha Lamento): entidade do BP, entidade do RP, geometria do cubo e render controller.
 
-A lista de texturas vem de vulpus_bp/scripts/sistemas/ecos_bloco_mapa.js (TEXTURAS): o índice é a propriedade `vulpus:tipo`.
-Uso: python tools/gerar_ecos_bloco.py   (idempotente)
+A lista de texturas vem de vulpus_bp/scripts/sistemas/varinha_blocos.js (TEXTURAS): o índice é a propriedade `vulpus:tipo`.
+Uso: python tools/gerar_varinha_blocos.py   (idempotente)
 """
 import json
 import os
@@ -21,7 +21,7 @@ def salvar(caminho, dado):
 
 
 def ler_texturas():
-    with open(os.path.join(BP, "scripts", "sistemas", "ecos_bloco_mapa.js"), encoding="utf-8") as f:
+    with open(os.path.join(BP, "scripts", "sistemas", "varinha_blocos.js"), encoding="utf-8") as f:
         js = f.read()
     corpo = re.search(r"export const TEXTURAS = \[(.*?)\];", js, re.S).group(1)
     return re.findall(r'"([a-z0-9_]+)"', corpo)

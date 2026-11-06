@@ -1,8 +1,8 @@
 // @ts-check
-// Telecinese de blocos: qual textura (vanilla) a entidade-bloco `vulpus:ecos_bloco` usa para cada tipo de bloco, e quais blocos
-// NÃO dá para pegar (guardam dados que a entidade não preserva). A ordem de TEXTURAS é o valor da propriedade `vulpus:tipo`
+// Varinha da Administração, blocos: qual textura (vanilla) a entidade-bloco `vulpus:ecos_bloco` usa para cada tipo de bloco, e quais
+// blocos NÃO dá para pegar (só os que guardam itens ou dados, que a entidade não preserva: pegar apagaria o que está dentro). A ordem de TEXTURAS é o valor da propriedade `vulpus:tipo`
 // e tem que bater com vulpus_rp/render_controllers/ecos_bloco.render_controllers.json e vulpus_rp/entity/ecos_bloco.entity.json
-// (tools/gerar_ecos_bloco.py gera os dois a partir daqui: não editar à mão).
+// (tools/gerar_varinha_blocos.py gera os dois a partir daqui: não editar à mão).
 
 /** Texturas vanilla (textures/blocks/<nome>); o índice é o `vulpus:tipo`. O 0 é a pedra, usada de reserva. */
 export const TEXTURAS = [
@@ -89,25 +89,24 @@ export function indiceTextura(typeId) {
   return 0;
 }
 
-/** Blocos que não dá para pegar (inventário, dados, ligação com outros blocos, ou quebram o mundo). Lista por trecho do id. */
-const PROIBIDOS = [
-  "air", "bedrock", "barrier", "light_block", "command_block", "structure_block", "structure_void", "jigsaw", "allow", "deny", "border_block",
-  "chest", "barrel", "hopper", "furnace", "smoker", "blast_furnace", "dispenser", "dropper", "brewing_stand", "shulker_box", "ender_chest",
-  "lectern", "jukebox", "chiseled_bookshelf", "decorated_pot", "crafter", "beacon", "conduit", "enchanting_table", "bell", "campfire",
-  "sign", "hanging_sign", "skull", "head", "spawner", "vault", "bed", "door", "banner", "cauldron", "flower_pot", "item_frame",
-  "portal", "end_gateway", "end_portal", "piston", "sticky_piston", "moving_block", "pistonarmcollision", "observer", "comparator", "repeater",
-  "redstone", "lever", "button", "pressure_plate", "tripwire", "rail", "torch", "candle", "frame", "pot", "sapling", "sculk_sensor",
-  "sculk_shrieker", "sculk_catalyst", "trapdoor", "fence_gate", "ladder", "vine", "lava", "water", "fire", "snow_layer", "carpet", "grindstone",
-  "stonecutter", "loom", "cartography_table", "smithing_table", "fletching_table", "anvil", "trial", "respawn_anchor", "lodestone", "end_rod",
-  "chain", "scaffolding", "cake", "turtle_egg", "sniffer_egg", "frog_spawn", "tnt", "monster_egg", "infested",
+/**
+ * Blocos que não dá para pegar: guardam itens ou dados (baús, placas, cabeças, gerador, bloco de comando...) ou são metade de
+ * algo (porta, cama). A varinha é de admin e não tem outros limites: pedra-matriz, barreira e o resto podem ser pegos.
+ */
+const PERDEM_DADOS = [
+  "chest", "barrel", "hopper", "furnace", "smoker", "blast_furnace", "dispenser", "dropper", "brewing_stand", "shulker_box", "lectern",
+  "jukebox", "chiseled_bookshelf", "decorated_pot", "crafter", "beacon", "conduit", "sign", "hanging_sign", "skull", "head", "spawner",
+  "vault", "bed", "door", "banner", "flower_pot", "item_frame", "campfire", "command_block", "structure_block", "jigsaw", "moving_block",
+  "pistonarmcollision", "bee_nest", "beehive", "trial_spawner", "creaking_heart", "glow_frame", "mob_spawner",
 ];
 
 /**
- * Dá para pegar este bloco com a telecinese?
+ * Dá para pegar este bloco com a varinha? (Ar e líquidos são vistos antes.)
  * @param {string} typeId
  */
 export function blocoPegavel(typeId) {
   const id = typeId.replace(/^minecraft:/, "");
-  if (!id || id === "lantern" || id === "soul_lantern") return false;
-  return !PROIBIDOS.some((p) => id === p || id.includes(p));
+  if (!id || id === "air") return false;
+  // o nome inteiro ou o fim dele ("red_bed", "oak_sign"): "bed" não pega "bedrock", "door" não pega "trapdoor"
+  return !PERDEM_DADOS.some((p) => id === p || id.endsWith(`_${p}`));
 }

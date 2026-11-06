@@ -104,7 +104,7 @@ MANUAIS = {
             (
                 "🧰 Painel e comandos no jogo",
                 "**/vulpus:staff** abre o painel: Modo Staff, Cargos e Kitsune, Economia, Feira e minigames, Clãs e guerras, Mundo e locais, "
-                "Obras, Evento Hollow, Ecos dos Ausentes e Configurações.\n\n"
+                "Obras, Varinha da Administração (só Admin e Dono) e Configurações.\n\n"
                 "**Comandos só da equipe**\n"
                 "• `/vulpus:darcaudas <jogador> <valor>`: dá Caudas (valor negativo tira)\n"
                 "• `/vulpus:tirarrecompensa <jogador>`: tira uma recompensa da Caçada e devolve a quem pagou\n"
@@ -124,7 +124,7 @@ MANUAIS = {
                 "• Segurança: `/seguranca status`, `/seguranca auditoria`, `/seguranca raid-suave`\n"
                 "• Minecraft: `/minecraft desvincular`, `/minecraft kitsune`, `/proximidade status`\n"
                 "• Comunidade: `/feedback liberar`, `/fidelidade-ranking`, `/resumo-semana`, `/votacao criar`, `/votacao encerrar`, "
-                "`/meta lista`, `/halloween dar`, `/halloween vencedores`\n\n"
+                "`/meta lista`\n\n"
                 "**Só Admin**: `/ban`, `/unban`, `/raid ligar|desligar|status`, `/canal-regra`, `/cargos-organizar`, `/economia-admin`, "
                 "`/codigo`, `/backup`, `/apoio` e `/administracao`.",
             ),

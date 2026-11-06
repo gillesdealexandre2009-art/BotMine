@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.24.1"
+VERSAO = "1.24.2"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -270,7 +270,6 @@ CARGOS_BASE = {
     "header_helper": "Header Helper (líder dos Helpers: leva o cargo Helper e os extras de líder, no Discord e no jogo)",
     "exilado": "Exilado (cargo-tag de quem está em exílio do Minecraft; criado sozinho se não houver)",
     "apoiador": "Apoiador (quem já doou por PIX; a Kiza dá sozinha)",
-    "halloween": "Halloween (quem concluiu O Último Outono de Hollow; a Kiza dá sozinha)",
     "novato": "Novato (dado a quem entra e tirado sozinho depois de alguns dias)",
 }
 GRUPOS_CARGOS = {

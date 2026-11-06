@@ -782,6 +782,13 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.24.2",
+        "Fim dos eventos de Halloween e de Finados",
+        [
+            "🎃 O evento **O Último Outono de Hollow** acabou e saiu da Kiza: os comandos `/halloween` e os avisos de conclusão não existem mais. Quem ganhou o cargo de Halloween continua com ele",
+        ],
+    ),
+    (
         "1.24.1",
         "Correção: placar de kills e de duelos igual ao do jogo",
         [
@@ -1089,6 +1096,13 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_06_fim_dos_eventos",
+        "🍂 Minecraft · 06/11/2026: fim dos eventos de Halloween e de Finados",
+        "🎃 **O Último Outono de Hollow** e 🕯️ **Ecos dos Ausentes** já passaram e saíram do servidor: o diário do Hollow, a dimensão dos Ecos, as criaturas, "
+        "a Armadura dos Ausentes e os Fragmentos de Alma deixam de existir. As conquistas que vocês ganharam nos eventos continuam no perfil.\n\n"
+        "🪄 A **varinha** que levitava blocos e pessoas ficou, agora como ferramenta da administração (só Admin e Dono usam).",
+    ),
     (
         "mc_2026_11_04_correcao_kills_duelos",
         "🛠️ Minecraft · 04/11/2026: correções no placar de kills e nos duelos",
@@ -1996,19 +2010,6 @@ MC_KITSUNE_SEM_PRAZO = " sem prazo"
 MC_KITSUNE_FIM_TITULO = "🍂 Fim do Kitsune"
 MC_KITSUNE_FIM_EXPIROU = "O selo Kitsune de **{nome}** acabou."
 MC_KITSUNE_FIM_TIRADO = "**{nome}** não é mais Kitsune."
-MC_HOLLOW_CONCLUSAO_TITULO = "🎃 Hollow ficou para trás"
-MC_HOLLOW_CONCLUSAO_DESC = "**{nome}** terminou **O Último Outono de Hollow** (conclusão nº {posicao})."
-MC_HOLLOW_INICIO_TITULO = "🍂 O Último Outono de Hollow"
-MC_HOLLOW_INICIO_DESC = "O outono chegou ao servidor. Quem ousa?"
-HALLOWEEN_CARGO_MOTIVO = "Concluiu O Último Outono de Hollow"
-HALLOWEEN_DAR_OK = "🎃 {mencao} recebeu o cargo de Halloween."
-HALLOWEEN_DAR_JA_TEM = "🎃 {mencao} já tinha o cargo de Halloween."
-HALLOWEEN_SEM_CARGO = "Falta configurar o cargo de Halloween no `/setup` (Cargos base)."
-HALLOWEEN_CARGO_SUMIU = "Não achei o cargo de Halloween no servidor. Confira o `/setup`."
-HALLOWEEN_SEM_PERMISSAO = "Não consegui dar o cargo: ele precisa ficar abaixo do meu cargo e eu preciso de Gerenciar Cargos."
-HALLOWEEN_VENCEDORES_TITULO = "🎃 Quem terminou O Último Outono de Hollow"
-HALLOWEEN_VENCEDORES_LINHA = "**{posicao}.** {nome}{mencao}"
-HALLOWEEN_VENCEDORES_NADA = "Ninguém terminou ainda."
 MC_KITSUNE_CMD_TITULO = "🦊 Kitsune (quem manda é o jogo)"
 MC_KITSUNE_CMD_COM = "✅ Com o selo no jogo ({n})"
 MC_KITSUNE_CMD_LINHA = "{mencao} · {mc} · {prazo}"

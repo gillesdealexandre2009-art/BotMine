@@ -81,12 +81,6 @@ export const GRUPO_MOEDA = "Cara ou coroa";
 export const GRUPO_MESAS = "Mesas de jogo";
 export const GRUPO_COMUNIDADE = "Canto comunitário";
 export const GRUPO_ERAS = "Eras";
-export const GRUPO_HOLLOW = "Evento Hollow (Halloween)";
-export const BOTAO_HOLLOW = "Evento Hollow";
-export const GRUPO_ECOS = "Ecos dos Ausentes (evento)";
-export const BOTAO_ECOS = "Ecos dos Ausentes";
-export const BOTAO_IR_ECOS = "Ir para Ecos";
-export const GRUPO_ECOS_EQUIP = "Ecos dos Ausentes: equipamentos";
 export const GRUPO_LIMPEZA ="Limpeza automática";
 export const GRUPO_KITSUNE = "Kitsune: extras de estilo";
 export const GRUPO_GERAL = "Geral";
@@ -256,37 +250,6 @@ export const CAMPOS = {
   masmDanoPct: "Masmorra: dificuldade dos ataques especiais dos inimigos, em % (60 = padrão; 100 = cheio; o andar 1 já sai mais fraco que o 5)",
   masmCaudasDia: "Masmorra: máximo de Caudas que cada pessoa ganha por dia (0 = nenhuma)",
   abateLigado: "Efeitos de abate dos Kitsune ligados (só visual)",
-  hollowLigado: "Evento Hollow ligado",
-  hollowInicio: "Evento Hollow: início (ms)",
-  hollowFim: "Evento Hollow: fim (ms)",
-  hollowCofreCodigo: "Evento Hollow: código do cofre (4 dígitos)",
-  hollowKitsuneDias: "Evento Hollow: dias de Kitsune dos 2 primeiros",
-  hollowVentoLigado: "Evento Hollow: vento da casa ligado",
-  hollowVentoRaio: "Evento Hollow: raio do vento (blocos)",
-  hollowVentoEsperaSeg: "Evento Hollow: espera entre ventos (s)",
-  ecosLigado: "Ecos dos Ausentes: evento ligado",
-  ecosInicio: "Ecos dos Ausentes: início da janela (ms; edite pelo painel do evento)",
-  ecosFim: "Ecos dos Ausentes: fim da janela (ms; edite pelo painel do evento)",
-  ecosTetoCriaturas: "Ecos dos Ausentes: teto de criaturas vivas na dimensão",
-  ecosReaparecerSeg: "Ecos dos Ausentes: espera para uma criatura reaparecer (s)",
-  ecosDanoMin: "Ecos dos Ausentes: dano mínimo para ganhar o fragmento de uma elite ou chefe",
-  ecosRotulos: "Ecos dos Ausentes: rótulos flutuantes sobre os objetivos",
-  ecosFarol: "Ecos dos Ausentes: farol de partículas nos objetivos que a pessoa ainda não fez",
-  ecosFarolDistancia: "Ecos dos Ausentes: distância máxima do farol (blocos, de 16 a 128)",
-  ecosEquipLigado: "Ecos dos Ausentes: varinha e conjunto ligados (desligado = itens ficam sem habilidade, continuam existindo)",
-  ecosVaraDano: "Ecos dos Ausentes: dano da varinha Lamento em mobs (2 = 1 coração)",
-  ecosVaraRecargaSeg: "Ecos dos Ausentes: recarga da varinha, em segundos",
-  ecosVaraPvp: "Ecos dos Ausentes: varinha pode ferir jogadores",
-  ecosBonusConjunto: "Ecos dos Ausentes: bônus do conjunto completo (sem dano de queda + brilho)",
-  ecosVaraTelecinese: "Ecos dos Ausentes: telecinese da varinha ligada (segurar e arremessar)",
-  ecosVaraSegurarMaxSeg: "Ecos dos Ausentes: tempo máximo segurando com a telecinese, em segundos",
-  ecosVaraCooldownSeg: "Ecos dos Ausentes: espera entre dois agarrões, em segundos",
-  ecosVaraForca: "Ecos dos Ausentes: força do arremesso (2,5 = padrão; 0 = só solta)",
-  ecosVaraPegarJogador: "Ecos dos Ausentes: telecinese pode agarrar jogadores",
-  ecosVaraPegarBloco: "Ecos dos Ausentes: telecinese pode agarrar blocos",
-  ecosVaraImunidadeSeg: "Ecos dos Ausentes: segundos de imunidade de um jogador depois de solto",
-  ecosVaraQuedaSeg: "Ecos dos Ausentes: segundos de queda lenta (sem dano de queda) depois de arremessado (0 desliga)",
-  ecosVaraBlocosMax: "Ecos dos Ausentes: máximo de blocos flutuando ao mesmo tempo",
   limpezaLigada: "Limpeza automática ligada",
   limpezaIntervaloMin: "Limpeza automática: intervalo (min, de 5 a 120)",
   limpezaItens: "Limpeza automática: remover itens soltos",

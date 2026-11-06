@@ -47,8 +47,8 @@ import { menuFeiraStaff } from "./feira_staff.js";
 import { menuMusicaStaff } from "./musica_staff.js";
 import { menuXrayStaff } from "./xray.js";
 import { menuObras } from "./obras.js";
-import { menuHollowStaff } from "./hollow_staff.js";
-import { irParaEcos, menuEcosStaff } from "./ecos_staff.js";
+import { darVarinha, podeUsar as podeUsarVarinha } from "./varinha.js";
+import { BOTAO_PEGAR as BOTAO_VARINHA } from "../textos/varinha.js";
 import { menuLimpezaStaff } from "./limpeza_staff.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -186,20 +186,8 @@ const FAIXAS = {
   mgEsperaSaidaSeg: [0, 600],
   abateMaxSimultaneos: [1, 20],
   abateEsperaSeg: [0, 60],
-  ecosVaraDano: [1, 40],
-  ecosVaraRecargaSeg: [1, 60],
-  ecosVaraSegurarMaxSeg: [1, 60],
-  ecosVaraCooldownSeg: [0, 300],
-  ecosVaraForca: [0, 10],
-  ecosVaraImunidadeSeg: [0, 300],
-  ecosVaraQuedaSeg: [0, 30],
-  ecosVaraBlocosMax: [0, 100],
   durabilidadeAlertaLimite: [0, 50],
   chatLocalRaio: [0, 200],
-  ecosTetoCriaturas: [0, 60],
-  ecosReaparecerSeg: [10, 3600],
-  ecosDanoMin: [1, 100],
-  ecosFarolDistancia: [16, 128],
   xrayMinerios: [2, 50],
   xrayJanelaMin: [2, 60],
   xrayPct: [1, 100],
@@ -453,9 +441,6 @@ const GRUPOS = [
   { id: "flor", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_FLOR, icone: ICONES.ajustes, chaves: ["florLigada", "florRaio", "florEsperaSeg", "florFalas"] },
   { id: "inauguracao", cat: textos.BOTAO_FEIRA, titulo: textos.GRUPO_INAUGURACAO, icone: ICONES.ajustes, chaves: ["inauguracaoLigada"] },
   { id: "eras", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_ERAS, icone: ICONES.tempo, chaves: ["erasTinta"] },
-  { id: "hollow", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_HOLLOW, icone: ICONES.tempo, chaves: [], abrir: (p) => menuHollowStaff(p) },
-  { id: "ecos", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_ECOS, icone: ICONES.tempo, chaves: [], abrir: (p) => menuEcosStaff(p) },
-  { id: "ecos_equip", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_ECOS_EQUIP, icone: ICONES.ajustes, chaves: ["ecosEquipLigado", "ecosVaraDano", "ecosVaraRecargaSeg", "ecosVaraPvp", "ecosBonusConjunto", "ecosVaraTelecinese", "ecosVaraSegurarMaxSeg", "ecosVaraCooldownSeg", "ecosVaraForca", "ecosVaraPegarJogador", "ecosVaraPegarBloco", "ecosVaraImunidadeSeg", "ecosVaraQuedaSeg", "ecosVaraBlocosMax"] },
   { id: "limpeza", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_LIMPEZA, icone: ICONES.apagar, chaves: [], abrir: (p) => menuLimpezaStaff(p) },
   { id: "kitsune", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_KITSUNE, icone: ICONES.apelido, chaves: ["kitsuneChegadaFx", "kitsuneChegadaMsg"] },
   { id: "durabilidade", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_DURABILIDADE, icone: ICONES.ajustes, chaves: ["durabilidadeHudLigado", "durabilidadeAlertaLimite"] },
@@ -593,13 +578,12 @@ export async function menuStaff(player, voltar) {
     .botao(textos.BOTAO_CLAS_GUERRAS, ICONES.cla, (p) => menuClasGuerras(p, aqui))
     .botao(textos.BOTAO_MUNDO, ICONES.mundo, (p) => menuMundo(p, aqui))
     .botao(textos.BOTAO_OBRAS, ICONES.mundo, (p) => menuObras(p, aqui))
-    .botao(textos.BOTAO_HOLLOW, ICONES.tempo, (p) => menuHollowStaff(p, aqui))
-    .botao(textos.BOTAO_ECOS, ICONES.tempo, (p) => menuEcosStaff(p, aqui))
-    .botao(textos.BOTAO_IR_ECOS, ICONES.spawn, (p) => irParaEcos(p))
     .botao(textos.BOTAO_CONFIG, ICONES.ajustes, (p) => menuConfig(p, aqui))
     .botao(textos.BOTAO_ITEM, ICONES.nova, (p) => {
       if (garantirItem(p) === "tinha") msg(p, textos.ITEM_JA_TEM);
     });
+  // Varinha da Administração: só Admin e Dono (darVarinha confere de novo).
+  if (podeUsarVarinha(player)) lista.botao(BOTAO_VARINHA, ICONES.nova, (p) => darVarinha(p));
   // Log da equipe: só o Header Staff e o Admin (menuLogEquipe confere de novo).
   const cargo = cargoDe(player);
   if (cargo === "admin" || cargo === "staff_header" || ehDono(player)) lista.botao(textosModo.BOTAO_LOG, ICONES.historico, (p) => menuLogEquipe(p, aqui));
@@ -620,7 +604,7 @@ function campoDe(chave, atual) {
   if (typeof valor === "boolean") return { tipo: "alternar", rotulo, padrao: valor };
   if (typeof valor === "string") return { tipo: "texto", rotulo, dica: chave === "florFalas" ? textos.DICA_FALAS : textos.DICA_LINK, padrao: valor };
   const [min, max] = FAIXAS[chave] ?? [0, Number.MAX_SAFE_INTEGER];
-  return { tipo: "numero", rotulo, padrao: valor, min, max, casas: chave === "florRaio" || chave === "ecosVaraForca" ? 1 : 0 };
+  return { tipo: "numero", rotulo, padrao: valor, min, max, casas: chave === "florRaio" ? 1 : 0 };
 }
 
 /**
