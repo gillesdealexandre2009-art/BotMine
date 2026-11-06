@@ -38,7 +38,7 @@ ESTILOS = [
     ("mare", "Maré", "#2F9BD8", "#BFF0FF", "#175C8A", 1800, ""),
     ("nevasca", "Nevasca", "#CFE9F7", "#FFFFFF", "#7FA9C4", 1800, ""),
 ]
-PRECO_INVISIVEL_CRAFT = "item_frame + glass_pane (sem custo em Caudas)"
+PRECO_INVISIVEL_CRAFT = "frame + glass_pane (sem custo em Caudas)"
 TEX = 64  # lado da textura da entidade (box UV)
 
 # cubos da borda: (nome, origem, tamanho, uv)
@@ -231,8 +231,8 @@ def main() -> None:
         "minecraft:recipe_shapeless": {
             "description": {"identifier": "vulpus:moldura_invisivel"},
             "tags": ["crafting_table"],
-            "unlock": [{"item": "minecraft:item_frame"}, {"item": "minecraft:glass_pane"}],  # receitas 1.20+ pedem o que desbloqueia
-            "ingredients": [{"item": "minecraft:item_frame"}, {"item": "minecraft:glass_pane"}],
+            "unlock": [{"item": "minecraft:frame"}, {"item": "minecraft:glass_pane"}],  # receitas 1.20+ pedem o que desbloqueia
+            "ingredients": [{"item": "minecraft:frame"}, {"item": "minecraft:glass_pane"}],
             "result": {"item": "vulpus:moldura_invisivel", "count": 1},
         },
     })

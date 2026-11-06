@@ -9,7 +9,7 @@
     ],
     "unlock": [
       {
-        "item": "minecraft:item_frame"
+        "item": "minecraft:frame"
       },
       {
         "item": "minecraft:glass_pane"
@@ -17,7 +17,7 @@
     ],
     "ingredients": [
       {
-        "item": "minecraft:item_frame"
+        "item": "minecraft:frame"
       },
       {
         "item": "minecraft:glass_pane"

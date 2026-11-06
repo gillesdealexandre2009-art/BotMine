@@ -29,7 +29,7 @@ def test_um_estilo_por_bandeira_e_arquivos_completos():
 
 def test_invisivel_e_receita_e_kitsune_so_na_loja_com_conquista():
     rec = json.loads((BP / "recipes/moldura_invisivel.json").read_text(encoding="utf-8"))["minecraft:recipe_shapeless"]
-    assert {i["item"] for i in rec["ingredients"]} == {"minecraft:item_frame", "minecraft:glass_pane"}
+    assert {i["item"] for i in rec["ingredients"]} == {"minecraft:frame", "minecraft:glass_pane"}
     cat = (BP / "scripts/textos/loja_molduras.js").read_text(encoding="utf-8")
     exig = dict(re.findall(r'id: "vulpus:moldura_([a-z]+)".*?conquista: "([a-z_0-9]*)"', cat))
     assert exig["sombra"] == "procurado_1" and exig["brasa"] == "procurado_2" and exig["estelar"] == "procurado_3" and exig["ditadora"] == "passos"
