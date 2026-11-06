@@ -274,3 +274,4 @@ novo(
     ],
     mapa=MAD, dica="Para atravessar o laguinho com estilo.",
 )
+from decor_modelos_c import *  # noqa: E402,F401,F403  (terceiro lote: praça)

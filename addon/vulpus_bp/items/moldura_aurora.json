@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vulpus:moldura_aurora",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "vulpus_moldura_aurora"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.vulpus:moldura_aurora.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

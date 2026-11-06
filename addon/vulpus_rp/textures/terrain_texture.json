@@ -144,6 +144,18 @@
     },
     "vulpus_forja_kitsune": {
       "textures": "textures/blocks/forja_kitsune"
+    },
+    "vulpus_decor_banco_praca": {
+      "textures": "textures/blocks/decor_banco_praca"
+    },
+    "vulpus_decor_poste_praca": {
+      "textures": "textures/blocks/decor_poste_praca"
+    },
+    "vulpus_decor_jardineira": {
+      "textures": "textures/blocks/decor_jardineira"
+    },
+    "vulpus_decor_mesa_piquenique": {
+      "textures": "textures/blocks/decor_mesa_piquenique"
     }
   }
 }

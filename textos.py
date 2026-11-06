@@ -782,6 +782,14 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.25.0",
+        "Proteção contra nomes falsos e molduras novas no jogo",
+        [
+            "🪞 **Guarda de identidade:** quem entra ou troca o apelido para algo parecido com o nome de alguém da equipe (letras trocadas por números, pontinhos, acentos, tags) tem o apelido trocado para **Membro novo** e a staff é avisada na hora. Parecido com um membro antigo só gera aviso. Ninguém precisa esperar para entrar. Liga e desliga em `/ajustes` (`identidade_guarda_ligada`)",
+            "🖼️ No Minecraft chegaram a **Moldura Invisível** (receita) e as **molduras Kitsune** nos temas das 12 bandeiras, mais o **Banco de Praça** grande e outras decorações. Veja o mural",
+        ],
+    ),
+    (
         "1.24.2",
         "Fim dos eventos de Halloween e de Finados",
         [
@@ -1096,6 +1104,15 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_06_molduras_e_praca",
+        "🖼️ Minecraft · 06/11/2026: Moldura Invisível, molduras Kitsune e a linha da praça",
+        "🖼️ **Moldura Invisível** (para todos): receita com 1 moldura + 1 painel de vidro. Prende na parede; com item dentro só o item aparece, e vazia mostra um contorno fraquinho para achar. "
+        "Clique com um item para pôr (se já tem, troca), de mão vazia para tirar, e bata para recolher tudo. Respeita bases de clã.\n\n"
+        "✨ **Molduras Kitsune** (loja decorativa, só Kitsune): 12 bordas, uma para cada tema de bandeira (Nove Caudas, Sakura, Lunar, Espírito, Brasa, Aurora, Estelar, Sombra, Ditadora, Amanhecer, Maré e Nevasca). "
+        "Algumas pedem conquista para comprar: **Sombra** (Procurado), **Brasa** (Muito Procurado), **Estelar** (Cabeça Lendária) e **Ditadora** (Raposinha Esperta).\n\n"
+        "🪑 **Linha da praça** (loja decorativa): **Banco de Praça** (grande, de ponta a ponta do bloco e dá para sentar), **Poste de Praça** (ilumina), **Jardineira** e **Mesa de Piquenique**.",
+    ),
     (
         "mc_2026_11_06_fim_dos_eventos",
         "🍂 Minecraft · 06/11/2026: fim dos eventos de Halloween e de Finados",
@@ -2516,3 +2533,14 @@ KIZA_SO_KITSUNE = [
     "eu só consigo conversar direito com quem é Kitsune, viu? o /kitsune explica tudo",
     "conversa de verdade comigo é um mimo dos Kitsunes. tá no /kitsune se quiser",
 ]
+
+# Guarda de identidade: quem imita o nome de alguém da equipe (ou de um membro antigo)
+IDENTIDADE_MOTIVO = "Kiza: nome parecido com o de alguém da equipe"
+IDENTIDADE_TITULO_EQUIPE = "🪞 Nome parecido com o de alguém da equipe"
+IDENTIDADE_TITULO_ANTIGO = "🪞 Nome parecido com o de um membro antigo"
+IDENTIDADE_DESC = "{membro} (conta criada {conta}) está com um nome muito parecido com o de {quem}. Pode ser coincidência: confira antes de agir."
+IDENTIDADE_TROCOU = "O apelido dele(a) no servidor virou **Membro novo**; a pessoa pode escolher outro nome."
+IDENTIDADE_DM = (
+    "Oi! Seu apelido no servidor ficou parecido demais com o de alguém da equipe, então troquei para **Membro novo** para ninguém se confundir. "
+    "Pode escolher outro nome quando quiser 🦊 Se foi engano, é só falar com a equipe."
+)

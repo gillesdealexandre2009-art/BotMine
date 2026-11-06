@@ -37,6 +37,45 @@
     },
     "vulpus_kitsune_spear": {
       "textures": "textures/vulpus/itens/kitsune_spear"
+    },
+    "vulpus_moldura_invisivel": {
+      "textures": "textures/vulpus/itens/moldura_invisivel"
+    },
+    "vulpus_moldura_caudas": {
+      "textures": "textures/vulpus/itens/moldura_caudas"
+    },
+    "vulpus_moldura_sakura": {
+      "textures": "textures/vulpus/itens/moldura_sakura"
+    },
+    "vulpus_moldura_lunar": {
+      "textures": "textures/vulpus/itens/moldura_lunar"
+    },
+    "vulpus_moldura_espirito": {
+      "textures": "textures/vulpus/itens/moldura_espirito"
+    },
+    "vulpus_moldura_brasa": {
+      "textures": "textures/vulpus/itens/moldura_brasa"
+    },
+    "vulpus_moldura_aurora": {
+      "textures": "textures/vulpus/itens/moldura_aurora"
+    },
+    "vulpus_moldura_estelar": {
+      "textures": "textures/vulpus/itens/moldura_estelar"
+    },
+    "vulpus_moldura_sombra": {
+      "textures": "textures/vulpus/itens/moldura_sombra"
+    },
+    "vulpus_moldura_ditadora": {
+      "textures": "textures/vulpus/itens/moldura_ditadora"
+    },
+    "vulpus_moldura_amanhecer": {
+      "textures": "textures/vulpus/itens/moldura_amanhecer"
+    },
+    "vulpus_moldura_mare": {
+      "textures": "textures/vulpus/itens/moldura_mare"
+    },
+    "vulpus_moldura_nevasca": {
+      "textures": "textures/vulpus/itens/moldura_nevasca"
     }
   }
 }

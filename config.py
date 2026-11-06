@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.24.2"
+VERSAO = "1.25.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -75,6 +75,7 @@ COGS_PADRAO = [
     "permissoes_adm",
     "transparencia",
     "honeypot",
+    "guarda_identidade",
     "automod",
     "canais",
     "xp",
@@ -442,6 +443,7 @@ AJUSTES = {
     "seguranca_nuke_banir": (5, 2, 100, "Banimentos/expulsões pela mesma pessoa em 60 s para alertar"),
     "seguranca_nuke_webhook": (3, 2, 50, "Webhooks criados pela mesma pessoa em 60 s para alertar"),
     "seguranca_nuke_remover_perms": (0, 0, 1, "1 = no alerta, tira os cargos perigosos da pessoa (só o dono muda; precisa de hierarquia)"),
+    "identidade_guarda_ligada": (1, 0, 1, "1 = a Kiza pega quem entra ou troca de apelido imitando alguém da equipe ou um membro antigo"),
     "seguranca_novo_ligado": (1, 0, 1, "1 = contas novas não mandam link/convite/menções logo depois de entrar"),
     "seguranca_novo_minutos": (10, 1, 120, "Minutos depois da entrada em que vale o limite de conta nova"),
     "seguranca_conta_nova_dias": (3, 1, 90, "Conta com menos dias que isto conta como nova no limite"),

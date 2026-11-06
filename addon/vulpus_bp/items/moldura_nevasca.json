@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vulpus:moldura_nevasca",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "vulpus_moldura_nevasca"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.vulpus:moldura_nevasca.name"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

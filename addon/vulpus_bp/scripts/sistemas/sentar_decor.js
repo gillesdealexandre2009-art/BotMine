@@ -22,6 +22,7 @@ const DIMENSOES = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end
 /** Altura da superfície onde se senta, em blocos, a partir da base do bloco. @type {Record<string, number>} */
 const SENTAVEIS = {
   "vulpus:decor_banco_jardim": 6.5 / 16,
+  "vulpus:decor_banco_praca": 9 / 16,
   "vulpus:decor_almofada_rosa": 2.5 / 16,
   "vulpus:decor_almofada_lilas": 2.5 / 16,
   "vulpus:decor_almofada_laranja": 2.5 / 16,

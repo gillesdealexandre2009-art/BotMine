@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vulpus:moldura",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "t0": "textures/vulpus/entidades/moldura_0",
+        "tv": "textures/vulpus/entidades/moldura_vazia",
+        "t1": "textures/vulpus/entidades/moldura_1",
+        "t2": "textures/vulpus/entidades/moldura_2",
+        "t3": "textures/vulpus/entidades/moldura_3",
+        "t4": "textures/vulpus/entidades/moldura_4",
+        "t5": "textures/vulpus/entidades/moldura_5",
+        "t6": "textures/vulpus/entidades/moldura_6",
+        "t7": "textures/vulpus/entidades/moldura_7",
+        "t8": "textures/vulpus/entidades/moldura_8",
+        "t9": "textures/vulpus/entidades/moldura_9",
+        "t10": "textures/vulpus/entidades/moldura_10",
+        "t11": "textures/vulpus/entidades/moldura_11",
+        "t12": "textures/vulpus/entidades/moldura_12"
+      },
+      "geometry": {
+        "default": "geometry.vulpus.moldura"
+      },
+      "render_controllers": [
+        "controller.render.vulpus.moldura"
+      ]
+    }
+  }
+}

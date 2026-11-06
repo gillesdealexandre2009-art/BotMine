@@ -4,6 +4,16 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 06/11/2026: Moldura Invisível, molduras Kitsune e a linha da praça
+
+🖼️ **Moldura Invisível** (todos os membros): receita sem forma com **1 moldura + 1 painel de vidro**. Prende na parede (lado de um bloco). Com item dentro só o item aparece; vazia, mostra um contorno fraquinho para dar para achar. Clique com um item na mão para pôr (se já tiver, troca), de mão vazia para tirar, e bata na moldura para recolher tudo. Respeita bases de clã e o lobby.
+
+✨ **Molduras Kitsune** (Loja Decorativa, só quem tem o selo): 12 bordas, uma para cada tema de bandeira. As de **Sombra** (conquista Procurado), **Brasa** (Muito Procurado), **Estelar** (Cabeça Lendária) e **Ditadora** (Raposinha Esperta) pedem a conquista para comprar.
+
+🪑 **Linha da praça** (Loja Decorativa): **Banco de Praça** (ocupa o bloco inteiro, dá para sentar), **Poste de Praça** (luz 14), **Jardineira** e **Mesa de Piquenique**.
+
+---
+
 ## 06/11/2026: fim dos eventos de Halloween e de Finados
 
 🎃 **O Último Outono de Hollow** e 🕯️ **Ecos dos Ausentes** já passaram e saíram do servidor: o diário do Hollow (`/vulpus:hollow`), a dimensão dos Ecos, as criaturas, a Armadura dos Ausentes e os Fragmentos de Alma deixam de existir. As conquistas dos eventos continuam no perfil.

@@ -48,4 +48,8 @@ export const CATALOGO_DECOR = Object.freeze([
   { id: "vulpus:decor_pagode_mini", nome: "Mini Pagode", preco: 950, icone: "textures/vulpus/decor/pagode_mini", dica: "Três andares de telhado.", luz: 0 },
   { id: "vulpus:decor_pedra_jardim", nome: "Pedra de Passagem", preco: 90, icone: "textures/vulpus/decor/pedra_jardim", dica: "Pedra com musgo para o caminho.", luz: 0 },
   { id: "vulpus:decor_ponte_arco", nome: "Ponte Arqueada", preco: 450, icone: "textures/vulpus/decor/ponte_arco", dica: "Para atravessar o laguinho com estilo.", luz: 0 },
+  { id: "vulpus:decor_banco_praca", nome: "Banco de Praça", preco: 520, icone: "textures/vulpus/decor/banco_praca", dica: "Grande, de ferro e madeira, para a praça toda sentar.", luz: 0 },
+  { id: "vulpus:decor_poste_praca", nome: "Poste de Praça", preco: 360, icone: "textures/vulpus/decor/poste_praca", dica: "Uma luz quente para a rua da sua base.", luz: 14 },
+  { id: "vulpus:decor_jardineira", nome: "Jardineira", preco: 240, icone: "textures/vulpus/decor/jardineira", dica: "Flores para dar vida ao canteiro.", luz: 0 },
+  { id: "vulpus:decor_mesa_piquenique", nome: "Mesa de Piquenique", preco: 480, icone: "textures/vulpus/decor/mesa_piquenique", dica: "Toalha vermelha e um bule no meio.", luz: 0 },
 ]);
