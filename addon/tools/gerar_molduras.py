@@ -231,6 +231,7 @@ def main() -> None:
         "minecraft:recipe_shapeless": {
             "description": {"identifier": "vulpus:moldura_invisivel"},
             "tags": ["crafting_table"],
+            "unlock": [{"item": "minecraft:item_frame"}, {"item": "minecraft:glass_pane"}],  # receitas 1.20+ pedem o que desbloqueia
             "ingredients": [{"item": "minecraft:item_frame"}, {"item": "minecraft:glass_pane"}],
             "result": {"item": "vulpus:moldura_invisivel", "count": 1},
         },

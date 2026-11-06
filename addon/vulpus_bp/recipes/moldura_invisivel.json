@@ -7,6 +7,14 @@
     "tags": [
       "crafting_table"
     ],
+    "unlock": [
+      {
+        "item": "minecraft:item_frame"
+      },
+      {
+        "item": "minecraft:glass_pane"
+      }
+    ],
     "ingredients": [
       {
         "item": "minecraft:item_frame"
