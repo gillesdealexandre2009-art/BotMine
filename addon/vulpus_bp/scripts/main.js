@@ -79,6 +79,7 @@ import "./sistemas/molduras.js";
 import "./sistemas/booster.js";
 import "./sistemas/booster_menu.js";
 import "./sistemas/kit_apresentacao.js";
+import "./sistemas/vitrines.js";
 import "./sistemas/sentar_decor.js";
 import "./sistemas/forja_kitsune.js";
 import "./sistemas/banimento.js";

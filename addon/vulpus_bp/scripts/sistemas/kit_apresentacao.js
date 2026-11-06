@@ -4,6 +4,7 @@
 import { ItemStack } from "@minecraft/server";
 import { registrarComando } from "../core/comandos.js";
 import { Lista } from "../core/forms.js";
+import { colocarVitrine, removerVitrine, TIPOS as VITRINES } from "./vitrines.js";
 import { ehDono } from "../core/dono.js";
 import { erro, msg, registrarErro } from "../core/util.js";
 
@@ -96,6 +97,17 @@ export async function menuKits(player, voltar) {
       await menuKits(p, voltar);
     });
   }
+  lista.cabecalho("Vitrines do spawn (entidades que trocam de visual)");
+  for (const [id, nome] of Object.entries(VITRINES)) {
+    lista.botao("Colocar aqui: " + nome, "textures/ui/plus", async (p) => {
+      colocarVitrine(p, id);
+      await menuKits(p, voltar);
+    });
+  }
+  lista.botao("Remover a vitrine mais próxima", "textures/ui/cancel", async (p) => {
+    removerVitrine(p);
+    await menuKits(p, voltar);
+  });
   await lista.voltar(voltar).abrir(player);
 }
 

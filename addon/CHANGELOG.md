@@ -14,7 +14,7 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 💖 Quem impulsiona o servidor do Discord ganha, no jogo, só coisas de estilo e conforto (nada de vantagem em combate ou na economia): ✦ selo ao lado do nome no chat, 🏠 +2 casas, ✨ entrada com brilho e a 🖼️ Moldura Booster (borda rosa na loja decorativa). 🎨 **Cantinho Booster** (`/vulpus:booster` ou Ajustes): 2 cores de nome e 2 de clã animadas (sem nível), bandeira Booster do clã, mensagem do chat em branco rosado e a sua frase de chegada (use {user} para o seu nome). Liga sozinho quando o jogo sincroniza com o Discord.
 
-🔧 **Correções:** emojis do chat com o tamanho certo (apareciam enormes), botão do painel lateral de volta ao canto da tela, abas do painel de emojis com o desenho em vez de "...", e mensagem feita só de emojis do painel não é mais barrada como "só símbolos especiais".
+🔧 **Correções:** emojis do chat com o tamanho certo (apareciam enormes), botão do painel lateral de volta ao canto da tela e agora esconde e mostra de verdade o placar, abas do painel de emojis com o desenho em vez de "...", e mensagem feita só de emojis do painel não é mais barrada como "só símbolos especiais".
 
 ---
 

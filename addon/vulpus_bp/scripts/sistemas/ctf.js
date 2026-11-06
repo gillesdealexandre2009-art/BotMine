@@ -720,6 +720,7 @@ function sincronizar() {
       continue;
     }
     for (const e of lista) {
+      if (e.hasTag("vulpus:vitrine")) continue; // bandeira de enfeite do spawn (sistemas/vitrines.js): não é de clã
       const claId = claIdDe(e);
       const atual = claId ? entidades.get(claId) : undefined;
       if (!claId || !alvos.has(claId) || (atual?.isValid && atual.id !== e.id)) removerEntidade(e);

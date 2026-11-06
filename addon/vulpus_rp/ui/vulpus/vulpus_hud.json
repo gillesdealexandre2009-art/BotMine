@@ -1,67 +1,130 @@
 {
   "namespace": "vulpus_hud",
-
   "sidebar": {
     "type": "panel",
-    "size": [ "100%", "100%" ],
+    "size": [
+      "100%",
+      "100%"
+    ],
     "layer": 20,
     "controls": [
       {
         "grupo_botao": {
           "type": "panel",
-          "size": [ "100%", "100%" ],
-          "property_bag": { "#estado_painel": true },
-          "controls": [ { "botao_painel@vulpus_hud.botao_painel": {} } ],
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "property_bag": {
+            "#estado_painel": true
+          },
+          "controls": [
+            {
+              "vulpus_painel_estado@vulpus_hud.botao_painel": {}
+            }
+          ],
           "bindings": [
-            { "binding_type": "view", "source_control_name": "vulpus_painel_estado", "source_property_name": "#toggle_state", "target_property_name": "#estado_painel" }
+            {
+              "binding_type": "view",
+              "source_control_name": "vulpus_painel_estado",
+              "source_property_name": "#toggle_state",
+              "target_property_name": "#estado_painel"
+            }
           ]
         }
       },
-      { "conteudo_painel@vulpus_hud.conteudo_painel": {} }
+      {
+        "conteudo_painel@vulpus_hud.conteudo_painel": {}
+      }
     ]
   },
-
   "botao_painel": {
     "type": "toggle",
     "toggle_name": "vulpus_painel_alternar",
     "toggle_default_state": true,
-    "size": [ 16, 16 ],
+    "size": [
+      16,
+      16
+    ],
     "anchor_from": "top_right",
     "anchor_to": "top_right",
-    "offset": [ -4, 38 ],
+    "offset": [
+      -4,
+      38
+    ],
     "layer": 25,
     "consume_hover_events": false,
     "checked_control": "ligado",
     "unchecked_control": "desligado",
     "button_mappings": [
-      { "from_button_id": "button.menu_select", "to_button_id": "button.menu_select", "mapping_type": "pressed", "consume_event": false },
-      { "from_button_id": "button.menu_ok", "to_button_id": "button.menu_ok", "mapping_type": "focused", "consume_event": false }
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.menu_select",
+        "mapping_type": "pressed",
+        "consume_event": false
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.menu_ok",
+        "mapping_type": "focused",
+        "consume_event": false
+      }
     ],
     "controls": [
-      { "ligado": { "type": "image", "texture": "textures/vulpus/ui/painel_on", "alpha": 0.9 } },
-      { "desligado": { "type": "image", "texture": "textures/vulpus/ui/painel_off", "alpha": 0.8 } },
-      { "vulpus_painel_estado": { "type": "panel", "size": [ 0, 0 ], "bindings": [ { "binding_name": "#toggle_state" } ] } }
+      {
+        "ligado": {
+          "type": "image",
+          "texture": "textures/vulpus/ui/painel_on",
+          "alpha": 0.9
+        }
+      },
+      {
+        "desligado": {
+          "type": "image",
+          "texture": "textures/vulpus/ui/painel_off",
+          "alpha": 0.8
+        }
+      }
     ]
   },
-
   "conteudo_painel": {
     "type": "panel",
-    "size": [ "100%", "100%" ],
+    "size": [
+      "100%",
+      "100%"
+    ],
     "bindings": [
-      { "binding_type": "view", "source_control_name": "grupo_botao", "resolve_sibling_scope": true, "source_property_name": "#estado_painel", "target_property_name": "#visible" }
+      {
+        "binding_type": "view",
+        "source_control_name": "grupo_botao",
+        "resolve_sibling_scope": true,
+        "source_property_name": "#estado_painel",
+        "target_property_name": "#visible"
+      }
     ],
     "controls": [
-      { "dados_visivel@vulpus_hud.dados": {} },
-      { "caixa@vulpus_hud.caixa": {} }
+      {
+        "dados_visivel@vulpus_hud.dados": {}
+      },
+      {
+        "caixa@vulpus_hud.caixa": {}
+      }
     ]
   },
-
   "dados": {
     "type": "panel",
-    "size": [ 0, 0 ],
-    "property_bag": { "#preserved_text": "" },
+    "size": [
+      0,
+      0
+    ],
+    "property_bag": {
+      "#preserved_text": ""
+    },
     "bindings": [
-      { "binding_name": "#hud_title_text_string", "binding_condition": "always" },
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_condition": "always"
+      },
       {
         "binding_name": "#hud_title_text_string",
         "binding_name_override": "#preserved_text",
@@ -75,14 +138,21 @@
       }
     ]
   },
-
   "caixa": {
     "type": "panel",
-    "size": [ "100%cm", "100%cm" ],
+    "size": [
+      "100%cm",
+      "100%cm"
+    ],
     "anchor_from": "right_middle",
     "anchor_to": "right_middle",
-    "offset": [ -4, 0 ],
-    "property_bag": { "#visible": false },
+    "offset": [
+      -4,
+      0
+    ],
+    "property_bag": {
+      "#visible": false
+    },
     "visible": "#visible",
     "bindings": [
       {
@@ -98,40 +168,80 @@
         "fundo": {
           "type": "image",
           "texture": "textures/vulpus/ui/painel",
-          "size": [ "100%sm + 12px", "100%sm + 10px" ],
+          "size": [
+            "100%sm + 12px",
+            "100%sm + 10px"
+          ],
           "alpha": 0.9,
           "layer": 1
         }
       },
-      { "conteudo@vulpus_hud.conteudo": {} }
+      {
+        "conteudo@vulpus_hud.conteudo": {}
+      }
     ]
   },
-
   "conteudo": {
     "type": "stack_panel",
     "orientation": "vertical",
-    "size": [ "100%cm", "100%c" ],
+    "size": [
+      "100%cm",
+      "100%c"
+    ],
     "layer": 2,
     "controls": [
-      { "titulo": { "type": "image", "texture": "textures/vulpus/ui/titulo", "size": [ 65, 14 ] } },
-      { "espaco": { "type": "panel", "size": [ 1, 4 ] } },
-      { "texto@vulpus_hud.texto": {} }
+      {
+        "titulo": {
+          "type": "image",
+          "texture": "textures/vulpus/ui/titulo",
+          "size": [
+            65,
+            14
+          ]
+        }
+      },
+      {
+        "espaco": {
+          "type": "panel",
+          "size": [
+            1,
+            4
+          ]
+        }
+      },
+      {
+        "texto@vulpus_hud.texto": {}
+      }
     ]
   },
-
   "texto": {
     "type": "label",
     "text": "#text",
-    "size": [ "default", "default" ],
-    "min_size": [ 112, "default" ],
-    "max_size": [ 170, 160 ],
+    "size": [
+      "default",
+      "default"
+    ],
+    "min_size": [
+      112,
+      "default"
+    ],
+    "max_size": [
+      170,
+      160
+    ],
     "text_alignment": "left",
-    "color": [ 1.0, 1.0, 1.0 ],
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ],
     "shadow": true,
     "localize": false,
     "font_type": "default",
     "controls": [
-      { "dados_texto@vulpus_hud.dados": {} }
+      {
+        "dados_texto@vulpus_hud.dados": {}
+      }
     ],
     "bindings": [
       {

@@ -1126,7 +1126,7 @@ CHANGELOG_MC = [
         "🖼️ Minecraft · 06/11/2026: molduras viraram blocos de verdade",
         "🖼️ As **molduras** (invisível, Kitsune e Booster) deixaram de ser bichinhos e agora são **blocos**: colocam e quebram como bloco, aparecem com o contorno de bloco, dá para pegar com o botão do meio e elas soltam a si mesmas e o item de dentro.\n\n"
         "📌 Prendem na **parede, no chão e no teto**. Com um item na mão, clique para pôr (ou trocar). De mão vazia, clique para **girar o item** (45° por clique); agachado e de mão vazia, tira o item. Agachado com um bloco na mão, constrói normalmente do lado.\n\n"
-        "♻️ As molduras que já estavam no mundo viram bloco sozinhas, com o item dentro. Também arrumamos os emojis do chat: abas do painel com o desenho certo e mensagem feita só de emojis do painel não é mais barrada.",
+        "♻️ As molduras que já estavam no mundo viram bloco sozinhas, com o item dentro. Também arrumamos os emojis do chat (abas do painel com o desenho certo e mensagem só de emojis do painel não é mais barrada) e o botão que esconde o painel lateral, que agora esconde de verdade.",
     ),
     (
         "mc_2026_11_06_boosters",
