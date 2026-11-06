@@ -767,8 +767,10 @@ system.runInterval(() => {
 }, 200);
 
 // ---------------------------------------------------------------- textos flutuantes
+/** Os textos do Arcade aparecem de longe (o padrão do servidor é 15 blocos). */
+const ALCANCE_TEXTO = 64;
 /** @param {string} tag @param {Ponto} p @param {string} d @param {string} texto */
-const texto = (tag, p, d, texto) => manterTexto(`vulpus:txt:${tag}`, { x: p.x, y: p.y, z: p.z, d }, texto);
+const texto = (tag, p, d, texto) => manterTexto(`vulpus:txt:${tag}`, { x: p.x, y: p.y, z: p.z, d }, texto, ALCANCE_TEXTO);
 
 function textosFixos() {
   const d = dados();
@@ -782,12 +784,12 @@ function textosFixos() {
   ];
   for (const [tema, tx, l] of maquinas) {
     const p = somar(ORIGEM_ARCADE, l);
-    texto(`arcade:${tema}`, { x: p.x + 0.5, y: p.y + 3.4, z: p.z + 0.5 }, DIM_ARCADE, tx);
+    texto(`arcade:${tema}`, { x: p.x + 0.5, y: p.y + 3.1, z: p.z + 0.5 }, DIM_ARCADE, tx);
   }
   const c = somar(ORIGEM_ARCADE, a.centro);
-  texto("arcade:centro", { x: c.x + 0.5, y: c.y + 12.5, z: c.z + 0.5 }, DIM_ARCADE, "§d✦ ARCADE ✦\n§7onde os sonhos viram fliperama");
+  texto("arcade:centro", { x: c.x + 0.5, y: c.y + 14.5, z: c.z + 0.5 }, DIM_ARCADE, "§d✦ ARCADE ✦\n§7onde os sonhos viram fliperama");
   const s = caixa(ORIGEM_ARCADE, a.saida);
-  texto("arcade:saida", { x: (s.x1 + s.x2) / 2, y: s.y1 + 8.5, z: s.z1 - 1 }, DIM_ARCADE, "§5Portal de saída\n§7volta ao spawn");
+  texto("arcade:saida", { x: (s.x1 + s.x2) / 2, y: s.y1 + 4.5, z: s.z1 - 2 }, DIM_ARCADE, "§5Portal de saída\n§7volta ao spawn");
   const h = HUB().ancoras;
   /** @type {[string, string, number[]][]} */
   const arcos = [
@@ -798,11 +800,11 @@ function textosFixos() {
   ];
   for (const [nome, tx, l] of arcos) {
     const b = caixa(ORIGEM_HUB, l);
-    texto(`hub:${nome}`, { x: (b.x1 + b.x2) / 2, y: b.y1 + 10.5, z: (b.z1 + b.z2) / 2 }, DIM_SKY, tx);
+    texto(`hub:${nome}`, { x: (b.x1 + b.x2) / 2, y: b.y1 + 4.2, z: (b.z1 + b.z2) / 2 }, DIM_SKY, tx);
   }
   if (d.portal) {
     const o = { x: d.portal.x, y: d.portal.y, z: d.portal.z };
-    texto("portal", { x: o.x + 7.5, y: o.y + 18.5, z: o.z + 3 }, d.portal.d, "§d✦ ARCADE ✦\n§7atravesse o véu para jogar");
+    texto("portal", { x: o.x + 7.5, y: o.y + 4.2, z: o.z + 4.5 }, d.portal.d, "§d✦ ARCADE ✦\n§7atravesse o véu para jogar");
   }
 }
 

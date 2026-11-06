@@ -36,6 +36,7 @@ function dimensoes() {
  * @property {string | undefined} aplicado  último nome (nameTag) escrito
  * @property {{ x: number, y: number, z: number }} loc
  * @property {string} dim  id da dimensão onde a entidade está
+ * @property {number} [alcance]  alcance próprio deste texto (blocos); sem ele vale a configuração textoAlcance
  */
 /** @type {Map<string, Reg>} id da entidade → registro (todas as que este módulo conhece) */
 const regs = new Map();
@@ -46,10 +47,11 @@ const vazios = new Map();
 
 /**
  * @param {Reg} reg
- * @param {number} raio
+ * @param {number} raioPadrao
  * @param {readonly { d: string, x: number, y: number, z: number }[]} jogadores
  */
-function aplicar(reg, raio, jogadores) {
+function aplicar(reg, raioPadrao, jogadores) {
+  const raio = reg.alcance ?? raioPadrao;
   let visivel = reg.texto;
   if (raio > 0) {
     let perto = false;
@@ -77,8 +79,9 @@ function aplicar(reg, raio, jogadores) {
  * @param {Entity} ent
  * @param {string} texto
  * @param {boolean} relerLocal
+ * @param {number} [alcance]  alcance próprio em blocos (0 = sempre visível)
  */
-function definir(ent, texto, relerLocal) {
+function definir(ent, texto, relerLocal, alcance) {
   let reg = regs.get(ent.id);
   if (!reg || reg.ent !== ent) {
     reg = { ent, texto: "", aplicado: undefined, loc: ent.location, dim: ent.dimension.id };
@@ -93,6 +96,7 @@ function definir(ent, texto, relerLocal) {
     reg.texto = texto;
     reg.aplicado = undefined;
   }
+  if (alcance !== undefined) reg.alcance = alcance;
   aplicar(reg, config().textoAlcance, posicoesOnline());
 }
 
@@ -110,7 +114,7 @@ function esquecer(e) {
  * @param {string} tag
  * @param {{ x: number, y: number, z: number, d: string } | undefined} ponto
  * @param {string} texto
- * @param {number} [alcance]  (sem uso: vale a configuração textoAlcance; 0 = sempre visível)
+ * @param {number} [alcance]  alcance próprio deste texto em blocos (sem ele vale a configuração textoAlcance; 0 = sempre visível)
  */
 export function manterTexto(tag, ponto, texto, alcance) {
   const agora = system.currentTick;
@@ -136,7 +140,7 @@ export function manterTexto(tag, ponto, texto, alcance) {
   if (guardado && guardado.chave === chave && agora < guardado.revisar) {
     const reg = regs.get(guardado.id);
     if (reg?.ent.isValid) {
-      definir(reg.ent, texto, false);
+      definir(reg.ent, texto, false, alcance);
       return;
     }
   }
@@ -158,7 +162,7 @@ export function manterTexto(tag, ponto, texto, alcance) {
   } else if (Math.hypot(ent.location.x - ponto.x, ent.location.y - ponto.y, ent.location.z - ponto.z) > 0.1) {
     ent.teleport(ponto, { dimension: dim });
   }
-  definir(ent, texto, true);
+  definir(ent, texto, true, alcance);
   porTag.set(tag, { id: ent.id, chave, revisar: agora + REVISAO });
 }
 
@@ -198,7 +202,7 @@ system.runInterval(() => {
     }
     if (regs.size === 0) return;
     const raio = config().textoAlcance;
-    const jogadores = raio > 0 ? posicoesOnline() : [];
+    const jogadores = posicoesOnline();
     for (const [id, reg] of regs) {
       if (!reg.ent.isValid) {
         regs.delete(id);
