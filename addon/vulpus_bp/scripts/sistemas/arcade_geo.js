@@ -1,5 +1,5 @@
 // @ts-check
-// GERADO por addon/tools/construcao/projetos/exportar.py: não edite à mão. Tamanho e pontos de referência (locais à estrutura) de cada construção do Arcade e do Skybound.
+// GERADO por addon/tools/construcao/projetos/importar_oficina.py (a partir da oficina reformada): não edite à mão. Tamanho e pontos de referência (locais à estrutura) de cada construção do Arcade e do Skybound.
 
 /** @type {Readonly<Record<string, { tamanho: number[], ancoras: Record<string, number[]> }>>} */
 export const GEO = Object.freeze({
@@ -13,9 +13,9 @@ export const GEO = Object.freeze({
       "veu": [
         5,
         1,
-        2,
+        1,
         9,
-        6,
+        7,
         3
       ],
       "chegada": [
@@ -25,45 +25,30 @@ export const GEO = Object.freeze({
       ]
     }
   },
-  "arcade_hub": {
+  "ilha_pessoal": {
     "tamanho": [
-      61,
       25,
-      61
+      28,
+      29
     ],
     "ancoras": {
       "chegada": [
-        30,
-        1,
-        57
+        13,
+        19,
+        25
       ],
-      "saida": [
-        28,
-        1,
-        59,
-        32,
-        6,
-        60
+      "nucleo": [
+        13,
+        19,
+        13
       ],
-      "maquina_skybound": [
-        58,
-        1,
-        30
-      ],
-      "maquina_backrooms": [
-        2,
-        1,
-        30
-      ],
-      "maquina_hunter": [
-        30,
-        1,
-        2
-      ],
-      "centro": [
-        30,
-        1,
-        30
+      "pier": [
+        12,
+        19,
+        27,
+        14,
+        22,
+        29
       ]
     }
   },
@@ -118,30 +103,45 @@ export const GEO = Object.freeze({
       ]
     }
   },
-  "ilha_pessoal": {
+  "arcade_hub": {
     "tamanho": [
+      61,
       25,
-      29,
-      29
+      61
     ],
     "ancoras": {
       "chegada": [
-        13,
-        19,
-        25
+        30,
+        1,
+        57
       ],
-      "nucleo": [
-        13,
-        19,
-        13
+      "saida": [
+        28,
+        1,
+        59,
+        32,
+        6,
+        61
       ],
-      "pier": [
-        12,
-        19,
-        27,
-        14,
-        22,
-        29
+      "maquina_skybound": [
+        58,
+        1,
+        30
+      ],
+      "maquina_backrooms": [
+        2,
+        1,
+        30
+      ],
+      "maquina_hunter": [
+        30,
+        1,
+        2
+      ],
+      "centro": [
+        30,
+        1,
+        30
       ]
     }
   }

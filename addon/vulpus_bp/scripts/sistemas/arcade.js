@@ -657,6 +657,20 @@ async function colocarPortal(player) {
   }
 }
 
+/** Põe de novo a estrutura da ilha pessoal na ilha do dono (para ver uma reforma nova; o que ele construiu por cima some). @param {Player} player */
+async function refazerIlha(player) {
+  if (!ehDono(player)) return erro(player, t.SO_DONO);
+  const ilha = dados().ilhas[player.id];
+  if (!ilha) return erro(player, "Você ainda não tem uma ilha (entre no Skybound primeiro).");
+  try {
+    await colocarEstrutura(DIM_SKY, "vulpus:ilha_pessoal", origemIlha(ilha.n), ILHA().tamanho);
+    ok(player, "Ilha refeita com a estrutura atual.");
+  } catch (e) {
+    registrarErro("Arcade: refazer ilha", e);
+    erro(player, `Não consegui refazer a ilha: ${e}`);
+  }
+}
+
 /** @param {Player} player */
 function status(player) {
   const d = dados();
@@ -683,6 +697,10 @@ export async function menuArcadeDono(player, voltar) {
     .botao("Ir à Praça do Skybound", "textures/ui/world_glyph_color_2x", (p) => {
       irParaHub(p);
     })
+    .botao("Refazer a minha ilha" + chr(92) + "n§7com a estrutura atual (apaga o que você construiu nela)", "textures/ui/refresh_light", async (p) => {
+      await refazerIlha(p);
+      await aqui();
+    })
     .botao("Ver o status", "textures/ui/magnifyingGlass", async (p) => {
       status(p);
       await aqui();
@@ -692,7 +710,7 @@ export async function menuArcadeDono(player, voltar) {
 }
 
 registrarComando(
-  { nome: "arcade", descricao: "Monta e testa o Arcade e o Skybound (só o dono): montar, portal, ir, status", parametros: [{ nome: "acao", tipo: "texto", opcional: true }] },
+  { nome: "arcade", descricao: "Monta e testa o Arcade e o Skybound (só o dono): montar, portal, ir, refazer, status", parametros: [{ nome: "acao", tipo: "texto", opcional: true }] },
   async (p, [acao]) => {
     if (!ehDono(p)) return erro(p, t.SO_DONO);
     switch (String(acao ?? "").toLowerCase()) {
@@ -702,6 +720,8 @@ registrarComando(
         return colocarPortal(p);
       case "ir":
         return irParaArcade(p);
+      case "refazer":
+        return refazerIlha(p);
       case "status":
         return status(p);
       default:
