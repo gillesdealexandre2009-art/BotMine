@@ -134,6 +134,14 @@ export const GEO = Object.freeze({
         13,
         19,
         13
+      ],
+      "pier": [
+        12,
+        19,
+        27,
+        14,
+        22,
+        29
       ]
     }
   }

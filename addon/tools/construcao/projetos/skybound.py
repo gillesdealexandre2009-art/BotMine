@@ -22,9 +22,9 @@ ANCORAS_HUB = {
     "arco_ilha": (22, 31, 6, 26, 37, 8), "arco_publicas": (40, 31, 22, 42, 37, 26), "arco_visitas": (6, 31, 22, 8, 37, 26), "arco_arcade": (22, 31, 40, 26, 37, 42),
 }
 # ilha pessoal: chegada (píer, olhando ao norte) e o Núcleo no centro
-ANCORAS_ILHA = {"chegada": (16, 21, 28), "nucleo": (16, 21, 16)}
+ANCORAS_ILHA = {"chegada": (16, 21, 28), "nucleo": (16, 21, 16), "pier": (15, 21, 30, 17, 24, 32)}
 GRAMA = Paleta([("minecraft:grass_block", 8), ("minecraft:moss_block", 1.0), ("minecraft:podzol", 0.4)], 71)
-TERRA = Paleta([("minecraft:dirt", 5), ("minecraft:coarse_dirt", 2), ("minecraft:rooted_dirt", 0.5)], 72)
+TERRA = Paleta([("minecraft:dirt", 6), ("minecraft:coarse_dirt", 2)], 72)  # sem rooted_dirt: a textura dele parece quebrada no jogo
 ROCHA = Paleta([("minecraft:stone", 4), ("minecraft:andesite", 3), ("minecraft:tuff", 3), ("minecraft:cobblestone", 1), ("minecraft:calcite", 0.6)], 73)
 PENDENTE = Paleta([("minecraft:dripstone_block", 4), ("minecraft:tuff", 2), ("minecraft:andesite", 1)], 74)
 FOLHAS = Paleta([("minecraft:cherry_leaves", 9)], 75)

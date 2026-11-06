@@ -40,3 +40,11 @@ def test_sistema_ligado_nos_paineis_e_neblinas():
     for f in ("arcade", "skybound"):
         d = json.loads((RP / f"fogs/{f}.json").read_text(encoding="utf-8"))
         assert d["minecraft:fog_settings"]["description"]["identifier"] == f"vulpus:nevoa_{f}"
+
+
+def test_progressao_painel_e_sem_monstros():
+    arc = (BP / "scripts/sistemas/arcade.js").read_text(encoding="utf-8")
+    for trecho in ("menuPainelIlha", "darEssencia", "LOJA", "podeVoarAqui", "hasTypeFamily(\"mob\")", "manterTexto", "ancoras.pier"):
+        assert trecho in arc, trecho
+    geo = (BP / "scripts/sistemas/arcade_geo.js").read_text(encoding="utf-8")
+    assert '"pier"' in geo  # o píer da ilha devolve à Praça

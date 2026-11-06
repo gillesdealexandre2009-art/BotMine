@@ -10,6 +10,8 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ☁️ **Skybound:** ao tocar na máquina você chega à Praça, uma ilha no céu com arcos para a **sua ilha pessoal**, para visitar amigos, para as ilhas públicas (em breve) e para voltar ao Arcade. Cada pessoa ganha uma ilha só sua, com casinha, jardim e o Núcleo Celeste adormecido. Só você constrói nela; quem visita só olha (e você abre ou fecha as visitas em `/vulpus:skybound`). Cair no vazio não machuca: o vento te traz de volta.
 
+🌠 **Progressão:** estrelas cadentes caem na sua ilha de tempos em tempos; quebre o cristal para ganhar **Essência**. O **Núcleo Celeste** sobe de nível e libera materiais na loja do Núcleo (toque nele). 🛠️ **Painel da ilha** (no `/vulpus:skybound` e no Núcleo): você decide quem pode voar (asas de nuvem), construir, quebrar e usar, por pessoa ou para todos; também expulsa e bloqueia. O píer da ilha volta para a Praça. Sem monstros no Arcade e no Skybound, e textos flutuantes explicam cada lugar.
+
 ✨ Tem guia da Kiza na primeira vez, transição suave, títulos, dicas na barra de ação, partículas e neblina própria de cada lugar.
 
 ---
