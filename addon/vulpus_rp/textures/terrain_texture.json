@@ -156,6 +156,51 @@
     },
     "vulpus_decor_mesa_piquenique": {
       "textures": "textures/blocks/decor_mesa_piquenique"
+    },
+    "vulpus_moldura_nada": {
+      "textures": "textures/blocks/moldura_nada"
+    },
+    "vulpus_moldura_invisivel": {
+      "textures": "textures/blocks/moldura_invisivel"
+    },
+    "vulpus_moldura_caudas": {
+      "textures": "textures/blocks/moldura_caudas"
+    },
+    "vulpus_moldura_sakura": {
+      "textures": "textures/blocks/moldura_sakura"
+    },
+    "vulpus_moldura_lunar": {
+      "textures": "textures/blocks/moldura_lunar"
+    },
+    "vulpus_moldura_espirito": {
+      "textures": "textures/blocks/moldura_espirito"
+    },
+    "vulpus_moldura_brasa": {
+      "textures": "textures/blocks/moldura_brasa"
+    },
+    "vulpus_moldura_aurora": {
+      "textures": "textures/blocks/moldura_aurora"
+    },
+    "vulpus_moldura_estelar": {
+      "textures": "textures/blocks/moldura_estelar"
+    },
+    "vulpus_moldura_sombra": {
+      "textures": "textures/blocks/moldura_sombra"
+    },
+    "vulpus_moldura_ditadora": {
+      "textures": "textures/blocks/moldura_ditadora"
+    },
+    "vulpus_moldura_amanhecer": {
+      "textures": "textures/blocks/moldura_amanhecer"
+    },
+    "vulpus_moldura_mare": {
+      "textures": "textures/blocks/moldura_mare"
+    },
+    "vulpus_moldura_nevasca": {
+      "textures": "textures/blocks/moldura_nevasca"
+    },
+    "vulpus_moldura_booster": {
+      "textures": "textures/blocks/moldura_booster"
     }
   }
 }

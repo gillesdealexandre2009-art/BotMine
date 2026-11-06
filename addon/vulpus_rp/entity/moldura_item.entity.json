@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vulpus:moldura_item",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/vulpus/entidades/moldura_item"
+      },
+      "geometry": {
+        "default": "geometry.vulpus.moldura_item"
+      },
+      "animations": {
+        "pose": "animation.vulpus.moldura_item.pose"
+      },
+      "scripts": {
+        "animate": [
+          "pose"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vulpus.moldura_item"
+      ]
+    }
+  }
+}

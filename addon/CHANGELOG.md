@@ -4,11 +4,17 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 06/11/2026: molduras viraram blocos de verdade
+
+🖼️ As molduras (invisível, Kitsune e Booster) agora são **blocos**: colocam e quebram como bloco, têm a seleção de bloco, dá para pegar com o botão do meio e soltam a si mesmas e o item de dentro. Prendem na parede, no chão e no teto. Com item na mão, clique para pôr ou trocar; de mão vazia, clique para girar o item (45° por clique); agachado e de mão vazia, tira o item. As molduras antigas viram bloco sozinhas, com o item dentro. 😀 Emojis: abas do painel com o desenho certo e mensagem só de emojis do painel não é mais barrada.
+
+---
+
 ## 06/11/2026: vantagens para Server Boosters
 
 💖 Quem impulsiona o servidor do Discord ganha, no jogo, só coisas de estilo e conforto (nada de vantagem em combate ou na economia): ✦ selo ao lado do nome no chat, 🏠 +2 casas, ✨ entrada com brilho e a 🖼️ Moldura Booster (borda rosa na loja decorativa). Liga sozinho quando o jogo sincroniza com o Discord.
 
-🔧 **Correções:** emojis do chat com o tamanho certo (apareciam enormes), e o botão do painel lateral voltou para o canto da tela.
+🔧 **Correções:** emojis do chat com o tamanho certo (apareciam enormes), botão do painel lateral de volta ao canto da tela, abas do painel de emojis com o desenho em vez de "...", e mensagem feita só de emojis do painel não é mais barrada como "só símbolos especiais".
 
 ---
 

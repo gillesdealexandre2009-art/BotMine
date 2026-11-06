@@ -32,7 +32,7 @@ export const CHAVE_PORTAL = "vulpus:portal_saida";
  * fica fechado. Dono não é o mesmo que staff: staff comum não é dono.
  * @type {readonly string[]}
  */
-export const DONOS = Object.freeze([]);
+export const DONOS = Object.freeze(["C0brs"]); // C0brs: dono (passa por todas as proteções: spawn, bases, travas de staff)
 
 /** Padrões editáveis pela staff (vulpus:config mescla por cima). Tempos em segundos, salvo "Min" e "Horas"; "Pct" é porcentagem. */
 export const PADROES = {

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.vulpus.moldura_item.pose": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "rotation": [
+            "query.property('vulpus:lado') == 1 ? -90 : (query.property('vulpus:lado') == 2 ? 90 : 0)",
+            0,
+            0
+          ]
+        },
+        "rightItem": {
+          "rotation": [
+            0,
+            0,
+            "query.property('vulpus:giro') * 45"
+          ],
+          "scale": 0.9
+        }
+      }
+    }
+  }
+}

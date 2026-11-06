@@ -152,9 +152,10 @@ def interface() -> dict:
     abas = []
     for i, pg in enumerate(paginas):
         abas.append({
-            f"aba{i}@vulpus_emoji.alternador": {
+            f"aba{i}@vulpus_emoji.alternador_icone": {
                 **estilo_botao,
-                "$button_text": pg[0],
+                "$button_content": "vulpus_emoji.aba_icone",
+                "$aba_glyph": pg[0],
                 "$toggle_name": "vulpus_emoji_pagina",
                 "$radio_toggle_group": True,
                 "$toggle_group_forced_index": i,
@@ -165,6 +166,9 @@ def interface() -> dict:
         })
     d: dict = {"namespace": "vulpus_emoji"}
     d["alternador@common_toggles.light_text_toggle"] = {}
+    d["alternador_icone@common_toggles.light_content_toggle"] = {}
+    # o emoji da aba, centralizado (como label de texto ele virava "...", por ser mais largo que o botão)
+    d["aba_icone"] = {"type": "label", "text": "$aba_glyph", "localize": False, "shadow": False, "layer": 5, "size": [17, 17], "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"}
     d["botao_emoji"] = botao_emoji()
     d["raiz"] = {
         "type": "panel",

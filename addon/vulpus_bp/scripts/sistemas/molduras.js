@@ -1,42 +1,50 @@
 // @ts-check
-// Molduras da VULPUS (entidade `vulpus:moldura`): a invisível (todos) e as 12 Kitsune com borda no tema de cada bandeira.
-// - Usar o item numa PAREDE (lado de um bloco) prende a moldura ali. Vazia, a invisível mostra só um contorno fraquinho; com item, só o item.
-// - Clicar com um item na mão põe o item dentro (se já tem, troca); clicar de mão vazia tira o item de volta.
-// - Bater na moldura recolhe tudo (a moldura e o item voltam para as suas mãos, ou caem no chão).
-// - Respeita as bases de clã e o lobby como qualquer construção. Quem não pode usar o item (Kitsune) não chega a ter a moldura Kitsune
-//   (loja_decor.js limpa do inventário, igual aos blocos decorativos).
-// A arte, os estilos e o catálogo vêm de tools/gerar_molduras.py.
-import { EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
+// Molduras da VULPUS: a invisível (todos), as 12 Kitsune (bordas nos temas das bandeiras) e a de Booster.
+// A moldura é um BLOCO de verdade (vulpus:moldura_<estilo>, gerado por tools/gerar_molduras.py): coloca e quebra como bloco, solta o
+// próprio item e prende na parede, no chão ou no teto pela face clicada. O item que ela mostra vive numa entidade de exibição
+// (vulpus:moldura_item) sem caixa, sem sombra e sem dano, criada e removida aqui junto com o bloco.
+// - Clicar com um item na mão põe o item (se já tem, troca). Mão vazia gira o item (45 graus). Agachado + mão vazia tira o item.
+// - Agachado com um bloco na mão, o clique constrói normalmente do lado da moldura.
+// - Quebrar a moldura devolve a moldura e o item. Respeita as bases de clã e o lobby como qualquer construção.
+// - As molduras antigas (entidade vulpus:moldura) viram bloco sozinhas (migração no fim deste arquivo).
+import { BlockPermutation, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { msg, registrarErro, som } from "../core/util.js";
 import { ID_INVISIVEL, MOLDURAS } from "../textos/loja_molduras.js";
 import { bloqueio } from "./cla_terreno.js";
 import { dentro as noLobby } from "./lobby.js";
 
 /** @typedef {import("@minecraft/server").Entity} Entity */
+/** @typedef {import("@minecraft/server").Block} Block */
+/** @typedef {import("@minecraft/server").Dimension} Dimension */
 
-const TIPO = "vulpus:moldura";
-/** id do item -> índice do estilo (0 = invisível). */
-const ESTILO_DO_ITEM = new Map([[ID_INVISIVEL, 0], ...MOLDURAS.map((m) => /** @type {[string, number]} */ ([m.id, m.estilo]))]);
-const ITEM_DO_ESTILO = new Map([[0, ID_INVISIVEL], ...MOLDURAS.map((m) => /** @type {[number, string]} */ ([m.estilo, m.id]))]);
+const PREFIXO = "vulpus:moldura_";
+const EXIBIDOR = "vulpus:moldura_item";
+const ANTIGA = "vulpus:moldura";
+const TODAS = new Set([ID_INVISIVEL, ...MOLDURAS.map((m) => m.id)]);
+/** id do item antigo -> índice do estilo da entidade antiga (0 = invisível). */
+const ID_DO_ESTILO = new Map([[0, ID_INVISIVEL], ...MOLDURAS.map((m) => /** @type {[number, string]} */ ([m.estilo, m.id]))]);
 
-/** Direção do lado do bloco em que se clicou -> [dx, dz, giro (graus) para a moldura olhar para fora]. */
-const LADOS = /** @type {Record<string, [number, number, number]>} */ ({
-  North: [0, -1, 180],
-  South: [0, 1, 0],
-  East: [1, 0, 270],
-  West: [-1, 0, 90],
+/** Direção para onde a frente da moldura olha (a face clicada) -> [dx, dy, dz, giro da entidade (yaw)]. */
+const FACES = /** @type {Record<string, [number, number, number, number]>} */ ({
+  north: [0, 0, -1, 180],
+  south: [0, 0, 1, 0],
+  east: [1, 0, 0, 270],
+  west: [-1, 0, 0, 90],
+  up: [0, 1, 0, 0],
+  down: [0, -1, 0, 0],
 });
-/** Distância da parede (blocos): a moldura fica colada, na frente da face. */
-const COLADA = 0.46;
+/** Giro da entidade pela direção do jogador (só vale no chão e no teto; é o mesmo desenho dos blocos de decoração). */
+const GIRO_CARDINAL = /** @type {Record<string, number>} */ ({ north: 180, west: 90, south: 0, east: 270 });
+/** Deslocamento da moldura de antigamente (entidade) em relação à parede: serve só para converter. */
+const ANTIGA_LADOS = /** @type {Record<number, string>} */ ({ 180: "north", 0: "south", 270: "east", 90: "west" });
 
 const mensagens = {
-  parede: "§7A moldura só prende em parede (lado de um bloco).",
   protegido: "§cEsse lugar é protegido.",
-  ocupado: "§7Já tem uma moldura aí.",
+  suporte: "§7A moldura precisa de um bloco para ficar presa.",
   tirou: "§7Item guardado de volta.",
 };
 
-/** @param {import("@minecraft/server").Player} p @param {import("@minecraft/server").Dimension} dim @param {{ x: number, y: number, z: number }} pos */
+/** @param {Player} p @param {Dimension} dim @param {{ x: number, y: number, z: number }} pos */
 function protegido(p, dim, pos) {
   try {
     if (noLobby(dim.id, pos)) return true;
@@ -46,8 +54,30 @@ function protegido(p, dim, pos) {
   }
 }
 
-/** @param {Entity} e */
-const estiloDe = (e) => Number(e.getProperty("vulpus:estilo") ?? 0);
+/** @param {string | undefined} id */
+const ehMoldura = (id) => !!id && TODAS.has(id);
+
+/** Centro do bloco. @param {Block} b */
+const centro = (b) => ({ x: b.location.x + 0.5, y: b.location.y + 0.5, z: b.location.z + 0.5 });
+
+/** @param {Block} b @returns {string} face em que a moldura está presa (a face clicada) */
+const faceDe = (b) => String(b.permutation.getState("minecraft:block_face") ?? "north");
+
+/** Giro da entidade de exibição e o "lado" (0 parede, 1 chão, 2 teto) de um bloco de moldura. @param {Block} b */
+function posturaDe(b) {
+  const face = faceDe(b);
+  if (face === "up" || face === "down") {
+    const card = String(b.permutation.getState("minecraft:cardinal_direction") ?? "north");
+    return { yaw: GIRO_CARDINAL[card] ?? 0, lado: face === "up" ? 1 : 2 };
+  }
+  return { yaw: (FACES[face] ?? FACES.north)[3], lado: 0 };
+}
+
+/** @param {Dimension} dim @param {{ x: number, y: number, z: number }} c @returns {Entity | undefined} */
+function exibidorEm(dim, c) {
+  for (const e of dim.getEntities({ type: EXIBIDOR, location: c, maxDistance: 0.4 })) if (e.isValid) return e;
+  return undefined;
+}
 
 /** @param {Entity} e @returns {ItemStack | undefined} */
 function itemDe(e) {
@@ -58,10 +88,42 @@ function itemDe(e) {
   }
 }
 
-/** @param {Entity} e @param {ItemStack | undefined} item */
-function guardar(e, item) {
-  e.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, item);
-  e.setProperty("vulpus:vazia", !item);
+/** Estado "cheia" do bloco (a invisível some de vez quando tem item). @param {Block} b @param {boolean} cheia */
+function marcarCheia(b, cheia) {
+  try {
+    const estado = /** @type {any} */ ("vulpus:cheia"); // estado próprio do bloco (fora da lista de estados do jogo nos tipos)
+    if (b.permutation.getState(estado) !== cheia) b.setPermutation(b.permutation.withState(estado, cheia));
+  } catch (e) {
+    registrarErro("Molduras: estado", e);
+  }
+}
+
+/** Põe (ou troca) o item mostrado. Devolve o item que estava antes. @param {Block} b @param {ItemStack} item @returns {ItemStack | undefined} */
+function guardar(b, item) {
+  const dim = b.dimension;
+  const c = centro(b);
+  let ex = exibidorEm(dim, c);
+  const antes = ex ? itemDe(ex) : undefined;
+  if (!ex) {
+    const { yaw, lado } = posturaDe(b);
+    ex = dim.spawnEntity(EXIBIDOR, c);
+    ex.setRotation({ x: 0, y: yaw });
+    ex.setProperty("vulpus:lado", lado);
+    ex.setProperty("vulpus:giro", 0);
+  }
+  ex.getComponent("minecraft:equippable")?.setEquipment(EquipmentSlot.Mainhand, item);
+  marcarCheia(b, true);
+  return antes;
+}
+
+/** Tira o item mostrado e some com a entidade. @param {Block} b @returns {ItemStack | undefined} */
+function esvaziar(b) {
+  const ex = exibidorEm(b.dimension, centro(b));
+  if (!ex) return undefined;
+  const item = itemDe(ex);
+  ex.remove();
+  marcarCheia(b, false);
+  return item;
 }
 
 /** Devolve o item (ao inventário; o que não couber cai no chão). @param {Player} p @param {ItemStack} item */
@@ -69,9 +131,6 @@ function devolver(p, item) {
   const sobra = p.getComponent("minecraft:inventory")?.container?.addItem(item);
   if (sobra) p.dimension.spawnItem(sobra, p.location);
 }
-
-/** @param {Player} p */
-const naMao = (p) => p.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
 
 /** Gasta 1 do que está na mão (o criativo não gasta). @param {Player} p */
 function gastarDaMao(p) {
@@ -86,58 +145,60 @@ function gastarDaMao(p) {
   }
 }
 
-// ───────────────────────────── colocar
-world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
-  const estilo = ev.itemStack ? ESTILO_DO_ITEM.get(ev.itemStack.typeId) : undefined;
-  if (estilo === undefined) return;
-  ev.cancel = true; // o item não é bloco: nada de colocar por cima
-  const { player, block, blockFace } = ev;
-  const lado = LADOS[String(blockFace)];
-  const loc = block.location;
-  const dim = block.dimension;
-  system.run(() => {
-    try {
-      if (!player.isValid) return;
-      if (!lado) return msg(player, mensagens.parede);
-      const [dx, dz, giro] = lado;
-      const pos = { x: loc.x + 0.5 + dx * COLADA, y: loc.y, z: loc.z + 0.5 + dz * COLADA };
-      if (protegido(player, dim, { x: loc.x + dx, y: loc.y, z: loc.z + dz })) return msg(player, mensagens.protegido);
-      for (const e of dim.getEntities({ type: TIPO, location: pos, maxDistance: 0.6 })) if (e.isValid) return msg(player, mensagens.ocupado);
-      const moldura = dim.spawnEntity(TIPO, pos);
-      moldura.setProperty("vulpus:estilo", estilo);
-      moldura.setProperty("vulpus:vazia", true);
-      moldura.setRotation({ x: 0, y: giro });
-      gastarDaMao(player);
+// ───────────────────────────── colocar: confere o apoio e a proteção
+world.afterEvents.playerPlaceBlock.subscribe(({ player, block }) => {
+  try {
+    if (!ehMoldura(block.typeId)) return;
+    const [dx, dy, dz] = FACES[faceDe(block)] ?? FACES.north;
+    const apoio = block.dimension.getBlock({ x: block.location.x - dx, y: block.location.y - dy, z: block.location.z - dz });
+    const semApoio = !apoio || apoio.isAir || apoio.isLiquid;
+    const bloqueado = protegido(player, block.dimension, block.location);
+    if (!semApoio && !bloqueado) {
       som(player, "dig.wood", { volume: 0.8, pitch: 1.2 });
-    } catch (e) {
-      registrarErro("Molduras: colocar", e);
+      return;
     }
-  });
+    const id = block.typeId;
+    block.setType("minecraft:air");
+    if (player.getGameMode() !== GameMode.Creative) block.dimension.spawnItem(new ItemStack(id, 1), centro(block));
+    msg(player, bloqueado ? mensagens.protegido : mensagens.suporte);
+  } catch (e) {
+    registrarErro("Molduras: colocar", e);
+  }
 });
 
-// ───────────────────────────── pôr e tirar o item
-world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
-  if (ev.target.typeId !== TIPO) return;
+// ───────────────────────────── pôr, girar e tirar o item
+world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+  const { player, block, itemStack } = ev;
+  if (!ehMoldura(block.typeId)) return;
+  const agachado = player.isSneaking;
+  const mao = itemStack;
+  if (agachado && mao) return; // agachado com algo na mão: constrói normalmente do lado da moldura
   ev.cancel = true;
-  const { player, target } = ev;
   system.run(() => {
     try {
-      if (!player.isValid || !target.isValid) return;
-      if (protegido(player, target.dimension, target.location)) return msg(player, mensagens.protegido);
-      const mao = naMao(player);
-      const dentro = itemDe(target);
-      if (mao && ESTILO_DO_ITEM.has(mao.typeId)) return; // moldura na mão não vira item da moldura
-      if (mao) {
-        const um = mao.clone();
+      if (!player.isValid || !block.isValid) return;
+      if (protegido(player, block.dimension, block.location)) return msg(player, mensagens.protegido);
+      const c = centro(block);
+      const dentro = exibidorEm(block.dimension, c);
+      const atual = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+      if (atual) {
+        if (ehMoldura(atual.typeId)) return; // moldura na mão não vira item da moldura
+        const um = atual.clone();
         um.amount = 1;
-        guardar(target, um);
+        const antes = guardar(block, um);
         gastarDaMao(player);
-        if (dentro) devolver(player, dentro); // trocou: o de antes volta para a pessoa
+        if (antes) devolver(player, antes); // trocou: o de antes volta para a pessoa
         som(player, "random.pop", { volume: 0.6, pitch: 1.3 });
+      } else if (dentro && agachado) {
+        const item = esvaziar(block);
+        if (item) {
+          devolver(player, item);
+          msg(player, mensagens.tirou);
+        }
       } else if (dentro) {
-        guardar(target, undefined);
-        devolver(player, dentro);
-        msg(player, mensagens.tirou);
+        const giro = (Number(dentro.getProperty("vulpus:giro") ?? 0) + 1) % 8;
+        dentro.setProperty("vulpus:giro", giro);
+        som(player, "random.click", { volume: 0.5, pitch: 1 + giro * 0.08 });
       }
     } catch (e) {
       registrarErro("Molduras: item", e);
@@ -145,47 +206,70 @@ world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
   });
 });
 
-// ───────────────────────────── recolher
-world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
+// ───────────────────────────── quebrar: o bloco solta a si mesmo; o item de dentro também
+world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, player }) => {
   try {
-    if (hitEntity.typeId !== TIPO || !(damagingEntity instanceof Player)) return;
-    const p = damagingEntity;
-    if (protegido(p, hitEntity.dimension, hitEntity.location)) return msg(p, mensagens.protegido);
-    const dentro = itemDe(hitEntity);
-    const item = ITEM_DO_ESTILO.get(estiloDe(hitEntity)) ?? ID_INVISIVEL;
-    const loc = hitEntity.location;
-    const dim = hitEntity.dimension;
-    hitEntity.remove();
-    if (dentro) dim.spawnItem(dentro, loc);
-    if (p.getGameMode() !== GameMode.Creative) dim.spawnItem(new ItemStack(item, 1), loc);
-    som(p, "dig.wood", { volume: 0.7, pitch: 0.9 });
+    if (!ehMoldura(brokenBlockPermutation.type.id)) return;
+    const c = centro(block);
+    const ex = exibidorEm(block.dimension, c);
+    if (!ex) return;
+    const dentro = itemDe(ex);
+    ex.remove();
+    if (dentro) block.dimension.spawnItem(dentro, c);
+    som(player, "dig.wood", { volume: 0.7, pitch: 0.9 });
   } catch (e) {
-    registrarErro("Molduras: recolher", e);
+    registrarErro("Molduras: quebrar", e);
   }
 });
 
-// moldura sem parede (o bloco foi quebrado): cai como item com o que tinha dentro
+// ───────────────────────────── varredura: exibidor sem moldura (explosão, pistão, comando) solta o item; moldura antiga vira bloco
+/** @param {Entity} e a moldura antiga (entidade) */
+function converterAntiga(e) {
+  const dim = e.dimension;
+  const loc = e.location;
+  const estilo = Number(e.getProperty("vulpus:estilo") ?? 0);
+  const id = ID_DO_ESTILO.get(estilo) ?? ID_INVISIVEL;
+  let dentro;
+  try {
+    dentro = e.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+  } catch {
+    dentro = undefined;
+  }
+  const rot = Math.round(((e.getRotation().y % 360) + 360) % 360);
+  const face = ANTIGA_LADOS[rot] ?? "south";
+  const [dx, , dz] = FACES[face];
+  // a entidade antiga ficava colada na face de fora do bloco da parede: o bloco novo é o vizinho, na direção em que ela olha
+  const alvo = { x: Math.floor(loc.x) + dx, y: Math.floor(loc.y), z: Math.floor(loc.z) + dz };
+  const bloco = dim.getBlock(alvo);
+  e.remove();
+  if (bloco && bloco.isAir) {
+    bloco.setPermutation(BlockPermutation.resolve(id, { "minecraft:block_face": face, "minecraft:cardinal_direction": "north", "vulpus:cheia": false }));
+    if (dentro) guardar(bloco, dentro);
+  } else {
+    // sem lugar para o bloco: nada se perde, cai no chão
+    dim.spawnItem(new ItemStack(id, 1), loc);
+    if (dentro) dim.spawnItem(dentro, loc);
+  }
+}
+
 system.runInterval(() => {
   try {
     for (const nome of ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"]) {
       const dim = world.getDimension(nome);
-      for (const e of dim.getEntities({ type: TIPO })) {
+      for (const e of dim.getEntities({ type: ANTIGA })) {
+        if (e.isValid) converterAntiga(e);
+      }
+      for (const e of dim.getEntities({ type: EXIBIDOR })) {
         if (!e.isValid) continue;
-        const rot = e.getRotation().y;
-        const lado = Object.values(LADOS).find((l) => Math.abs(((rot - l[2] + 540) % 360) - 180) < 1);
-        if (!lado) continue;
         const l = e.location;
-        const parede = dim.getBlock({ x: Math.floor(l.x - lado[0] * COLADA * 1.1), y: Math.floor(l.y), z: Math.floor(l.z - lado[1] * COLADA * 1.1) });
-        if (!parede || !parede.isAir) continue;
+        const b = dim.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) });
+        if (!b || ehMoldura(b.typeId)) continue; // chunk sem bloco carregado ou moldura ainda no lugar
         const dentro = itemDe(e);
-        const item = ITEM_DO_ESTILO.get(estiloDe(e)) ?? ID_INVISIVEL;
         e.remove();
         if (dentro) dim.spawnItem(dentro, l);
-        dim.spawnItem(new ItemStack(item, 1), l);
       }
     }
   } catch (e) {
     registrarErro("Molduras: varredura", e);
   }
 }, 100);
-

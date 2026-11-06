@@ -18,13 +18,16 @@ def test_um_estilo_por_bandeira_e_arquivos_completos():
     ids = re.findall(r'id: "vulpus:moldura_([a-z]+)", estilo: (\d+)', cat)
     assert [i for i, _ in ids] == [*estilos, "booster"]  # um por bandeira + a exclusiva de Booster
     for e in ["invisivel", *estilos, "booster"]:
-        assert (BP / f"items/moldura_{e}.json").exists() and (RP / f"textures/vulpus/itens/moldura_{e}.png").exists()
-    for n in range(0, len(estilos) + 2):
-        assert (RP / f"textures/vulpus/entidades/moldura_{n}.png").exists()
-    ent = json.loads((BP / "entities/moldura.json").read_text(encoding="utf-8"))["minecraft:entity"]["description"]["properties"]
-    assert ent["vulpus:estilo"]["range"] == [0, len(estilos) + 1]
+        bloco = json.loads((BP / f"blocks/moldura_{e}.json").read_text(encoding="utf-8"))["minecraft:block"]
+        assert bloco["description"]["identifier"] == f"vulpus:moldura_{e}"
+        assert "minecraft:placement_position" in bloco["description"]["traits"]  # prende pela face clicada (parede, chão e teto)
+        assert len(bloco["permutations"]) >= 12  # 4 paredes + chão e teto nas 4 direções
+        assert not (BP / f"items/moldura_{e}.json").exists()  # o item é o próprio bloco (mesmo identificador)
+        assert (RP / f"textures/blocks/moldura_{e}.png").exists() and (RP / f"textures/vulpus/itens/moldura_{e}.png").exists()  # bloco e ícone da loja
+    ent = json.loads((BP / "entities/moldura_item.json").read_text(encoding="utf-8"))["minecraft:entity"]["description"]["properties"]
+    assert ent["vulpus:giro"]["range"] == [0, 7] and ent["vulpus:lado"]["range"] == [0, 2]
     textos = (RP / "texts/pt_BR.lang").read_text(encoding="utf-8")
-    assert "item.vulpus:moldura_invisivel.name=§fMoldura Invisível" in textos
+    assert "tile.vulpus:moldura_invisivel.name=§fMoldura Invisível" in textos
 
 
 def test_invisivel_e_receita_e_kitsune_so_na_loja_com_conquista():

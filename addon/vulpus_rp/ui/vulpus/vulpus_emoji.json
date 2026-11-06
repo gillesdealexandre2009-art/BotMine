@@ -1,6 +1,21 @@
 {
   "namespace": "vulpus_emoji",
   "alternador@common_toggles.light_text_toggle": {},
+  "alternador_icone@common_toggles.light_content_toggle": {},
+  "aba_icone": {
+    "type": "label",
+    "text": "$aba_glyph",
+    "localize": false,
+    "shadow": false,
+    "layer": 5,
+    "size": [
+      17,
+      17
+    ],
+    "text_alignment": "center",
+    "anchor_from": "center",
+    "anchor_to": "center"
+  },
   "botao_emoji": {
     "type": "edit_box",
     "text_box_name": "#message_text_box",
@@ -249,7 +264,7 @@
                 ],
                 "controls": [
                   {
-                    "aba0@vulpus_emoji.alternador": {
+                    "aba0@vulpus_emoji.alternador_icone": {
                       "$default_texture": "textures/vulpus/ui/emoji_botao",
                       "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
                       "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -260,7 +275,8 @@
                       "$hover_text_color": "$light_toggle_hover_text_color",
                       "$default_checked_text_color": "$light_toggle_hover_text_color",
                       "$hover_checked_text_color": "$light_toggle_hover_text_color",
-                      "$button_text": "",
+                      "$button_content": "vulpus_emoji.aba_icone",
+                      "$aba_glyph": "",
                       "$toggle_name": "vulpus_emoji_pagina",
                       "$radio_toggle_group": true,
                       "$toggle_group_forced_index": 0,
@@ -273,7 +289,7 @@
                     }
                   },
                   {
-                    "aba1@vulpus_emoji.alternador": {
+                    "aba1@vulpus_emoji.alternador_icone": {
                       "$default_texture": "textures/vulpus/ui/emoji_botao",
                       "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
                       "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -284,7 +300,8 @@
                       "$hover_text_color": "$light_toggle_hover_text_color",
                       "$default_checked_text_color": "$light_toggle_hover_text_color",
                       "$hover_checked_text_color": "$light_toggle_hover_text_color",
-                      "$button_text": "",
+                      "$button_content": "vulpus_emoji.aba_icone",
+                      "$aba_glyph": "",
                       "$toggle_name": "vulpus_emoji_pagina",
                       "$radio_toggle_group": true,
                       "$toggle_group_forced_index": 1,
@@ -297,7 +314,7 @@
                     }
                   },
                   {
-                    "aba2@vulpus_emoji.alternador": {
+                    "aba2@vulpus_emoji.alternador_icone": {
                       "$default_texture": "textures/vulpus/ui/emoji_botao",
                       "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
                       "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -308,7 +325,8 @@
                       "$hover_text_color": "$light_toggle_hover_text_color",
                       "$default_checked_text_color": "$light_toggle_hover_text_color",
                       "$hover_checked_text_color": "$light_toggle_hover_text_color",
-                      "$button_text": "",
+                      "$button_content": "vulpus_emoji.aba_icone",
+                      "$aba_glyph": "",
                       "$toggle_name": "vulpus_emoji_pagina",
                       "$radio_toggle_group": true,
                       "$toggle_group_forced_index": 2,
@@ -321,7 +339,7 @@
                     }
                   },
                   {
-                    "aba3@vulpus_emoji.alternador": {
+                    "aba3@vulpus_emoji.alternador_icone": {
                       "$default_texture": "textures/vulpus/ui/emoji_botao",
                       "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
                       "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -332,7 +350,8 @@
                       "$hover_text_color": "$light_toggle_hover_text_color",
                       "$default_checked_text_color": "$light_toggle_hover_text_color",
                       "$hover_checked_text_color": "$light_toggle_hover_text_color",
-                      "$button_text": "",
+                      "$button_content": "vulpus_emoji.aba_icone",
+                      "$aba_glyph": "",
                       "$toggle_name": "vulpus_emoji_pagina",
                       "$radio_toggle_group": true,
                       "$toggle_group_forced_index": 3,
@@ -345,7 +364,7 @@
                     }
                   },
                   {
-                    "aba4@vulpus_emoji.alternador": {
+                    "aba4@vulpus_emoji.alternador_icone": {
                       "$default_texture": "textures/vulpus/ui/emoji_botao",
                       "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
                       "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -356,7 +375,8 @@
                       "$hover_text_color": "$light_toggle_hover_text_color",
                       "$default_checked_text_color": "$light_toggle_hover_text_color",
                       "$hover_checked_text_color": "$light_toggle_hover_text_color",
-                      "$button_text": "",
+                      "$button_content": "vulpus_emoji.aba_icone",
+                      "$aba_glyph": "",
                       "$toggle_name": "vulpus_emoji_pagina",
                       "$radio_toggle_group": true,
                       "$toggle_group_forced_index": 4,
@@ -369,7 +389,7 @@
                     }
                   },
                   {
-                    "aba5@vulpus_emoji.alternador": {
+                    "aba5@vulpus_emoji.alternador_icone": {
                       "$default_texture": "textures/vulpus/ui/emoji_botao",
                       "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
                       "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -380,7 +400,8 @@
                       "$hover_text_color": "$light_toggle_hover_text_color",
                       "$default_checked_text_color": "$light_toggle_hover_text_color",
                       "$hover_checked_text_color": "$light_toggle_hover_text_color",
-                      "$button_text": "",
+                      "$button_content": "vulpus_emoji.aba_icone",
+                      "$aba_glyph": "",
                       "$toggle_name": "vulpus_emoji_pagina",
                       "$radio_toggle_group": true,
                       "$toggle_group_forced_index": 5,
@@ -393,7 +414,7 @@
                     }
                   },
                   {
-                    "aba6@vulpus_emoji.alternador": {
+                    "aba6@vulpus_emoji.alternador_icone": {
                       "$default_texture": "textures/vulpus/ui/emoji_botao",
                       "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
                       "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -404,7 +425,8 @@
                       "$hover_text_color": "$light_toggle_hover_text_color",
                       "$default_checked_text_color": "$light_toggle_hover_text_color",
                       "$hover_checked_text_color": "$light_toggle_hover_text_color",
-                      "$button_text": "",
+                      "$button_content": "vulpus_emoji.aba_icone",
+                      "$aba_glyph": "",
                       "$toggle_name": "vulpus_emoji_pagina",
                       "$radio_toggle_group": true,
                       "$toggle_group_forced_index": 6,
@@ -417,7 +439,7 @@
                     }
                   },
                   {
-                    "aba7@vulpus_emoji.alternador": {
+                    "aba7@vulpus_emoji.alternador_icone": {
                       "$default_texture": "textures/vulpus/ui/emoji_botao",
                       "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
                       "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -428,7 +450,8 @@
                       "$hover_text_color": "$light_toggle_hover_text_color",
                       "$default_checked_text_color": "$light_toggle_hover_text_color",
                       "$hover_checked_text_color": "$light_toggle_hover_text_color",
-                      "$button_text": "",
+                      "$button_content": "vulpus_emoji.aba_icone",
+                      "$aba_glyph": "",
                       "$toggle_name": "vulpus_emoji_pagina",
                       "$radio_toggle_group": true,
                       "$toggle_group_forced_index": 7,
@@ -441,7 +464,7 @@
                     }
                   },
                   {
-                    "aba8@vulpus_emoji.alternador": {
+                    "aba8@vulpus_emoji.alternador_icone": {
                       "$default_texture": "textures/vulpus/ui/emoji_botao",
                       "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
                       "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -452,7 +475,8 @@
                       "$hover_text_color": "$light_toggle_hover_text_color",
                       "$default_checked_text_color": "$light_toggle_hover_text_color",
                       "$hover_checked_text_color": "$light_toggle_hover_text_color",
-                      "$button_text": "",
+                      "$button_content": "vulpus_emoji.aba_icone",
+                      "$aba_glyph": "",
                       "$toggle_name": "vulpus_emoji_pagina",
                       "$radio_toggle_group": true,
                       "$toggle_group_forced_index": 8,

@@ -3,7 +3,7 @@
 // Cópia própria das tabelas da spec (docs/spec/03_spec_fase2.md §4.2, §8.1 e §8.2) e dos temas de cor
 // (vulpus_bp/scripts/cores.js, spec 04): packs não compartilham módulos. Mudou lá, mude aqui.
 
-import { comEmojis } from "./emojis.js";
+import { comEmojis, semEmojis } from "./emojis.js";
 
 /** @typedef {import("./canal.js").Identidade} Identidade */
 
@@ -140,7 +140,8 @@ export function curto(n) {
  * @param {string} mensagem
  */
 export function sanear(mensagem) {
-  const limpa = mensagem.replace(USO_PRIVADO, "").replace(CODIGO_COR, "").replace(QUEBRA_LINHA, " ");
+  // o painel de emojis escreve o glyph na caixa: volta a ser emoji/":nome:" antes de limpar a faixa privada (senão a mensagem só de emoji sumia)
+  const limpa = semEmojis(mensagem).replace(USO_PRIVADO, "").replace(CODIGO_COR, "").replace(QUEBRA_LINHA, " ");
   return limpa.trim() === "" ? "" : limpa;
 }
 

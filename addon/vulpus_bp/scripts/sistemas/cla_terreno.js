@@ -8,6 +8,7 @@ import { BlockTypes, Direction, Player, system, world } from "@minecraft/server"
 import { CHAVE_SPAWN, NIVEIS_CLA, SONS } from "../config.js";
 import { config, lerMundo } from "../core/db.js";
 import { online } from "../core/jogadores.js";
+import { donoPelaConfig } from "../core/dono.js";
 import { ehStaff } from "../core/permissoes.js";
 import { emEspera } from "../core/teleporte.js";
 import { erro, formatarCoords, msg, ok, registrarErro, som } from "../core/util.js";
@@ -130,7 +131,7 @@ export const bypassLigado = (id) => bypass.has(id);
  * @returns {AreaBase | undefined}
  */
 export function bloqueio(player, dimId, pos, acao, zona) {
-  if (bypass.has(player.id)) return undefined;
+  if (bypass.has(player.id) || donoPelaConfig(player.name)) return undefined; // o dono passa por tudo, sem ligar nada
   let area = baseEm(dimId, pos.x, pos.z);
   const naZona = !area && !!zona;
   if (naZona) area = zonaEm(dimId, pos.x, pos.z, zona === "mecanismo" ? MARGEM_PISTAO : 0);
