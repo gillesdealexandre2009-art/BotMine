@@ -38,3 +38,6 @@ addon/dist/
 
 # fontes de áudio do addon (centenas de MB; ficam só no computador)
 addon/Sons/
+
+# prévias de estrutura (texturas baixadas e imagens de teste)
+addon/tools/.cache_blocos/
