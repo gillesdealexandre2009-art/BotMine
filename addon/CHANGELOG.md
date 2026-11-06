@@ -4,11 +4,19 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 06/11/2026: vantagens para Server Boosters
+
+💖 Quem impulsiona o servidor do Discord ganha, no jogo, só coisas de estilo e conforto (nada de vantagem em combate ou na economia): ✦ selo ao lado do nome no chat, 🏠 +2 casas, ✨ entrada com brilho e a 🖼️ Moldura Booster (borda rosa na loja decorativa). Liga sozinho quando o jogo sincroniza com o Discord.
+
+🔧 **Correções:** emojis do chat com o tamanho certo (apareciam enormes), e o botão do painel lateral voltou para o canto da tela.
+
+---
+
 ## 06/11/2026: emojis do teclado, tamanho certo e botão do painel lateral
 
 😀 **Emojis do teclado no chat:** os mais usados (237: carinhas, gestos, corações e símbolos, bichos e natureza, comidas, jogos e objetos) agora aparecem de verdade. Vale escrever com o teclado do celular ou tocar no **botão de emojis** do canto do chat (painel com páginas). No Discord eles chegam como emoji normal, e os do Discord chegam no jogo como imagem.
 
-🔎 **Tamanho e nitidez:** a folha dos emojis (do servidor e do teclado) passou de 512 para 1024 pixels, com o desenho em ~11 unidades de tela (um pouco maior que a letra, antes eram 16). Mais nítido e sem ocupar a linha toda.
+🔎 **Tamanho e nitidez:** a folha dos emojis (do servidor e do teclado) agora usa o tamanho do próprio jogo, com o desenho em 14 unidades de tela (um pouco maior que a letra). Mais nítido e sem ocupar a linha toda.
 
 👆 **Painel lateral:** botão no canto superior direito da tela para esconder e mostrar o placar do lado, direto no aparelho (sem comando e sem servidor). O `/vulpus:hud` continua desligando de vez. Desenhos do teclado: Twemoji (CC-BY 4.0), em `addon/CREDITOS.md`.
 

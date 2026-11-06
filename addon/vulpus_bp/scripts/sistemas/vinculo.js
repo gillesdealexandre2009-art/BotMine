@@ -23,6 +23,7 @@ import { concederPorCompra, expiracaoDe } from "./kitsune_tempo.js";
 import { apelidoDe, temSelo } from "./kitsune.js";
 import { claDe } from "./cla_dados.js";
 import { aplicarCargoDiscord } from "./cargos_discord.js";
+import { receberBooster } from "./booster.js";
 import { niveisParaSync, receberTalentos } from "./habilidades.js";
 
 /**
@@ -318,6 +319,8 @@ async function somar(id, nome) {
     }
     // Cargo do jogo que o Discord diz que a pessoa tem (ausente = o bot não sabe: não mexe)
     if ("cargo" in r.corpo) aplicarCargoDiscord(id, r.corpo.cargo);
+    // Booster do Discord (ausente = o bot não sabe: não mexe)
+    if (typeof r.corpo.booster === "boolean") receberBooster(id, r.corpo.booster);
     // Talentos escolhidos no site (o bot manda a versão; só troca se mudou)
     if ("talentos" in r.corpo) receberTalentos(id, r.corpo.talentos);
     // Bônus de pings na diária (o bot já somou ao saldo e ao XP que vieram nesta resposta; aqui só avisa a pessoa)

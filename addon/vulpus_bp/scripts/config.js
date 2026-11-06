@@ -5,6 +5,10 @@ export const VERSAO = "0.2.0";
 export const ITEM_MENU = "vulpus:menu";
 export const TAG_STAFF = "vulpus:staff";
 export const TAG_ADMIN = "vulpus:admin";
+/** Quem impulsiona o servidor no Discord (o bot manda na soma do vínculo). Só cosmético e conforto. */
+export const TAG_BOOSTER = "vulpus:booster";
+/** Casas a mais para quem é Booster. */
+export const CASAS_BOOSTER = 2;
 export const TAG_HELPER = "vulpus:helper";
 /** Header = líder da categoria (Staff ou Helpers). Conta como Staff/Helper e tem selo próprio. */
 export const TAG_STAFF_HEADER = "vulpus:staff_header";

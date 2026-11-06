@@ -12,16 +12,16 @@ ADDON = Path(__file__).resolve().parent.parent / "addon"
 RP = ADDON / "vulpus_rp"
 
 
-def test_folhas_em_alta_resolucao_com_emoji_menor_que_a_celula():
+def test_folhas_256_com_emoji_do_tamanho_do_jogo():
+    """No Bedrock 1 pixel desenhado = 1 unidade de tela: folha 256 (células de 16) e desenho de até 14 px (a letra tem 8)."""
     for nome in ("glyph_E4", "glyph_E5"):
         folha = Image.open(RP / f"font/{nome}.png")
-        assert folha.size == (1024, 1024)
-        # nenhum desenho passa de 44 px na célula de 64 (o emoji aparece com ~11 unidades de tela, não 16)
+        assert folha.size == (256, 256)
         for r in range(16):
             for c in range(16):
-                caixa = folha.crop((c * 64, r * 64, c * 64 + 64, r * 64 + 64)).getchannel("A").getbbox()
+                caixa = folha.crop((c * 16, r * 16, c * 16 + 16, r * 16 + 16)).getchannel("A").getbbox()
                 if caixa:
-                    assert caixa[2] - caixa[0] <= 46 and caixa[3] - caixa[1] <= 46, (nome, r, c, caixa)
+                    assert caixa[2] - caixa[0] <= 15 and caixa[3] - caixa[1] <= 15, (nome, r, c, caixa)
 
 
 def test_conversao_nos_dois_sentidos_e_nos_dois_packs():

@@ -96,7 +96,7 @@ def botao_emoji(glyph_var: str = "$emoji_code") -> dict:
             {"normal": {"type": "image", "texture": "textures/vulpus/ui/emoji_cel"}},
             {"hover": {"type": "image", "texture": "textures/vulpus/ui/emoji_cel_hover"}},
             {"press": {"type": "image", "texture": "textures/vulpus/ui/emoji_cel_press"}},
-            {"figura": {"type": "label", "text": "$emoji_code", "layer": 4, "shadow": False, "localize": False, "anchor_from": "center", "anchor_to": "center"}},
+            {"figura": {"type": "label", "text": "$emoji_code", "layer": 4, "shadow": False, "localize": False, "size": [CEL, CEL], "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"}},
             {
                 "text_control": {
                     "type": "panel",
@@ -111,24 +111,23 @@ def botao_emoji(glyph_var: str = "$emoji_code") -> dict:
     }
 
 
-def pagina(idx: int, itens: list[str]) -> dict:
+def pagina(idx: int, itens: list[str], largura: int) -> dict:
+    """Uma página: grade de tamanho fixo no canto do painel; só aparece quando a aba dela está marcada."""
     linhas = []
     for r in range(0, len(itens), COLUNAS):
         celulas = []
         for c, g in enumerate(itens[r : r + COLUNAS]):
-            celulas.append({f"e{r + c}@vulpus_emoji.botao_emoji": {"$emoji_code": g}})
-            celulas.append({f"sp{r + c}": {"type": "panel", "size": [DELE, 0]}})
-        linhas.append({f"linha{r // COLUNAS}": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", CEL + DELE], "controls": celulas}})
+            celulas.append({f"e{r + c}@vulpus_emoji.botao_emoji": {"$emoji_code": g, "offset": [c * (CEL + DELE), 0], "anchor_from": "top_left", "anchor_to": "top_left"}})
+        linhas.append({f"linha{r // COLUNAS}": {"type": "panel", "size": [COLUNAS * (CEL + DELE), CEL + DELE], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, (r // COLUNAS) * (CEL + DELE)], "controls": celulas}})
     return {
         f"pagina_{idx}": {
-            "type": "stack_panel",
-            "orientation": "vertical",
-            "size": ["100%c", "100%c"],
-            "anchor_from": "top_middle",
-            "anchor_to": "top_middle",
-            "offset": [0, 30],
+            "type": "panel",
+            "size": [COLUNAS * (CEL + DELE), LINHAS * (CEL + DELE)],
+            "anchor_from": "top_left",
+            "anchor_to": "top_left",
+            "offset": [6, 30],
             "controls": linhas,
-            "bindings": [{"binding_type": "view", "source_control_name": f"vulpus_emoji_p{idx}", "resolve_sibling_scope": True, "source_property_name": "#toggle_state", "target_property_name": "#visible"}],
+            "bindings": [{"binding_type": "view", "source_control_name": "grupo_abas", "resolve_sibling_scope": True, "source_property_name": f"#p{idx}", "target_property_name": "#visible"}],
         }
     }
 
@@ -154,14 +153,14 @@ def interface() -> dict:
     for i, pg in enumerate(paginas):
         abas.append({
             f"aba{i}@vulpus_emoji.alternador": {
-                **{k: v for k, v in estilo_botao.items()},
+                **estilo_botao,
                 "$button_text": pg[0],
                 "$toggle_name": "vulpus_emoji_pagina",
                 "$radio_toggle_group": True,
                 "$toggle_group_forced_index": i,
                 "$toggle_default_state": i == 0,
                 "$toggle_view_binding_name": f"vulpus_emoji_p{i}",
-                "size": [18, 18],
+                "size": [17, 17],
             }
         })
     d: dict = {"namespace": "vulpus_emoji"}
@@ -171,17 +170,40 @@ def interface() -> dict:
         "type": "panel",
         "size": ["100%", "100%"],
         "layer": 30,
-        "controls": [{"painel@vulpus_emoji.painel": {}}, {"botao_abrir@vulpus_emoji.botao_abrir": {}}],
+        "controls": [
+            {"painel@vulpus_emoji.painel": {}},
+            {
+                "grupo_abrir": {
+                    "type": "panel",
+                    "size": ["100%", "100%"],
+                    "property_bag": {"#aberto": False},
+                    "controls": [{"botao_abrir@vulpus_emoji.botao_abrir": {}}],
+                    "bindings": [{"binding_type": "view", "source_control_name": "vulpus_emoji_estado", "source_property_name": "#toggle_state", "target_property_name": "#aberto"}],
+                }
+            },
+        ],
     }
     d["botao_abrir@common_toggles.light_text_toggle"] = {
         **estilo_botao,
-        "$button_text": "\uE500",
+        "$button_text": "",
         "$toggle_name": "vulpus_emoji_abrir",
         "$toggle_view_binding_name": "vulpus_emoji_estado",
         "size": [24, 24],
         "anchor_from": "bottom_right",
         "anchor_to": "bottom_right",
         "offset": [-4, -30],
+    }
+    grupo_abas = {
+        "grupo_abas": {
+            "type": "panel",
+            "size": [largura, 24],
+            "anchor_from": "top_left",
+            "anchor_to": "top_left",
+            "layer": 2,
+            "property_bag": {f"#p{i}": i == 0 for i in range(len(paginas))},
+            "controls": [{"abas": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", 17], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-4, 4], "controls": abas}}],
+            "bindings": [{"binding_type": "view", "source_control_name": f"vulpus_emoji_p{i}", "source_property_name": "#toggle_state", "target_property_name": f"#p{i}"} for i in range(len(paginas))],
+        }
     }
     d["painel"] = {
         "type": "panel",
@@ -190,12 +212,12 @@ def interface() -> dict:
         "anchor_to": "bottom_right",
         "offset": [-4, -58],
         "layer": 30,
-        "bindings": [{"binding_type": "view", "source_control_name": "vulpus_emoji_estado", "resolve_sibling_scope": True, "source_property_name": "#toggle_state", "target_property_name": "#visible"}],
+        "bindings": [{"binding_type": "view", "source_control_name": "grupo_abrir", "resolve_sibling_scope": True, "source_property_name": "#aberto", "target_property_name": "#visible"}],
         "controls": [
             {"fundo": {"type": "image", "texture": "textures/vulpus/ui/painel", "alpha": 0.95, "layer": 1}},
             {"titulo": {"type": "label", "text": "Emojis", "shadow": True, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [8, 8], "layer": 2}},
-            {"abas": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", 18], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-6, 5], "layer": 2, "controls": abas}},
-            *[{k: v} for p in (pagina(i, pg) for i, pg in enumerate(paginas)) for k, v in p.items()],
+            grupo_abas,
+            *[{k: v} for p in (pagina(i, pg, largura) for i, pg in enumerate(paginas)) for k, v in p.items()],
         ],
     }
     return d

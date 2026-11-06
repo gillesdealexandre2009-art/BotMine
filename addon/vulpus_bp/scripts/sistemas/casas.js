@@ -2,7 +2,7 @@
 // Casas do jogador: criar, ir, mover, renomear e apagar, com limite configurável pela staff.
 import { pontoEmZona } from "../core/arg_zona.js";
 import * as textosArg from "../textos/arg.js";
-import { ICONES } from "../config.js";
+import { CASAS_BOOSTER, ICONES, TAG_BOOSTER } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { config, dadosJogador, editarJogador } from "../core/db.js";
 import { confirmar, Lista, perguntar } from "../core/forms.js";
@@ -87,7 +87,7 @@ function criarCasa(player, nomeDigitado) {
     erro(player, problema);
     return false;
   }
-  const limite = config().limiteCasas;
+  const limite = config().limiteCasas + (player.hasTag(TAG_BOOSTER) ? CASAS_BOOSTER : 0); // Booster: +2 casas
   if (dadosJogador(player).casas.filter((c) => !ehCorrompida(c)).length >= limite) {
     erro(player, textos.LIMITE(limite));
     return false;
@@ -294,7 +294,7 @@ async function menuCasa(player, nome, voltarCasas) {
 export async function menuCasas(player, voltar) {
   const reabrir = () => menuCasas(player, voltar);
   const { casas } = dadosJogador(player);
-  const limite = config().limiteCasas;
+  const limite = config().limiteCasas + (player.hasTag(TAG_BOOSTER) ? CASAS_BOOSTER : 0); // Booster: +2 casas
   const proprias = casas.filter((c) => !ehCorrompida(c));
   const corpo = [textos.CONTAGEM(proprias.length, limite), casas.length ? textos.DICA_LISTA : textos.NENHUMA];
   const lista = new Lista(textos.TITULO).texto(corpo.join("\n"));

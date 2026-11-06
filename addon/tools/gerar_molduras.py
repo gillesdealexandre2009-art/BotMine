@@ -37,6 +37,8 @@ ESTILOS = [
     ("amanhecer", "Amanhecer", "#FF9F7A", "#FFE08A", "#C25E4A", 1800, ""),
     ("mare", "Maré", "#2F9BD8", "#BFF0FF", "#175C8A", 1800, ""),
     ("nevasca", "Nevasca", "#CFE9F7", "#FFFFFF", "#7FA9C4", 1800, ""),
+    # exclusiva de Booster (sem bandeira correspondente): só a loja vende, e só para quem tem a tag vulpus:booster
+    ("booster", "Booster", "#FF7EB6", "#FFD6E8", "#B83F78", 800, ""),
 ]
 PRECO_INVISIVEL_CRAFT = "frame + glass_pane (sem custo em Caudas)"
 TEX = 64  # lado da textura da entidade (box UV)
@@ -251,10 +253,10 @@ def main() -> None:
 
     # catálogo para o jogo (loja e estilos)
     linhas = ["// @ts-check", "// GERADO por tools/gerar_molduras.py (não edite à mão).", "// Molduras da LOJA DECORATIVA: a invisível é de todos (receita); as 12 Kitsune são compradas com Caudas, algumas pedem conquista.", "",
-              "/** @typedef {{ id: string, estilo: number, nome: string, preco: number, icone: string, conquista: string, dica: string }} Moldura */", "",
+              "/** @typedef {{ id: string, estilo: number, nome: string, preco: number, icone: string, conquista: string, soBooster: boolean, dica: string }} Moldura */", "",
               "/** @type {readonly Moldura[]} */", "export const MOLDURAS = Object.freeze(["]
     for i, (e, nome, b, r, s, preco, conq) in enumerate(ESTILOS, 1):
-        linhas.append(f'  {{ id: "vulpus:moldura_{e}", estilo: {i}, nome: "Moldura {nome}", preco: {preco}, icone: "textures/vulpus/itens/moldura_{e}", conquista: "{conq}", dica: "Borda no tema {nome} da bandeira." }},')
+        linhas.append(f'  {{ id: "vulpus:moldura_{e}", estilo: {i}, nome: "Moldura {nome}", preco: {preco}, icone: "textures/vulpus/itens/moldura_{e}", conquista: "{conq}", soBooster: {"true" if e == "booster" else "false"}, dica: "{"Borda rosa exclusiva de quem impulsiona o servidor." if e == "booster" else "Borda no tema " + nome + " da bandeira."}" }},')
     linhas += ["]);", "", 'export const ID_INVISIVEL = "vulpus:moldura_invisivel";', ""]
     escrever(BP / "scripts/textos/loja_molduras.js", "\n".join(linhas))
     print("ok:", len(ESTILOS), "molduras Kitsune + 1 invisível")

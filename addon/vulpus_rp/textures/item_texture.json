@@ -76,6 +76,9 @@
     },
     "vulpus_moldura_nevasca": {
       "textures": "textures/vulpus/itens/moldura_nevasca"
+    },
+    "vulpus_moldura_booster": {
+      "textures": "textures/vulpus/itens/moldura_booster"
     }
   }
 }

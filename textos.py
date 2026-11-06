@@ -782,6 +782,15 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.26.0",
+        "Server Boosters: anúncio, painel e vantagens no jogo",
+        [
+            "💖 Quem **impulsiona o servidor** é anunciado em 💖・apoiadores e a Kiza guarda o histórico de boosters",
+            "🦊 Painel novo em **#seja-um-kitsune** explicando as vantagens (tudo cosmético e de conforto, sem vantagem em combate ou na economia)",
+            "🎮 No Minecraft: selo ✦ no chat, +2 casas, entrada com brilho e a Moldura Booster",
+        ],
+    ),
+    (
         "1.25.1",
         "Emojis do teclado no Minecraft e botão do painel lateral",
         [
@@ -1113,11 +1122,21 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_06_boosters",
+        "💖 Minecraft · 06/11/2026: vantagens para Server Boosters",
+        "💖 Quem impulsiona o servidor do Discord ganha, no jogo, só coisas de estilo e conforto (nada de vantagem em combate ou na economia):\n\n"
+        "✦ **Selo** ao lado do nome no chat.\n\n"
+        "🏠 **+2 casas** além do limite normal.\n\n"
+        "✨ **Entrada com brilho** ao aparecer no servidor.\n\n"
+        "🖼️ **Moldura Booster**, borda rosa exclusiva na loja decorativa.\n\n"
+        "As vantagens ligam sozinhas quando o jogo sincroniza com o Discord (conta vinculada).",
+    ),
+    (
         "mc_2026_11_06_emojis_e_painel",
         "😀 Minecraft · 06/11/2026: emojis do teclado, tamanho certo e botão do painel lateral",
         "😀 **Emojis do teclado** (os mais usados: carinhas, gestos, corações, bichos, comidas e objetos) agora aparecem no chat do jogo. Escreva com o teclado do celular ou toque no **botão de emojis** do chat; o que você manda chega no Discord como emoji normal.\n\n"
-        "🔎 **Tamanho certo:** os emojis (do servidor também) ficaram do tamanho da letra e mais nítidos.\n\n"
-        "👆 **Painel lateral:** no canto da tela tem um botãozinho para **esconder e mostrar o painel do lado** na hora, sem comando e sem atrapalhar o jogo. O `/vulpus:hud` continua desligando de vez.",
+        "🔎 **Tamanho certo:** os emojis (do servidor também) ficaram do tamanho certo e mais nítidos (corrigido o tamanho gigante que apareceu no PC e no celular).\n\n"
+        "👆 **Painel lateral:** no canto da tela tem um botãozinho para **esconder e mostrar o painel do lado** na hora, sem comando e sem atrapalhar o jogo (o botão foi corrigido e agora fica no canto). O `/vulpus:hud` continua desligando de vez.",
     ),
     (
         "mc_2026_11_06_molduras_e_praca",
@@ -2559,3 +2578,22 @@ IDENTIDADE_DM = (
     "Oi! Seu apelido no servidor ficou parecido demais com o de alguém da equipe, então troquei para **Membro novo** para ninguém se confundir. "
     "Pode escolher outro nome quando quiser 🦊 Se foi engano, é só falar com a equipe."
 )
+
+# Boosters (quem impulsiona o servidor)
+BOOSTER_ANUNCIO_TITULO = "💖 Mais um Booster na toca!"
+BOOSTER_ANUNCIO_DESC = (
+    "{mencao} acabou de **impulsionar o servidor**. Obrigada de coração, a toca fica mais bonita e mais forte com você 🦊\n\n"
+    "Você ganhou o selo **✦ Booster** no chat do Minecraft, **+2 casas**, a **Moldura Booster** na loja decorativa e o seu nome no mural dos Boosters. "
+    "Quer uma peça sob medida? Veja o painel em {painel}."
+)
+BOOSTER_PAINEL_TITULO = "💖 Seja um Booster"
+BOOSTER_PAINEL_DESC = (
+    "Impulsionou o servidor? Obrigada! Os Boosters ajudam a toca a ficar de pé e ganham mimos, **sem nenhuma vantagem em combate ou na economia**."
+)
+BOOSTER_PAINEL_CAMPOS = [
+    ("✨ No Minecraft", "• Selo **✦ Booster** rosa no chat\n• **+2 casas** salvas\n• Chegada com brilho de corações\n• **Moldura Booster** (borda rosa exclusiva) na loja decorativa"),
+    ("💬 No Discord", "• Anúncio de boas-vindas no canal dos apoiadores\n• Cargo de Booster em destaque\n• Prioridade nas sugestões de decoração e de itens"),
+    ("🎁 Uma peça sob medida", "Uma vez por mês o Booster pode pedir **um cosmético feito para ele** (uma moldura, um bloco de decoração ou um tema de bandeira). Abra um ticket de **Dúvida** com o pedido e a ideia."),
+    ("🔗 Como receber no jogo", "Ligue a conta do Minecraft com `/minecraft vincular`. O selo e os mimos chegam sozinhos em até 1 minuto, e saem sozinhos se o boost acabar."),
+]
+BOOSTER_PAINEL_RODAPE = "Booster é diferente de Kitsune: um apoia o servidor no Discord, o outro é o VIP cosmético por PIX. Dá para ter os dois."

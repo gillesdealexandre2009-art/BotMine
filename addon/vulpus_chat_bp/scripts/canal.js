@@ -9,6 +9,7 @@ import { world } from "@minecraft/server";
 /** Versão do formato do canal que este pack entende. */
 const VERSAO_CANAL = 1;
 const TAG_KITSUNE = "vulpus:kitsune";
+const TAG_BOOSTER = "vulpus:booster";
 const NIVEL_MAXIMO = 1000;
 const RANK_MAXIMO = 4;
 const CARGO_MAXIMO = 5;
@@ -30,7 +31,7 @@ const LETRAS_APELIDO = /^[A-Za-z0-9À-ÖØ-öø-ÿ _.-]+$/;
  * ou tema liberado para todos, ou apelido de um dono; "" = nenhum); msgCor = cor da mensagem (só com o selo; "" = branco).
  * recompensa = Caudas na cabeça (Caçada; 0 = nenhuma).
  * @typedef {{ nivel: number, rank: number, cargo: number, recompensa: number, kitsune: boolean,
- *   cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string }} Identidade
+ *   cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, booster?: boolean }} Identidade
  */
 
 /**
@@ -76,6 +77,7 @@ export function lerIdentidade(player) {
     cargo: scoreDe(scoreboard.getObjective("vulpus_cargo"), player, CARGO_MAXIMO),
     recompensa: scoreDe(scoreboard.getObjective("vulpus_recompensa"), player, RECOMPENSA_MAXIMA),
     kitsune,
+    booster: player.hasTag(TAG_BOOSTER),
     ...lerTags(player.getTags(), kitsune),
   };
 }

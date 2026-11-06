@@ -1166,3 +1166,18 @@ ALTER TABLE mc_duelos ADD COLUMN temporada INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE mc_duelos ADD COLUMN jogos_temporada INTEGER NOT NULL DEFAULT 0;
 """,
 ))
+
+# 37: Boosters do servidor (quem impulsiona no Discord): desde quando, até quando (0 = ainda impulsiona) e se o anúncio já saiu
+MIGRACOES.append((
+    37,
+    """
+CREATE TABLE boosters (
+    guild_id INTEGER NOT NULL,
+    user_id  INTEGER NOT NULL,
+    desde    INTEGER NOT NULL,
+    ate      INTEGER NOT NULL DEFAULT 0,
+    avisado  INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))

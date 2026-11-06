@@ -16,6 +16,7 @@ import { adicionarCaudas, saldo } from "./caudas.js";
 import { temSelo } from "./kitsune.js";
 import { CATALOGO_DECOR } from "../textos/loja_decor_catalogo.js";
 import { MOLDURAS } from "../textos/loja_molduras.js";
+import { TAG_BOOSTER } from "../config.js";
 import { NOME_CONQUISTA } from "../textos/conquistas.js";
 import { temConquista } from "./conquistas.js";
 import * as textos from "../textos/loja_decor.js";
@@ -23,9 +24,9 @@ import * as textos from "../textos/loja_decor.js";
 /** @typedef {import("../textos/loja_decor_catalogo.js").ItemDecor} ItemDecor */
 
 const PREFIXO = "vulpus:decor_";
-const IDS = new Set([...CATALOGO_DECOR.map((i) => i.id), ...MOLDURAS.map((m) => m.id)]); // a moldura invisível é de todos (receita) e fica de fora
+const IDS = new Set([...CATALOGO_DECOR.map((i) => i.id), ...MOLDURAS.filter((m) => !m.soBooster).map((m) => m.id)]); // a invisível (receita) e a de Booster ficam de fora da regra "só Kitsune"
 /** Molduras Kitsune como itens da loja (algumas pedem uma conquista para comprar). */
-const ITENS_MOLDURA = MOLDURAS.map((m) => ({ id: m.id, nome: m.nome, preco: m.preco, icone: m.icone, dica: m.dica, luz: 0, conquista: m.conquista }));
+const ITENS_MOLDURA = MOLDURAS.map((m) => ({ id: m.id, nome: m.nome, preco: m.preco, icone: m.icone, dica: m.dica, luz: 0, conquista: m.conquista, soBooster: m.soBooster }));
 const CHAVE_VITRINE = "vulpus:decor:vitrine";
 /** De quanto em quanto tempo (ticks) a varredura de segurança confere quem não pode ter o item. */
 const PASSO_VARREDURA = 100;
@@ -56,6 +57,7 @@ export async function menuLojaDecor(player, voltar) {
   }
   lista.cabecalho("§dMolduras Kitsune (bordas nos temas das bandeiras)");
   for (const item of ITENS_MOLDURA) {
+    if (item.soBooster && !player.hasTag(TAG_BOOSTER)) continue; // a Moldura Booster só aparece para Booster
     const trancado = item.conquista && !temConquista(player, item.conquista);
     if (trancado) lista.rotulo(`§8✖ ${item.nome}: precisa da conquista ${NOME_CONQUISTA(item.conquista)}`);
     else lista.botao(textos.BOTAO_ITEM(item.nome, item.preco), item.icone, (p) => comprar(p, item, aqui));
@@ -84,6 +86,10 @@ async function comprar(player, item, voltar) {
   }
   if (saldo(player) < total) {
     erro(player, textos.SEM_SALDO);
+    return voltar();
+  }
+  if ("soBooster" in item && item.soBooster && !player.hasTag(TAG_BOOSTER)) {
+    erro(player, "§cEssa moldura é só para quem impulsiona o servidor.");
     return voltar();
   }
   if ("conquista" in item && item.conquista && !temConquista(player, String(item.conquista))) {

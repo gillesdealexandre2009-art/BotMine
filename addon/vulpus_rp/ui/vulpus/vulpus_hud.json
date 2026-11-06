@@ -9,7 +9,7 @@
       {
         "grupo_botao": {
           "type": "panel",
-          "size": [ 0, 0 ],
+          "size": [ "100%", "100%" ],
           "property_bag": { "#estado_painel": true },
           "controls": [ { "botao_painel@vulpus_hud.botao_painel": {} } ],
           "bindings": [

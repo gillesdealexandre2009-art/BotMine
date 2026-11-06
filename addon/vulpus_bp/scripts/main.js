@@ -76,6 +76,7 @@ import "./sistemas/leilao.js";
 import "./sistemas/kitsune.js";
 import "./sistemas/loja_decor.js";
 import "./sistemas/molduras.js";
+import "./sistemas/booster.js";
 import "./sistemas/sentar_decor.js";
 import "./sistemas/forja_kitsune.js";
 import "./sistemas/banimento.js";

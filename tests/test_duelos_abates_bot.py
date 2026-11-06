@@ -181,7 +181,7 @@ def test_emojis_no_jogo_e_ferramenta():
     buf = io.BytesIO()
     Image.new("RGBA", (64, 64), (255, 0, 0, 255)).save(buf, "PNG")
     folha, tabela = mod.montar([{"id": 1, "name": "Raposa!"}, {"id": 2, "name": "raposa"}, {"id": 3, "name": "x"}], {"1": buf.getvalue(), "2": buf.getvalue(), "3": buf.getvalue()})
-    assert tabela == {"raposa": ""} and folha.size == (1024, 1024)  # nome limpo, sem repetir, nome curto demais fica fora
+    assert tabela == {"raposa": ""} and folha.size == (256, 256)  # nome limpo, sem repetir, nome curto demais fica fora
 
 
 def test_desempenho_tps_no_status_e_na_central():

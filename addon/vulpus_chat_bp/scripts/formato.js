@@ -158,7 +158,7 @@ export function sanear(mensagem) {
 export function montarLinha(nome, identidade, mensagem, marca = "") {
   const cargo = CARGOS[identidade.cargo];
   const selo = glyph(cargo ? cargo.glyph : GLYPH_RANK[identidade.rank]);
-  const kitsune = identidade.kitsune ? ` ${glyph(G.KITSUNE)}` : "";
+  const kitsune = (identidade.kitsune ? ` ${glyph(G.KITSUNE)}` : "") + (identidade.booster ? " §d✦§r" : ""); // ✦ rosa = Booster do servidor
   const corNome = cargo ? cargo.cor : "§f";
   const visivel = identidade.apelido || nome;
   const nomeFinal = pintar(visivel, identidade.tema, Math.floor(Date.now() / 250)) ?? corNome + visivel;

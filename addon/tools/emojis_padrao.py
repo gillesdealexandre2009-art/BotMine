@@ -7,8 +7,8 @@ No Bedrock o emoji do teclado (😀) aparece como quadradinho: a fonte do jogo n
 Desenhos: Twemoji (https://github.com/jdecked/twemoji), © Twitter, Inc. e colaboradores, licença CC-BY 4.0 (créditos em addon/CREDITOS.md).
 Baixa os PNG de 72 px (cache em tools/.cache_twemoji, fora do git) e desenha cada um num quadrado de 64 px, a folha é 1024x1024.
 
-Tamanho na tela: a célula inteira vale 16 unidades de interface (o dobro da altura do texto). O emoji ocupa `TAM` dos 64 px da célula, então aparece com
-TAM/64*16 unidades: 44 px = 11 unidades (um pouco maior que a letra, como nos apps), e como a folha tem 64 px por célula, continua nítido (era 32 px).
+Tamanho na tela: no Bedrock 1 pixel desenhado vale 1 unidade de tela (a letra tem 8), então o emoji tem `TAM` pixels de lado. A folha é 256x256
+(células de 16 px), como as do próprio jogo. Folha maior não ajuda: o emoji só ficaria maior.
 
 Uso, a partir da pasta addon/:   python tools/emojis_padrao.py
 """
@@ -22,9 +22,9 @@ from PIL import Image
 
 ADDON = Path(__file__).resolve().parent.parent
 CACHE = Path(__file__).resolve().parent / ".cache_twemoji"
-CELULA = 64
-TAM = 44  # tamanho do desenho dentro da célula (ver acima)
-DESCE = 12  # quanto o desenho desce dentro da célula, para ficar alinhado com o texto (ajuste aqui se ficar alto ou baixo demais)
+CELULA = 16  # folha 256x256 (16x16 células de 16 px). No Bedrock 1 pixel desenhado = 1 unidade de tela: folha maior NÃO deixa o emoji menor, só maior
+TAM = 14  # tamanho do desenho (= unidades de tela): 14 fica um pouco maior que a letra (8), como os emojis do próprio Minecraft
+DESCE = 1  # quanto o desenho desce na célula, para alinhar com o texto (ajuste aqui se ficar alto ou baixo demais)
 BASE = 0xE500
 URL = "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/{}.png"
 

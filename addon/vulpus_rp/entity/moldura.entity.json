@@ -20,7 +20,8 @@
         "t9": "textures/vulpus/entidades/moldura_9",
         "t10": "textures/vulpus/entidades/moldura_10",
         "t11": "textures/vulpus/entidades/moldura_11",
-        "t12": "textures/vulpus/entidades/moldura_12"
+        "t12": "textures/vulpus/entidades/moldura_12",
+        "t13": "textures/vulpus/entidades/moldura_13"
       },
       "geometry": {
         "default": "geometry.vulpus.moldura"

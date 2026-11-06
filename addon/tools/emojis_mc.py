@@ -22,9 +22,9 @@ from pathlib import Path
 from PIL import Image
 
 ADDON = Path(__file__).resolve().parent.parent
-CELULA = 64  # folha 1024x1024 (16x16 células de 64 px): mais nítido que a de 32 px, e a célula continua valendo 16 unidades de tela
-TAM = 44  # tamanho do desenho dentro da célula: 44/64 de 16 unidades = 11 (um pouco maior que a letra). Antes ocupava a célula quase toda e ficava enorme
-DESCE = 12  # quanto o desenho desce na célula, para alinhar com o texto (igual a tools/emojis_padrao.py)
+CELULA = 16  # folha 256x256 (16x16 células de 16 px). No Bedrock 1 pixel desenhado = 1 unidade de tela: folha maior NÃO deixa o emoji menor, só maior
+TAM = 14  # tamanho do desenho (= unidades de tela): 14 fica um pouco maior que a letra (8), como os emojis do próprio Minecraft
+DESCE = 1  # quanto o desenho desce na célula, para alinhar com o texto (ajuste aqui se ficar alto ou baixo demais)
 MAX = 256
 BASE = 0xE400
 

@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.25.1"
+VERSAO = "1.26.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -51,6 +51,8 @@ CANAL_DIVULGACAO_ID = _inteiro("CANAL_DIVULGACAO_ID", 1555798080798851163)
 # Canal dos avisos de apoio confirmado (Kitsune comprado, doação e meta completa): 💖・apoiadores-amo-vcs. Se o canal não existir no servidor,
 # os avisos vão para o canal de doações, como antes.
 CANAL_APOIADORES_ID = _inteiro("CANAL_APOIADORES_ID", 1565726591722463252)
+# Canal 🦊⧽﹎seja-um-kitsune: onde fica o painel dos Boosters (junto do painel do Kitsune).
+CANAL_SEJA_KITSUNE_ID = _inteiro("CANAL_SEJA_KITSUNE_ID", 1549277768015937597)
 # Quem aprova envios e recompensas da divulgação, além do dono do servidor: ids do Discord separados por vírgula. NÃO há canal padrão para a
 # equipe ver os pedidos: sem canal configurado (/divulgacao canal-admin), os pedidos vão por mensagem privada só para essas pessoas.
 DIVULGACAO_APROVADORES = tuple(int(x) for x in os.getenv("DIVULGACAO_APROVADORES", "").replace(" ", "").split(",") if x.isdigit())
@@ -76,6 +78,7 @@ COGS_PADRAO = [
     "transparencia",
     "honeypot",
     "guarda_identidade",
+    "booster",
     "automod",
     "canais",
     "xp",

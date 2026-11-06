@@ -629,6 +629,8 @@ class Ponte(commands.Cog):
         membro = guild.get_member(vinculo["user_id"]) if guild else None
         if membro is not None and await permissoes.cargos_do_jogo_configurados(self.bot, gid):
             resposta["cargo"] = await permissoes.cargo_do_jogo(self.bot, membro)
+        if membro is not None:
+            resposta["booster"] = getattr(membro, "premium_since", None) is not None  # impulsiona o servidor: selo, casas e moldura no jogo
         # Árvore de Talentos (escolhida no site): o jogo manda os níveis das habilidades e recebe os talentos para aplicar
         try:
             from site_api.talentos import para_o_jogo
