@@ -782,6 +782,14 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.25.1",
+        "Emojis do teclado no Minecraft e botão do painel lateral",
+        [
+            "😀 Os **emojis do teclado** agora aparecem de verdade no chat do Minecraft (e os que você manda no jogo chegam aqui como emoji normal). Os emojis do servidor ficaram **menores e mais nítidos**",
+            "👆 Chat do jogo com **botão de emojis** e um botãozinho para **esconder o painel lateral** sem comando",
+        ],
+    ),
+    (
         "1.25.0",
         "Proteção contra nomes falsos e molduras novas no jogo",
         [
@@ -1104,6 +1112,13 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_06_emojis_e_painel",
+        "😀 Minecraft · 06/11/2026: emojis do teclado, tamanho certo e botão do painel lateral",
+        "😀 **Emojis do teclado** (os mais usados: carinhas, gestos, corações, bichos, comidas e objetos) agora aparecem no chat do jogo. Escreva com o teclado do celular ou toque no **botão de emojis** do chat; o que você manda chega no Discord como emoji normal.\n\n"
+        "🔎 **Tamanho certo:** os emojis (do servidor também) ficaram do tamanho da letra e mais nítidos.\n\n"
+        "👆 **Painel lateral:** no canto da tela tem um botãozinho para **esconder e mostrar o painel do lado** na hora, sem comando e sem atrapalhar o jogo. O `/vulpus:hud` continua desligando de vez.",
+    ),
     (
         "mc_2026_11_06_molduras_e_praca",
         "🖼️ Minecraft · 06/11/2026: Moldura Invisível, molduras Kitsune e a linha da praça",

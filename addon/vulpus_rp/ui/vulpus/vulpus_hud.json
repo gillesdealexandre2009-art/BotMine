@@ -6,6 +6,51 @@
     "size": [ "100%", "100%" ],
     "layer": 20,
     "controls": [
+      {
+        "grupo_botao": {
+          "type": "panel",
+          "size": [ 0, 0 ],
+          "property_bag": { "#estado_painel": true },
+          "controls": [ { "botao_painel@vulpus_hud.botao_painel": {} } ],
+          "bindings": [
+            { "binding_type": "view", "source_control_name": "vulpus_painel_estado", "source_property_name": "#toggle_state", "target_property_name": "#estado_painel" }
+          ]
+        }
+      },
+      { "conteudo_painel@vulpus_hud.conteudo_painel": {} }
+    ]
+  },
+
+  "botao_painel": {
+    "type": "toggle",
+    "toggle_name": "vulpus_painel_alternar",
+    "toggle_default_state": true,
+    "size": [ 16, 16 ],
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [ -4, 38 ],
+    "layer": 25,
+    "consume_hover_events": false,
+    "checked_control": "ligado",
+    "unchecked_control": "desligado",
+    "button_mappings": [
+      { "from_button_id": "button.menu_select", "to_button_id": "button.menu_select", "mapping_type": "pressed", "consume_event": false },
+      { "from_button_id": "button.menu_ok", "to_button_id": "button.menu_ok", "mapping_type": "focused", "consume_event": false }
+    ],
+    "controls": [
+      { "ligado": { "type": "image", "texture": "textures/vulpus/ui/painel_on", "alpha": 0.9 } },
+      { "desligado": { "type": "image", "texture": "textures/vulpus/ui/painel_off", "alpha": 0.8 } },
+      { "vulpus_painel_estado": { "type": "panel", "size": [ 0, 0 ], "bindings": [ { "binding_name": "#toggle_state" } ] } }
+    ]
+  },
+
+  "conteudo_painel": {
+    "type": "panel",
+    "size": [ "100%", "100%" ],
+    "bindings": [
+      { "binding_type": "view", "source_control_name": "grupo_botao", "resolve_sibling_scope": true, "source_property_name": "#estado_painel", "target_property_name": "#visible" }
+    ],
+    "controls": [
       { "dados_visivel@vulpus_hud.dados": {} },
       { "caixa@vulpus_hud.caixa": {} }
     ]

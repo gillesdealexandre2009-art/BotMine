@@ -3,6 +3,7 @@
     "ui/vulpus/vulpus_menu.json",
     "ui/vulpus/vulpus_hud.json",
     "ui/vulpus/vulpus_filtro.json",
-    "ui/vulpus/vulpus_era.json"
+    "ui/vulpus/vulpus_era.json",
+    "ui/vulpus/vulpus_emoji.json"
   ]
 }

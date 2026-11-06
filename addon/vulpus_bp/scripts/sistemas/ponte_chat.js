@@ -12,7 +12,7 @@ import { aoFalarNoChat } from "./boas_vindas.js";
 import { tagDe } from "./cla_dados.js";
 import { registrarErro } from "../core/util.js";
 import * as textos from "../textos/vinculo.js";
-import { comEmojis } from "../emojis.js";
+import { comEmojis, semEmojis } from "../emojis.js";
 
 /** @typedef {{ t: string, [campo: string]: any }} EventoChat  evento para o Discord (os campos de cada tipo estão em cogs_minecraft/ponte.py, validar_evento) */
 
@@ -38,7 +38,7 @@ let registradas = 0;
 const ligada = () => config().ponteChatLigada === true && ponteViva();
 
 /** Tira códigos de cor e quebras de linha de um texto de fora (nada de colorir o chat dos outros). @param {string} t */
-const limpar = (t) => t.replace(/§./g, "").replace(/[\r\n]+/g, " ").trim().slice(0, MAX_TEXTO);
+const limpar = (t) => semEmojis(t).replace(/§./g, "").replace(/[\r\n]+/g, " ").trim().slice(0, MAX_TEXTO); // glyph do jogo volta a ser emoji/:nome: para o Discord
 
 /**
  * Põe um evento na fila do Discord.

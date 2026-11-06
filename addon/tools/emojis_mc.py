@@ -22,7 +22,9 @@ from pathlib import Path
 from PIL import Image
 
 ADDON = Path(__file__).resolve().parent.parent
-CELULA = 32  # igual aos glyphs que já existem (glyph_E2: 512x512, 16x16 células de 32 px)
+CELULA = 64  # folha 1024x1024 (16x16 células de 64 px): mais nítido que a de 32 px, e a célula continua valendo 16 unidades de tela
+TAM = 44  # tamanho do desenho dentro da célula: 44/64 de 16 unidades = 11 (um pouco maior que a letra). Antes ocupava a célula quase toda e ficava enorme
+DESCE = 12  # quanto o desenho desce na célula, para alinhar com o texto (igual a tools/emojis_padrao.py)
 MAX = 256
 BASE = 0xE400
 
@@ -32,17 +34,34 @@ CABECALHO = """// @ts-check
 
 /** @type {Readonly<Record<string, string>>} nome (minúsculo) → caractere do glyph */
 """
-RODAPE = """
+RODAPE = r"""
+import { PADRAO } from "./emojis_padrao.js";
+
+const UNICODE = new RegExp(`(${Object.keys(PADRAO).sort((a, b) => b.length - a.length).join("|")})\uFE0F?`, "gu");
+const VOLTA_SERVIDOR = Object.freeze(Object.fromEntries(Object.entries(EMOJIS).map(([nome, g]) => [g, `:${nome}:`])));
+const VOLTA_PADRAO = Object.freeze(Object.fromEntries(Object.entries(PADRAO).map(([e, g]) => [g, e])));
+
 /**
- * Troca ":nome:" pelo glyph do emoji (só nomes da tabela) e volta para a cor do texto depois de cada um.
+ * Troca ":nome:" (emoji do servidor) e o emoji do teclado (😀) pelo glyph e volta para a cor do texto depois de cada um.
  * @param {string} texto @param {string} [corDepois]
  */
 export function comEmojis(texto, corDepois = "§f") {
-  if (!texto.includes(":")) return texto;
-  return texto.replace(/:([a-z0-9_]{2,32}):/gi, (tudo, nome) => {
-    const g = EMOJIS[String(nome).toLowerCase()];
-    return g ? `§f${g}§r${corDepois}` : tudo;
-  });
+  let t = texto;
+  if (t.includes(":")) {
+    t = t.replace(/:([a-z0-9_]{2,32}):/gi, (tudo, nome) => {
+      const g = EMOJIS[String(nome).toLowerCase()];
+      return g ? `§f${g}§r${corDepois}` : tudo;
+    });
+  }
+  return t.replace(UNICODE, (tudo, e) => (PADRAO[e] ? `§f${PADRAO[e]}§r${corDepois}` : tudo));
+}
+
+/**
+ * O contrário, para mandar ao Discord: o glyph do servidor volta a ser ":nome:" e o do teclado volta a ser o emoji.
+ * @param {string} texto
+ */
+export function semEmojis(texto) {
+  return texto.replace(/[\uE400-\uE5FF]/g, (g) => VOLTA_SERVIDOR[g] ?? VOLTA_PADRAO[g] ?? "");
 }
 """
 
@@ -66,9 +85,9 @@ def montar(emojis: list[dict], imagens: dict[str, bytes]) -> tuple[Image.Image, 
         img = Image.open(io.BytesIO(imagens[str(e["id"])]))
         img.seek(0)
         img = img.convert("RGBA")
-        img.thumbnail((CELULA - 4, CELULA - 4), Image.LANCZOS)
+        img.thumbnail((TAM, TAM), Image.LANCZOS)
         x, y = (i % 16) * CELULA, (i // 16) * CELULA
-        folha.paste(img, (x + (CELULA - img.width) // 2, y + (CELULA - img.height) // 2), img)
+        folha.alpha_composite(img, (x + (CELULA - img.width) // 2, y + DESCE + (TAM - img.height) // 2))
         tabela[nome] = chr(BASE + i)
         usados.add(nome)
         i += 1

@@ -50,14 +50,31 @@ export const EMOJIS = Object.freeze({
   "kidilia": "\uE42B",
 });
 
+import { PADRAO } from "./emojis_padrao.js";
+
+const UNICODE = new RegExp(`(${Object.keys(PADRAO).sort((a, b) => b.length - a.length).join("|")})\uFE0F?`, "gu");
+const VOLTA_SERVIDOR = Object.freeze(Object.fromEntries(Object.entries(EMOJIS).map(([nome, g]) => [g, `:${nome}:`])));
+const VOLTA_PADRAO = Object.freeze(Object.fromEntries(Object.entries(PADRAO).map(([e, g]) => [g, e])));
+
 /**
- * Troca ":nome:" pelo glyph do emoji (só nomes da tabela) e volta para a cor do texto depois de cada um.
+ * Troca ":nome:" (emoji do servidor) e o emoji do teclado (😀) pelo glyph e volta para a cor do texto depois de cada um.
  * @param {string} texto @param {string} [corDepois]
  */
 export function comEmojis(texto, corDepois = "§f") {
-  if (!texto.includes(":")) return texto;
-  return texto.replace(/:([a-z0-9_]{2,32}):/gi, (tudo, nome) => {
-    const g = EMOJIS[String(nome).toLowerCase()];
-    return g ? `§f${g}§r${corDepois}` : tudo;
-  });
+  let t = texto;
+  if (t.includes(":")) {
+    t = t.replace(/:([a-z0-9_]{2,32}):/gi, (tudo, nome) => {
+      const g = EMOJIS[String(nome).toLowerCase()];
+      return g ? `§f${g}§r${corDepois}` : tudo;
+    });
+  }
+  return t.replace(UNICODE, (tudo, e) => (PADRAO[e] ? `§f${PADRAO[e]}§r${corDepois}` : tudo));
+}
+
+/**
+ * O contrário, para mandar ao Discord: o glyph do servidor volta a ser ":nome:" e o do teclado volta a ser o emoji.
+ * @param {string} texto
+ */
+export function semEmojis(texto) {
+  return texto.replace(/[\uE400-\uE5FF]/g, (g) => VOLTA_SERVIDOR[g] ?? VOLTA_PADRAO[g] ?? "");
 }

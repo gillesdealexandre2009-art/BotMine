@@ -4,6 +4,16 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 06/11/2026: emojis do teclado, tamanho certo e botão do painel lateral
+
+😀 **Emojis do teclado no chat:** os mais usados (237: carinhas, gestos, corações e símbolos, bichos e natureza, comidas, jogos e objetos) agora aparecem de verdade. Vale escrever com o teclado do celular ou tocar no **botão de emojis** do canto do chat (painel com páginas). No Discord eles chegam como emoji normal, e os do Discord chegam no jogo como imagem.
+
+🔎 **Tamanho e nitidez:** a folha dos emojis (do servidor e do teclado) passou de 512 para 1024 pixels, com o desenho em ~11 unidades de tela (um pouco maior que a letra, antes eram 16). Mais nítido e sem ocupar a linha toda.
+
+👆 **Painel lateral:** botão no canto superior direito da tela para esconder e mostrar o placar do lado, direto no aparelho (sem comando e sem servidor). O `/vulpus:hud` continua desligando de vez. Desenhos do teclado: Twemoji (CC-BY 4.0), em `addon/CREDITOS.md`.
+
+---
+
 ## 06/11/2026: Moldura Invisível, molduras Kitsune e a linha da praça
 
 🖼️ **Moldura Invisível** (todos os membros): receita sem forma com **1 moldura + 1 painel de vidro**. Prende na parede (lado de um bloco). Com item dentro só o item aparece; vazia, mostra um contorno fraquinho para dar para achar. Clique com um item na mão para pôr (se já tiver, troca), de mão vazia para tirar, e bata na moldura para recolher tudo. Respeita bases de clã e o lobby.
