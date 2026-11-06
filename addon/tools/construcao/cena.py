@@ -278,22 +278,25 @@ class Cena:
                             self.ponto(x + dx, y + altura - 1 + dy, z + dz, folha)
         return True
 
-    def poste(self, x: int, z: int, altura: int = 3, base: Bloco = "minecraft:stone_brick_wall", haste: Bloco = "minecraft:spruce_fence", chapeu: Bloco = "minecraft:spruce_slab", lanterna: Bloco = "minecraft:lantern") -> bool:
-        """Poste de lampada com a receita do dono: pé de pedra, haste de cerca, chapéu largo (laje 3x3) e lanternas penduradas por baixo do chapéu.
-        Sempre sobre o chão da coluna; sem chão, não constrói (nada de poste flutuando)."""
+    def poste(self, x: int, z: int, altura: int = 4, direcao: tuple[int, int] = (1, 0), braco: int = 2, base: Bloco = "minecraft:stone_brick_wall", haste: str = "minecraft:spruce_fence", ponta: Bloco = "minecraft:spruce_planks") -> bool:
+        """Poste de lampada "pescoço de ganso" (como o dono desenhou): pé de pedra, haste de cerca e, no topo, um braço de tábuas que sai para o lado
+        com a lanterna PENDURADA na ponta. Sempre sobre o chão da coluna; sem chão, não constrói (nada de poste flutuando)."""
         g = self.chao(x, z)
         if g is None:
             return False
+        dx, dz = direcao
+        lado = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}[(dx, dz)]
+        madeira = haste.split(":")[-1].replace("_fence", "")
         y = g + 1
         self.ponto(x, y, z, base)
-        for i in range(1, altura):
-            self.ponto(x, y + i, z, haste)
-        topo = y + altura
-        for dx in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                self.ponto(x + dx, topo, z + dz, chapeu)
-        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            self.ponto(x + dx, topo - 1, z + dz, lanterna)
+        for i in range(1, altura - 1):
+            self.ponto(x, y + i, z, (haste, {"wood_type": madeira}))
+        topo = y + altura - 1
+        liga = {f"minecraft:connection_{k}": k == lado for k in ("east", "west", "north", "south")}
+        self.ponto(x, topo, z, (haste, {**liga, "wood_type": madeira}))
+        for i in range(1, braco + 1):
+            self.ponto(x + dx * i, topo, z + dz * i, ponta)
+        self.ponto(x + dx * braco, topo - 1, z + dz * braco, ("minecraft:lantern", {"hanging": True}))
         return True
 
     # ------------------------------------------------------------------ medidas e validação

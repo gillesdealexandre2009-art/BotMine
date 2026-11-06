@@ -61,7 +61,25 @@ def _nomes_textura(n: str) -> tuple[str, str]:
     return PARES.get(n, (n, n))
 
 
+COR_PROPRIA = {"lantern": (255, 168, 64), "soul_lantern": (90, 210, 230), "chain": (64, 70, 84), "iron_chain": (64, 70, 84), "end_rod": (250, 245, 255), "lightning_rod": (200, 120, 70), "ladder": (150, 110, 60), "campfire": (230, 120, 40)}
+
+
+def _cor_solida(c: tuple[int, int, int]) -> np.ndarray:
+    a = np.zeros((16, 16, 4), np.float32)
+    a[..., :3] = np.array(c, np.float32) / 255.0
+    a[..., 3] = 1.0
+    # moldura escura (cara de lanterna) para não virar um bloco chapado
+    a[0, :, :3] *= 0.45
+    a[-1, :, :3] *= 0.45
+    a[:, 0, :3] *= 0.45
+    a[:, -1, :3] *= 0.45
+    return a
+
+
 def _texturas(nome: str) -> tuple[np.ndarray, np.ndarray]:
+    if nome in COR_PROPRIA:
+        s = _cor_solida(COR_PROPRIA[nome])
+        return s, s
     topo, lado = _nomes_textura(nome)
     a = np.array(_tingir(_textura(topo), topo), dtype=np.float32) / 255.0
     b = np.array(_tingir(_textura(lado), lado), dtype=np.float32) / 255.0
@@ -103,8 +121,10 @@ def _forma(n: str, props: dict) -> np.ndarray | None:
         return _cx(0, 4, 3, 4, 0, 4) if topo else _cx(0, 4, 0, 1, 0, 4)
     if n.endswith("_door"):
         return _cx(0, 4, 0, 4, 0, 1)
-    if n == "lantern":
-        return _cx(1, 3, 1, 3, 1, 3)
+    if n in ("lantern", "soul_lantern"):
+        if props.get("hanging") is True:
+            return _cx(1, 3, 0, 3, 1, 3)  # pendurada: o corpo desce a partir do topo do bloco
+        return _cx(1, 3, 0, 2, 1, 3)
     if n in ("chain", "iron_chain"):
         return _cx(1, 2, 0, 4, 1, 2)
     if n == "end_rod" or n == "lightning_rod":
@@ -157,10 +177,43 @@ class Mundo:
             bx, by, bz = (x - self.min[0]) * ESC, (y - self.min[1]) * ESC, (z - self.min[2]) * ESC
             sub = self.grade[bx : bx + ESC, by : by + ESC, bz : bz + ESC]
             sub[forma] = indice[n]
+        self._bracos(blocos, indice)
         self.topo = np.stack(self.topo)
         self.lado = np.stack(self.lado)
         self.vidro = np.array(self.vidro)
         self.luz = np.array(self.luz)
+
+    def _bracos(self, blocos: dict, indice: dict) -> None:
+        """Cercas e paredes ligam com a vizinha da mesma família e com bloco inteiro: desenha os braços (como o jogo faz sozinho)."""
+        familia = lambda n: "fence" if n.endswith("fence") else ("wall" if n.endswith("_wall") else None)  # noqa: E731
+        cheios = {p for p, b in blocos.items() if _forma(_nome(b), b[1] if isinstance(b, tuple) and len(b) > 1 and isinstance(b[1], dict) else {}) is _CHEIO}
+        for (x, y, z), b in blocos.items():
+            n = _nome(b)
+            f = familia(n)
+            if not f:
+                continue
+            bx, by, bz = (x - self.min[0]) * ESC, (y - self.min[1]) * ESC, (z - self.min[2]) * ESC
+            idx = indice[n]
+            props = b[1] if isinstance(b, tuple) and len(b) > 1 and isinstance(b[1], dict) else {}
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                lado = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}[(dx, dz)]
+                chave = f"minecraft:connection_{lado}"
+                if chave in props:  # o próprio bloco diz com quem liga
+                    vizinha = props[chave] is True
+                else:
+                    v = (x + dx, y, z + dz)
+                    vizinha = v in blocos and (familia(_nome(blocos[v])) == f or v in cheios)
+                if not vizinha:
+                    continue
+                if f == "fence":
+                    xs = slice(2, 4) if dx > 0 else slice(0, 2) if dx < 0 else slice(1, 3)
+                    zs = slice(2, 4) if dz > 0 else slice(0, 2) if dz < 0 else slice(1, 3)
+                    for ya, yb in ((1, 2), (3, 4)):
+                        self.grade[bx + xs.start : bx + xs.stop, by + ya : by + yb, bz + zs.start : bz + zs.stop] = idx
+                else:
+                    xs = slice(2, 4) if dx > 0 else slice(0, 2) if dx < 0 else slice(1, 3)
+                    zs = slice(2, 4) if dz > 0 else slice(0, 2) if dz < 0 else slice(1, 3)
+                    self.grade[bx + xs.start : bx + xs.stop, by : by + 3, bz + zs.start : bz + zs.stop] = idx
 
 
 def _raios(pos, alvo, fov, w, h):
