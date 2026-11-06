@@ -249,7 +249,24 @@ class Cena:
                     else:
                         self.ponto(x, y, z, rocha)
 
-    def arvore(self, x: int, y: int, z: int, altura: int, tronco: Bloco, folha: Union[Bloco, Paleta], copa: float = 2.6) -> None:
+    def chao(self, x: int, z: int, y_max: int | None = None) -> int | None:
+        """Y do bloco sólido mais alto da coluna (x, z), ignorando plantas e luz invisível; None se não há chão."""
+        melhor = None
+        for (bx, by, bz), b in self.blocos.items():
+            if bx == x and bz == z and (y_max is None or by <= y_max):
+                n = _norm(b)[0]
+                if any(k in n for k in ("light_block", "tulip", "allium", "azure", "short_grass", "petals", "flower", "poppy", "dandelion", "hanging_roots")):
+                    continue
+                if melhor is None or by > melhor:
+                    melhor = by
+        return melhor
+
+    def arvore(self, x: int, y: int | None, z: int, altura: int, tronco: Bloco, folha: Union[Bloco, Paleta], copa: float = 2.6) -> bool:
+        """Árvore que NASCE NO CHÃO: se y é None (ou não há bloco sólido embaixo) procura o chão da coluna; sem chão, não planta e devolve False."""
+        base = self.chao(x, z)
+        if base is None:
+            return False
+        y = base + 1
         for i in range(altura):
             self.ponto(x, y + i, z, tronco)
         for dx in range(-int(copa) - 1, int(copa) + 2):
@@ -259,8 +276,57 @@ class Cena:
                     if d <= copa + self.rnd.random() * 0.6 and (dx or dz or dy > 0):
                         if self.pegar(x + dx, y + altura - 1 + dy, z + dz) is None:
                             self.ponto(x + dx, y + altura - 1 + dy, z + dz, folha)
+        return True
+
+    def poste(self, x: int, z: int, altura: int = 3, base: Bloco = "minecraft:stone_brick_wall", haste: Bloco = "minecraft:spruce_fence", chapeu: Bloco = "minecraft:spruce_slab", lanterna: Bloco = "minecraft:lantern") -> bool:
+        """Poste de lampada com a receita do dono: pé de pedra, haste de cerca, chapéu largo (laje 3x3) e lanternas penduradas por baixo do chapéu.
+        Sempre sobre o chão da coluna; sem chão, não constrói (nada de poste flutuando)."""
+        g = self.chao(x, z)
+        if g is None:
+            return False
+        y = g + 1
+        self.ponto(x, y, z, base)
+        for i in range(1, altura):
+            self.ponto(x, y + i, z, haste)
+        topo = y + altura
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                self.ponto(x + dx, topo, z + dz, chapeu)
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            self.ponto(x + dx, topo - 1, z + dz, lanterna)
+        return True
 
     # ------------------------------------------------------------------ medidas e validação
+    def pecas_soltas(self, ignorar: tuple = ("light_block", "end_rod", "amethyst_cluster", "hanging_roots", "vine", "petals", "tulip", "allium", "azure", "short_grass", "poppy", "dandelion")) -> list[tuple[int, tuple, str]]:
+        """Componentes (6-vizinhança) fora da maior peça: [(tamanho, (x1,y1,z1,x2,y2,z2), exemplo)], maiores primeiro. Plantas e luz invisível não contam."""
+        sol = {p: b for p, b in self.blocos.items() if not any(k in _norm(b)[0] for k in ignorar)}
+        visto: set = set()
+        comps: list[list] = []
+        vizinhos = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+        for ini in sol:
+            if ini in visto:
+                continue
+            fila, comp = [ini], []
+            visto.add(ini)
+            while fila:
+                x, y, z = fila.pop()
+                comp.append((x, y, z))
+                for dx, dy, dz in vizinhos:
+                    q = (x + dx, y + dy, z + dz)
+                    if q in sol and q not in visto:
+                        visto.add(q)
+                        fila.append(q)
+            comps.append(comp)
+        if len(comps) <= 1:
+            return []
+        comps.sort(key=len, reverse=True)
+        saida = []
+        for comp in comps[1:]:
+            xs, ys, zs = zip(*comp)
+            ex = _norm(sol[comp[0]])[0].replace("minecraft:", "")
+            saida.append((len(comp), (min(xs), min(ys), min(zs), max(xs), max(ys), max(zs)), ex))
+        return saida
+
     def caixa_limite(self) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
         xs, ys, zs = zip(*self.blocos) if self.blocos else ((0,), (0,), (0,))
         return (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
@@ -283,10 +349,9 @@ class Cena:
         for nome, n in sorted(contagem.items(), key=lambda kv: -kv[1])[:1]:
             if total > 40 and n / total > 0.7:
                 avisos.append(f"Monocultura: {nome} é {n * 100 // total}% da superfície visível (misture 3 a 5 blocos parecidos).")
-        # blocos soltos no ar (sem vizinho nenhum)
-        soltos = sum(1 for (x, y, z) in self.blocos if not any((x + dx, y + dy, z + dz) in self.blocos for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))))
-        if soltos:
-            avisos.append(f"{soltos} bloco(s) flutuando sem nenhum vizinho (provável erro de coordenada).")
+        # peças soltas no ar: componentes de blocos que não encostam (por face) na maior peça. Pega poste sem chão, árvore sem pé, ilhota perdida.
+        for tamanho, caixa, amostra in self.pecas_soltas():
+            avisos.append(f"PEÇA SOLTA: {tamanho} bloco(s) sem encostar no resto, em x{caixa[0]}..{caixa[3]} y{caixa[1]}..{caixa[4]} z{caixa[2]}..{caixa[5]} (ex.: {amostra}). Falta chão embaixo?")
         # luz: sem nenhuma fonte, a cena fica escura e os mobs nascem
         if not any(any(k in _norm(b)[0] for k in luz_emissores) for b in self.blocos.values()):
             avisos.append("Nenhuma fonte de luz na cena (luminária, lanterna, vidro luminoso).")
