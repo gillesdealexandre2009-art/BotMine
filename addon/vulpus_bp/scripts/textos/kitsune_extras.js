@@ -21,6 +21,17 @@ export const FRASES_SAIDA = [
   (n) => `§6🦊 §7${n} §7sumiu num brilho de luar.`,
   (n) => `§b✧ §7As pétalas levaram ${n} §7embora. Volte logo! §b✧`,
 ];
+/** Frase de chegada escolhida pelo Booster (o nome já vem pintado com o tema da pessoa). @param {string} nome @param {string} texto */
+export const CHEGADA_PROPRIA = (nome, texto) => (/\{user\}/i.test(texto) ? `§d✦ §d${texto.replace(/\{user\}/gi, `${nome}§d`)} §d✦` : `§d✦ ${nome} §d${texto} §d✦`);
+/** Texto-guia do campo da frase de chegada. */
+export const CHEGADA_DICA = "Coloque aqui sua frase! Mas com respeito hein... se não a Kiza te pega. (use {user} para aparecer seu nome)";
+export const CHEGADA_PROIBIDA = "Essa frase não pode: capriche no respeito, senão a Kiza te pega.";
+export const SO_BOOSTER = "Isso é mimo de quem impulsiona o servidor.";
+/** @param {number} max */
+export const CHEGADA_INVALIDA = (max) => `Use até ${max} letras, números e pontuação simples (sem links nem símbolos; use {user} para o seu nome).`;
+/** @param {string} nome @param {string} texto */
+export const CHEGADA_PROPRIA_OK = (nome, texto) => `Sua chegada agora é: ${nome} §d${texto}`;
+export const CHEGADA_PROPRIA_TIRADA = "Sua chegada voltou a sortear as frases da toca.";
 export const CHEGADA_SEM_SERVIDOR = "§7(A staff desligou esses efeitos por enquanto; sua escolha fica guardada.)";
 
 // ---------------------------------------------------------------- looks
@@ -74,6 +85,8 @@ export const NOMES_COR_MSG = Object.freeze({
   6: "Dourado",
   9: "Azul",
   3: "Água",
+  h: "Quartzo (branco rosado)",
+  f: "Branco",
 });
 
 // ---------------------------------------------------------------- pet de vitrine (o menu em si fica em textos/pets.js)

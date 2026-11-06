@@ -6,10 +6,10 @@
 /**
  * cores: códigos § sem o §; modo "degrade" espalha as cores pelo texto, "ciclo" alterna letra a letra e "onda" é um
  * ciclo que anda com o tempo (o parâmetro fase de pintar; o nameTag é redesenhado a cada instante).
- * grupo: "animado" (Kitsune nível 20) ou "evento" (desbloqueado por um evento); sem grupo = Kitsune comum.
+ * grupo: "animado" (Kitsune nível 20), "evento" (desbloqueado por um evento) ou "booster" (quem impulsiona o servidor, sem nível); sem grupo = Kitsune comum.
  * oculto: continua valendo para quem já tem, mas não aparece mais nas listas (era quase igual a outro).
  * familia: chave de FAMILIAS (só agrupa as listas; os escondidos não precisam).
- * @typedef {{ nome: string, cores: string[], modo: "degrade" | "ciclo" | "onda", grupo?: "animado" | "evento", oculto?: boolean, familia?: string }} TemaCor
+ * @typedef {{ nome: string, cores: string[], modo: "degrade" | "ciclo" | "onda", grupo?: "animado" | "evento" | "booster", oculto?: boolean, familia?: string }} TemaCor
  */
 
 /**
@@ -91,6 +91,11 @@ export const TEMAS_COR = Object.freeze({
   petalas: { nome: "Pétalas ao vento", cores: ["f", "d", "5", "d", "f", "d"], modo: "onda", grupo: "animado", familia: "natureza" },
   vagalume: { nome: "Vaga-lume", cores: ["2", "a", "e", "f", "e", "a"], modo: "onda", grupo: "animado", familia: "natureza" },
   borboleta: { nome: "Borboleta", cores: ["b", "9", "5", "d", "f", "e"], modo: "onda", grupo: "animado", familia: "natureza" },
+  // ---- do Booster (quem impulsiona o servidor; animados, sem nível): dois para o nome e dois para a tag do clã
+  brilhoametista: { nome: "Brilho Ametista", cores: ["5", "9", "d", "5", "d", "f"], modo: "onda", grupo: "booster", familia: "especial" },
+  brilhorose: { nome: "Brilho Rosé", cores: ["d", "f", "d", "d", "5", "d"], modo: "onda", grupo: "booster", familia: "especial" },
+  claametista: { nome: "Clã Ametista", cores: ["5", "d", "5", "9", "5", "d"], modo: "onda", grupo: "booster", familia: "especial" },
+  clarose: { nome: "Clã Rosé", cores: ["d", "5", "d", "f", "d", "c"], modo: "onda", grupo: "booster", familia: "especial" },
   // ---- do Evento de inauguração: do branco ao azul
   inauguracao: { nome: "Céu da inauguração", cores: ["f", "b", "3", "9"], modo: "degrade", grupo: "evento", familia: "especial" },
 });
@@ -105,7 +110,7 @@ export function temaValido(id) {
 
 /**
  * Temas de um grupo, sem os ocultos: "comum" (sem grupo), "animado" ou "evento".
- * @param {"comum" | "animado" | "evento"} grupo
+ * @param {"comum" | "animado" | "evento" | "booster"} grupo
  * @returns {[string, Readonly<TemaCor>][]}
  */
 export function temasDoGrupo(grupo) {
@@ -114,7 +119,7 @@ export function temasDoGrupo(grupo) {
 
 /**
  * Temas de um grupo separados por família, na ordem de FAMILIAS (para os menus mostrarem um cabeçalho por família).
- * @param {"comum" | "animado" | "evento"} grupo
+ * @param {"comum" | "animado" | "evento" | "booster"} grupo
  * @returns {{ familia: string, nome: string, temas: [string, Readonly<TemaCor>][] }[]}
  */
 export function temasPorFamilia(grupo) {

@@ -19,7 +19,7 @@ const TAG_CLA = /^vulpus:cla:([A-Z0-9]{3}):([0-9a-g])(?::([a-z]{1,16}))?$/;
 const TAG_NOME = "vulpus:nome:";
 const TAG_TEMA = /^vulpus:tema:([a-z]{1,16})$/;
 /** "vulpus:msgcor:b": cor da mensagem do Kitsune (só uma das CORES_MENSAGEM vale; qualquer outra coisa é ignorada). */
-const TAG_MSGCOR = /^vulpus:msgcor:([0-9a-g])$/;
+const TAG_MSGCOR = /^vulpus:msgcor:([0-9a-h])$/;
 /** As 8 cores que o Kitsune escolhe para a mensagem (cópia de CORES_MENSAGEM em vulpus_bp/scripts/sistemas/kitsune_extras.js). */
 const CORES_MENSAGEM = Object.freeze(["b", "a", "e", "d", "c", "6", "9", "3"]);
 const APELIDO_MAX = 16;
@@ -71,14 +71,15 @@ export function lerIdentidade(player) {
   const canal = scoreboard.getObjective("vulpus_canal");
   if (!canal || lerScore(canal, "#versao") !== VERSAO_CANAL) return undefined;
   const kitsune = player.hasTag(TAG_KITSUNE);
+  const booster = player.hasTag(TAG_BOOSTER);
   return {
     nivel: scoreDe(scoreboard.getObjective("vulpus_nivel"), player, NIVEL_MAXIMO),
     rank: scoreDe(scoreboard.getObjective("vulpus_rank"), player, RANK_MAXIMO),
     cargo: scoreDe(scoreboard.getObjective("vulpus_cargo"), player, CARGO_MAXIMO),
     recompensa: scoreDe(scoreboard.getObjective("vulpus_recompensa"), player, RECOMPENSA_MAXIMA),
     kitsune,
-    booster: player.hasTag(TAG_BOOSTER),
-    ...lerTags(player.getTags(), kitsune),
+    booster,
+    ...lerTags(player.getTags(), kitsune, booster),
   };
 }
 
@@ -131,9 +132,10 @@ export function temCargo(player) {
  * Clã, apelido e tema pelas tags de entidade. Apelido estranho (símbolos, § ou grande demais) é ignorado.
  * @param {string[]} tags
  * @param {boolean} kitsune
+ * @param {boolean} [booster]  o Booster também escolhe a cor da mensagem (e só ele pode a "h", o branco rosado/quartzo)
  * @returns {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string }}
  */
-export function lerTags(tags, kitsune) {
+export function lerTags(tags, kitsune, booster = false) {
   /** @type {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string }} */
   const saida = { cla: null, apelido: "", tema: "", msgCor: "" };
   for (const tag of tags) {
@@ -146,7 +148,7 @@ export function lerTags(tags, kitsune) {
     if (tema) saida.tema = tema[1];
     // A cor da mensagem é só do selo e só entre as fixas: o texto de quem fala nunca vira código de cor.
     const cor = TAG_MSGCOR.exec(tag);
-    if (cor && kitsune && CORES_MENSAGEM.includes(cor[1])) saida.msgCor = cor[1];
+    if (cor && (kitsune || booster) && (CORES_MENSAGEM.includes(cor[1]) || (booster && cor[1] === "h"))) saida.msgCor = cor[1];
   }
   return saida;
 }

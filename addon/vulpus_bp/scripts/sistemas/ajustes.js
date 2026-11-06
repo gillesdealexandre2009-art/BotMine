@@ -2,7 +2,7 @@
 // Ajustes de cada jogador: scoreboard lateral (e a linha do clã nela), tema do painel (5; 3 do selo
 // Kitsune), pedidos de TPA, sons do menu e o visual Kitsune.
 // Não importa hud.js: a sidebar percebe a troca sozinha no próximo ciclo.
-import { ICONES } from "../config.js";
+import { ICONES, TAG_BOOSTER } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { config, dadosJogador, editarJogador, PECAS_DURABILIDADE, TEMAS_MENU } from "../core/db.js";
 import { Hub, Lista, podeUsarTema, temaDoPainel } from "../core/forms.js";
@@ -17,6 +17,7 @@ import { menuKitsune, temSelo } from "./kitsune.js";
 import { menuLojaDecor } from "./loja_decor.js";
 import { abrirAtalhoKitsune } from "./kitsune_atalhos.js";
 import * as textosDecor from "../textos/loja_decor.js";
+import { menuBooster } from "./booster_menu.js";
 import { alternarChegada, menuCorMensagem, menuLooks, nomeCorMensagem } from "./kitsune_extras.js";
 import { alternarEsconderPets, menuColecao, menuVitrine, petsEscondidos, vitrineDe } from "./pets.js";
 import { menuChat, modoChat } from "./chat_modo.js";
@@ -107,7 +108,7 @@ export async function menuAjustes(player, voltar) {
     trocar(p);
     await menuAjustes(p, voltar);
   };
-  await new Lista(textos.TITULO)
+  const lista = new Lista(textos.TITULO)
     .texto(textos.CORPO)
     .botao(textos.BOTAO_HUD(hud), icone(hud), eReabrir(alternarHud))
     .botao(textosDur.BOTAO_DURABILIDADE(durabilidade), icone(durabilidade !== "desligado"), (p) => menuDurabilidade(p, () => menuAjustes(p, voltar)))
@@ -182,9 +183,10 @@ export async function menuAjustes(player, voltar) {
         ok(p, textos.CLA_MUDOU(!cla));
       }),
     )
-    .botao(textos.BOTAO_KITSUNE, ICONES.kitsune, (p) => menuCantoKitsune(p, () => menuAjustes(p, voltar)))
-    .voltar(voltar)
-    .abrir(player);
+    .botao(textos.BOTAO_KITSUNE, ICONES.kitsune, (p) => menuCantoKitsune(p, () => menuAjustes(p, voltar)));
+  // o Cantinho Booster fica logo abaixo do Kitsune (cada um tem o seu: Booster não é Kitsune e Kitsune não é Booster); quem ainda não é vê o que ganha
+  lista.botao(`§d✦ Cantinho Booster${player.hasTag(TAG_BOOSTER) ? "" : " §8(veja os mimos)"}`, ICONES.kitsune, (p) => menuBooster(p, () => menuAjustes(p, voltar)));
+  await lista.voltar(voltar).abrir(player);
 }
 
 /**

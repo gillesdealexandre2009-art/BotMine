@@ -56,7 +56,8 @@ import { CHAVE_CONFIG, PADROES, PREFIXO_JOGADOR } from "../config.js";
  * @typedef {object} ExtrasKitsune
  * @property {boolean} chegada  efeito de chegada e saída ligado para esta pessoa
  * @property {({ apelido: string, tema: string } | null)[]} looks  até MAX_LOOKS looks salvos (apelido + tema do nome; null = espaço vazio)
- * @property {string} msgCor  código § (1 caractere) da cor da mensagem no chat ("" = branco padrão)
+ * @property {string} msgCor  código § (1 caractere) da cor da mensagem no chat ("" = branco padrão; "h" = quartzo, só Booster)
+ * @property {string} chegadaTexto  frase de chegada do Booster (até 60 letras, sem códigos; "" = sorteia as frases padrão)
  */
 
 /** Quantos looks um Kitsune guarda. */
@@ -135,7 +136,7 @@ function dadosNovos() {
 
 /** @returns {ExtrasKitsune} */
 function extrasNovos() {
-  return { chegada: true, looks: Array.from({ length: MAX_LOOKS }, () => null), msgCor: "" };
+  return { chegada: true, looks: Array.from({ length: MAX_LOOKS }, () => null), msgCor: "", chegadaTexto: "" };
 }
 
 /** @param {Player | string} alvo */
@@ -278,7 +279,8 @@ function extrasLidos(v) {
   return {
     chegada: booleano(v.chegada, base.chegada),
     looks,
-    msgCor: typeof v.msgCor === "string" && /^[0-9a-g]$/.test(v.msgCor) ? v.msgCor : "",
+    msgCor: typeof v.msgCor === "string" && /^[0-9a-h]$/.test(v.msgCor) ? v.msgCor : "",
+    chegadaTexto: typeof v.chegadaTexto === "string" && [...v.chegadaTexto].length <= 60 && /^[A-Za-zÀ-ÖØ-öø-ÿ0-9 .,!?'’:;()~*+-]*$/.test(v.chegadaTexto.replace(/\{user\}/gi, " ")) ? v.chegadaTexto : "",
   };
 }
 

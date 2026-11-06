@@ -92,6 +92,10 @@ const TEMAS_COR = Object.freeze({
   petalas: { cores: ["f", "d", "5", "d", "f", "d"], modo: "onda" },
   vagalume: { cores: ["2", "a", "e", "f", "e", "a"], modo: "onda" },
   borboleta: { cores: ["b", "9", "5", "d", "f", "e"], modo: "onda" },
+  brilhoametista: { cores: ["5", "9", "d", "5", "d", "f"], modo: "onda" },
+  brilhorose: { cores: ["d", "f", "d", "d", "5", "d"], modo: "onda" },
+  claametista: { cores: ["5", "d", "5", "9", "5", "d"], modo: "onda" },
+  clarose: { cores: ["d", "5", "d", "f", "d", "c"], modo: "onda" },
   inauguracao: { cores: ["f", "b", "3", "9"], modo: "degrade" },
 });
 
@@ -164,7 +168,7 @@ export function montarLinha(nome, identidade, mensagem, marca = "") {
   const visivel = identidade.apelido || nome;
   const nomeFinal = pintar(visivel, identidade.tema, Math.floor(Date.now() / 250)) ?? corNome + visivel;
   const cla = identidade.cla
-    ? `§8[${pintar(identidade.cla.tag, identidade.cla.tema) ?? `§${identidade.cla.cor}${identidade.cla.tag}`}§8] `
+    ? `§8[${pintar(identidade.cla.tag, identidade.cla.tema, Math.floor(Date.now() / 250)) ?? `§${identidade.cla.cor}${identidade.cla.tag}`}§8] `
     : "";
   const corMensagem = identidade.msgCor ? `§${identidade.msgCor}` : "§f";
   const recompensa = identidade.recompensa > 0 ? `§8[${glyph(G.CAVEIRA)}§c${curto(identidade.recompensa)}§8] ` : "";

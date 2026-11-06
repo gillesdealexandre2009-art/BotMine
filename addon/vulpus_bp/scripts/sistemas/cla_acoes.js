@@ -3,7 +3,7 @@
 // evoluir, ajustes, casas, alianças, confiança e o chat do clã. Menus em sistemas/clas.js.
 // Cada ação confere tudo de novo na hora (o form pode estar velho) e grava de uma vez com editarCla.
 import { Player, world } from "@minecraft/server";
-import { SONS } from "../config.js";
+import { SONS, TAG_BOOSTER } from "../config.js";
 import { config } from "../core/db.js";
 import { temPalavrao } from "../core/filtro.js";
 import { online, porId } from "../core/jogadores.js";
@@ -11,7 +11,7 @@ import { ehStaff } from "../core/permissoes.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { localDe, teleportar } from "../core/teleporte.js";
 import { diaBrasilia, erro, msg, ok, som } from "../core/util.js";
-import { temaValido } from "../cores.js";
+import { TEMAS_COR, temaValido } from "../cores.js";
 import * as textos from "../textos/clas.js";
 import { PREFIXO } from "../textos/geral.js";
 import { adicionarCaudas, saldo } from "./caudas.js";
@@ -666,7 +666,8 @@ export function mudarCor(player, cor) {
  * @returns {boolean}
  */
 export function mudarTemaCla(player, tema) {
-  if (!temSelo(player)) return falhar(player, textos.TEMA_SO_KITSUNE);
+  const doBooster = tema !== "" && temaValido(tema) && TEMAS_COR[tema].grupo === "booster";
+  if (doBooster ? !player.hasTag(TAG_BOOSTER) : !temSelo(player)) return falhar(player, textos.TEMA_SO_KITSUNE);
   if (tema !== "" && !temaValido(tema)) return false;
   return ajustar(player, "editar", (c) => {
     c.tema = tema;
@@ -682,7 +683,8 @@ export function mudarTemaCla(player, tema) {
  * @returns {boolean}
  */
 export function mudarEstiloBandeira(player, estilo) {
-  if (!temSelo(player)) return falhar(player, textos.ESTILO_SO_KITSUNE);
+  const booster = player.hasTag(TAG_BOOSTER);
+  if (estilo === "booster" ? !booster : !(temSelo(player) || (estilo === "" && booster))) return falhar(player, estilo === "booster" ? textos.ESTILO_SO_BOOSTER : textos.ESTILO_SO_KITSUNE);
   if (estilo !== "" && !ESTILOS_BANDEIRA.includes(estilo)) return false;
   return ajustar(player, "editar", (c) => {
     c.estiloBandeira = estilo;
@@ -701,21 +703,23 @@ export function mudarEstiloBandeira(player, estilo) {
  */
 export function conferirTemaKitsune(player) {
   if (!player.isValid || temSelo(player)) return 0;
+  const booster = player.hasTag(TAG_BOOSTER);
   let voltaram = 0;
   for (const cla of todosClas()) {
-    const tema = !!cla.tema && cla.temaPor === player.id;
-    const estilo = !!cla.estiloBandeira && cla.estiloPor === player.id;
+    // o Booster mantém o que é do Booster (tema animado do clã e a bandeira Booster) mesmo sem o selo Kitsune
+    const tema = !!cla.tema && cla.temaPor === player.id && !(booster && temaValido(cla.tema) && TEMAS_COR[cla.tema].grupo === "booster");
+    const estilo = !!cla.estiloBandeira && cla.estiloPor === player.id && !(booster && cla.estiloBandeira === "booster");
     if (!tema && !estilo) continue;
     /** @type {{ tema: boolean, estilo: boolean }} */
     const saiu = { tema: false, estilo: false };
     const novo = editarCla(cla.id, (c) => {
-      if (c.tema && c.temaPor === player.id) {
+      if (tema && c.tema && c.temaPor === player.id) {
         c.tema = "";
         c.temaPor = "";
         if (!CORES_CLA.slice(0, defNivel(c.nivel).cores).includes(c.cor)) c.cor = CORES_CLA[0];
         saiu.tema = true;
       }
-      if (c.estiloBandeira && c.estiloPor === player.id) {
+      if (estilo && c.estiloBandeira && c.estiloPor === player.id) {
         c.estiloBandeira = "";
         c.estiloPor = "";
         saiu.estilo = true;

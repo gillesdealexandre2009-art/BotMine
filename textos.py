@@ -1136,7 +1136,7 @@ CHANGELOG_MC = [
         "🏠 **+2 casas** além do limite normal.\n\n"
         "✨ **Entrada com brilho** ao aparecer no servidor.\n\n"
         "🖼️ **Moldura Booster**, borda rosa exclusiva na loja decorativa.\n\n"
-        "As vantagens ligam sozinhas quando o jogo sincroniza com o Discord (conta vinculada).",
+        "🎨 **Cantinho Booster** (`/vulpus:booster` ou Ajustes): 2 cores de nome e 2 de clã animadas (sem nível), **bandeira Booster** do clã, mensagem do chat em **branco rosado** e a sua **frase de chegada** (use {user} para o seu nome).\n\nAs vantagens ligam sozinhas quando o jogo sincroniza com o Discord (conta vinculada).",
     ),
     (
         "mc_2026_11_06_emojis_e_painel",
@@ -2590,7 +2590,7 @@ IDENTIDADE_DM = (
 BOOSTER_ANUNCIO_TITULO = "💖 Mais um Booster na toca!"
 BOOSTER_ANUNCIO_DESC = (
     "{mencao} acabou de **impulsionar o servidor**. Obrigada de coração, a toca fica mais bonita e mais forte com você 🦊\n\n"
-    "Você ganhou o selo **✦ Booster** no chat do Minecraft, **+2 casas**, a **Moldura Booster** na loja decorativa e o seu nome no mural dos Boosters. "
+    "Você ganhou o selo **✦ Booster** no chat do Minecraft, **+2 casas**, cores animadas, a **bandeira Booster**, a sua **frase de chegada** e a **Moldura Booster** na loja decorativa. "
     "Quer uma peça sob medida? Veja o painel em {painel}."
 )
 BOOSTER_PAINEL_TITULO = "💖 Seja um Booster"
@@ -2598,7 +2598,7 @@ BOOSTER_PAINEL_DESC = (
     "Impulsionou o servidor? Obrigada! Os Boosters ajudam a toca a ficar de pé e ganham mimos, **sem nenhuma vantagem em combate ou na economia**."
 )
 BOOSTER_PAINEL_CAMPOS = [
-    ("✨ No Minecraft", "• Selo **✦ Booster** rosa no chat\n• **+2 casas** salvas\n• Chegada com brilho de corações\n• **Moldura Booster** (borda rosa exclusiva) na loja decorativa"),
+    ("✨ No Minecraft", "• Selo **✦ Booster** rosa no chat e mensagem em **branco rosado**\n• **2 cores de nome** e **2 de clã**, animadas, sem precisar de nível\n• **Bandeira Booster** para o seu clã\n• **Frase de chegada** escrita por você (com {user} para o seu nome)\n• **+2 casas** salvas e chegada com brilho\n• **Moldura Booster** (borda rosa exclusiva) na loja decorativa\nTudo no **Cantinho Booster**: `/vulpus:booster` ou Ajustes."),
     ("💬 No Discord", "• Anúncio de boas-vindas no canal dos apoiadores\n• Cargo de Booster em destaque\n• Prioridade nas sugestões de decoração e de itens"),
     ("🎁 Uma peça sob medida", "Uma vez por mês o Booster pode pedir **um cosmético feito para ele** (uma moldura, um bloco de decoração ou um tema de bandeira). Abra um ticket de **Dúvida** com o pedido e a ideia."),
     ("🔗 Como receber no jogo", "Ligue a conta do Minecraft com `/minecraft vincular`. O selo e os mimos chegam sozinhos em até 1 minuto, e saem sozinhos se o boost acabar."),

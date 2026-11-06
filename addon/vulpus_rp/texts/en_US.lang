@@ -82,3 +82,5 @@ tile.vulpus:moldura_amanhecer.name=§dAmanhecer Frame
 tile.vulpus:moldura_mare.name=§dMaré Frame
 tile.vulpus:moldura_nevasca.name=§dNevasca Frame
 tile.vulpus:moldura_booster.name=§dBooster Frame
+tile.vulpus:plataforma_kitsune.name=§6Kitsune Platform
+tile.vulpus:plataforma_booster.name=§dBooster Platform

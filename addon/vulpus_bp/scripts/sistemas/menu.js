@@ -1,7 +1,7 @@
 // @ts-check
 // Menu principal (Hub): logo no meio, slots ao redor. Reorganizado em categorias.
 import { system, world } from "@minecraft/server";
-import { ICONES, ITEM_MENU } from "../config.js";
+import { ICONES, ITEM_MENU, TAG_BOOSTER } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { Hub } from "../core/forms.js";
 import { online } from "../core/jogadores.js";
@@ -14,7 +14,8 @@ import { saldo } from "./caudas.js";
 import { menuCla, rotuloHub } from "./clas.js";
 import { menuDono } from "./dono.js";
 import { cargoDe, selo } from "./identidade.js";
-import { nomeVisivel } from "./kitsune.js";
+import { menuBooster } from "./booster_menu.js";
+import { nomeVisivel, temSelo } from "./kitsune.js";
 import { infoNivel } from "./niveis.js";
 import { marcarMenu, ehNovato } from "./novato.js";
 import { menuStaff } from "./staff.js";
@@ -57,7 +58,8 @@ function cantoHub(player, volta) {
   if (ehStaff(player)) return { texto: textos.STAFF, icone: ICONES.staff, acao: (p) => menuStaff(p, volta) };
   if (ehDono(player)) return { texto: textos.DONO, icone: ICONES.dono, acao: (p) => menuDono(p, volta) };
   if (cargoDe(player) === "helper_header") return { texto: textos.EQUIPE, icone: ICONES.cargos, acao: (p) => menuModoStaff(p, volta) };
-  // quem não é da equipe vê o atalho do Cantinho Kitsune no canto (fácil de achar)
+  // Booster (sem selo Kitsune) vê o Cantinho Booster no canto; os outros veem o atalho do Cantinho Kitsune (fácil de achar)
+  if (player.hasTag(TAG_BOOSTER) && !temSelo(player)) return { texto: "§d✦ Booster", icone: ICONES.kitsune, acao: (p) => menuBooster(p, volta) };
   return { texto: textos.KITSUNE, icone: ICONES.kitsune, acao: (p) => menuCantoKitsune(p, volta) };
 }
 

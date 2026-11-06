@@ -852,6 +852,52 @@ def enfeite_nevasca() -> Tela:
     return t
 
 
+def estrela4(t: Tela, cx: int, cy: int, r: int, cor: tuple, centro: tuple) -> None:
+    """Estrela de quatro pontas (o ✦ do Booster): cruz que afina nas pontas, com o miolo claro."""
+    for i in range(1, r + 1):
+        a = 1.0 if i <= r - 1 else 0.7
+        for dx, dy in ((i, 0), (-i, 0), (0, i), (0, -i)):
+            t.por(cx + dx, cy + dy, cor, a)
+    for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        t.por(cx + dx, cy + dy, cor)
+    if r >= 4:
+        for dx, dy in ((2, 2), (-2, 2), (2, -2), (-2, -2)):
+            t.por(cx + dx, cy + dy, cor, 0.55)
+    t.por(cx, cy, centro)
+
+
+def pano_booster(k: int) -> Tela:
+    t = fundo((255, 196, 228), (132, 78, 206))
+    moldura(t, (92, 34, 128), (255, 238, 250))
+    branco, rosa, lilas = (255, 244, 251), (255, 120, 190), (214, 170, 255)
+    # Faixa de brilho que desce pelo pano (anda a cada quadro).
+    for x in range(2, PW - 2):
+        y = int((x * 0.55 + k * 6) % (PH + 10)) - 5
+        t.por(x, y, (255, 255, 255), 0.22)
+        t.por(x, y + 1, (255, 255, 255), 0.14)
+    # Estrela grande que pulsa e estrelinhas piscando em quadros diferentes.
+    estrela4(t, 16, 16, (7, 8, 9, 8)[k], branco, (255, 230, 120))
+    for n, (cx, cy) in enumerate(((7, 8), (24, 8), (9, 25), (27, 22), (50, 7), (52, 24))):
+        r = 2 if (n + k) % 4 else 3
+        estrela4(t, cx, cy, r, rosa if n % 2 else lilas, (255, 255, 255))
+    # Pontinhos de brilho subindo.
+    rnd = random.Random(11)
+    for _ in range(14):
+        x0, y0 = rnd.randrange(4, PW - 4), rnd.randrange(3, PH - 3)
+        t.por(4 + (x0 + k * 3) % (PW - 8), 3 + (y0 - k * 6) % (PH - 6), (255, 255, 255), 0.8)
+    raposa(t, 40, 14, (255, 244, 251), (120, 40, 150), (255, 170, 215))
+    return t
+
+
+def enfeite_booster() -> Tela:
+    t = Tela(14, 14)
+    estrela4(t, 6, 6, 6, (255, 130, 200), (255, 255, 255))
+    for dx, dy in ((-3, -3), (3, -3), (-3, 3), (3, 3)):
+        t.por(6 + dx, 6 + dy, (214, 170, 255))
+    t.disco(6, 6, 1.5, (255, 236, 248))
+    return t
+
+
 def sem_caudas(_k: int) -> Tela:
     return Tela(CW, CH)
 
@@ -882,6 +928,8 @@ ESTILOS = [
      ((20, 60, 120), (10, 36, 80), (160, 230, 255), (60, 140, 200)), ((120, 210, 240), (10, 50, 110), (230, 250, 255)), ((230, 250, 255), (70, 170, 230))),
     ("nevasca", "Nevasca", pano_nevasca, sem_caudas, enfeite_nevasca,
      ((190, 210, 235), (140, 165, 200), (255, 255, 255), (170, 200, 235)), ((245, 250, 255), (120, 160, 210), (190, 225, 250)), ((255, 255, 255), (170, 215, 250))),
+    ("booster", "Booster", pano_booster, sem_caudas, enfeite_booster,
+     ((96, 40, 140), (62, 22, 96), (255, 140, 205), (190, 80, 150)), ((255, 160, 214), (96, 34, 128), (255, 238, 250)), ((255, 244, 251), (255, 130, 200))),
 ]
 
 

@@ -3,9 +3,10 @@
 // nome), cor da mensagem no chat (8 fixas) e o atalho do pet de vitrine no Cantinho. Perdeu o selo: os dados ficam guardados, mas
 // nada disso vale. A cor da mensagem vai para o pack do chat por uma tag; o texto da mensagem nunca vira código de cor.
 import { system, world } from "@minecraft/server";
-import { ICONES } from "../config.js";
+import { ICONES, TAG_BOOSTER } from "../config.js";
 import { pontoEmZona } from "../core/arg_zona.js";
 import { config, dadosJogador, editarJogador, MAX_LOOKS } from "../core/db.js";
+import { temPalavrao } from "../core/filtro.js";
 import { confirmar, Lista } from "../core/forms.js";
 import { TAG_SUMIDO } from "../core/jogadores.js";
 import { emitir, nuvem } from "../core/efeitos.js";
@@ -20,6 +21,8 @@ import { emMinigame } from "./mg_estado.js";
 
 /** As 8 cores da mensagem (código § sem o §), na ordem do menu. O pack do chat tem uma cópia desta lista (canal.js). */
 export const CORES_MENSAGEM = Object.freeze(["b", "a", "e", "d", "c", "6", "9", "3"]);
+/** "h" = quartzo (branco rosado), a cor de mensagem do Booster; "f" = branco puro (só o Booster precisa escolher, o padrão dele é o "h"). */
+export const COR_QUARTZO = "h";
 /** Prefixo da tag que leva a cor da mensagem ao pack do chat (identidade.js escreve, canal.js lê). */
 export const TAG_MSGCOR = "vulpus:msgcor:";
 
@@ -35,7 +38,7 @@ const ultimoFx = new Map();
  * @param {Player} player
  */
 export function chegadaLigada(player) {
-  return temSelo(player) && config().kitsuneChegadaFx && dadosJogador(player).extras.chegada;
+  return (temSelo(player) || player.hasTag(TAG_BOOSTER)) && config().kitsuneChegadaFx && dadosJogador(player).extras.chegada;
 }
 
 /**
@@ -100,7 +103,8 @@ function frase(player, chegada, adiar = false) {
   try {
     if (!config().kitsuneChegadaMsg || player.hasTag(TAG_SUMIDO)) return;
     const lista = chegada ? textos.FRASES_CHEGADA : textos.FRASES_SAIDA;
-    const texto = lista[Math.floor(Math.random() * lista.length)](nomeExibido(player));
+    const propria = chegada && player.hasTag(TAG_BOOSTER) ? dadosJogador(player).extras.chegadaTexto : "";
+    const texto = propria ? textos.CHEGADA_PROPRIA(nomeExibido(player), propria) : lista[Math.floor(Math.random() * lista.length)](nomeExibido(player));
     if (adiar) system.run(() => world.sendMessage(texto));
     else world.sendMessage(texto);
   } catch (e) {
@@ -302,23 +306,31 @@ async function menuLook(player, slot, voltar) {
  * @param {Player} player
  */
 export function corMensagemDe(player) {
-  if (!temSelo(player)) return "";
+  const booster = player.hasTag(TAG_BOOSTER);
+  if (!temSelo(player) && !booster) return "";
   const cor = dadosJogador(player).extras.msgCor;
+  if (booster) {
+    if (cor === "") return COR_QUARTZO; // o Booster fala em branco rosado por padrão
+    if (cor === COR_QUARTZO || cor === "f" || CORES_MENSAGEM.includes(cor)) return cor;
+    return COR_QUARTZO;
+  }
   return CORES_MENSAGEM.includes(cor) ? cor : "";
 }
 
 /**
- * Escolhe a cor da mensagem entre as 8 fixas ("" volta ao branco). Só Kitsune.
+ * Escolhe a cor da mensagem entre as fixas ("" volta ao padrão: branco, ou o quartzo para o Booster). Kitsune ou Booster.
  * @param {Player} player
  * @param {string} cor
  * @returns {boolean}
  */
 export function definirCorMensagem(player, cor) {
-  if (!temSelo(player)) {
+  const booster = player.hasTag(TAG_BOOSTER);
+  if (!temSelo(player) && !booster) {
     erro(player, textos.SO_KITSUNE);
     return false;
   }
-  if (cor !== "" && !CORES_MENSAGEM.includes(cor)) return false;
+  const valida = cor === "" || CORES_MENSAGEM.includes(cor) || (booster && (cor === COR_QUARTZO || cor === "f"));
+  if (!valida) return false;
   editarJogador(player, (d) => {
     d.extras.msgCor = cor;
   });
@@ -333,17 +345,29 @@ export function definirCorMensagem(player, cor) {
  * @param {() => any} [voltar]
  */
 export async function menuCorMensagem(player, voltar) {
-  if (!temSelo(player)) {
+  const booster = player.hasTag(TAG_BOOSTER);
+  if (!temSelo(player) && !booster) {
     erro(player, textos.SO_KITSUNE);
     return voltar?.();
   }
   const aqui = () => menuCorMensagem(player, voltar);
   const atual = corMensagemDe(player);
   const lista = new Lista(textos.TITULO_COR_MSG).texto(textos.CORPO_COR_MSG);
-  lista.botao(textos.BOTAO_COR_PADRAO(atual === ""), ICONES.nao, async (p) => {
-    definirCorMensagem(p, "");
-    await aqui();
-  });
+  if (booster) {
+    lista.botao(textos.BOTAO_COR_ITEM(COR_QUARTZO, textos.NOMES_COR_MSG.h + " (padrão do Booster)", atual === COR_QUARTZO), ICONES.tema, async (p) => {
+      definirCorMensagem(p, COR_QUARTZO);
+      await aqui();
+    });
+    lista.botao(textos.BOTAO_COR_ITEM("f", textos.NOMES_COR_MSG.f, atual === "f"), ICONES.nao, async (p) => {
+      definirCorMensagem(p, "f");
+      await aqui();
+    });
+  } else {
+    lista.botao(textos.BOTAO_COR_PADRAO(atual === ""), ICONES.nao, async (p) => {
+      definirCorMensagem(p, "");
+      await aqui();
+    });
+  }
   for (const cor of CORES_MENSAGEM) {
     lista.botao(textos.BOTAO_COR_ITEM(cor, /** @type {any} */ (textos.NOMES_COR_MSG)[cor], cor === atual), ICONES.tema, async (p) => {
       definirCorMensagem(p, cor);
@@ -360,4 +384,38 @@ export async function menuCorMensagem(player, voltar) {
 export function nomeCorMensagem(player) {
   const cor = corMensagemDe(player);
   return cor ? `§${cor}${/** @type {any} */ (textos.NOMES_COR_MSG)[cor]}§r` : "";
+}
+
+// ---------------------------------------------------------------- frase de chegada do Booster
+/** Letras que a frase de chegada aceita: latino, números, espaço e pontuação simples (nada de código de cor, arroba, links ou menções). */
+const LETRAS_CHEGADA = /^[A-Za-zÀ-ÖØ-öø-ÿ0-9 .,!?'’:;()~*+-]*$/;
+export const CHEGADA_MAX = 60;
+/** Frase válida: só as letras permitidas, e as chaves só no formato {user} (vira o nome da pessoa). @param {string} texto */
+export const chegadaValida = (texto) => LETRAS_CHEGADA.test(texto.replace(/\{user\}/gi, " "));
+
+/**
+ * Guarda a frase de chegada do Booster ("" volta a sortear as padrão).
+ * @param {Player} player
+ * @param {string} texto
+ * @returns {boolean}
+ */
+export function definirChegadaTexto(player, texto) {
+  if (!player.hasTag(TAG_BOOSTER)) {
+    erro(player, textos.SO_BOOSTER);
+    return false;
+  }
+  const limpo = texto.replace(/\s+/g, " ").trim();
+  if ([...limpo].length > CHEGADA_MAX || !chegadaValida(limpo) || /https?:|www\.|\.(com|gg|net)/i.test(limpo)) {
+    erro(player, textos.CHEGADA_INVALIDA(CHEGADA_MAX));
+    return false;
+  }
+  if (temPalavrao(limpo.replace(/\{user\}/gi, " "))) {
+    erro(player, textos.CHEGADA_PROIBIDA);
+    return false;
+  }
+  editarJogador(player, (d) => {
+    d.extras.chegadaTexto = limpo;
+  });
+  ok(player, limpo ? textos.CHEGADA_PROPRIA_OK(nomeExibido(player), limpo) : textos.CHEGADA_PROPRIA_TIRADA);
+  return true;
 }

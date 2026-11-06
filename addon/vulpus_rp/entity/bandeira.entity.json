@@ -30,7 +30,8 @@
         "k9": "textures/vulpus/entidades/bandeira_k_ditadora",
         "k10": "textures/vulpus/entidades/bandeira_k_amanhecer",
         "k11": "textures/vulpus/entidades/bandeira_k_mare",
-        "k12": "textures/vulpus/entidades/bandeira_k_nevasca"
+        "k12": "textures/vulpus/entidades/bandeira_k_nevasca",
+        "k13": "textures/vulpus/entidades/bandeira_k_booster"
       },
       "geometry": {
         "default": "geometry.vulpus.bandeira"

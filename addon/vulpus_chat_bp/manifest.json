@@ -4,7 +4,7 @@
     "name": "Vulpus Chat",
     "description": "Chat do servidor Vulpus (precisa do experimento APIs Beta)",
     "uuid": "64b4756c-363d-4186-9e22-e4716171d6a7",
-    "version": [0, 2, 11],
+    "version": [0, 2, 12],
     "min_engine_version": [1, 26, 50]
   },
   "modules": [

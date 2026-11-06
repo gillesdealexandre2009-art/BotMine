@@ -3,7 +3,7 @@
 // nenhuma vantagem no jogo. O nome da conta continua no Perfil ("Conta: ...") para a moderação.
 // Não importa identidade.js: quem mostra o nome se inscreve em aoMudarVisual.
 import { Player } from "@minecraft/server";
-import { ICONES, TAG_KITSUNE } from "../config.js";
+import { ICONES, TAG_BOOSTER, TAG_KITSUNE } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { config, dadosJogador, editarJogador, todosJogadores } from "../core/db.js";
 import { ehDono } from "../core/dono.js";
@@ -96,6 +96,7 @@ export function podeUsarTema(player, id) {
   if (ehDono(player)) return true;
   const grupo = TEMAS_COR[id].grupo;
   if (grupo === "evento") return dadosJogador(player).coresExtras.includes(id);
+  if (grupo === "booster") return player.hasTag(TAG_BOOSTER); // só quem impulsiona o servidor, sem nível nem selo Kitsune
   if (liberadoParaTodos(id)) return true;
   if (grupo === "animado") return temSelo(player) && infoNivel(player).nivel >= config().temaAnimadoNivel;
   return temSelo(player);

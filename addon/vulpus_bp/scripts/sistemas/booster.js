@@ -6,6 +6,7 @@ import { system, world } from "@minecraft/server";
 import { TAG_BOOSTER } from "../config.js";
 import { porId } from "../core/jogadores.js";
 import { msg, registrarErro, som } from "../core/util.js";
+import { avisarMudanca } from "./kitsune.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
@@ -22,10 +23,12 @@ export function receberBooster(id, ativo) {
     if (!p || !p.isValid || p.hasTag(TAG_BOOSTER) === ativo) return;
     if (ativo) {
       p.addTag(TAG_BOOSTER);
-      msg(p, "§d✦ Obrigada por impulsionar a toca! §7Você ganhou o selo Booster no chat, +2 casas e a Moldura Booster na loja decorativa.");
+      avisarMudanca(p); // refaz as tags do chat (cor da mensagem quartzo, cores do nome)
+      msg(p, "§d✦ Obrigada por impulsionar a toca! §7Você ganhou o selo Booster no chat, +2 casas, a Moldura Booster, cores animadas, a bandeira Booster e a frase de chegada. Abra o §fCantinho Booster§d em /vulpus:booster (ou em Ajustes).");
       brilho(p);
     } else {
       p.removeTag(TAG_BOOSTER);
+      avisarMudanca(p);
       msg(p, "§7O seu boost acabou, então o selo Booster saiu. Obrigada por ter ajudado a toca 🦊");
     }
   } catch (e) {
