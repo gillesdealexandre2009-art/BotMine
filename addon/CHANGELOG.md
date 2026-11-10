@@ -4,6 +4,16 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 10/11/2026: Fornalha do Nether, carne podre útil e molduras mais seguras
+
+🔥 A **Fornalha do Nether** chegou! Receita: **pedregulho** no topo e nos lados e **3 rochas do Nether** embaixo. Acenda com o **isqueiro** e ela **nunca mais apaga**: não gasta combustível e funde **2× mais rápido** que a fornalha comum. O preço é o risco: encostar nela machuca, igualzinho a um cacto. Toque nela para abrir o menu: escolha o item e a quantidade, o que está fundindo fica guardado na fornalha e você volta depois para **Coletar** (quebrar a fornalha devolve tudo).
+
+🥩 **Carne podre agora serve para algo:** ela vira **couro** na fornalha, no defumador, na fogueira e na Fornalha do Nether, e **4 carnes podres** viram **1 pó de osso** na bancada.
+
+🖼️ **Molduras mais seguras:** o item só sai da sua mão depois de a moldura confirmar que o guardou; se ela não aceitar, ele continua com você. Corrigimos o problema de itens (como espadas) sumirem ao colocá-los na moldura.
+
+---
+
 ## 06/11/2026: Arcade e Skybound (primeira versão)
 
 🕹️ **Arcade:** um portal no spawn leva a um salão de fliperama em penumbra, com cúpula estrelada, globo de cristal no centro e três máquinas. A do **Skybound** já está ligada; **The Backrooms** e **The Hunter** estão "dormindo" (em breve). O portal roxo ao sul volta ao spawn.

@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "vulpus:fornalha_nether"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CCC",
+      "C C",
+      "NNN"
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:cobblestone"
+      },
+      "N": {
+        "item": "minecraft:netherrack"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:netherrack"
+      }
+    ],
+    "result": {
+      "item": "vulpus:fornalha_nether",
+      "count": 1
+    }
+  }
+}

@@ -18,7 +18,7 @@ import { ganharXpDiaria, ganharXpMinutoAtivo } from "./niveis.js";
 /** @typedef {import("../core/db.js").DadosJogador} DadosJogador */
 
 /** Teto do saldo (mantém o JSON e as contas longe de números absurdos). */
-const SALDO_MAXIMO = 1_000_000_000;
+export const SALDO_MAXIMO = 1_000_000_000;
 /** Maior valor que a staff dá ou tira de uma vez. */
 export const DAR_MAXIMO = 1_000_000;
 const TICKS_POR_MINUTO = 1200;

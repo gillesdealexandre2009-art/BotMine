@@ -4,7 +4,7 @@
     "name": "Vulpus Ponte",
     "description": "Ponte do servidor Vulpus com o Discord: só o servidor dedicado (precisa de APIs Beta)",
     "uuid": "1c2ca332-1a62-406a-b6cd-b446da598623",
-    "version": [0, 1, 5],
+    "version": [0, 1, 6],
     "min_engine_version": [1, 26, 50]
   },
   "modules": [

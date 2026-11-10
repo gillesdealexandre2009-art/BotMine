@@ -1181,3 +1181,129 @@ CREATE TABLE boosters (
 );
 """,
 ))
+
+# 38: Cortes (casos de julgamento da equipe: canal próprio, provas, notas internas, sentenças com 2ª aprovação) e a fila de ações para o jogo
+MIGRACOES.append((
+    38,
+    """
+CREATE TABLE cortes (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id         INTEGER NOT NULL,
+    numero           INTEGER NOT NULL,
+    canal_id         INTEGER NOT NULL DEFAULT 0,
+    incidente_id     INTEGER NOT NULL DEFAULT 0,
+    acusado_nick     TEXT    NOT NULL,
+    acusado_user_id  INTEGER NOT NULL DEFAULT 0,
+    infracao         TEXT    NOT NULL,
+    resumo           TEXT    NOT NULL DEFAULT '',
+    estado           TEXT    NOT NULL DEFAULT 'aberta' CHECK (estado IN ('aberta', 'encerrada')),
+    aberta_por       INTEGER NOT NULL,
+    aberta_em        INTEGER NOT NULL,
+    encerrada_por    INTEGER NOT NULL DEFAULT 0,
+    encerrada_em     INTEGER NOT NULL DEFAULT 0,
+    veredito         TEXT    NOT NULL DEFAULT '',
+    UNIQUE (guild_id, numero)
+);
+CREATE INDEX idx_cortes_estado ON cortes (guild_id, estado);
+CREATE INDEX idx_cortes_canal ON cortes (canal_id);
+
+CREATE TABLE corte_sentencas (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    corte_id          INTEGER NOT NULL,
+    medida            TEXT    NOT NULL,
+    duracao_s         INTEGER NOT NULL DEFAULT 0,
+    detalhes          TEXT    NOT NULL DEFAULT '',
+    motivo            TEXT    NOT NULL,
+    grave             INTEGER NOT NULL DEFAULT 0,
+    estado            TEXT    NOT NULL DEFAULT 'proposta' CHECK (estado IN ('proposta', 'aprovada', 'recusada', 'aplicada', 'falhou', 'cancelada')),
+    proposta_por      INTEGER NOT NULL,
+    proposta_em       INTEGER NOT NULL,
+    decidida_por      INTEGER NOT NULL DEFAULT 0,
+    decidida_em       INTEGER NOT NULL DEFAULT 0,
+    decisao_nota      TEXT    NOT NULL DEFAULT '',
+    aplicada_em       INTEGER NOT NULL DEFAULT 0,
+    resultado         TEXT    NOT NULL DEFAULT '',
+    msg_aprovacao_id  INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_sentencas_corte ON corte_sentencas (corte_id);
+
+CREATE TABLE corte_provas (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    corte_id  INTEGER NOT NULL,
+    autor_id  INTEGER NOT NULL,
+    tipo      TEXT    NOT NULL CHECK (tipo IN ('link', 'texto')),
+    conteudo  TEXT    NOT NULL,
+    criada_em INTEGER NOT NULL
+);
+CREATE INDEX idx_provas_corte ON corte_provas (corte_id);
+
+CREATE TABLE corte_notas (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    corte_id  INTEGER NOT NULL,
+    autor_id  INTEGER NOT NULL,
+    texto     TEXT    NOT NULL,
+    criada_em INTEGER NOT NULL
+);
+CREATE INDEX idx_notas_corte ON corte_notas (corte_id);
+
+CREATE TABLE acoes_jogo (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id         INTEGER NOT NULL,
+    corte_id         INTEGER NOT NULL DEFAULT 0,
+    sentenca_id      INTEGER NOT NULL DEFAULT 0,
+    tipo             TEXT    NOT NULL,
+    alvo_nome        TEXT    NOT NULL,
+    dados            TEXT    NOT NULL DEFAULT '{}',
+    estado           TEXT    NOT NULL DEFAULT 'pendente' CHECK (estado IN ('pendente', 'aplicada', 'falhou', 'cancelada')),
+    criada_em        INTEGER NOT NULL,
+    aplicada_em      INTEGER NOT NULL DEFAULT 0,
+    resultado        TEXT    NOT NULL DEFAULT '',
+    itens_removidos  TEXT    NOT NULL DEFAULT '[]'
+);
+CREATE INDEX idx_acoes_estado ON acoes_jogo (guild_id, estado, id);
+""",
+))
+
+# 39: #negociações (fórum de anúncios de venda, compra e troca): um registro por anúncio, para limites, fechamento e arquivamento
+MIGRACOES.append((
+    39,
+    """
+CREATE TABLE negociacoes (
+    thread_id   INTEGER PRIMARY KEY,
+    guild_id    INTEGER NOT NULL,
+    autor_id    INTEGER NOT NULL,
+    tipo        TEXT    NOT NULL DEFAULT '',
+    titulo      TEXT    NOT NULL DEFAULT '',
+    estado      TEXT    NOT NULL DEFAULT 'aberto' CHECK (estado IN ('aberto', 'fechado', 'arquivado', 'recusado', 'removido')),
+    criado_em   INTEGER NOT NULL,
+    fechado_por INTEGER NOT NULL DEFAULT 0,
+    fechado_em  INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_negociacoes_autor ON negociacoes (guild_id, autor_id, estado);
+CREATE INDEX idx_negociacoes_estado ON negociacoes (guild_id, estado, criado_em);
+""",
+))
+
+# 40: Reengajamento da Kiza: ciclos de inatividade com até 10 mensagens próprias por pessoa e por ciclo (o contador vive aqui, não na memória)
+MIGRACOES.append((
+    40,
+    """
+CREATE TABLE saudade_ciclo (
+    guild_id         INTEGER NOT NULL,
+    user_id          INTEGER NOT NULL,
+    ciclo            INTEGER NOT NULL,
+    iniciado_em      INTEGER NOT NULL,
+    estado           TEXT    NOT NULL DEFAULT 'ativo' CHECK (estado IN ('ativo', 'esgotado', 'respondeu', 'parado', 'encerrado')),
+    motivo           TEXT    NOT NULL DEFAULT '',
+    proprias         INTEGER NOT NULL DEFAULT 0,
+    prontas          INTEGER NOT NULL DEFAULT 0,
+    falhas_ia        INTEGER NOT NULL DEFAULT 0,
+    ultimo_envio_em  INTEGER NOT NULL DEFAULT 0,
+    retorno_em       INTEGER NOT NULL DEFAULT 0,
+    exaustao_em      INTEGER NOT NULL DEFAULT 0,
+    mensagens        TEXT    NOT NULL DEFAULT '[]',
+    topicos          TEXT    NOT NULL DEFAULT '[]',
+    PRIMARY KEY (guild_id, user_id, ciclo)
+);
+""",
+))

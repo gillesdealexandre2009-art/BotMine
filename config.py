@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.26.0"
+VERSAO = "1.27.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -74,6 +74,9 @@ COGS_PADRAO = [
     "logs",
     "moderacao",
     "central_adm",
+    "painel_equipe",
+    "corte",
+    "negociacoes",
     "permissoes_adm",
     "transparencia",
     "honeypot",
@@ -211,6 +214,7 @@ CANAIS_CONFIG = {
     "publicacoes": "Publicações (canal de posts que contam para a fidelidade)",
     "honeypot": "Honeypot (canal-isca: quem escrever é expulso; a equipe é imune)",
     "transparencia": "Transparência (decisões e explicações da equipe)",
+    "negociacoes": "Negociações (fórum de anúncios de venda, compra e troca)",
 }
 MAX_OPCOES_MENU = 25  # limite do Discord por menu de seleção: o /setup divide os canais em blocos deste tamanho
 
@@ -384,6 +388,13 @@ AJUSTES = {
     "dm_boas_vindas": (1, 0, 1, "1 = manda no privado o passo a passo para jogar a quem entra no servidor"),
     "saudade_ligada": (1, 0, 1, "1 = a Kiza manda DM para quem sumiu (10, 20 e 30 dias sem falar no Discord nem jogar)"),
     "saudade_dias": (10, 3, 60, "Dias sem aparecer até a 1ª DM de saudade (a 2ª sai no dobro e a despedida no triplo)"),
+    "saudade_proprias": (10, 0, 10, "Mensagens PRÓPRIAS (escritas pela Kiza) por ciclo de ausência, antes das frases prontas; a última é a despedida. 0 = desligado (só as frases prontas)"),
+    "saudade_intervalo_dias": (2, 1, 14, "Intervalo-base, em dias, entre as mensagens próprias (cresce ao longo do ciclo: 1x, 2x e 3x)"),
+    "saudade_retorno_dias": (7, 1, 60, "Dias que a pessoa precisa ficar ativa depois de voltar para o ciclo de ausência acabar (voltar um dia e sumir não zera o contador)"),
+    "saudade_pausa_dias": (21, 0, 180, "Mínimo de dias entre o último envio de um ciclo e o início do próximo"),
+    "saudade_hora_ini": (9, 0, 23, "Hora (Brasília) a partir da qual a Kiza pode mandar mensagem própria de saudade"),
+    "saudade_hora_fim": (22, 1, 24, "Hora (Brasília) a partir da qual a Kiza NÃO manda mais mensagem própria de saudade"),
+    "saudade_so_kitsune": (0, 0, 1, "1 = mensagens próprias só para Kitsunes (como era a IA antes); 0 = para todos os membros (o teto de gasto do cérebro continua valendo)"),
     "helper_bumps": (10, 0, 10000, "Bumps para poder pedir Helper"),
     "helper_boas_vindas": (15, 0, 10000, "Boas-vindas dadas para poder pedir Helper"),
     "helper_denuncias": (2, 0, 10000, "Denúncias aprovadas para poder pedir Helper"),
@@ -404,6 +415,7 @@ AJUSTES = {
     "inatividade_aviso": (1, 0, 1, "1 = avisa por DM quem está inativo (toda segunda-feira)"),
     "inatividade_rebaixar": (0, 0, 1, "1 = remove o cargo de Membro de quem for avisado (volta a Visitante)"),
     "placares_ligado": (1, 0, 1, "1 = placares de call e de tempo de jogo ligados"),
+    "placares_respeitar_privacidade": (0, 0, 1, "1 = os placares do Discord também escondem quem desligou o perfil público no site (0 = só o site esconde)"),
     "convite_ligado": (1, 0, 1, "1 = programa Convide um amigo ligado"),
     "convite_premio": (150, 0, 100000, "Caudas para quem convidou (por amigo que cumprir o caminho)"),
     "convite_premio_novato": (75, 0, 100000, "Caudas para o amigo que chegou"),
@@ -473,7 +485,7 @@ FIDELIDADE_TIPOS = {
     "boas_vindas": ("👋", "Boas-vindas", "helper_boas_vindas"),
     "denuncias": ("🚨", "Denúncias aprovadas", "helper_denuncias"),
     "publicacoes": ("📸", "Publicações", "helper_publicacoes"),
-    # guardado em MINUTOS (a meta também); o quadro mostra em horas. Conta o tempo na call FIDELIDADE_CALL_ID (veja cogs/fidelidade.py).
+    # guardado em MINUTOS (a meta também); o quadro mostra em horas. O tempo vem do contador único do placar (voz_tempo: todas as salas, menos AFK; veja cogs/placares.py). FIDELIDADE_CALL_ID não é mais usado para contar.
     "call_min": ("🎙️", "Tempo em call", "helper_call_min"),
 }
 # Call de voz que conta para a fidelidade (o /setup não escolhe canal de voz, então fica aqui). Só conta com pelo menos

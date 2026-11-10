@@ -5,10 +5,14 @@
 * Quem voltou (falou ou jogou depois da última DM) zera a contagem. Quem pediu para parar nunca mais recebe.
 * O texto vem do cérebro da Kiza (soa humano e usa o que ela sabe da pessoa); sem IA ou sem limite, saem frases prontas.
 * Nada de rajada: poucas DMs por rodada, com pausa, e a contagem começa só quando a Kiza passa a ver a pessoa (sem DM por passado).
+* REENGAJAMENTO (utils/reengajamento.py): antes das frases prontas acima, cada ciclo de ausência dá à Kiza até 10 mensagens PRÓPRIAS (cérebro),
+  espaçadas, uma conversa que avança (assuntos reais do servidor), com a 10ª sendo a despedida das palavras próprias. O contador vive no banco
+  (`saudade_ciclo`), por pessoa e por ciclo. Depois da 10ª valem as frases prontas de sempre. Veja docs/REENGAJAMENTO_KIZA.md.
 """
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import random
 import re
@@ -20,6 +24,7 @@ from discord.ext import commands, tasks
 
 import config
 import textos
+from utils import reengajamento as reng
 from utils.helpers import sem_acento
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -34,7 +39,8 @@ JANELA_CONVERSA_DIAS = 14  # depois da DM, responde por este tempo
 MAX_RESPOSTAS_DIA = 12
 RE_PARAR = re.compile(
     r"\b(para de (me )?(mandar|enviar|chamar|perturbar|encher)|nao (quero|precisa) (mais )?(receber|mensagem|msg|dm)|"
-    r"me (deixa|deixe) (em paz|quieto|quieta)|chega de (mensagem|msg|dm)|pode parar)\b"
+    r"me (deixa|deixe) (em paz|quieto|quieta)|chega de (mensagem|msg|dm)|pode parar|pare|"
+    r"nao (quero|tenho interesse em|preciso de) (mais )?(conversar|falar|papo)|sem interesse|nao me (procure|chame|mande)|deixa eu (quieto|quieta))\b"
 )
 
 
@@ -61,6 +67,8 @@ class Saudade(commands.Cog):
         self._ultimo_registro: dict[tuple[int, int], float] = {}
         self._respostas: dict[int, tuple[str, int]] = {}  # user_id -> (dia, quantas respostas hoje)
         self._ocupados: set[int] = set()
+        self._lock = asyncio.Lock()  # uma rodada por vez (duas ao mesmo tempo nunca mandam duas vezes)
+        self._rng = random.Random()
 
     async def cog_load(self) -> None:
         self.ciclo.start()
@@ -103,11 +111,35 @@ class Saudade(commands.Cog):
         await self.bot.wait_until_ready()
         await asyncio.sleep(120)  # deixa o bot terminar de subir
 
+    async def _params(self, guild: discord.Guild) -> reng.Params:
+        aj = self.bot.banco.ajuste
+        return reng.Params(
+            dias=await aj(guild.id, "saudade_dias"),
+            maximo=await aj(guild.id, "saudade_proprias"),
+            intervalo_dias=await aj(guild.id, "saudade_intervalo_dias"),
+            retorno_dias=await aj(guild.id, "saudade_retorno_dias"),
+            pausa_dias=await aj(guild.id, "saudade_pausa_dias"),
+            hora_ini=await aj(guild.id, "saudade_hora_ini"),
+            hora_fim=await aj(guild.id, "saudade_hora_fim"),
+        )
+
     async def _rodada(self, guild: discord.Guild) -> None:
+        if self._lock.locked():
+            log.info("Rodada de saudade anterior ainda em andamento: pulando esta")
+            return
+        async with self._lock:
+            await self._rodada_interna(guild)
+
+    async def _rodada_interna(self, guild: discord.Guild) -> None:
         banco = self.bot.banco
         if await banco.ajuste(guild.id, "saudade_ligada") != 1:
             return
-        dias = await banco.ajuste(guild.id, "saudade_dias")
+        params = await self._params(guild)
+        dias = params.dias
+        cerebro = self._cerebro()
+        # mensagens próprias precisam do cérebro; sem ele (ou desligado) o sistema de sempre (frases prontas) segue sozinho
+        proprias_ok = params.maximo > 0 and cerebro is not None and await cerebro.ativo(guild.id)
+        so_kitsune = await banco.ajuste(guild.id, "saudade_so_kitsune") == 1
         await banco.saudade_semear(guild.id, [m.id for m in guild.members if not m.bot])
         jogo = await banco.saudade_ultimo_jogo(guild.id)
         agora = int(time.time())
@@ -119,6 +151,40 @@ class Saudade(commands.Cog):
                 continue
             ativ = ultima_atividade(int(linha["msg_em"]), jogo.get(uid))
             estagio = int(linha["estagio"])
+            ciclo = await banco.ciclo_atual(guild.id, uid) if params.maximo > 0 else None
+            elegivel = proprias_ok and (not so_kitsune or await cerebro.pode_conversar(membro, guild))  # type: ignore[union-attr]
+            if elegivel and not (ciclo is None and estagio > 0):  # quem já está no meio das frases prontas continua nelas
+                d = reng.decidir(ciclo, ativ, agora, params)
+            elif ciclo is not None and ciclo["estado"] == "ativo":
+                continue  # o cérebro está fora do ar: o ciclo espera (não gasta nada)
+            elif ciclo is not None and ciclo["estado"] in reng.ESTADOS_TERMINAIS:
+                continue
+            elif ciclo is not None and ciclo["estado"] == "esgotado":
+                d = reng.Decisao("legado", ativ=max(ativ, int(ciclo["exaustao_em"] or 0)))
+            else:
+                d = reng.Decisao("legado", ativ=ativ)
+            if d.acao == "nada":
+                continue
+            if d.acao == "marcar_retorno":
+                await banco.ciclo_marcar_retorno(guild.id, uid, int(ciclo["ciclo"]), d.ativ)  # type: ignore[index]
+                continue
+            if d.acao == "fechar":
+                await banco.ciclo_fechar(guild.id, uid, int(ciclo["ciclo"]), "encerrado", d.motivo)  # type: ignore[index]
+                continue
+            if d.acao == "iniciar":
+                if await banco.ciclo_abrir(guild.id, uid, agora) is None:
+                    continue
+                ciclo = await banco.ciclo_atual(guild.id, uid)
+                d = reng.Decisao("proprio", passo=1)
+            if d.acao == "proprio":
+                if enviadas >= MAX_POR_RODADA:
+                    break
+                if await self._enviar_proprio(guild, membro, ciclo, d.passo, (agora - ativ) // DIA, params):
+                    enviadas += 1
+                    await asyncio.sleep(PAUSA_ENTRE_DMS)
+                continue
+            # ---- sistema de sempre (frases prontas em 3 passos); depois da décima mensagem própria os dias contam desde a despedida
+            ativ = d.ativ
             if estagio and ativ > int(linha["enviado_em"]):
                 await banco.saudade_zerar(guild.id, uid)  # voltou: recomeça do zero se sumir de novo
                 estagio = 0
@@ -187,6 +253,96 @@ class Saudade(commands.Cog):
         log.info("DM de saudade (passo %s) enviada a %s", estagio, membro.id)
         return True
 
+    # ------------------------------------------------------------------ mensagens próprias (reengajamento)
+    async def _digitar(self, canal, texto: str) -> None:
+        async with canal.typing():
+            await asyncio.sleep(min(3.5, 0.6 + len(texto) / 25))
+
+    async def _gerar_proprio(self, guild: discord.Guild, membro: discord.Member, ciclo, passo: int, dias: int, params: reng.Params) -> tuple[Optional[list[str]], str]:
+        """Escreve a mensagem `passo` com o cérebro e confere o resultado. Devolve (balões, tópico); balões None = não deu (o passo NÃO é gasto)."""
+        banco = self.bot.banco
+        anteriores = [m for m in json.loads(ciclo["mensagens"]) if not m.startswith("[pronta]")]
+        usados = json.loads(ciclo["topicos"])
+        despedida = passo >= params.maximo
+        fatos = await banco.memorias_cerebro(guild.id, membro.id)
+        nome = membro.display_name.replace("\n", " ")[:32]
+        topico = "despedida" if despedida else reng.escolher_topico(passo, usados, fatos, self._rng)
+        cerebro = self._cerebro()
+        baloes: Optional[list[str]] = None
+        if cerebro is not None and await cerebro.ativo(guild.id):
+            from cogs.cerebro import PERSONA, limpar_resposta
+
+            prompt = reng.montar_prompt(nome, dias, passo, params.maximo, topico, anteriores, fatos, reng.novidade_recente(textos.CHANGELOG_MC))
+            for _ in range(2):  # uma segunda chance se o texto for reprovado
+                try:
+                    bruto = await cerebro._chamar_api(PERSONA, prompt, 1500, guild_id=guild.id)
+                except Exception:
+                    log.warning("IA falhou numa mensagem própria de saudade", exc_info=True)
+                    bruto = None
+                if not bruto:
+                    break
+                candidatos, _ = limpar_resposta(bruto)
+                ok, motivo = reng.validar_mensagem(candidatos, anteriores, despedida)
+                if ok:
+                    baloes = candidatos
+                    break
+                log.info("Mensagem própria de saudade reprovada (%s)", motivo)
+        if baloes is None and despedida:  # a despedida nunca deixa de sair: texto de reserva
+            baloes = [b for b in random.choice(textos.SAUDADE_DESPEDIDA_PRONTA).format(nome=membro.display_name, servidor=guild.name).split("|") if b]
+        return baloes, topico
+
+    async def _entregar(self, membro: discord.Member, baloes: list[str]) -> tuple[int, Optional[Exception]]:
+        """Manda os balões por DM. Devolve (quantos saíram, erro)."""
+        entregues = 0
+        try:
+            dm = await membro.create_dm()
+            for texto in baloes:
+                await self._digitar(dm, texto)
+                await dm.send(texto, allowed_mentions=discord.AllowedMentions.none())
+                entregues += 1
+        except discord.HTTPException as erro:
+            return entregues, erro
+        return entregues, None
+
+    async def _enviar_proprio(self, guild: discord.Guild, membro: discord.Member, ciclo, passo: int, dias: int, params: reng.Params) -> bool:
+        """Uma mensagem própria. O passo é CONTADO NO BANCO ANTES de a DM sair: se o bot cair no meio, a mensagem se perde, nunca se repete
+        (o contador nunca passa de 10 e a 10ª nunca sai duas vezes). Falha da API antes de qualquer balão devolve o passo."""
+        banco = self.bot.banco
+        uid, num = membro.id, int(ciclo["ciclo"])
+        baloes, topico = await self._gerar_proprio(guild, membro, ciclo, passo, dias, params)
+        if baloes is None:
+            falhas = await banco.ciclo_falha_ia(guild.id, uid, num)
+            if falhas >= reng.FALHAS_IA_PARA_PRONTA and int(ciclo["prontas"]) < reng.MAX_PRONTAS_POR_CICLO:
+                return await self._enviar_pronta(guild, membro, ciclo, passo, dias)
+            return False  # o cérebro não conseguiu: tenta de novo na próxima rodada, sem gastar nenhuma das 10
+        anterior = int(ciclo["ultimo_envio_em"] or 0)
+        if not await banco.ciclo_passo(guild.id, uid, num, passo - 1, " / ".join(baloes), topico, params.maximo, int(time.time())):
+            return False  # outra execução já mandou esta
+        entregues, erro = await self._entregar(membro, baloes)
+        if isinstance(erro, discord.Forbidden):
+            await banco.ciclo_fechar(guild.id, uid, num, "parado", "dm_fechada")
+            log.info("DM de saudade não entregue a %s (DMs fechadas): ciclo parado", uid)
+            return False
+        if erro is not None:
+            if entregues == 0:
+                await banco.ciclo_desfazer(guild.id, uid, num, passo, anterior)
+            log.info("DM de saudade (mensagem %s) falhou para %s: %s", passo, uid, erro)
+            return entregues > 0
+        log.info("DM de saudade (mensagem própria %s/%s) enviada a %s", passo, params.maximo, uid)
+        return True
+
+    async def _enviar_pronta(self, guild: discord.Guild, membro: discord.Member, ciclo, passo: int, dias: int) -> bool:
+        """Cérebro indisponível por várias rodadas: manda UMA frase pronta no lugar, sem gastar as 10 (no máximo 3 por ciclo)."""
+        banco = self.bot.banco
+        frase = random.choice(textos.SAUDADE_FRASES[1 if passo <= 5 else 2])
+        baloes = [b for b in frase.format(nome=membro.display_name, dias=dias, servidor=guild.name).split("|") if b]
+        if not await banco.ciclo_pronta(guild.id, membro.id, int(ciclo["ciclo"]), " / ".join(baloes), int(ciclo["prontas"]), int(time.time())):
+            return False
+        entregues, erro = await self._entregar(membro, baloes)
+        if isinstance(erro, discord.Forbidden):
+            await banco.ciclo_fechar(guild.id, membro.id, int(ciclo["ciclo"]), "parado", "dm_fechada")
+        return entregues > 0
+
     # ------------------------------------------------------------------ conversa na DM
     async def _conversar_na_dm(self, mensagem: discord.Message) -> None:
         texto = mensagem.content.strip()
@@ -196,18 +352,26 @@ class Saudade(commands.Cog):
         alvo = None
         for guild in self.bot.guilds:
             linha = await banco.saudade_usuario(guild.id, mensagem.author.id)
-            if linha and int(linha["enviado_em"]) and time.time() - int(linha["enviado_em"]) < JANELA_CONVERSA_DIAS * DIA:
-                alvo = (guild, linha)
+            ciclo = await banco.ciclo_atual(guild.id, mensagem.author.id)
+            envio = max(int(linha["enviado_em"]) if linha else 0, int(ciclo["ultimo_envio_em"]) if ciclo else 0)
+            if envio and time.time() - envio < JANELA_CONVERSA_DIAS * DIA:
+                alvo = (guild, linha, ciclo)
                 break
         if alvo is None:
             return  # DM que não é resposta a uma saudade: não é com a gente
-        guild, linha = alvo
-        if int(linha["optout"]):
+        guild, linha, ciclo = alvo
+        if linha is not None and int(linha["optout"]):
             return
+        agora = int(time.time())
         if quer_parar(texto):
             await banco.saudade_parar(guild.id, mensagem.author.id)
+            if ciclo is not None:
+                await banco.ciclo_fechar(guild.id, mensagem.author.id, int(ciclo["ciclo"]), "parado", "opted_out", agora)
             await mensagem.channel.send(random.choice(textos.SAUDADE_PARAR), allowed_mentions=discord.AllowedMentions.none())
             return
+        if ciclo is not None and ciclo["estado"] in ("ativo", "esgotado"):
+            # a pessoa respondeu: a sequência automática PARA e a conversa passa a ser normal (um ciclo novo só depois de ela ficar ativa de verdade)
+            await banco.ciclo_fechar(guild.id, mensagem.author.id, int(ciclo["ciclo"]), "respondeu", "replied", agora)
         dia = time.strftime("%Y-%m-%d")
         d, n = self._respostas.get(mensagem.author.id, (dia, 0))
         if d != dia:
@@ -217,7 +381,8 @@ class Saudade(commands.Cog):
         self._respostas[mensagem.author.id] = (dia, n + 1)
         self._ocupados.add(mensagem.author.id)
         try:
-            baloes = await self._resposta(guild, mensagem, int(linha["estagio"]))
+            despedida = ciclo is not None and int(ciclo["proprias"]) >= max(1, (await self._params(guild)).maximo)
+            baloes = await self._resposta(guild, mensagem, 3 if despedida else (int(linha["estagio"]) if linha else 0))
             for texto_b in baloes:
                 async with mensagem.channel.typing():
                     await asyncio.sleep(min(3.5, 0.5 + len(texto_b) / 25) * random.uniform(0.8, 1.2))

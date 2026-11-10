@@ -782,6 +782,16 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.27.0",
+        "Negociações, placares certinhos e Kiza mais conversadora",
+        [
+            "🗃️ Novo canal **#negociações**: um fórum para **vender, comprar ou trocar**. Abra um tópico com a etiqueta Venda, Compra ou Troca e diga o preço em Caudas (ou o que aceita em troca). A Kiza entende o preço e dá dicas se faltar algo; cada pessoa pode ter até 3 anúncios abertos, e o botão **Fechar negócio** encerra o seu quando acabar. O trato em si continua entre vocês, dentro do jogo",
+            "📊 **Placares mais certos:** cada um mostra o horário real da última atualização, os nomes aparecem do mesmo jeito aqui e no site, e quem saiu do servidor não vira mais uma menção solta",
+            "🎧 O **/fidelidade** agora conta o **tempo em call** do mesmo jeito que o placar e o site (em qualquer sala com 2 pessoas ou mais, fora a de AFK)",
+            "💬 Quando você some por muito tempo, a Kiza pode puxar conversa **com as próprias palavras** sobre o que está rolando no VULPUS, sem cobrar nada, e para assim que você responde",
+        ],
+    ),
+    (
         "1.26.0",
         "Server Boosters: anúncio, painel e vantagens no jogo",
         [
@@ -1121,6 +1131,13 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_10_fornalha_carne_podre_molduras",
+        "🔥 Minecraft · 10/11/2026: Fornalha do Nether, carne podre útil e molduras mais seguras",
+        "🔥 A **Fornalha do Nether** chegou! Receita: **pedregulho** no topo e nos lados e **3 rochas do Nether** embaixo. Acenda com o **isqueiro** e ela **nunca mais apaga**: não gasta combustível e funde **2× mais rápido** que a fornalha comum. O preço é o risco: encostar nela machuca, igualzinho a um cacto. Toque nela para abrir o menu: escolha o item e a quantidade, o que está fundindo fica guardado na fornalha e você volta depois para **Coletar** (quebrar a fornalha devolve tudo).\n\n"
+        "🥩 **Carne podre agora serve para algo:** ela vira **couro** na fornalha, no defumador, na fogueira e na Fornalha do Nether, e **4 carnes podres** viram **1 pó de osso** na bancada.\n\n"
+        "🖼️ **Molduras mais seguras:** o item só sai da sua mão depois de a moldura confirmar que o guardou; se ela não aceitar, ele continua com você. Corrigimos o problema de itens (como espadas) sumirem ao colocá-los na moldura.",
+    ),
     (
         "mc_2026_11_06_arcade_skybound",
         "🕹️ Minecraft · 06/11/2026: chegou o Arcade e o Skybound",
@@ -2323,7 +2340,7 @@ MC_ONLINE_OFF = "🔴 O servidor está **fora do ar** ou sem resposta agora."
 
 # --- Placares (#placares) ---
 PLACAR_VAZIO = "*Ainda ninguém na lista. Quem será o primeiro?*"
-PLACAR_RODAPE = "Atualiza sozinho a cada 10 minutos"
+PLACAR_RODAPE = "A Kiza confere a cada 30 minutos, edita quando algo muda e renova a data a cada hora"
 PLACAR_VOZ_TITULO = "🎧 Mais tempo em call"
 PLACAR_VOZ_DESC = "Quem mais conversou nas calls do servidor (com gente na sala e sem estar ensurdecido)."
 PLACAR_SESSAO_TITULO = "⏱️ Maior jogada seguida"
@@ -2534,6 +2551,11 @@ SAUDADE_RESPOSTAS = (
     "Que bom ter notícia sua! 🦊 Me conta como você tá?",
     "Fiquei feliz que você respondeu. Quando quiser voltar pra toca, a gente te recebe de braços abertos.",
     "Obrigada por responder, de coração. Tô por aqui se quiser conversar.",
+)
+# Despedida das palavras PRÓPRIAS (10ª mensagem do ciclo): só aparece quando o cérebro não consegue escrever a dele. '|' separa os balões. {nome} {servidor}
+SAUDADE_DESPEDIDA_PRONTA = (
+    "{nome}, acho que já usei todas as palavras que eu podia usar por enquanto.|Daqui pra frente vou voltar às minhas mensagens de sempre, mas queria que você soubesse que eu gostaria muito de te ver por aqui de novo.|O {servidor} ainda tem muita coisa pra descobrir. Quando você quiser voltar, eu estarei por aqui. ♡",
+    "Ah... {nome}, cheguei no limite de mensagens que eu podia mandar do meu jeito nesta tentativa.|Vou precisar voltar às mensagens habituais, mas isso não muda o fato de que eu ia gostar de te ver por aí. O {servidor} segue cheio de coisa pra explorar.|Sem pressa nenhuma: quando quiser voltar, eu estou por aqui. ♡",
 )
 SAUDADE_PARAR = (
     "Tudo bem, entendi. Não te mando mais mensagem, prometo. Foi bom ter você por aqui, cuida de você! 💛",

@@ -14,6 +14,7 @@ import { erro, msg, ok, registrarErro } from "../core/util.js";
 import { ICONES } from "../config.js";
 import * as textos from "../textos/pegadinhas.js";
 import { alternarSumico, estaSumido } from "./sumico.js";
+import { chamarObservador, pararObservadoresDe } from "./observadores.js";
 import { particula as particulaVisual } from "../core/visual.js";
 
 /** @typedef {import("@minecraft/server").Entity} Entity */
@@ -151,6 +152,7 @@ export function pararTudo(alvo) {
     }
     herobrines.delete(id);
   }
+  pararObservadoresDe(id);
   restaurarLuzes(id);
   restaurarPortas(id);
   restaurarPlacas(id);
@@ -1355,7 +1357,7 @@ const ACOES = {
 /** Categorias do menu: título, ids das ações (as que pedem texto ficam no próprio menu). */
 const CATEGORIAS = [
   { titulo: textos.CAT_SONS, ids: ["minerar", "passos", "tunel", "construir", "porta", "bau", "creeper", "zumbi", "explosao", "flecha", "tnt", "coracao", "caverna", "sussurros", "sino", "disco", "gritoDistante", "choroGhast", "tremor", "warden", "caixaMusica", "pregos", "vidroQuebrando", "pegadas", "sangue"] },
-  { titulo: textos.CAT_APARICOES, ids: ["longe", "atras", "frente", "sombraLonge", "sombraAtras", "sombraFrente", "olhos", "duplo", "silhueta"] },
+  { titulo: textos.CAT_APARICOES, ids: ["longe", "atras", "frente", "sombraLonge", "sombraAtras", "sombraFrente", "olhos", "duplo", "silhueta", "observador"] },
   { titulo: textos.CAT_AMBIENTE, ids: ["blecaute", "luzes", "portasBatendo", "poltergeist", "placaAssombrada", "nevoa", "flash"] },
   { titulo: textos.CAT_FALSOS, ids: ["entrou", "saiu", "fala", "chamando", "corrompido", "contagem", "desconexao", "reinicio", "carta", "ban", "fechando", "inventario", "morte"] },
   { titulo: textos.CAT_CORPO, ids: ["lancar", "congelar", "tontura", "escuridao", "piscar", "raio", "chuva"] },
@@ -1391,7 +1393,15 @@ export function executar(autor, alvos, id, extra) {
   for (const p of quem) {
     try {
       if (id === "fala") falaFalsa(p, extra?.split("\n")[0] ?? "Herobrine", extra?.split("\n")[1] ?? "");
-      else if (ACOES[id]) {
+      else if (id === "observador") {
+        // o Observador diz por que nao deu (sem cobertura, limite, espera...) e nao avisa a pessoa de nada
+        const r = chamarObservador(autor, p);
+        if (!r.ok) {
+          erro(autor, r.texto);
+          continue;
+        }
+        ok(autor, `§a${r.texto}`);
+      } else if (ACOES[id]) {
         const r = ACOES[id](p);
         if (r === false) {
           erro(autor, textos.SEM_CHAO);

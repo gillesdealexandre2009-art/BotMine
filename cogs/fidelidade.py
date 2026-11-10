@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Iterable, Optional
 
 import discord
 from discord import app_commands
-from discord.ext import commands, tasks
+from discord.ext import commands
 
 import config
 import textos
@@ -194,28 +194,15 @@ class Fidelidade(commands.Cog):
         return [AvaliarDenunciaView(), PedidoRankView()]
 
     # ------------------------------------------------------------------ tempo em call
-    async def cog_load(self) -> None:
-        self.contar_call.start()
-
-    async def cog_unload(self) -> None:
-        self.contar_call.cancel()
-
-    @tasks.loop(seconds=60)
-    async def contar_call(self) -> None:
-        """A cada minuto, quem está na call FIDELIDADE_CALL_ID (com gente suficiente e sem estar ensurdecido) ganha 1 minuto."""
-        try:
-            for guild in self.bot.guilds:
-                canal = guild.get_channel(config.FIDELIDADE_CALL_ID)
-                if not isinstance(canal, (discord.VoiceChannel, discord.StageChannel)):
-                    continue
-                for membro in membros_que_contam_na_call(canal.members):
-                    await self.bot.banco.somar_fidelidade(guild.id, membro.id, "call_min", 1)
-        except Exception:
-            log.exception("Erro ao contar o tempo em call")
-
-    @contar_call.before_loop
-    async def _antes_de_contar(self) -> None:
-        await self.bot.wait_until_ready()
+    # O tempo em call NÃO é mais contado aqui. Antes este cog contava só a sala FIDELIDADE_CALL_ID, enquanto o placar contava todas as
+    # salas (outra tabela), por isso o /fidelidade ficava zerado ou menor que o placar. Agora existe UM contador (voz_tempo, cogs/placares.py,
+    # todas as salas menos AFK) e o quadro lê SÓ dele (veja `minutos_em_call`). O valor antigo guardado aqui entrou no contador único numa
+    # migração ÚNICA (database/placares.py, voz_migrar_do_legado) e não é mais consultado: um piso permanente congelaria o progresso.
+    async def minutos_em_call(self, guild_id: int, user_ids: list[int], guardados: Optional[dict[int, int]] = None) -> dict[int, int]:
+        """Minutos em call de cada pessoa, lidos só do contador único (voz_tempo). `guardados` é ignorado (ficou por compatibilidade)."""
+        await self.bot.banco.voz_migrar_do_legado(guild_id)  # só faz algo na primeira vez de cada servidor
+        voz = await self.bot.banco.voz_minutos_de(guild_id, user_ids)
+        return {uid: int(voz.get(uid, 0)) for uid in user_ids}
 
     # ------------------------------------------------------------------ quadro
     async def metas(self, guild_id: int) -> dict[str, int]:
@@ -223,6 +210,7 @@ class Fidelidade(commands.Cog):
 
     async def valores(self, guild: discord.Guild, user_id: int) -> dict[str, int]:
         valores = await self.bot.banco.fidelidade(guild.id, user_id)
+        valores["call_min"] = (await self.minutos_em_call(guild.id, [user_id]))[user_id]
         xp = (await self.bot.banco.xp_de(guild.id, [user_id])).get(user_id, 0)
         valores["nivel"] = nivel_por_xp(xp)[0]
         valores["dias"] = dias_no_servidor(guild.get_member(user_id))
@@ -329,7 +317,13 @@ class Fidelidade(commands.Cog):
         assert guild is not None
         await interaction.response.defer(ephemeral=True)
         banco = self.bot.banco
+        await banco.voz_migrar_do_legado(guild.id)  # antes de ler: quem só tinha call no contador antigo já entra no ranking
         todos = await banco.todas_fidelidades(guild.id)
+        for r in await banco.voz_ranking(guild.id, 500):  # quem só tem tempo em call também entra (o contador único está em voz_tempo)
+            todos.setdefault(int(r["user_id"]), {tipo: 0 for tipo in config.FIDELIDADE_TIPOS})
+        chamadas = await self.minutos_em_call(guild.id, list(todos))
+        for user_id, contadores in todos.items():
+            contadores["call_min"] = chamadas[user_id]
         xp = await banco.xp_de(guild.id, todos)
         metas = await self.metas(guild.id)
         lista = []

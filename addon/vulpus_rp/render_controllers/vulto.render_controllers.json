@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","render_controllers":{"controller.render.vulpus.vulto":{"arrays":{"textures":{"Array.peles":["Texture.p0","Texture.p1","Texture.p2","Texture.p3"]}},"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Array.peles[query.property('vulpus:pele')]"]}}}

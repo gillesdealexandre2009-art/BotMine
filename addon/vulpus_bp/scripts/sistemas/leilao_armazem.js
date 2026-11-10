@@ -1,7 +1,8 @@
 // @ts-check
 // Armazém do leilão: cada lote é um baú de 1 bloco salvo como estrutura do mundo (vulpus:ah_<id>),
 // imune a /kill, explosão e hopper, e com o NBT inteiro do item. O baú só existe no mapa dentro
-// de um único callback síncrono: nenhum tick passa com ele lá. Só leilao.js importa este módulo.
+// de um único callback síncrono: nenhum tick passa com ele lá. Quem importa este módulo: leilao.js (os lotes) e
+// apostas.js (a garantia em item das apostas em duelos, com estruturas "ap_<id>_<lado>").
 import {
   BlockPermutation,
   StructureSaveMode,
@@ -339,6 +340,22 @@ export function entregar(player, nome, esperado) {
     registrarErro(`Leilão: a estrutura ${nome} ficou órfã depois da entrega`, e);
   }
   return "ok";
+}
+
+/**
+ * Apaga uma estrutura guardada (ex.: sobra depois de uma entrega que já tinha chegado ao jogador). Nunca lança.
+ * @param {string} nome
+ * @returns {boolean} se a estrutura deixou de existir
+ */
+export function apagarEstrutura(nome) {
+  try {
+    if (!existe(nome)) return true;
+    world.structureManager.delete(nome);
+    return !existe(nome);
+  } catch (e) {
+    registrarErro(`Leilão: apagar a estrutura ${nome}`, e);
+    return false;
+  }
 }
 
 /**

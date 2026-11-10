@@ -21,6 +21,7 @@ from aiohttp import web
 
 import textos
 from utils.helpers import nivel_por_xp, rank_do_nivel
+from utils.placares_fmt import formatar_duracao, limpar_nome, nome_exibicao
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
@@ -43,12 +44,8 @@ _DATA_MC = re.compile(r"mc_(\d{4})_(\d{2})_(\d{2})")
 
 
 def duracao_curta(seg: int) -> str:
-    seg = max(0, int(seg))
-    if seg >= 86400:
-        return f"{seg // 86400}d {seg % 86400 // 3600}h"
-    if seg >= 3600:
-        return f"{seg // 3600}h{seg % 3600 // 60:02d}"
-    return f"{seg // 60}min"
+    """Mesma formatação dos placares do Discord (utils/placares_fmt.py): '45min', '3h20', '2d 5h'."""
+    return formatar_duracao(seg)
 
 
 class Comunidade:
@@ -81,7 +78,7 @@ class Comunidade:
         m = guild.get_member(uid)
         if m is None:
             return None
-        return {"nome": m.display_name, "avatar": str(m.display_avatar.url), "id": str(uid), "nick": nick}
+        return {"nome": nome_exibicao(m.display_name, nick, escapar=False), "avatar": str(m.display_avatar.url), "id": str(uid), "nick": nick}
 
     def _guild(self) -> Optional[discord.Guild]:
         return self.painel.guild()
@@ -123,8 +120,17 @@ class Comunidade:
                 if len(itens) >= TOP:
                     break
         elif tipo == "call":
-            for r in await b.voz_ranking(gid, TOP * 3):
-                por(int(r["user_id"]), duracao_curta(int(r["minutos"]) * 60))
+            linhas_voz = await b.voz_ranking(gid, TOP * 3)
+            vinculos_voz = await b.mc_vinculos_por_usuarios(gid, [r["user_id"] for r in linhas_voz])
+            for r in linhas_voz:
+                uid = int(r["user_id"])
+                valor = duracao_curta(int(r["minutos"]) * 60)
+                if guild.get_member(uid) is None and uid in vinculos_voz and uid not in privados:
+                    # saiu do servidor mas tinha conta ligada: aparece pelo nick do Minecraft (igual ao placar do Discord)
+                    nick = limpar_nome(vinculos_voz[uid]["mc_nome"])
+                    itens.append({"nome": nick, "avatar": "", "id": "", "nick": nick, "valor": valor, "detalhe": "", "kitsune": False})
+                else:
+                    por(uid, valor)
                 if len(itens) >= TOP:
                     break
         else:
@@ -151,7 +157,7 @@ class Comunidade:
                             break
                         continue
                 # sem conta ligada: aparece só o nick do jogo (o mesmo dado que o Discord já mostra nos placares)
-                itens.append({"nome": str(nome), "avatar": "", "id": "", "nick": str(nome), "valor": valor, "detalhe": detalhe, "kitsune": False})
+                itens.append({"nome": limpar_nome(nome), "avatar": "", "id": "", "nick": limpar_nome(nome), "valor": valor, "detalhe": detalhe, "kitsune": False})
                 if len(itens) >= TOP:
                     break
         for i, it in enumerate(itens, 1):

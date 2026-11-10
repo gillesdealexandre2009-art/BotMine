@@ -36,6 +36,17 @@ const TIPOS = {
 
 /** @type {{ def: DefComando, handler: HandlerComando }[]} */
 const pendentes = [];
+/** @type {((player: Player, nomeComando: string) => string | undefined)[]} */
+const bloqueios = [];
+
+/**
+ * Regra extra que barra um comando /vulpus:<nome> para certo jogador (ex.: preso não usa /rtp): devolve o motivo ou undefined.
+ * Vale só para os comandos do addon; comandos do jogo (/tp de operador, por exemplo) não passam por aqui.
+ * @param {(player: Player, nomeComando: string) => string | undefined} regra
+ */
+export function registrarBloqueioComando(regra) {
+  bloqueios.push(regra);
+}
 let jaRegistrou = false;
 
 /**
@@ -96,6 +107,15 @@ function receber(def, handler, origem, valores) {
   const player = origem.sourceEntity;
   if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: textos.SO_JOGADOR };
   if (def.staff && !ehStaff(player)) return { status: CustomCommandStatus.Failure, message: textos.SO_STAFF };
+  for (const regra of bloqueios) {
+    let motivo;
+    try {
+      motivo = regra(player, def.nome);
+    } catch (e) {
+      registrarErro(`Bloqueio do comando /vulpus:${def.nome}`, e);
+    }
+    if (motivo) return { status: CustomCommandStatus.Failure, message: motivo };
+  }
   const args = argumentos(def, valores);
   system.run(() => {
     if (player.isValid) rodarSeguro(player, `Comando /vulpus:${def.nome}`, (p) => handler(p, args));

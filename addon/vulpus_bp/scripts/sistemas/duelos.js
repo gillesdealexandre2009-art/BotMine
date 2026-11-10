@@ -45,6 +45,7 @@ import { guardaDe } from "./mg_cofre.js";
 import { emMinigame } from "./mg_estado.js";
 import { admitir, esperarCarga, ganchos, liberar } from "./mg.js";
 import { marcarDuelo, marcarTodos } from "./placar_ponte.js";
+import { aceitarComAposta, cancelarAposta, decidirAposta, definirGanchos, emTransacaoAposta, ligarAoDuelo, menuApostasStaff, montarProposta, opcoesDeAposta, tentarPendencias, textosApostas } from "./apostas.js";
 
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
 /**
@@ -81,6 +82,7 @@ import { marcarDuelo, marcarTodos } from "./placar_ponte.js";
  * @property {number} tLuta
  * @property {number} ultimoSeg
  * @property {Record<string, Stats>} stats
+ * @property {string} [aposta]  id da aposta (sistemas/apostas.js) deste duelo; só no desafio direto
  */
 
 const CH_TOP = "vulpus:duelos:top";
@@ -271,7 +273,7 @@ const vagasUsadas = new Set();
 const historicoDuplas = new Map();
 /** @type {Map<string, string>} dupla → último kit rankeado */
 const ultimoKit = new Map();
-/** @type {Map<string, { de: string, deNome: string, kit: string, mapa: string, expira: number }>} alvo → desafio */
+/** @type {Map<string, { de: string, deNome: string, kit: string, mapa: string, expira: number, aposta?: import("./apostas.js").Proposta }>} alvo → desafio */
 const desafios = new Map();
 /** @type {Map<string, { duelo: number, ate: number }>} espectador → duelo (-1 = só visitando a arena) */
 const espectadores = new Map();
@@ -283,6 +285,11 @@ let seq = 0;
 let construindo = false;
 
 export const emDuelo = (/** @type {{ id: string }} */ p) => porJogador.has(p.id);
+// As apostas precisam saber quem está "ocupado" (arena, guarda-volumes) para entregar o item só depois que o inventário voltou.
+definirGanchos({
+  ocupado: (p) => porJogador.has(p.id) || espectadores.has(p.id) || admitindoEspectador.has(p.id) || !!guardaDe(p.id) || emMinigame(p) || p.dimension.id === DIM_DUELOS,
+  dueloVivo: (id) => duelos.has(id),
+});
 /** Arenas prontas (cada uma vale sozinha: os duelos começam assim que a primeira fica pronta). */
 const CH_VAGAS = "vulpus:duelos:vagas2";
 function vagasProntas() {
@@ -339,13 +346,14 @@ function tocar(p, id, tom = 1) {
 }
 
 // ------------------------------------------------------------------------------------------------ fila e desafios
-/** @param {Player} p @returns {string | undefined} motivo de não poder */
-function impedimento(p) {
+/** @param {Player} p @param {boolean} [dentroDaAposta]  true = quem pergunta é o próprio fluxo da aposta (não conta como "ocupado") @returns {string | undefined} motivo de não poder */
+function impedimento(p, dentroDaAposta = false) {
   if (!pronto() || !dimDuelos()) return textos.NAO_PODE.desligado;
   if (porJogador.has(p.id)) return textos.JA_EM_DUELO;
   if (espectadores.has(p.id) || admitindoEspectador.has(p.id)) return textos.NAO_PODE.assistindo;
   if (emMinigame(p)) return textos.NAO_PODE.minigame;
   if (guardaDe(p.id)) return textos.NAO_PODE.guarda;
+  if (!dentroDaAposta && emTransacaoAposta(p.id)) return textosApostas.ERROS.ocupado;
   if (emCombate(p)) return textos.NAO_PODE.combate;
   if (!["minecraft:overworld", "minecraft:nether", "minecraft:the_end"].includes(p.dimension.id)) return textos.NAO_PODE.dimensao;
   if (String(p.getGameMode()) === "Spectator") return textos.NAO_PODE.espectador;
@@ -380,15 +388,16 @@ export function sairDaFilaOuDesistir(p) {
   } else erro(p, textos.AGUARDE_PREPARO);
 }
 
-/** @param {Player} de @param {Player} alvo @param {string} kitId @param {string} mapaId ("" = aleatório) */
-export function desafiar(de, alvo, kitId, mapaId) {
+/** @param {Player} de @param {Player} alvo @param {string} kitId @param {string} mapaId ("" = aleatório) @param {import("./apostas.js").Proposta} [aposta]  nada foi tirado de ninguém ainda */
+export function desafiar(de, alvo, kitId, mapaId, aposta) {
   if (alvo.id === de.id) return erro(de, textos.DESAFIO_SI);
   const imp = impedimento(de) ?? (fila.has(de.id) ? textos.SAIA_DA_FILA : undefined);
   if (imp) return erro(de, imp);
   if (impedimento(alvo) || fila.has(alvo.id)) return erro(de, textos.ALVO_OCUPADO(alvo.name));
-  desafios.set(alvo.id, { de: de.id, deNome: de.name, kit: kitId, mapa: mapaId, expira: Date.now() + DESAFIO_VALIDADE_MS });
-  ok(de, textos.DESAFIO_ENVIADO(alvo.name));
+  desafios.set(alvo.id, { de: de.id, deNome: de.name, kit: kitId, mapa: mapaId, expira: Date.now() + DESAFIO_VALIDADE_MS, ...(aposta ? { aposta } : {}) });
+  ok(de, aposta ? textosApostas.PROPOSTA_ENVIADA(alvo.name, aposta.resumo) : textos.DESAFIO_ENVIADO(alvo.name));
   msg(alvo, textos.DESAFIO_RECEBIDO(de.name, kitDe(kitId).nome, mapaId ? MAPAS.find((m) => m.id === mapaId)?.nome ?? "" : textos.ALEATORIO));
+  if (aposta) msg(alvo, textosApostas.PROPOSTA_RECEBIDA(de.name, aposta.resumo));
   tocar(alvo, "note.pling", 1.2);
   mostrarTitulo(alvo, textos.TITULO_DESAFIO, { subtitulo: textos.SUB_DESAFIO(de.name), entrada: 5, fica: 50, saida: 10 });
 }
@@ -408,8 +417,34 @@ export function responderDesafio(alvo, aceitar) {
   if (imp) return erro(alvo, imp);
   const vaga = vagaLivre(dsf.mapa);
   if (vaga < 0) return erro(alvo, textos.SEM_ARENA);
+  if (dsf.aposta) return void comecarComAposta(de, alvo, dsf);
   fila.delete(de.id);
   iniciar({ id: de.id, nome: de.name }, { id: alvo.id, nome: alvo.name }, { modo: "desafio", kit: dsf.kit, vaga });
+}
+
+/**
+ * Desafio COM aposta: o alvo escolhe a parte dele, o desafiante confirma, a garantia dos dois é travada (sai dos jogadores ANTES do
+ * guarda-volumes) e só então o duelo começa. Qualquer recusa ou falha desfaz tudo antes de começar.
+ * @param {Player} de @param {Player} alvo @param {{ kit: string, mapa: string, aposta?: import("./apostas.js").Proposta }} dsf
+ */
+async function comecarComAposta(de, alvo, dsf) {
+  const proposta = dsf.aposta;
+  if (!proposta) return;
+  try {
+    const podeComecar = () => impedimento(de, true) ?? impedimento(alvo, true) ?? (vagaLivre(dsf.mapa) < 0 ? textos.SEM_ARENA : undefined);
+    const id = await aceitarComAposta(alvo, de, proposta, podeComecar);
+    if (!id) return;
+    const vaga = vagaLivre(dsf.mapa);
+    if (vaga < 0 || !de.isValid || !alvo.isValid) {
+      cancelarAposta(id, "cancelado");
+      if (alvo.isValid) erro(alvo, textos.SEM_ARENA);
+      return;
+    }
+    fila.delete(de.id);
+    iniciar({ id: de.id, nome: de.name }, { id: alvo.id, nome: alvo.name }, { modo: "desafio", kit: dsf.kit, vaga, aposta: id });
+  } catch (e) {
+    registrarErro("Duelos: desafio com aposta", e);
+  }
 }
 
 // ------------------------------------------------------------------------------------------------ pareamento
@@ -467,23 +502,27 @@ function vagaLivre(mapaId) {
 /**
  * Anuncia o duelo e, 3 s depois, leva os dois.
  * @param {{ id: string, nome: string }} ea @param {{ id: string, nome: string }} eb
- * @param {{ modo: "rankeado" | "casual" | "desafio", kit: string, vaga: number }} op
+ * @param {{ modo: "rankeado" | "casual" | "desafio", kit: string, vaga: number, aposta?: string }} op
  */
 function iniciar(ea, eb, op) {
   const pa = jogadorPorId(ea.id), pb = jogadorPorId(eb.id);
-  if (!pa || !pb) return;
+  if (!pa || !pb) {
+    if (op.aposta) cancelarAposta(op.aposta, "cancelado"); // a aposta já estava travada: devolve
+    return;
+  }
   fila.delete(ea.id);
   fila.delete(eb.id);
   const ra = regDe(ea.id), rb = regDe(eb.id);
   /** @type {Duelo} */
   const d = {
-    id: ++seq, vaga: op.vaga, modo: op.modo, kit: op.kit, estado: "encontrado", t0: system.currentTick, tLuta: 0, ultimoSeg: -1, stats: {},
+    id: ++seq, vaga: op.vaga, modo: op.modo, kit: op.kit, estado: "encontrado", t0: system.currentTick, tLuta: 0, ultimoSeg: -1, stats: {}, ...(op.aposta ? { aposta: op.aposta } : {}),
     a: { id: ea.id, nome: pa.name, elo: ra.e, j: ra.j, jt: ra.jt, ok: false, rot: divisao(ra) },
     b: { id: eb.id, nome: pb.name, elo: rb.e, j: rb.j, jt: rb.jt, ok: false, rot: divisao(rb) },
   };
   d.stats[d.a.id] = { dano: 0, golpes: 0, flechas: 0, macas: 0 };
   d.stats[d.b.id] = { dano: 0, golpes: 0, flechas: 0, macas: 0 };
   duelos.set(d.id, d);
+  if (op.aposta) ligarAoDuelo(op.aposta, d.id);
   vagasUsadas.add(op.vaga);
   porJogador.set(ea.id, d.id);
   porJogador.set(eb.id, d.id);
@@ -530,6 +569,7 @@ function cancelar(d, culpado) {
   if (d.estado === "cancelado" || d.estado === "fim") return;
   const estavaAdmitindo = d.estado !== "encontrado";
   d.estado = "cancelado";
+  if (d.aposta) cancelarAposta(d.aposta, "cancelado"); // a garantia volta para cada um (item só depois que o guarda-volumes devolver o inventário)
   for (const parte of [d.a, d.b]) {
     porJogador.delete(parte.id);
     const p = jogadorPorId(parte.id);
@@ -681,7 +721,11 @@ function comecarLuta(d, pa, pb) {
  */
 export function terminar(d, vencedorId, motivo, abandonouId) {
   if (d.estado !== "luta" && d.estado !== "preparo") return;
+  const eraLuta = d.estado === "luta";
   d.estado = "fim";
+  // Aposta: só paga o vencedor de uma luta que de fato aconteceu; empate, erro ou saída durante o preparo (antes do "valendo") devolvem tudo.
+  // (quem SAIU do jogo no meio da luta: o pagamento espera a janela de reconexão; se a pessoa voltar a tempo a aposta é devolvida, veja apostas.js)
+  if (d.aposta) decidirAposta(d.aposta, eraLuta && motivo !== "erro" ? vencedorId : null, !eraLuta ? "preparo" : motivo === "erro" ? "erro" : "empate", eraLuta && motivo === "saiu" ? abandonouId : undefined);
   const rank = d.modo === "rankeado";
   const empate = vencedorId === null;
   const venceA = vencedorId === d.a.id;
@@ -792,6 +836,7 @@ function finalizar(d) {
   const concluir = () => {
     if (--faltam > 0) return;
     liberarVaga(d);
+    if (d.aposta) system.runTimeout(() => tentarPendencias(), 10); // o inventário voltou: já dá para entregar o item da aposta
     if (d.modo !== "rankeado" && voltaram.size === 2) void oferecerRevanche(d);
   };
   for (const parte of [d.a, d.b]) {
@@ -814,8 +859,10 @@ function finalizar(d) {
     if (p) pararDeAssistir(p);
     else espectadores.delete(id);
   }
-  if (faltam === 0) liberarVaga(d);
-  else system.runTimeout(() => liberarVaga(d), 20 * 30); // se algo travar, a arena não fica presa para sempre
+  if (faltam === 0) {
+    liberarVaga(d);
+    if (d.aposta) system.runTimeout(() => tentarPendencias(), 10);
+  } else system.runTimeout(() => liberarVaga(d), 20 * 30); // se algo travar, a arena não fica presa para sempre
 }
 
 /** Os dois de volta e online: pergunta a cada um se quer revanche (vale se os dois aceitarem em 20 s). @param {Duelo} d */
@@ -1289,15 +1336,23 @@ async function menuDesafiar(player, voltar) {
     erro(player, textos.NINGUEM_PARA_DESAFIAR);
     return voltar();
   }
-  const r = await perguntar(player, textos.BOTAO_DESAFIAR, [
+  /** @type {import("../core/forms.js").Campo[]} */
+  const campos = [
     { tipo: "lista", rotulo: textos.ROTULO_JOGADOR, opcoes: outros.map((p) => p.name), padrao: 0 },
     { tipo: "lista", rotulo: textos.ROTULO_KIT, opcoes: KITS.map((k) => k.nome), padrao: 0 },
     { tipo: "lista", rotulo: textos.ROTULO_MAPA, opcoes: [textos.ALEATORIO, ...MAPAS.map((m) => m.nome)], padrao: 0 },
-  ]);
+  ];
+  const opcoesAposta = opcoesDeAposta(); // só tem mais que "Sem aposta" se a staff deixou ligado
+  if (opcoesAposta.length > 1) campos.push({ tipo: "lista", rotulo: textosApostas.ROTULO_APOSTA, opcoes: opcoesAposta.map((o) => o.rotulo), padrao: 0 });
+  const r = await perguntar(player, textos.BOTAO_DESAFIAR, campos);
   if (!r) return voltar();
   const alvo = outros[r[0]];
   if (!alvo?.isValid) return erro(player, textos.ALVO_OCUPADO("?"));
-  desafiar(player, alvo, KITS[r[1]].id, r[2] === 0 ? "" : MAPAS[r[2] - 1].id);
+  const tipoAposta = opcoesAposta.length > 1 ? opcoesAposta[r[3]]?.id ?? "nenhuma" : "nenhuma";
+  const aposta = tipoAposta === "nenhuma" ? undefined : await montarProposta(player, alvo, tipoAposta);
+  if (tipoAposta !== "nenhuma" && !aposta) return voltar(); // desistiu ou não podia apostar (já foi avisado); nada foi tirado
+  if (!alvo.isValid) return erro(player, textos.ALVO_OCUPADO(alvo.name));
+  desafiar(player, alvo, KITS[r[1]].id, r[2] === 0 ? "" : MAPAS[r[2] - 1].id, aposta ?? undefined);
 }
 
 /** @param {Player} player @param {() => any} voltar */
@@ -1405,6 +1460,7 @@ export async function menuDuelosStaff(player, voltar) {
       await aqui();
     });
   }
+  lista.botao(textosApostas.BOTAO_STAFF, ICONES.trofeu, (p) => menuApostasStaff(p, aqui));
   lista.botao(textos.BOTAO_PLACAR_AQUI, ICONES.spawn, async (p) => {
     const l = p.location;
     salvarMundo(CH_PLACAR, { x: Math.floor(l.x) + 0.5, y: Math.floor(l.y) + 2.2, z: Math.floor(l.z) + 0.5, d: p.dimension.id });

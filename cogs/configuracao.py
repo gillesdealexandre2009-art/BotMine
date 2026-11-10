@@ -1003,6 +1003,7 @@ class Configuracao(commands.Cog):
             ("Logs de moderação", tem("canal_logs_mod"), "canal de logs de moderação"),
             ("Logs gerais", tem("canal_logs_gerais"), "canal de logs gerais"),
             ("Sugestões", tem("canal_sugestoes"), "canal de sugestões"),
+            ("Negociações", tem("canal_negociacoes"), "fórum de negociações (/negociacoes criar-canal)"),
             ("XP, economia e jogos", tem("cargo_membro"), "cargo Membro"),
             ("Visibilidade de categorias/canais", bool(await banco.visibilidades(guild.id)), "seção Visibilidade do /setup"),
             ("Porteiro nas boas-vindas", tem("cargo_porteiro"), "cargo Porteiro (botão em Cargos base)"),

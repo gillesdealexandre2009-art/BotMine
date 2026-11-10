@@ -18,7 +18,7 @@ import { menuBooster } from "./booster_menu.js";
 import { nomeVisivel, temSelo } from "./kitsune.js";
 import { infoNivel } from "./niveis.js";
 import { marcarMenu, ehNovato } from "./novato.js";
-import { menuStaff } from "./staff.js";
+import { menuAdmin } from "./menu_admin.js";
 import { menuModoStaff } from "./modo_staff.js";
 import { menuTeleportes } from "./menu_teleportes.js";
 import { menuMercado } from "./menu_mercado.js";
@@ -55,9 +55,9 @@ function corpo(player) {
  * @returns {import("../core/forms.js").Botao | undefined}
  */
 function cantoHub(player, volta) {
-  if (ehStaff(player)) return { texto: textos.STAFF, icone: ICONES.staff, acao: (p) => menuStaff(p, volta) };
+  if (ehStaff(player)) return { texto: textos.STAFF, icone: ICONES.staff, acao: (p) => menuAdmin(p, volta) };
   if (ehDono(player)) return { texto: textos.DONO, icone: ICONES.dono, acao: (p) => menuDono(p, volta) };
-  if (cargoDe(player) === "helper_header") return { texto: textos.EQUIPE, icone: ICONES.cargos, acao: (p) => menuModoStaff(p, volta) };
+  if (cargoDe(player) === "helper_header" || cargoDe(player) === "helper") return { texto: textos.EQUIPE, icone: ICONES.cargos, acao: (p) => menuAdmin(p, volta) };
   // Booster (sem selo Kitsune) vê o Cantinho Booster no canto; os outros veem o atalho do Cantinho Kitsune (fácil de achar)
   if (player.hasTag(TAG_BOOSTER) && !temSelo(player)) return { texto: "§d✦ Booster", icone: ICONES.kitsune, acao: (p) => menuBooster(p, volta) };
   return { texto: textos.KITSUNE, icone: ICONES.kitsune, acao: (p) => menuCantoKitsune(p, volta) };

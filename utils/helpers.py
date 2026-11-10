@@ -195,7 +195,16 @@ async def enviar_log(
     arquivo: Optional[discord.File] = None,
     conteudo: Optional[str] = None,
 ) -> bool:
-    """Envia algo para o canal de log configurado ('logs_mod' ou 'logs_gerais'). True se enviou."""
+    """Envia algo para o canal de log configurado ('logs_mod' ou 'logs_gerais'). True se enviou.
+    Os logs de moderação também são copiados para #logs-punicoes (categoria da Administração), se ele existir."""
+    if canal_chave == "logs_mod" and embed is not None:
+        espelho = await bot.banco.get_config_int(guild.id, "canal_equipe_logs_punicoes")
+        destino = guild.get_channel(espelho) if espelho else None
+        if isinstance(destino, discord.TextChannel) and destino.permissions_for(guild.me).send_messages:
+            try:
+                await destino.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
+            except discord.HTTPException:
+                log.warning("Falha ao copiar o log para #logs-punicoes", exc_info=True)
     canal_id = await bot.banco.get_config_int(guild.id, f"canal_{canal_chave}")
     if not canal_id:
         return False

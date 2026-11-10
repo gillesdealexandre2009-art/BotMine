@@ -141,6 +141,18 @@ const FAIXAS = {
   moedaPerdaMaxDia: [0, 1000000],
   quiosqueFalaSeg: [5, 3600],
   pegadinhaHerobrineSeg: [5, 120],
+  observadoresMinMin: [5, 600],
+  observadoresMaxMin: [5, 1200],
+  observadoresChance: [1, 100],
+  observadoresRegiaoMin: [0, 240],
+  observadoresMaxGlobal: [1, 6],
+  observadoresDistMin: [16, 60],
+  observadoresDistMax: [24, 80],
+  observadoresOlharSeg: [1, 15],
+  observadoresConeOlhar: [3, 30],
+  observadoresReacao: [6, 40],
+  observadoresVidaMaxSeg: [30, 300],
+  observadoresNomePct: [0, 100],
   portalEsperaSeg: [0, 3600],
   masmCaudasDia: [0, 100000],
   masmDanoPct: [10, 300],
@@ -200,6 +212,25 @@ const FAIXAS = {
   procuradoDiariaPct: [0, 50],
   xrayOcultosMin: [1, 50],
   denunciaIntervaloSeg: [0, 3600],
+  prisaoSegPorBloco: [0, 600],
+  prisaoReducaoMaxPct: [0, 100],
+  prisaoRaio: [2, 200],
+  duelosApostaCaudasMin: [1, 100000],
+  duelosApostaCaudasMax: [1, 1000000],
+  duelosApostaTaxaPct: [0, 20],
+  duelosApostaNivelMin: [0, 100],
+  duelosApostaIdadeHoras: [0, 720],
+  duelosApostaHorasJogoMin: [0, 720],
+  duelosApostaMaxPorHora: [0, 50],
+  duelosApostaMaxDiaDupla: [0, 200],
+  duelosApostaTetoDiaJogador: [0, 100000000],
+  duelosApostaTetoDiaDupla: [0, 100000000],
+  duelosApostaFluxoDiaDupla: [0, 100000000],
+  duelosApostaGraceSeg: [0, 300],
+  fornalhaVelocidade: [1, 10],
+  fornalhaDano: [0, 20],
+  fornalhaMaxFila: [1, 8],
+  fornalhaMaxLote: [1, 64],
   florRaio: [1, 16],
   florEsperaSeg: [0, 3600],
   limpezaIntervaloMin: [5, 120],
@@ -435,8 +466,12 @@ const GRUPOS = [
   { id: "portais", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_PORTAIS, icone: ICONES.ajustes, chaves: ["portalEsperaSeg", "masmLigada", "masmCaudasDia", "masmDanoPct", "masmRaioCredito", "masmCreditoSeg"] },
   { id: "abate", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_ABATE, icone: ICONES.ajustes, chaves: ["abateLigado", "abateMaxSimultaneos", "abateEsperaSeg"] },
   { id: "xray", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_XRAY, icone: ICONES.ajustes, chaves: [], abrir: (p) => menuXrayStaff(p, (j) => editarConfig(j, textos.GRUPO_XRAY, ["xrayLigado", "xrayMinerios", "xrayJanelaMin", "xrayPct", "xrayOcultosMin"])) },
+  { id: "fornalha", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_FORNALHA, icone: ICONES.ajustes, chaves: ["fornalhaLigada", "fornalhaVelocidade", "fornalhaDano", "fornalhaMaxFila", "fornalhaMaxLote"] },
+  { id: "prisao", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_PRISAO, icone: ICONES.ajustes, chaves: ["prisaoLigada", "prisaoSegPorBloco", "prisaoReducaoMaxPct", "prisaoRaio"] },
+  { id: "apostas", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_APOSTAS, icone: ICONES.trofeu, chaves: ["duelosApostasLigado", "duelosApostaItensLigado", "duelosApostaCaudasMin", "duelosApostaCaudasMax", "duelosApostaTaxaPct", "duelosApostaNivelMin", "duelosApostaIdadeHoras", "duelosApostaHorasJogoMin", "duelosApostaMaxPorHora", "duelosApostaMaxDiaDupla", "duelosApostaTetoDiaJogador", "duelosApostaTetoDiaDupla", "duelosApostaFluxoDiaDupla", "duelosApostaStaffPode", "duelosApostaGraceSeg"] },
   { id: "seguranca", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_SEGURANCA, icone: ICONES.ajustes, chaves: ["denunciasLigadas", "denunciaIntervaloSeg", "blocosLogLigado", "antiDupeLigado", "antiDupePlantaPistao"] },
   { id: "pegadinhas", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_PEGADINHAS, icone: ICONES.ajustes, chaves: ["pegadinhasLigadas", "pegadinhaHerobrineSeg"] },
+  { id: "observadores", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_OBSERVADORES, icone: ICONES.ajustes, chaves: ["observadoresLigado", "observadoresMinMin", "observadoresMaxMin", "observadoresChance", "observadoresRegiaoMin", "observadoresMaxGlobal", "observadoresDistMin", "observadoresDistMax", "observadoresOlharSeg", "observadoresConeOlhar", "observadoresReacao", "observadoresVidaMaxSeg", "observadoresNomePct", "observadoresDebug"] },
   { id: "musica", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_MUSICA, icone: ICONES.ajustes, chaves: ["musicaLigada", "musicaVolume", "musicaFadeSeg", "musicaPontuaisLigados", "musicaPontuaisVolume"] },
   { id: "flor", cat: textos.BOTAO_CONFIG, titulo: textos.GRUPO_FLOR, icone: ICONES.ajustes, chaves: ["florLigada", "florRaio", "florEsperaSeg", "florFalas"] },
   { id: "inauguracao", cat: textos.BOTAO_FEIRA, titulo: textos.GRUPO_INAUGURACAO, icone: ICONES.ajustes, chaves: ["inauguracaoLigada"] },
@@ -482,7 +517,7 @@ function botoesConfig(lista, aqui, ids) {
  * @param {Player} player
  * @param {() => any} voltar
  */
-async function menuEconomia(player, voltar) {
+export async function menuEconomia(player, voltar) {
   if (!ehStaff(player)) {
     erro(player, geral.SO_STAFF);
     return;
@@ -501,7 +536,7 @@ async function menuEconomia(player, voltar) {
  * @param {Player} player
  * @param {() => any} voltar
  */
-async function menuMundo(player, voltar) {
+export async function menuMundo(player, voltar) {
   if (!ehStaff(player)) {
     erro(player, geral.SO_STAFF);
     return;
@@ -527,7 +562,7 @@ async function menuMundo(player, voltar) {
  * @param {Player} player
  * @param {() => any} voltar
  */
-async function menuClasGuerras(player, voltar) {
+export async function menuClasGuerras(player, voltar) {
   if (!ehStaff(player)) {
     erro(player, geral.SO_STAFF);
     return;
@@ -622,7 +657,7 @@ function limparLink(bruto) {
  * @param {Player} player
  * @param {() => any} voltar
  */
-async function menuConfig(player, voltar) {
+export async function menuConfig(player, voltar) {
   if (!ehStaff(player)) {
     erro(player, geral.SO_STAFF);
     return;
@@ -710,4 +745,3 @@ async function escolherQuemGanha(player, voltar) {
   await lista.voltar(voltar).abrir(player);
 }
 
-registrarComando({ nome: "staff", descricao: textos.DESC_STAFF, staff: true }, (p) => menuStaff(p));

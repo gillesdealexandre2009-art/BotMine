@@ -19,6 +19,10 @@ export const TAG_CARGO_DISCORD = "vulpus:cargo_discord";
 export const TAG_MODO_STAFF = "vulpus:modo_staff";
 /** Selo Kitsune (comprado por PIX no Discord, dado por um dono ou por tempo limitado): só enfeite, nenhuma vantagem no jogo. */
 export const TAG_KITSUNE = "vulpus:kitsune";
+/** Preso por decisão da equipe (sistemas/prisao.js). A pena fica numa propriedade do jogador, em tempo real. */
+export const TAG_PRESO = "vulpus:preso";
+/** Local da prisão (dimensão, centro e raio), definido por um Admin no painel de Administração. */
+export const CHAVE_PRISAO = "vulpus:prisao";
 /** Prefixo da propriedade dinâmica do MUNDO com os dados de cada jogador (+ player.id). */
 export const PREFIXO_JOGADOR = "vulpus:j:";
 export const CHAVE_CONFIG = "vulpus:config";
@@ -146,6 +150,32 @@ export const PADROES = {
   blocosLogLigado: true,
   antiDupeLigado: true,
   antiDupePlantaPistao: false,
+  prisaoLigada: true,
+  prisaoSegPorBloco: 10,
+  prisaoReducaoMaxPct: 50,
+  prisaoRaio: 12,
+  // Apostas em duelos (só no desafio direto; os dois precisam aceitar; a garantia fica no cofre até o fim).
+  // NASCEM DESLIGADAS: a durabilidade das gravações do mundo e o armazém ainda precisam de teste no jogo antes de valer dinheiro e itens de verdade.
+  duelosApostasLigado: false,
+  duelosApostaItensLigado: false,
+  duelosApostaCaudasMin: 10,
+  duelosApostaCaudasMax: 5000,
+  duelosApostaTaxaPct: 0,
+  duelosApostaNivelMin: 5,
+  duelosApostaIdadeHoras: 24,
+  duelosApostaHorasJogoMin: 5,
+  duelosApostaMaxPorHora: 3,
+  duelosApostaMaxDiaDupla: 6,
+  duelosApostaTetoDiaJogador: 20000,
+  duelosApostaTetoDiaDupla: 10000,
+  duelosApostaFluxoDiaDupla: 5000,
+  duelosApostaStaffPode: false,
+  duelosApostaGraceSeg: 60,
+  fornalhaLigada: true,
+  fornalhaVelocidade: 2,
+  fornalhaDano: 1,
+  fornalhaMaxFila: 4,
+  fornalhaMaxLote: 64,
   xrayOcultosMin: 5,
   masmCaudasDia: 600,
   masmDanoPct: 60,
@@ -207,6 +237,21 @@ export const PADROES = {
   kitsuneChegadaMsg: true,
   pegadinhasLigadas: true,
   pegadinhaHerobrineSeg: 25,
+  // Observadores (figuras humanoides ambientais raras): desligados até o dono ligar. Tempos em segundos, salvo "Min".
+  observadoresLigado: false,
+  observadoresDebug: false,
+  observadoresMinMin: 25,
+  observadoresMaxMin: 60,
+  observadoresChance: 40,
+  observadoresRegiaoMin: 20,
+  observadoresMaxGlobal: 3,
+  observadoresDistMin: 24,
+  observadoresDistMax: 48,
+  observadoresOlharSeg: 3,
+  observadoresConeOlhar: 9,
+  observadoresReacao: 14,
+  observadoresVidaMaxSeg: 240,
+  observadoresNomePct: 35,
   musicaLigada: true,
   musicaVolume: 90,
   musicaFadeSeg: 4,

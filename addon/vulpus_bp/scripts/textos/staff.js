@@ -57,6 +57,7 @@ export const GRUPO_QUIOSQUE = "Quiosque da Kiza";
 export const GRUPO_ARG = "Mistério da Vulpus";
 export const GRUPO_VINCULO = "Vínculo com o Discord e ponte do chat";
 export const GRUPO_PEGADINHAS = "Pegadinhas";
+export const GRUPO_OBSERVADORES = "Observadores";
 export const GRUPO_ABATE = "Efeitos de abate";
 export const GRUPO_PORTAIS = "Portais da masmorra";
 export const GRUPO_PAINEL_LOBBY = "Painéis e ambiente do lobby";
@@ -66,6 +67,9 @@ export const GRUPO_PETS = "Pets e cápsulas";
 export const GRUPO_MINIGAMES = "Minigames (Skywars e Bedwars)";
 export const GRUPO_XRAY = "Detecção de xray";
 export const GRUPO_SEGURANCA = "Denúncias e detectores";
+export const GRUPO_PRISAO = "Prisão";
+export const GRUPO_APOSTAS = "Apostas em duelos";
+export const GRUPO_FORNALHA = "Fornalha do Nether";
 export const GRUPO_MUSICA = "Música e sons de ambiente";
 export const GRUPO_FLOR = "Flor dourada";
 export const GRUPO_DURABILIDADE = "Durabilidade no HUD";
@@ -195,6 +199,30 @@ export const CAMPOS = {
   denunciasLigadas: "Denúncias dentro do jogo ligadas (/vulpus:denunciar; só com a ponte)",
   denunciaIntervaloSeg: "Denúncias: segundos mínimos entre duas do mesmo jogador (o limite por hora é do bot)",
   blocosLogLigado: "Histórico de blocos ligado (baús, hoppers, pistões, TNT, placas e minérios raros; vai para o bot)",
+  prisaoLigada: "Prisão ligada (aplica as sentenças vindas do Discord; desligada, a pena só é registrada)",
+  prisaoSegPorBloco: "Prisão: segundos tirados da pena por bloco quebrado dentro da prisão (0 = sem redução)",
+  prisaoReducaoMaxPct: "Prisão: máximo de redução por trabalho, em % da pena original",
+  prisaoRaio: "Prisão: raio da área, em blocos (vale ao definir a prisão de novo)",
+  duelosApostasLigado: "Apostas em duelos ligadas (desafio direto; nunca no rankeado nem na fila)",
+  duelosApostaItensLigado: "Apostas com item ou pet ligadas (precisam do armazém do leilão pronto)",
+  duelosApostaCaudasMin: "Apostas: mínimo de Caudas por jogador",
+  duelosApostaCaudasMax: "Apostas: máximo de Caudas por jogador",
+  duelosApostaTaxaPct: "Apostas: taxa da casa em % do pote (só Caudas; as Caudas da taxa somem; 0 = sem taxa)",
+  duelosApostaNivelMin: "Apostas: nível mínimo para apostar",
+  duelosApostaIdadeHoras: "Apostas: idade mínima da conta, em horas desde a 1ª entrada (0 = sem exigência)",
+  duelosApostaHorasJogoMin: "Apostas: horas reais de jogo mínimas (tempo online contado pelo jogo; 0 = sem exigência)",
+  duelosApostaMaxPorHora: "Apostas: máximo de apostas da mesma dupla por hora (0 = sem limite)",
+  duelosApostaMaxDiaDupla: "Apostas: máximo de apostas da mesma dupla em 24 h (0 = sem limite)",
+  duelosApostaTetoDiaJogador: "Apostas: teto de Caudas apostadas por jogador em 24 h (0 = sem limite)",
+  duelosApostaTetoDiaDupla: "Apostas: teto de Caudas apostadas pela mesma dupla em 24 h (0 = sem limite)",
+  duelosApostaFluxoDiaDupla: "Apostas: teto do saldo líquido que uma dupla pode passar de um para o outro em 24 h (0 = sem limite)",
+  duelosApostaStaffPode: "Apostas: a staff em modo sobrevivência pode apostar (padrão: não)",
+  duelosApostaGraceSeg: "Apostas: segundos de espera pela volta de quem cai no meio da luta antes de valer a desistência (0 = vale na hora)",
+  fornalhaLigada: "Fornalha do Nether ligada (acender, fundir e dano ao encostar; desligada, o bloco fica parado e nada é perdido)",
+  fornalhaVelocidade: "Fornalha do Nether: quantas vezes mais rápida que a fornalha comum (1 a 10)",
+  fornalhaDano: "Fornalha do Nether: dano ao encostar, em pontos de vida (1 = meio coração, como o cacto; 0 = sem dano)",
+  fornalhaMaxFila: "Fornalha do Nether: quantos lotes cabem na fila de cada fornalha (um de cada vez)",
+  fornalhaMaxLote: "Fornalha do Nether: máximo de itens por fundição",
   antiDupeLigado: "Anti-dupe: avisa pilhas ilegais (só registra evidência, não apaga nada)",
   antiDupePlantaPistao: "Anti-dupe EXPERIMENTAL: pistão ao lado de planta alta (só registra; confirme o dupe num mundo de teste antes)",
   portalEsperaSeg: "Portais da masmorra: espera entre dois usos do mesmo portal (s; a staff não espera)",
@@ -260,6 +288,20 @@ export const CAMPOS = {
   abateEsperaSeg: "Abates: espera mínima entre dois efeitos da mesma pessoa (s)",
   pegadinhasLigadas: "Pegadinhas do dono ligadas",
   pegadinhaHerobrineSeg: "Pegadinhas: tempo máximo do Herobrine olhando de longe (s)",
+  observadoresLigado: "Observadores ligados (figuras raras que observam de longe)",
+  observadoresDebug: "Observadores: mostrar o estado na barra de ação do dono (teste)",
+  observadoresMinMin: "Observadores: mínimo de minutos jogados entre aparições (por jogador)",
+  observadoresMaxMin: "Observadores: máximo de minutos jogados entre aparições (por jogador)",
+  observadoresChance: "Observadores: chance (%) de aparecer quando já pode (senão adia alguns minutos)",
+  observadoresRegiaoMin: "Observadores: descanso de uma região (256 blocos) depois de uma aparição, em minutos",
+  observadoresMaxGlobal: "Observadores: máximo ao mesmo tempo no mundo",
+  observadoresDistMin: "Observadores: distância mínima para aparecer (blocos)",
+  observadoresDistMax: "Observadores: distância máxima para aparecer (blocos)",
+  observadoresOlharSeg: "Observadores: segundos olhando direto até a figura fugir",
+  observadoresConeOlhar: "Observadores: ângulo (graus) que conta como olhar direto para a figura",
+  observadoresReacao: "Observadores: distância (blocos) em que a aproximação do jogador faz a figura fugir",
+  observadoresVidaMaxSeg: "Observadores: tempo máximo de vida de uma figura (s)",
+  observadoresNomePct: "Observadores: chance (%) de mostrar um nome falso sobre a cabeça",
   musicaLigada: "Música dos ambientes ligada (lobby, vila, feira e mistério)",
   musicaVolume: "Música: volume (0 a 100)",
   musicaFadeSeg: "Música: fade de entrada e saída (s), padrão do lobby; os outros ambientes ficam proporcionais",

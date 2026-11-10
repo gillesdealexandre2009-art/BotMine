@@ -47,6 +47,7 @@ export const AVISO_HEROBRINE_VISIVEL = "§7Lembrete: quem estiver perto também 
 
 // ações: [id, nome do botão]
 export const NOMES = {
+  observador: "Observador (figura humana ao longe que foge ao ser vista)",
   minerar: "Alguém minerando perto",
   passos: "Passos se aproximando por trás",
   tunel: "Alguém cavando por baixo",

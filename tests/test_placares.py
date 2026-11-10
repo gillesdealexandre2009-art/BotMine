@@ -95,7 +95,7 @@ def test_montar_mostra_nome_do_discord_para_quem_ligou_a_conta(tmp_path):
             cog = Placares(SimpleNamespace(banco=banco))  # type: ignore[arg-type]
             e = await cog.montar(guild)  # type: ignore[arg-type]
             assert set(e) == {"voz", "sessao", "total", "duelos", "abates"}  # duelos e abates vêm do jogo (migração 32)
-            assert "🦊 AnaDiscord: **1h30**" in e["voz"].description  # Kitsune ganha a raposa do lado do nome
+            assert "AnaDiscord 🦊: **1h30**" in e["voz"].description  # Kitsune ganha a raposa DEPOIS do nome (não junto da medalha)
             assert "AnaDiscord" in e["total"].description and "Beto" in e["total"].description
         finally:
             await banco.fechar()

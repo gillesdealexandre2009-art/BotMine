@@ -56,6 +56,28 @@ def embed_auditoria(linhas: list[Any], titulo: str = "📜 Auditoria administrat
     return embed(titulo, truncar(texto, 3900), config.COR_INFO)
 
 
+async def ficha_do_jogador(bot: "Kiza", gid: int, termo: str) -> discord.Embed:
+    """Ficha de um jogador (conta ligada, banimento, casos e auditoria recente). Usada pela Central e pelos painéis da equipe."""
+    t = termo.strip()
+    b = bot.banco
+    v = await b.mc_vinculo_de_usuario(gid, int(t)) if t.isdigit() else await b.mc_vinculo_por_nome(gid, t)
+    uid = int(v["user_id"]) if v is not None else (int(t) if t.isdigit() else 0)
+    ban = await b.ban_ativo_de(gid, user_id=uid, mc_id=str(v["mc_id"]) if v is not None else "", nome="" if t.isdigit() else t)
+    casos = await b._todos("SELECT numero, tipo, motivo, ativo, criado_em FROM casos WHERE guild_id = ? AND alvo_id = ? ORDER BY numero DESC LIMIT 6", (gid, uid)) if uid else []
+    e = embed(f"🔎 {t}", None, config.COR_INFO)
+    e.add_field(name="Conta ligada", value=(f"<@{v['user_id']}> · `{v['mc_nome']}`" if v is not None else "Nenhuma (só pelo nick)"), inline=False)
+    e.add_field(
+        name="Banimento",
+        value=(f"⛔ **Banido** ({ban['origem']}): {truncar(ban['motivo'], 120)}" + (f" · caso #{ban['caso_numero']}" if ban["caso_numero"] else "")) if ban is not None else "Sem banimento ativo.",
+        inline=False,
+    )
+    e.add_field(name="Casos", value="\n".join(f"#{c['numero']} **{c['tipo']}**{'' if c['ativo'] else ' (inativo)'} · <t:{c['criado_em']}:d> · {truncar(c['motivo'], 60)}" for c in casos) or "Nenhum.", inline=False)
+    hist = await b.auditoria_listar(gid, alvo_id=str(uid) if uid else "", limite=5) if uid else []
+    if hist:
+        e.add_field(name="Auditoria recente", value=truncar("\n".join(linha_auditoria(r) for r in hist), 1000), inline=False)
+    return e
+
+
 class BuscaModal(discord.ui.Modal, title="Buscar jogador"):
     termo = discord.ui.TextInput(label="Nick do Minecraft ou ID do Discord", min_length=2, max_length=40)
 
@@ -66,24 +88,7 @@ class BuscaModal(discord.ui.Modal, title="Buscar jogador"):
     async def on_submit(self, interaction: discord.Interaction) -> None:
         if not await _e_admin(self.bot, interaction):
             return
-        gid = interaction.guild_id or 0
-        t = str(self.termo.value).strip()
-        b = self.bot.banco
-        v = await b.mc_vinculo_de_usuario(gid, int(t)) if t.isdigit() else await b.mc_vinculo_por_nome(gid, t)
-        uid = int(v["user_id"]) if v is not None else (int(t) if t.isdigit() else 0)
-        ban = await b.ban_ativo_de(gid, user_id=uid, mc_id=str(v["mc_id"]) if v is not None else "", nome="" if t.isdigit() else t)
-        casos = await b._todos("SELECT numero, tipo, motivo, ativo, criado_em FROM casos WHERE guild_id = ? AND alvo_id = ? ORDER BY numero DESC LIMIT 6", (gid, uid)) if uid else []
-        e = embed(f"🔎 {t}", None, config.COR_INFO)
-        e.add_field(name="Conta ligada", value=(f"<@{v['user_id']}> · `{v['mc_nome']}`" if v is not None else "Nenhuma (só pelo nick)"), inline=False)
-        e.add_field(
-            name="Banimento",
-            value=(f"⛔ **Banido** ({ban['origem']}): {truncar(ban['motivo'], 120)}" + (f" · caso #{ban['caso_numero']}" if ban["caso_numero"] else "")) if ban is not None else "Sem banimento ativo.",
-            inline=False,
-        )
-        e.add_field(name="Casos", value="\n".join(f"#{c['numero']} **{c['tipo']}**{'' if c['ativo'] else ' (inativo)'} · <t:{c['criado_em']}:d> · {truncar(c['motivo'], 60)}" for c in casos) or "Nenhum.", inline=False)
-        hist = await b.auditoria_listar(gid, alvo_id=str(uid) if uid else "", limite=5) if uid else []
-        if hist:
-            e.add_field(name="Auditoria recente", value=truncar("\n".join(linha_auditoria(r) for r in hist), 1000), inline=False)
+        e = await ficha_do_jogador(self.bot, interaction.guild_id or 0, str(self.termo.value))
         await interaction.response.send_message(embed=e, ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
 
 

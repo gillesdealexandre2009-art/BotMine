@@ -331,6 +331,8 @@ class Ponte(commands.Cog):
                 web.post("/mc/incidentes/avisos", self.rota_incidente_avisos),
                 web.get("/mc/incidentes/abertos", self.rota_incidentes_abertos),
                 web.post("/mc/blocos", self.rota_blocos),
+                web.get("/mc/acoes", self.rota_acoes),
+                web.post("/mc/acoes/resultado", self.rota_acao_resultado),
                 web.post("/mc/cla/discord", self.rota_cla_discord),
                 web.get("/mc/chat", self.rota_chat),
                 web.post("/pix/webhook", self.rota_pix),
@@ -798,6 +800,54 @@ class Ponte(commands.Cog):
                 ],
             }
         )
+
+    async def rota_acoes(self, request: web.Request) -> web.Response:
+        """Ações aprovadas pela equipe esperando o jogo (confisco, limpeza, prisão). O jogo só aplica as de quem está online e responde em /mc/acoes/resultado."""
+        gid = self.guild_id()
+        if gid is None:
+            return web.json_response({"ok": False, "erro": "sem_servidor"}, status=503)
+        linhas = await self.bot.banco.acoes_pendentes(gid, 20)
+        acoes = []
+        for r in linhas:
+            try:
+                dados = json.loads(r["dados"] or "{}")
+            except ValueError:
+                dados = {}
+            acoes.append({"id": int(r["id"]), "tipo": r["tipo"], "alvo_nome": r["alvo_nome"], "dados": dados if isinstance(dados, dict) else {}})
+        return web.json_response({"ok": True, "acoes": acoes})
+
+    async def rota_acao_resultado(self, request: web.Request) -> web.Response:
+        """O jogo diz o que fez: {id, estado: aplicada|falhou, resultado: {texto, itens: [{id, qtd}]}}. Resposta repetida não muda nada."""
+        corpo = await self._json(request)
+        gid = self.guild_id()
+        if gid is None:
+            return web.json_response({"ok": False, "erro": "sem_servidor"}, status=503)
+        try:
+            aid = int(corpo.get("id"))
+        except (TypeError, ValueError):
+            return web.json_response({"ok": False, "erro": "id_invalido"}, status=400)
+        estado = corpo.get("estado")
+        if estado not in ("aplicada", "falhou"):
+            return web.json_response({"ok": False, "erro": "estado_invalido"}, status=400)
+        res = corpo.get("resultado") if isinstance(corpo.get("resultado"), dict) else {}
+        texto = limpar_texto(res.get("texto", ""), 400)
+        itens = []
+        for i in (res.get("itens") if isinstance(res.get("itens"), list) else [])[:50]:
+            if isinstance(i, dict) and isinstance(i.get("id"), str) and isinstance(i.get("qtd"), int) and not isinstance(i.get("qtd"), bool):
+                itens.append({"id": limpar_texto(i["id"], 64), "qtd": max(0, min(i["qtd"], 100000))})
+        acao = await self.bot.banco.acao_obter(aid)
+        if acao is None or int(acao["guild_id"]) != gid:
+            return web.json_response({"ok": False, "erro": "acao_desconhecida"}, status=404)
+        mudou = await self.bot.banco.acao_resultado(aid, estado, texto, itens)
+        if mudou:
+            cog = self.bot.get_cog("Corte")
+            guild = self.bot.get_guild(gid)
+            if cog is not None and guild is not None:
+                try:
+                    await cog.resultado_acao(guild, await self.bot.banco.acao_obter(aid), estado, texto, itens)  # type: ignore[attr-defined]
+                except Exception:
+                    log.exception("Falha ao avisar a corte sobre a ação %s", aid)
+        return web.json_response({"ok": True, "novo": bool(mudou)})
 
     async def rota_blocos(self, request: web.Request) -> web.Response:
         """Lote do histórico de blocos: {itens: [...]} (até 200). Item ruim é descartado; o que sobra é gravado."""

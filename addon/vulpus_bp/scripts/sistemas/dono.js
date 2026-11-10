@@ -27,6 +27,7 @@ import { menuKits } from "./kit_apresentacao.js";
 import { menuArcadeDono } from "./arcade.js";
 import { menuEras } from "./eras.js";
 import { menuPegadinhas } from "./pegadinhas.js";
+import { menuObservadoresDono } from "./observadores.js";
 import * as textosBoasVindas from "../textos/boas_vindas.js";
 import { simularChegada } from "./boas_vindas.js";
 import * as textosCodigo from "../textos/codigo.js";
@@ -95,6 +96,7 @@ export async function menuDono(player, voltar) {
     .botao(textosKT.BOTAO_PAINEL, ICONES.apelido, (p) => menuKitsuneTempo(p, aqui))
     .botao(textosAntecipado.BOTAO_PAINEL, ICONES.tema, (p) => menuAntecipado(p, aqui))
     .botao(textosPegadinhas.BOTAO_PAINEL, ICONES.spawn, (p) => menuPegadinhas(p, aqui))
+    .botao("§bTestar Observador", ICONES.spawn, (p) => menuObservadoresDono(p, aqui))
     .botao(textosBoasVindas.BOTAO_TESTE, ICONES.jogador, (p) => {
       if (podeAbrir(p, "testar chegada")) simularChegada(p);
     })

@@ -35,6 +35,11 @@ TIPOS_CASO = {
     "reavaliacao": ("🔎 Reavaliação", config.COR_INFO),
     "limpar": ("🧹 Limpeza", config.COR_INFO),
     "automod": ("🤖 Automod", config.COR_AVISO),
+    "confisco": ("🎒 Confisco de itens", 0xB9770E),
+    "limpeza_jogo": ("🧹 Limpeza de inventário (jogo)", 0xB9770E),
+    "prisao": ("⛓️ Prisão (Minecraft)", 0x7B241C),
+    "restricao": ("🚧 Restrição de função", 0xD68910),
+    "restauracao": ("🛠️ Restauração de danos", config.COR_INFO),
 }
 AVISOS_EXILIO_PERMANENTE = 3  # 3 avisos VÁLIDOS (ativos) = reincidência: a regra manda exílio permanente (quem decide e aplica é a staff)
 MAX_TIMEOUT_S = 28 * 86400

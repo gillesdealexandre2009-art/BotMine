@@ -1,0 +1,148 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "vulpus:fornalha_nether",
+      "menu_category": {
+        "category": "construction"
+      },
+      "states": {
+        "vulpus:acesa": [
+          false,
+          true
+        ]
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "up": {
+          "texture": "vulpus_fornalha_nether_topo",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "vulpus_fornalha_nether_base",
+          "render_method": "opaque"
+        },
+        "north": {
+          "texture": "vulpus_fornalha_nether_frente_apagada",
+          "render_method": "opaque"
+        },
+        "south": {
+          "texture": "vulpus_fornalha_nether_lado",
+          "render_method": "opaque"
+        },
+        "east": {
+          "texture": "vulpus_fornalha_nether_lado",
+          "render_method": "opaque"
+        },
+        "west": {
+          "texture": "vulpus_fornalha_nether_lado",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#8A3A32",
+      "minecraft:movable": {
+        "movement_type": "immovable"
+      },
+      "minecraft:light_emission": 0,
+      "tag:stone": {},
+      "tag:minecraft:is_pickaxe_item_destructible": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('vulpus:acesa') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "up": {
+              "texture": "vulpus_fornalha_nether_topo",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "vulpus_fornalha_nether_base",
+              "render_method": "opaque"
+            },
+            "north": {
+              "texture": "vulpus_fornalha_nether_frente_acesa",
+              "render_method": "opaque"
+            },
+            "south": {
+              "texture": "vulpus_fornalha_nether_lado",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "vulpus_fornalha_nether_lado",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "vulpus_fornalha_nether_lado",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 13
+        }
+      }
+    ]
+  }
+}
