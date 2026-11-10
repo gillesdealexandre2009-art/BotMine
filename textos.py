@@ -1136,7 +1136,7 @@ CHANGELOG_MC = [
         "🔥 Minecraft · 10/11/2026: Fornalha do Nether, carne podre útil e molduras mais seguras",
         "🔥 A **Fornalha do Nether** chegou! Receita: **pedregulho** no topo e nos lados e **3 rochas do Nether** embaixo. Acenda com o **isqueiro** e ela **nunca mais apaga**: não gasta combustível e funde **2× mais rápido** que a fornalha comum. O preço é o risco: encostar nela machuca, igualzinho a um cacto. Toque nela para abrir o menu: escolha o item e a quantidade, o que está fundindo fica guardado na fornalha e você volta depois para **Coletar** (quebrar a fornalha devolve tudo).\n\n"
         "🥩 **Carne podre agora serve para algo:** ela vira **couro** na fornalha, no defumador, na fogueira e na Fornalha do Nether, e **4 carnes podres** viram **1 pó de osso** na bancada.\n\n"
-        "🖼️ **Molduras mais seguras:** o item só sai da sua mão depois de a moldura confirmar que o guardou; se ela não aceitar, ele continua com você. Corrigimos o problema de itens (como espadas) sumirem ao colocá-los na moldura.",
+        "🖼️ **Molduras refeitas por dentro:** o item agora fica guardado dentro da moldura e volta inteiro (nome, encantos e durabilidade) ao tirar ou quebrar. Ele só sai da sua mão depois de a moldura confirmar que o guardou; se não der certo, continua com você. Corrigimos o problema de itens (como espadas) sumirem ao colocá-los na moldura.",
     ),
     (
         "mc_2026_11_06_arcade_skybound",

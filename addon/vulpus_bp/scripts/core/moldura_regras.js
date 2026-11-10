@@ -78,6 +78,7 @@ export const colocouMesmo = (esperadoId, lidoId) => !!esperadoId && esperadoId =
  * @property {string[]} [lore]
  * @property {number} [dano]
  * @property {[string, number][]} [ench]
+ * @property {string[]} [props]  propriedades dinâmicas do item ("chave=valor"), quando legíveis
  */
 
 /**
@@ -96,6 +97,7 @@ export function normalizarAssinatura(s) {
       .filter((e) => Array.isArray(e) && typeof e[0] === "string")
       .map((e) => `${e[0]}:${e[1]}`)
       .sort(),
+    props: (s.props ?? []).map(String).sort(),
   };
 }
 

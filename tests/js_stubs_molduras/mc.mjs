@@ -1,5 +1,9 @@
-// Mundo falso mínimo para molduras.js: dimensão, blocos, entidades de exibição, itens e jogador. NÃO é o Minecraft: só deixa o código de verdade rodar
-// e permite injetar falhas (setEquipment que não grava, remove() que lança, inventário cheio...).
+// Mundo falso mínimo para molduras.js e core/moldura_armazem.js: dimensão, blocos, entidades de exibição, itens e jogador. NÃO é o Minecraft:
+// só deixa o código de verdade rodar e permite injetar falhas. A fidelidade segue o que foi medido no BDS 1.26.60.6:
+//  • entidade custom NÃO tem "minecraft:equippable" no script (getComponent devolve undefined);
+//  • "minecraft:inventory" (1 slot) guarda o ItemStack exato (setItem/getItem);
+//  • runCommand("replaceitem entity @s slot.weapon.mainhand 0 <id> 1") coloca o item na mão (successCount 1) e
+//    runCommand("testfor @s[hasitem={item=<id>,location=slot.weapon.mainhand}]") dá successCount 1 só para o item que está na mão.
 const M = () => globalThis.__m;
 
 export class ItemStack {
@@ -10,18 +14,22 @@ export class ItemStack {
     this.lore = [];
     this.dano = 0;
     this.enc = [];
-    this.marca = undefined; // "dado extra" (propriedade dinâmica) que só o item original tem: some em qualquer cópia empobrecida
+    this.props = new Map(); // propriedades dinâmicas do item: somem em qualquer cópia empobrecida
   }
   getLore() { return this.lore; }
   setLore(l) { this.lore = l ?? []; }
+  getDynamicPropertyIds() { return [...this.props.keys()]; }
+  getDynamicProperty(k) { return this.props.get(k); }
+  setDynamicProperty(k, v) { this.props.set(k, v); }
   clone() {
     const c = new ItemStack(this.typeId, this.amount);
-    c.nameTag = this.nameTag; c.lore = [...this.lore]; c.dano = this.dano; c.enc = this.enc.map((e) => ({ ...e })); c.marca = this.marca;
+    c.nameTag = this.nameTag; c.lore = [...this.lore]; c.dano = this.dano; c.enc = this.enc.map((e) => ({ ...e })); c.props = new Map(this.props);
     return c;
   }
   getComponent(nome) {
-    if (nome === "minecraft:enchantable") return { getEnchantments: () => this.enc.map((e) => ({ type: { id: e.id }, level: e.level })), addEnchantment: (e) => this.enc.push({ id: e.type.id, level: e.level }) };
-    if (nome === "minecraft:durability") return { get damage() { return 0; }, set damage(v) {}, maxDurability: 1000 };
+    const item = this;
+    if (nome === "minecraft:enchantable") return { getEnchantments: () => item.enc.map((e) => ({ type: { id: e.id }, level: e.level })), addEnchantment: (e) => item.enc.push({ id: e.type.id, level: e.level }) };
+    if (nome === "minecraft:durability") return { get damage() { return item.dano; }, set damage(v) { item.dano = v; }, maxDurability: 1561 };
     return undefined;
   }
 }
@@ -52,23 +60,45 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 export class Entidade {
   constructor(tipo, loc) {
     this.typeId = tipo; this.location = { ...loc }; this.valida = true; this.props = new Map(); this.rot = { x: 0, y: 0 };
-    this.slot = undefined; this.modoEscrita = "ok"; this.removeLanca = false;
+    this.item = undefined; // o que está no contêiner "minecraft:inventory" (slot 0)
+    this.mao = undefined; // o que o cliente desenha na mão (typeId)
+    this.modoContainer = "ok"; // ok | lanca (setItem lança) | silencio (ignora a escrita) | corrompe (grava outro nome)
+    this.modoDisplay = "ok"; // ok | falha (replaceitem devolve successCount 0) | lanca (runCommand lança)
+    this.semContainer = false; // true: entidade sem o componente de inventário (JSON antigo)
+    this.removeLanca = false;
     const dono = this;
-    this.eq = {
-      getEquipment: (s) => (s === "Mainhand" ? dono.slot?.clone() : undefined),
-      setEquipment(s, item) {
-        if (s !== "Mainhand") return false;
-        if (item !== undefined) {
-          if (dono.modoEscrita === "false") return false;
-          if (dono.modoEscrita === "silencio") return true; // diz que gravou, mas NÃO gravou
-        }
-        dono.slot = item?.clone();
-        return true;
+    this.container = {
+      size: 1,
+      getItem: (i) => (i === 0 ? dono.item?.clone() : undefined),
+      setItem(i, it) {
+        if (i !== 0) return;
+        if (it === undefined) { dono.item = undefined; return; }
+        if (dono.modoContainer === "lanca") throw new Error("setItem falhou");
+        if (dono.modoContainer === "silencio") return;
+        const c = it.clone();
+        if (dono.modoContainer === "corrompe") c.nameTag = `${c.nameTag}?`;
+        dono.item = c;
       },
     };
   }
   get isValid() { return this.valida; }
-  getComponent(n) { return n === "minecraft:equippable" ? this.eq : undefined; }
+  getComponent(n) {
+    if (n === "minecraft:inventory") return this.semContainer ? undefined : { container: this.container };
+    return undefined; // inclusive "minecraft:equippable": não existe para entidade custom
+  }
+  runCommand(cmd) {
+    if (this.modoDisplay === "lanca") throw new Error("runCommand falhou");
+    let m = /^replaceitem entity @s slot\.weapon\.mainhand 0 (\S+)(?: (\d+))?$/.exec(cmd);
+    if (m) {
+      if (m[1] === "air") { this.mao = undefined; return { successCount: 1 }; }
+      if (this.modoDisplay === "falha") return { successCount: 0 };
+      this.mao = m[1];
+      return { successCount: 1 };
+    }
+    m = /^testfor @s\[hasitem=\{item=(\S+),location=slot\.weapon\.mainhand\}\]$/.exec(cmd);
+    if (m) return { successCount: this.mao === m[1] ? 1 : 0 };
+    throw new Error(`comando desconhecido no mundo falso: ${cmd}`);
+  }
   getProperty(k) { return this.props.get(k); }
   setProperty(k, v) { this.props.set(k, v); }
   setRotation(r) { this.rot = r; }
@@ -108,7 +138,7 @@ export function novoBloco(dim, tipo, x, y, z, face = "north") {
   return b;
 }
 
-/** Jogador falso: o slot 0 do container é a mão (o Mainhand é o slot selecionado, como no jogo). */
+/** Jogador falso: o slot 0 do container é a mão (o Mainhand é o slot selecionado, como no jogo). O equipamento do JOGADOR existe (só entidade custom não tem). */
 export function novoJogador(dim, nome = "Ana") {
   const slots = new Array(36).fill(undefined);
   const container = {
@@ -140,4 +170,10 @@ export function novoJogador(dim, nome = "Ana") {
   return p;
 }
 
-export const itemDe = (tipo, qtd = 1, extra = {}) => Object.assign(new ItemStack(tipo, qtd), extra);
+export const itemDe = (tipo, qtd = 1, extra = {}) => {
+  const it = new ItemStack(tipo, qtd);
+  const { props, ...resto } = extra;
+  Object.assign(it, resto);
+  for (const [k, v] of Object.entries(props ?? {})) it.props.set(k, v);
+  return it;
+};

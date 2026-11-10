@@ -1,33 +1,39 @@
-# Molduras: o que foi corrigido e como testar no jogo
+# Molduras: causa raiz, evidência e o desenho novo
 
-Sistema: blocos `vulpus:moldura_*` (invisível, 12 Kitsune, Booster) em `sistemas/molduras.js`; o item mostrado vive na entidade `vulpus:moldura_item`.
+Sistema: blocos `vulpus:moldura_*` (invisível, 12 Kitsune, Booster) em `sistemas/molduras.js`; o item mostrado vive na entidade `vulpus:moldura_item`. O armazenamento do item está em `core/moldura_armazem.js`.
 
-## Regras que o código garante (testadas num mundo falso, não no jogo)
-1. **Gravar e conferir antes de gastar a mão.** O retorno de `setEquipment` (`false` = não gravou) e uma leitura de volta que compara tipo, quantidade, nome, lore, dano e encantos. Numa troca o slot é esvaziado antes de gravar: uma gravação que falhou aparece como slot vazio, e não como "o item antigo, que parece certo".
-2. **Nunca remover sem soltar.** Quebrar, retirar e a varredura soltam o item da PRÓPRIA entidade (dados completos) antes de removê-la; sem entidade, soltam a cópia do registro antes de apagá-lo.
-3. **Inventário cheio.** `devolver()` informa se o item foi para o inventário ou para o chão; o que caiu aos pés não é tratado como "item sumido" (não gera cópia extra).
-4. **`remove()` que falha.** O slot é limpo antes; a entidade que sobrar está vazia.
-5. **Registro sem espaço** deixa um erro no log do servidor (`Molduras: registro não coube no índice`).
+## Causa raiz (provada no BDS 1.26.60.6 local, que reproduz a produção)
+Para **qualquer** entidade custom testada (com `health`, família de mob, `accepted_items` com lista, slots sem `accepted_items`), `entity.getComponent("minecraft:equippable")` devolve **`undefined`**: o equipamento acessível por script só existe para jogadores. O código antigo fazia `getComponent("minecraft:equippable")?.setEquipment(...)`: o `?.` engolia a falha, nada era gravado e o item saía da mão do jogador (a espada perdida). É também a origem do log de produção `entidade sem equippable`. Portanto `accepted_items: []` **não** era a causa, e o antigo teste "no jogo" dessa lista deixou de valer (seção removida).
 
-## Pendente que só o jogo confirma: `accepted_items: []`
-`vulpus_bp/entities/moldura_item.json` tem, desde antes desta correção:
-```json
-"minecraft:equippable": { "slots": [ { "slot": 0, "accepted_items": [], "item": "" } ] }
+### Evidência medida no BDS local
+1. `getComponent("minecraft:equippable")` → `undefined` em todas as variantes da entidade.
+2. Com `"minecraft:inventory": {"inventory_size": 1, "container_type": "inventory"}` na entidade, `container.setItem(0, item)` / `getItem(0)` preservam **exatamente** tipo, nome, lore, encantos, durabilidade e propriedades dinâmicas (tamanho 1).
+3. `entity.runCommand("replaceitem entity @s slot.weapon.mainhand 0 <tipo> 1")` devolve `successCount 1`. `runCommand("testfor @s[hasitem={item=<tipo>,location=slot.weapon.mainhand}]")` devolve `successCount 1` para o item na mão, `0` para outro item e `0` depois de `replaceitem ... 0 air`.
+4. A geometria do cliente já tem a cadeia `root > waist > body > rightArm > rightItem`: um item na mão da entidade é o que o cliente desenha. **O desenho em si não pôde ser testado localmente: precisa de uma olhada no jogo.**
+
+## Desenho novo
+- **Verdade:** o contêiner `minecraft:inventory` da entidade (slot 0, 1 item exato).
+- **Exibição:** o mesmo tipo de item na mão da entidade, por `replaceitem`.
+- `gravarItem(ex, item)` só dá `ok` depois de conferir **os dois**: leitura de volta do contêiner com a assinatura completa (tipo, quantidade, nome, lore, dano, encantos e propriedades dinâmicas `chave=valor`) **e** a exibição por `testfor hasitem`. Em qualquer falha (contêiner que lança ou ignora a escrita, leitura diferente, `replaceitem` recusado, `testfor` sem confirmar, entidade inválida, entidade sem contêiner) limpa contêiner e exibição e devolve `ok:false`: o item continua na mão do jogador e não sobra entidade pela metade.
+- `molduras.js` não usa mais `equippable` na entidade em lugar nenhum. As regras anteriores continuam: gravar e conferir antes de gastar a mão; entregar antes de remover; soltar o item do contêiner (dados completos) antes de remover a entidade; cópia do registro só quando a entidade sumiu; `devolver()` informa inventário/chão; a rede de segurança conta o que caiu no chão.
+- **Molduras antigas** (`vulpus:moldura`): só são convertidas se o item da entidade antiga for legível (equipamento ou contêiner). Se não for, a entidade **não** é removida (o item se perderia) e o aviso sai uma vez por entidade no log: `Molduras: moldura antiga com item ilegível (não convertida)`.
+- `vulpus_bp/entities/moldura_item.json` ganhou `"minecraft:inventory": {"inventory_size": 1, "container_type": "inventory"}`; o bloco `minecraft:equippable` foi mantido (inofensivo).
+
+## Para o script de diagnóstico dentro do BDS
+`core/moldura_armazem.js` não importa `@minecraft/server` em tempo de execução (só tipos) e exporta:
+```js
+import { SLOT_COMANDO, assinaturaCompleta, exibicaoConfere, gravarItem, lerItem, limparItem } from "./core/moldura_armazem.js";
+// gravarItem(entidade, itemStack) -> { ok: true } | { ok: false, motivo }   (motivos: entidade_invalida, sem_conteiner, item_invalido,
+//                                                                            leitura_diferente, exibicao_recusada, exibicao_nao_confere, erro: ...)
+// lerItem(entidade) -> ItemStack (cópia exata) | null        limparItem(entidade) -> boolean
+// exibicaoConfere(entidade, "minecraft:diamond_sword") -> boolean   assinaturaCompleta(itemStack) -> { id, qtd, nome, lore, dano, ench, props }
 ```
-Não há documentação que diga se uma lista vazia aceita tudo ou nada para itens colocados por script. **Não foi alterado.**
 
-### Teste no jogo (2 minutos)
-1. Coloque uma moldura num bloco e clique com uma espada na mão.
-2. Se a espada aparece na moldura: está tudo certo, nada a mudar.
-3. Se aparece a mensagem "A moldura não aceitou o item. Ele continua com você." e a espada fica na mão: a lista vazia bloqueia. Aplique a alternativa abaixo e teste de novo com espada, bloco, poção e item encantado.
+## Testes
+`tests/test_addon_molduras_falhas.py` roda o código de verdade num mundo falso (`tests/js_stubs_molduras`) que segue as regras medidas acima (sem `equippable`; contêiner de 1 slot; `replaceitem`/`testfor` com `successCount`). Cobre: colocar, troca com gravação silenciosa, falhas no contêiner (lança, ignora, lê diferente), no `replaceitem`, na entidade (inválida, sem contêiner) em moldura nova e em troca, inventário cheio, `remove()` que lança, quebra sem entidade, exibidor solto, fidelidade dos dados (encantos, durabilidade, lore, propriedade dinâmica) em retirar e quebrar, e moldura antiga ilegível. `tests/test_addon_molduras_regras.py` cobre as regras puras. Limites: é um simulador; o desenho no cliente e o comportamento real de chunks e do `remove()` precisam de teste no jogo.
 
-### Alternativa (só se o teste 3 acontecer)
-Troque o bloco `minecraft:equippable` por (sem `accepted_items` e sem `item`, o slot nasce vazio):
-```json
-"minecraft:equippable": { "slots": [ { "slot": 0 } ] }
-```
-Se continuar recusando, a lista precisa citar os itens aceitos (inviável para todos os itens do jogo); nesse caso a alternativa é guardar o item em uma propriedade dinâmica da entidade e desenhá-lo por um attachable.
-
-## Riscos conhecidos que permanecem
-- Se a entidade de exibição não for achada ao quebrar a moldura, solta-se a cópia do **registro** (pode ter menos dados que o item original: propriedades dinâmicas, lock mode, canPlaceOn). Se a entidade reaparecer depois, a varredura solta o item dela também (duplicado, mas não perdido).
-- Não se sabe se `setEquipment` preserva propriedades dinâmicas e componentes custom do item, nem o que `getEquipment` devolve após recarregar o chunk.
+## Riscos que permanecem
+- **Desenho:** se o cliente não desenhar o item na mão desta entidade (a geometria tem `rightItem`, mas não foi visto), a moldura guarda o item direito e mostra vazio. Nada se perde; só falta o visual.
+- **Itens com variantes** (poções, bandeiras): o contêiner guarda o item exato, mas a exibição por `replaceitem` usa só o tipo (a variante pode não aparecer).
+- **Quebra sem a entidade achada:** solta-se a cópia do registro, que pode ter menos dados que o item original (propriedades dinâmicas, lock mode). Se a entidade reaparecer depois, a varredura solta também o item dela (duplicado, mas não perdido).
+- **Molduras antigas** com item ilegível ficam como estão até haver um jeito de lê-las.

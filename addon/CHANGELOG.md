@@ -10,7 +10,7 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 🥩 **Carne podre agora serve para algo:** ela vira **couro** na fornalha, no defumador, na fogueira e na Fornalha do Nether, e **4 carnes podres** viram **1 pó de osso** na bancada.
 
-🖼️ **Molduras mais seguras:** o item só sai da sua mão depois de a moldura confirmar que o guardou; se ela não aceitar, ele continua com você. Corrigimos o problema de itens (como espadas) sumirem ao colocá-los na moldura.
+🖼️ **Molduras refeitas por dentro:** o item agora fica guardado dentro da moldura e volta inteiro (nome, encantos e durabilidade) ao tirar ou quebrar. Ele só sai da sua mão depois de a moldura confirmar que o guardou; se não der certo, continua com você. Corrigimos o problema de itens (como espadas) sumirem ao colocá-los na moldura.
 
 ---
 

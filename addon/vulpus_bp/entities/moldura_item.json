@@ -60,6 +60,10 @@
         "allow_name_tag_renaming": false
       },
       "minecraft:persistent": {},
+      "minecraft:inventory": {
+        "inventory_size": 1,
+        "container_type": "inventory"
+      },
       "minecraft:equippable": {
         "slots": [
           {

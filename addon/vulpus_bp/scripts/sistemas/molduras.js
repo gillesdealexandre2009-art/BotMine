@@ -11,7 +11,8 @@
 // - As molduras antigas (entidade vulpus:moldura) viram bloco sozinhas (migração no fim deste arquivo).
 import { BlockPermutation, EnchantmentType, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { lerMundo, salvarMundo } from "../core/db.js";
-import { contarTipo, deveRefazer, encolherIndice, faltaNoBalanco, gravouIgual, indiceCabe, montarRegistro, registrarFalta } from "../core/moldura_regras.js";
+import { gravarItem, lerItem, limparItem } from "../core/moldura_armazem.js";
+import { contarTipo, deveRefazer, encolherIndice, faltaNoBalanco, indiceCabe, montarRegistro, registrarFalta } from "../core/moldura_regras.js";
 import { ehStaff } from "../core/permissoes.js";
 import { msg, registrarErro, som } from "../core/util.js";
 import { ID_INVISIVEL, MOLDURAS } from "../textos/loja_molduras.js";
@@ -89,13 +90,9 @@ function exibidorEm(dim, c) {
   return undefined;
 }
 
-/** @param {Entity} e @returns {ItemStack | undefined} */
+/** O item guardado na entidade (cópia exata, vinda do contêiner "minecraft:inventory"); undefined se vazia. @param {Entity} e @returns {ItemStack | undefined} */
 function itemDe(e) {
-  try {
-    return e.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
-  } catch {
-    return undefined;
-  }
+  return lerItem(e) ?? undefined;
 }
 
 // ───────────────────────────── registro do item de cada moldura (para refazer a entidade se ela sumir)
@@ -149,19 +146,6 @@ function registroDe(item, giro) {
   return montarRegistro({ id: item.typeId, nome: item.nameTag ?? "", lore, dano, ench }, giro);
 }
 
-/** Assinatura comparável do item (tipo, quantidade, nome, lore, dano, encantos). @param {ItemStack} item */
-function assinaturaDe(item) {
-  const r = registroDe(item, 0);
-  return { id: r.id, qtd: item.amount, nome: r.nome, lore: r.lore, dano: r.dano, ench: r.ench };
-}
-
-/** Grava o item no slot da entidade e FALHA se o jogo disser que não gravou (retorno false). @param {Entity} ex @param {ItemStack | undefined} item */
-function gravarNoSlot(ex, item) {
-  const eq = ex.getComponent("minecraft:equippable");
-  if (!eq) throw new Error("entidade sem equippable");
-  if (eq.setEquipment(EquipmentSlot.Mainhand, item) === false) throw new Error("setEquipment devolveu false");
-}
-
 /** Refaz o item a partir do registro. @param {Registro} reg @returns {ItemStack} */
 function itemDoRegistro(reg) {
   const item = new ItemStack(reg.id, 1);
@@ -190,7 +174,10 @@ function marcarCheia(b, cheia) {
   }
 }
 
-/** Cria a entidade de exibição já com o item. @param {Block} b @param {ItemStack} item @param {number} giro @returns {Entity} */
+/**
+ * Cria a entidade de exibição já com o item (contêiner + exibição, conferidos). Se algo falhar, NÃO deixa a entidade para trás e lança.
+ * @param {Block} b @param {ItemStack} item @param {number} giro @returns {Entity}
+ */
 function criarExibidor(b, item, giro) {
   const { yaw, lado } = posturaDe(b);
   const ex = b.dimension.spawnEntity(EXIBIDOR, centro(b));
@@ -198,10 +185,16 @@ function criarExibidor(b, item, giro) {
     ex.setRotation({ x: 0, y: yaw });
     ex.setProperty("vulpus:lado", lado);
     ex.setProperty("vulpus:giro", giro);
-    gravarNoSlot(ex, item);
+    const r = gravarItem(ex, item);
+    if (!r.ok) throw new Error(`gravarItem: ${"motivo" in r ? r.motivo : "?"}`);
   } catch (e) {
     try {
-      ex.remove(); // não deixa uma entidade vazia e sem registro para trás
+      limparItem(ex);
+    } catch {
+      /* já inválida */
+    }
+    try {
+      ex.remove(); // não deixa uma entidade vazia/pela metade e sem registro para trás
     } catch {
       /* já inválida */
     }
@@ -211,12 +204,10 @@ function criarExibidor(b, item, giro) {
 }
 
 /**
- * Põe (ou troca) o item mostrado e CONFERE que o jogo aceitou: o retorno de setEquipment (false = não gravou) E uma leitura de volta que
- * compara tipo, quantidade, nome, lore, dano e encantos (só o tipo não distinguiria uma troca por item do mesmo tipo). Numa troca o slot
- * é esvaziado antes de gravar, para uma gravação que falhou aparecer como slot vazio e não como "o item antigo, que parece certo".
- * Se não aceitou, desfaz tudo e devolve ok=false: quem chamou NÃO pode tirar o item da mão.
+ * Põe (ou troca) o item mostrado e CONFERE (armazém: contêiner com leitura de volta completa + exibição por testfor). Se não gravou, o
+ * armazém já limpou contêiner e exibição; aqui desfazemos o resto e devolvemos ok=false: quem chamou NÃO pode tirar o item da mão.
  * `antes` é o item que estava na moldura (só vale com ok=true; quem chamou entrega ao jogador).
- * `orfao` é o item de antes quando NEM o desfazer conseguiu recolocá-lo (quem chamou entrega ao jogador: nunca se perde).
+ * `orfao` é o item de antes quando NEM recolocá-lo funcionou (quem chamou entrega ao jogador: nunca se perde).
  * @param {Block} b @param {ItemStack} item
  * @returns {{ ok: boolean, antes: ItemStack | undefined, orfao?: ItemStack }}
  */
@@ -224,37 +215,29 @@ function guardar(b, item) {
   const c = centro(b);
   const ex = exibidorEm(b.dimension, c);
   const antes = ex ? itemDe(ex) : undefined;
-  const esperada = assinaturaDe(item);
   let alvo = ex;
-  let criado = false;
   let aceitou = false;
   try {
-    if (alvo) {
-      if (antes) gravarNoSlot(alvo, undefined); // esvazia primeiro: falha de gravação fica visível
-      gravarNoSlot(alvo, item);
-    } else {
-      alvo = criarExibidor(b, item, 0);
-      criado = true;
+    if (alvo) aceitou = gravarItem(alvo, item).ok; // numa falha, gravarItem já limpou o contêiner e a exibição (inclusive o item de antes)
+    else {
+      alvo = criarExibidor(b, item, 0); // lança (e remove a entidade) se não gravar
+      aceitou = true;
     }
-    const lido = alvo ? itemDe(alvo) : undefined;
-    aceitou = !!lido && gravouIgual(esperada, assinaturaDe(lido));
   } catch (e) {
     registrarErro("Molduras: guardar", e);
   }
   if (!aceitou) {
-    // desfaz: a moldura volta a ficar como estava e o item continua com o jogador
     /** @type {ItemStack | undefined} */
     let orfao;
-    try {
-      if (criado && alvo) alvo.remove();
-      else if (alvo && antes) {
-        gravarNoSlot(alvo, antes);
-        const lido = itemDe(alvo);
-        if (!lido || !gravouIgual(assinaturaDe(antes), assinaturaDe(lido))) orfao = antes; // nem o desfazer gravou: o item de antes não pode se perder
+    if (antes) {
+      // numa troca que falhou o slot ficou vazio: recoloca o item de antes; se nem isso gravar, ele vai para o jogador
+      let recolocou = false;
+      try {
+        recolocou = !!alvo && alvo.isValid && gravarItem(alvo, antes).ok;
+      } catch (e) {
+        registrarErro("Molduras: desfazer", e);
       }
-    } catch (e) {
-      registrarErro("Molduras: desfazer", e);
-      if (antes && !(alvo && itemDe(alvo))) orfao = antes;
+      if (!recolocou) orfao = antes;
     }
     return { ok: false, antes: undefined, orfao };
   }
@@ -271,9 +254,9 @@ function esvaziar(b) {
   marcarCheia(b, false);
   if (!ex) return;
   try {
-    gravarNoSlot(ex, undefined); // limpa o slot antes de remover: se remove() falhar, a entidade que sobra está vazia (nada duplicado)
+    limparItem(ex); // limpa contêiner e exibição antes de remover: se remove() falhar, a entidade que sobra está vazia (nada duplicado)
   } catch (e) {
-    registrarErro("Molduras: esvaziar (slot)", e);
+    registrarErro("Molduras: esvaziar (limpar)", e);
   }
   try {
     ex.remove();
@@ -461,31 +444,16 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
         const item = itemDe(dentro);
         if (item) {
           tipoRisco = item.typeId;
-          const exata = item.clone(); // cópia exata (todos os dados) do que vai para o jogador
+          const exata = item; // cópia exata (todos os dados) vinda do contêiner da entidade
           copia = exata;
           antesRisco = contarDoJogador(player, tipoRisco);
           // 1) tira o item da ENTIDADE e confere que saiu (assim, se a entidade não puder ser removida depois, ela não fica com o item também)
-          let limpou = false;
-          try {
-            gravarNoSlot(dentro, undefined);
-            limpou = !itemDe(dentro);
-          } catch (e) {
-            registrarErro("Molduras: retirar (limpar)", e);
-          }
-          if (!limpou) {
-            // pode ter limpado pela metade: se o slot ficou vazio mas deu erro, o item precisa ir para o jogador; senão continua na moldura
-            if (!itemDe(dentro)) emRisco = exata;
-            return msg(player, mensagens.recusou);
-          }
-          // 2) entrega ao jogador; se não for possível, o item volta para a moldura
+          limparItem(dentro);
+          if (itemDe(dentro)) return msg(player, mensagens.recusou); // não saiu: continua na moldura, nada foi entregue
+          // 2) entrega ao jogador; se não for possível, o item volta para a moldura (ou, se nem isso, fica com o jogador no chão)
           const onde = devolver(player, exata, c);
           if (!onde) {
-            try {
-              gravarNoSlot(dentro, exata);
-            } catch (e) {
-              registrarErro("Molduras: retirar (voltar)", e);
-            }
-            if (!itemDe(dentro)) emRisco = exata;
+            if (!gravarItem(dentro, exata).ok) emRisco = exata;
             return msg(player, mensagens.recusou);
           }
           voltou = 1;
@@ -539,11 +507,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, p
     if (ex) {
       const dentro = itemDe(ex);
       if (dentro) block.dimension.spawnItem(dentro, c); // primeiro solta o item (dados completos); se soltar falhar, o registro e a entidade continuam
-      try {
-        gravarNoSlot(ex, undefined); // já solto: a entidade que sobrar (se remove() falhar) não guarda o item de novo
-      } catch {
-        /* a entidade vai ser removida logo abaixo */
-      }
+      limparItem(ex); // já solto: a entidade que sobrar (se remove() falhar) não guarda o item de novo
       ex.remove();
     } else {
       // entidade não achada (descarregada ou inválida): o item NÃO pode se perder. Solta a cópia do registro (pode ter menos dados que o
@@ -562,18 +526,48 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, p
 });
 
 // ───────────────────────────── varredura: refaz a entidade que sumiu ou saiu do lugar; exibidor sem moldura solta o item; moldura antiga vira bloco
+/** Molduras antigas cujo item não dá para ler (ids já avisados). @type {Set<string>} */
+const antigasIlegiveis = new Set();
+
 /** @param {Entity} e a moldura antiga (entidade) */
 function converterAntiga(e) {
   const dim = e.dimension;
   const loc = e.location;
   const estilo = Number(e.getProperty("vulpus:estilo") ?? 0);
   const id = ID_DO_ESTILO.get(estilo) ?? ID_INVISIVEL;
+  /** @type {ItemStack | undefined} */
   let dentro;
+  let legivel = false;
   try {
-    dentro = e.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
+    const eq = e.getComponent("minecraft:equippable"); // só existe para jogadores; numa entidade custom costuma ser undefined
+    if (eq) {
+      legivel = true;
+      dentro = eq.getEquipment(EquipmentSlot.Mainhand);
+    }
   } catch {
-    dentro = undefined;
+    /* tenta o contêiner */
   }
+  if (!legivel) {
+    try {
+      const c = e.getComponent("minecraft:inventory")?.container;
+      if (c) {
+        legivel = true;
+        dentro = c.getItem(0);
+      }
+    } catch {
+      /* ilegível */
+    }
+  }
+  if (!legivel) {
+    // não dá para ler o item da moldura antiga: NÃO a removemos (o item se perderia). Avisa uma vez por entidade e deixa como está.
+    if (!antigasIlegiveis.has(e.id)) {
+      antigasIlegiveis.add(e.id);
+      registrarErro("Molduras: moldura antiga com item ilegível (não convertida)", new Error(`${e.id} em ${Math.floor(loc.x)},${Math.floor(loc.y)},${Math.floor(loc.z)}`));
+    }
+    return;
+  }
+  if (dentro) dentro = dentro.clone();
+  if (dentro) dentro.amount = 1;
   const rot = Math.round(((e.getRotation().y % 360) + 360) % 360);
   const face = ANTIGA_LADOS[rot] ?? "south";
   const [dx, , dz] = FACES[face];

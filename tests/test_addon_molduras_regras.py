@@ -96,6 +96,9 @@ console.log(JSON.stringify({{
   outroEnc: r.gravouIgual(base, {{ ...base, ench: [["sharpness", 4], ["unbreaking", 3]] }}),
   outraQtd: r.gravouIgual(base, {{ ...base, qtd: 2 }}),
   outroTipo: r.gravouIgual(base, {{ ...base, id: "minecraft:iron_sword" }}),
+  propsIguais: r.gravouIgual({{ ...base, props: ["a=1", "b=2"] }}, {{ ...base, props: ["b=2", "a=1"] }}),
+  propsPerdidas: r.gravouIgual({{ ...base, props: ["a=1"] }}, base),
+  propsOutroValor: r.gravouIgual({{ ...base, props: ["a=1"] }}, {{ ...base, props: ["a=2"] }}),
   vazio: [r.gravouIgual(base, undefined), r.gravouIgual(undefined, base), r.gravouIgual(undefined, undefined)],
   semDetalhes: r.gravouIgual({{ id: "minecraft:stick", qtd: 1 }}, {{ id: "minecraft:stick", qtd: 1, nome: "", lore: [], dano: 0, ench: [] }}),
   // inventário cheio: o item devolvido caiu no chão (noChao) e não pode virar "item sumido"
@@ -117,7 +120,8 @@ def rodar2() -> dict:
 def test_leitura_de_volta_compara_tipo_nome_lore_dano_encantos_e_quantidade():
     d = rodar2()
     assert d["igual"] is True and d["semDetalhes"] is True
-    for chave in ("outroNome", "outraLore", "outroDano", "outroEnc", "outraQtd", "outroTipo"):
+    assert d["propsIguais"] is True  # propriedades dinâmicas: a ordem não importa
+    for chave in ("outroNome", "outraLore", "outroDano", "outroEnc", "outraQtd", "outroTipo", "propsPerdidas", "propsOutroValor"):
         assert d[chave] is False, chave  # só o tipo igual NÃO basta: uma troca por item do mesmo tipo que falhou em silêncio seria aprovada
     assert d["vazio"] == [False, False, False]
 
