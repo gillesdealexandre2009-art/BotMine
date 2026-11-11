@@ -67,8 +67,8 @@ world.afterEvents.worldLoad.subscribe(() => {
   (r.erro ? console.warn : console.log)(`[Vulpus] Intervalo: dimensão ${dimensaoIntervalo() ? "disponível" : "indisponível"}${r.erro ? ` (${r.erro})` : ""}`);
 });
 
-/** Só isto pode existir lá dentro: o que é nosso (vulpus:*), itens soltos e a experiência. O resto (zumbis, esqueletos, aranhas...) some. */
-const PERMITIDOS = new Set(["minecraft:player", "minecraft:item", "minecraft:xp_orb"]);
+/** Só isto pode existir lá dentro: o que é nosso (vulpus:*), itens soltos, a experiência e o suporte de armadura (os bonecos das vitrines). O resto (zumbis, esqueletos, aranhas...) some. */
+const PERMITIDOS = new Set(["minecraft:player", "minecraft:item", "minecraft:xp_orb", "minecraft:armor_stand"]);
 /** @param {import("@minecraft/server").Entity} e */
 const intruso = (e) => e.dimension.id === DIM_INTERVALO && !e.typeId.startsWith("vulpus:") && !PERMITIDOS.has(e.typeId);
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
