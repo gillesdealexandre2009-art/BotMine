@@ -456,7 +456,8 @@ export const ESTILOS_BANDEIRA_INFO = {
   amanhecer: { nome: "Amanhecer", desc: "sol nascendo entre nuvens rosadas e raios de luz" },
   mare: { nome: "Maré", desc: "ondas azuis que correm no pano e gotas em volta" },
   nevasca: { nome: "Nevasca", desc: "flocos de neve caindo sobre um pano de gelo" },
-  booster: { nome: "Booster ✦", desc: "degradê rosa e lilás com estrelas ✦ piscando e brilho girando em volta (só quem impulsiona o servidor)" },
+  booster: { nome: "Booster ✦", desc: "cristal rosa que brilha sobre um pano violeta, com estrelas ✦ e brilho girando em volta (só quem impulsiona o servidor)" },
+  mikudayo: { nome: "MikuDayo", desc: "a Hatsune Miku em pixel art sobre um pano azul, com notas musicais e o nome de Wendlx (só quem impulsiona o servidor)" },
 };
 /** @param {string} estilo */
 const NOME_ESTILO = (estilo) => ESTILOS_BANDEIRA_INFO[estilo]?.nome ?? "Padrão";
@@ -484,7 +485,7 @@ export const BOTAO_ESTILO_ITEM = (estilo, atual) => `${NOME_ESTILO(estilo)}${atu
 /** @param {string} estilo */
 export const ESTILO_TRANCADO = (estilo) => `§8✖ ${NOME_ESTILO(estilo)}: ${ESTILOS_BANDEIRA_INFO[estilo]?.desc ?? ""}`;
 export const ESTILO_SO_KITSUNE = "Estilos de bandeira são mimo do selo Kitsune (só visual).";
-export const ESTILO_SO_BOOSTER = "A bandeira Booster é só de quem impulsiona o servidor do Discord.";
+export const ESTILO_SO_BOOSTER = "As bandeiras Booster e MikuDayo são só de quem impulsiona o servidor do Discord.";
 /** @param {string} estilo */
 export const ESTILO_OK = (estilo) => (estilo ? `Bandeira com o estilo §f${NOME_ESTILO(estilo)}§r!` : "Bandeira de volta para a padrão, na cor do clã.");
 /** @param {string} nome @param {Cla} cla */

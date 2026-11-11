@@ -8,7 +8,8 @@ import { Lista, perguntar } from "../core/forms.js";
 import { erro } from "../core/util.js";
 import { pintar, temasDoGrupo } from "../cores.js";
 import * as acoes from "./cla_acoes.js";
-import { claDe, pode } from "./cla_dados.js";
+import { claDe, ESTILOS_SO_BOOSTER, pode } from "./cla_dados.js";
+import { ESTILOS_BANDEIRA_INFO } from "../textos/clas.js";
 import { CHEGADA_DICA } from "../textos/kitsune_extras.js";
 import { alternarChegada, CHEGADA_MAX, definirChegadaTexto, menuCorMensagem, nomeCorMensagem } from "./kitsune_extras.js";
 import { definirTemaNome, temaNomeDe } from "./kitsune.js";
@@ -105,12 +106,14 @@ async function menuBandeira(player, voltar) {
   }
   const aqui = () => menuBandeira(player, voltar);
   const editar = pode(cla, player.id, "editar");
-  const lista = new Lista("Bandeira Booster").texto(`§7Degradê rosa e lilás com estrelas ✦ e brilho girando em volta.${editar ? "" : `\n${SEM_PERMISSAO}`}`);
-  lista.botao(`Bandeira Booster ✦${cla.estiloBandeira === "booster" ? " §a✔" : ""}`, ICONES.bandeira, async (p) => {
-    if (!editar) erro(p, SEM_PERMISSAO);
-    else acoes.mudarEstiloBandeira(p, "booster");
-    await aqui();
-  });
+  const lista = new Lista("Bandeira Booster").texto(`§7Escolha a bandeira do seu clã: a Booster (cristal rosa) ou a MikuDayo (azul, com a Miku).${editar ? "" : `\n${SEM_PERMISSAO}`}`);
+  for (const estilo of ESTILOS_SO_BOOSTER) {
+    lista.botao(`${ESTILOS_BANDEIRA_INFO[estilo]?.nome ?? estilo}${cla.estiloBandeira === estilo ? " §a✔" : ""}`, `textures/vulpus/ui/bandeira_${estilo}`, async (p) => {
+      if (!editar) erro(p, SEM_PERMISSAO);
+      else acoes.mudarEstiloBandeira(p, estilo);
+      await aqui();
+    });
+  }
   lista.botao(`Bandeira padrão${cla.estiloBandeira === "" ? " §a✔" : ""}`, ICONES.nao, async (p) => {
     if (!editar) erro(p, SEM_PERMISSAO);
     else acoes.mudarEstiloBandeira(p, "");

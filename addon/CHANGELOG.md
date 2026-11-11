@@ -8,6 +8,10 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 🔥 **Bola de fogo não queima mais a base dos outros:** quem não é do clã (e não está em guerra) não consegue incendiar um território com bola de fogo; o fogo some na hora. O aviso agora diz o caminho: **inicie uma guerra** (Menu › Clã › Guerras) para poder atacar.
 
+💎 **Bandeira Booster renovada:** agora é um cristal rosa brilhante sobre um pano violeta, com raios de luz e estrelas ✦ (nada de neve ou raposa).
+
+💙 **Nova bandeira MikuDayo** (só para Boosters): a Hatsune Miku em pixel art sobre um pano azul, com notas musicais e o nome de **Wendlx**, que sugeriu. Escolha em `/booster` › Bandeira.
+
 🖼️ **Molduras:** corrigido o alinhamento da borda do tema nas 6 direções (parede, chão e teto).
 
 ---

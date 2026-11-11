@@ -12,7 +12,7 @@ import { ehDono } from "../core/dono.js";
 import { erro, ok, registrarErro } from "../core/util.js";
 import { pintar, temasDoGrupo } from "../cores.js";
 import { ESTILOS_BANDEIRA_INFO } from "../textos/clas.js";
-import { ESTILOS_BANDEIRA } from "./cla_dados.js";
+import { ESTILOS_BANDEIRA, ESTILOS_SO_BOOSTER } from "./cla_dados.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("@minecraft/server").Entity} Entity */
@@ -123,13 +123,16 @@ const indice = (tick, passo) => Math.floor(tick / passo);
 function animar(tipo, e, tick) {
   const fase = Math.floor(tick / PASSO);
   if (tipo === "bandeira_kitsune") {
-    const n = ESTILOS_BANDEIRA.length - 1; // o último ("booster") não entra: tem a bandeira só dele
-    const i = indice(tick, TICKS_BANDEIRA) % n;
+    const kitsune = ESTILOS_BANDEIRA.filter((x) => !ESTILOS_SO_BOOSTER.includes(x)); // as do Booster têm a vitrine só delas
+    const nome = kitsune[indice(tick, TICKS_BANDEIRA) % kitsune.length];
+    const i = ESTILOS_BANDEIRA.indexOf(nome);
     if (e.getProperty("vulpus:estilo") !== i + 1) e.setProperty("vulpus:estilo", i + 1);
-    escrever(e, `§6✦ ${ESTILOS_BANDEIRA_INFO[ESTILOS_BANDEIRA[i]]?.nome ?? ESTILOS_BANDEIRA[i]} ✦`);
+    escrever(e, `§6✦ ${ESTILOS_BANDEIRA_INFO[nome]?.nome ?? nome} ✦`);
   } else if (tipo === "bandeira_booster") {
-    if (e.getProperty("vulpus:estilo") !== ESTILOS_BANDEIRA.length) e.setProperty("vulpus:estilo", ESTILOS_BANDEIRA.length);
-    const frases = ["§d✦ Bandeira Booster ✦", "§7Para quem impulsiona o servidor", "§fCores animadas e frase de chegada"];
+    const boosters = ESTILOS_SO_BOOSTER.map((x) => ESTILOS_BANDEIRA.indexOf(x) + 1);
+    const vez = indice(tick, TICKS_BANDEIRA) % boosters.length;
+    if (e.getProperty("vulpus:estilo") !== boosters[vez]) e.setProperty("vulpus:estilo", boosters[vez]);
+    const frases = [`§d✦ ${ESTILOS_BANDEIRA_INFO[ESTILOS_SO_BOOSTER[vez]]?.nome ?? "Bandeira Booster"} ✦`, "§7Para quem impulsiona o servidor", "§fCores animadas e frase de chegada"];
     escrever(e, frases[indice(tick, TICKS_BANDEIRA / 2) % frases.length]);
   } else if (tipo === "nomes_kitsune") {
     const temas = temasKitsune();

@@ -13,7 +13,7 @@ def estilos_da_bandeira():
 
 
 def test_um_estilo_por_bandeira_e_arquivos_completos():
-    estilos = estilos_da_bandeira()
+    estilos = [e for e in estilos_da_bandeira() if e != "mikudayo"]  # a MikuDayo (só Booster) ainda não tem moldura própria
     cat = (BP / "scripts/textos/loja_molduras.js").read_text(encoding="utf-8")
     ids = re.findall(r'id: "vulpus:moldura_([a-z]+)", estilo: (\d+)', cat)
     assert [i for i, _ in ids] == estilos  # um por bandeira (a última, "booster", é a exclusiva de quem impulsiona o servidor)

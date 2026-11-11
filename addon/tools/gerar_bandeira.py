@@ -866,35 +866,169 @@ def estrela4(t: Tela, cx: int, cy: int, r: int, cor: tuple, centro: tuple) -> No
     t.por(cx, cy, centro)
 
 
+def losango(t: Tela, cx: int, cy: int, rx: int, ry: int, cor: tuple, alfa: float = 1.0) -> None:
+    for y in range(-ry, ry + 1):
+        meia = round(rx * (1 - abs(y) / (ry + 0.5)))
+        for x in range(-meia, meia + 1):
+            t.por(cx + x, cy + y, cor, alfa)
+
+
+def cristal(t: Tela, cx: int, cy: int, k: int) -> None:
+    """O cristal de impulso (rosa, facetado) com um brilho que atravessa a cada quadro."""
+    rx, ry = 10, 12
+    escuro, medio, claro, topo = (118, 28, 140), (222, 76, 176), (255, 150, 214), (255, 226, 244)
+    losango(t, cx, cy, rx + 1, ry + 1, (60, 14, 84))  # contorno
+    losango(t, cx, cy, rx, ry, medio)
+    for y in range(-ry, 1):  # metade de cima mais clara
+        meia = round(rx * (1 - abs(y) / (ry + 0.5)))
+        for x in range(-meia, meia + 1):
+            t.por(cx + x, cy + y, claro if x <= 0 else medio)
+    for y in range(1, ry + 1):  # metade de baixo mais escura, lado direito mais escuro ainda
+        meia = round(rx * (1 - abs(y) / (ry + 0.5)))
+        for x in range(-meia, meia + 1):
+            t.por(cx + x, cy + y, medio if x <= 0 else escuro)
+    for x in range(-rx + 3, rx - 2):  # cintura (a aresta que separa as facetas)
+        t.por(cx + x, cy, topo, 0.9)
+    t.linha(cx, cy - ry + 1, cx, cy + ry - 1, topo, 0.55)
+    t.linha(cx - rx + 2, cy, cx, cy - ry + 2, topo, 0.7)
+    t.linha(cx - rx + 2, cy, cx, cy + ry - 2, claro, 0.7)
+    t.linha(cx + rx - 2, cy, cx, cy + ry - 2, (150, 40, 150), 0.9)
+    # Brilho que corre de cima para baixo a cada quadro, só por dentro do cristal.
+    y0 = cy - ry + 2 + k * 6
+    for d in range(3):
+        for x in range(-rx, rx + 1):
+            if abs(x) + abs(y0 + d - cy) * rx / ry <= rx - 1:
+                t.por(cx + x - (y0 + d - cy) // 2, y0 + d, (255, 255, 255), 0.55 - d * 0.15)
+
+
 def pano_booster(k: int) -> Tela:
-    t = fundo((255, 196, 228), (132, 78, 206))
-    moldura(t, (92, 34, 128), (255, 238, 250))
-    branco, rosa, lilas = (255, 244, 251), (255, 120, 190), (214, 170, 255)
-    # Faixa de brilho que desce pelo pano (anda a cada quadro).
-    for x in range(2, PW - 2):
-        y = int((x * 0.55 + k * 6) % (PH + 10)) - 5
-        t.por(x, y, (255, 255, 255), 0.22)
-        t.por(x, y + 1, (255, 255, 255), 0.14)
-    # Estrela grande que pulsa e estrelinhas piscando em quadros diferentes.
-    estrela4(t, 16, 16, (7, 8, 9, 8)[k], branco, (255, 230, 120))
-    for n, (cx, cy) in enumerate(((7, 8), (24, 8), (9, 25), (27, 22), (50, 7), (52, 24))):
+    t = fundo((44, 18, 96), (176, 52, 170))
+    moldura(t, (30, 10, 62), (255, 190, 236))
+    # Raios de luz saindo do cristal (giram um passo a cada quadro).
+    cx, cy = 28, 16
+    for n in range(10):
+        ang = (n + k * 0.25) * math.pi / 5
+        for r in range(15, 36, 1):
+            x, y = cx + math.cos(ang) * r, cy + math.sin(ang) * r * 0.7
+            if 3 <= x < PW - 3 and 3 <= y < PH - 3:
+                t.por(x, y, (255, 170, 230), 0.16 if r % 2 else 0.1)
+    cristal(t, cx, cy, k)
+    # Estrelinhas ✦ piscando em quadros diferentes e brilhos subindo.
+    for n, (sx, sy) in enumerate(((8, 8), (48, 8), (9, 24), (47, 23), (17, 4), (39, 28))):
         r = 2 if (n + k) % 4 else 3
-        estrela4(t, cx, cy, r, rosa if n % 2 else lilas, (255, 255, 255))
-    # Pontinhos de brilho subindo.
+        estrela4(t, sx, sy, r, (255, 236, 250) if n % 2 else (214, 170, 255), (255, 255, 255))
     rnd = random.Random(11)
-    for _ in range(14):
+    for _ in range(12):
         x0, y0 = rnd.randrange(4, PW - 4), rnd.randrange(3, PH - 3)
-        t.por(4 + (x0 + k * 3) % (PW - 8), 3 + (y0 - k * 6) % (PH - 6), (255, 255, 255), 0.8)
-    raposa(t, 40, 14, (255, 244, 251), (120, 40, 150), (255, 170, 215))
+        t.por(4 + (x0 + k * 3) % (PW - 8), 3 + (y0 - k * 6) % (PH - 6), (255, 255, 255), 0.75)
     return t
 
 
 def enfeite_booster() -> Tela:
     t = Tela(14, 14)
-    estrela4(t, 6, 6, 6, (255, 130, 200), (255, 255, 255))
-    for dx, dy in ((-3, -3), (3, -3), (-3, 3), (3, 3)):
-        t.por(6 + dx, 6 + dy, (214, 170, 255))
-    t.disco(6, 6, 1.5, (255, 236, 248))
+    losango(t, 6, 6, 5, 6, (60, 14, 84))
+    losango(t, 6, 6, 4, 5, (222, 76, 176))
+    for y in range(-5, 1):
+        meia = round(4 * (1 - abs(y) / 5.5))
+        for x in range(-meia, 1):
+            t.por(6 + x, 6 + y, (255, 150, 214))
+    t.por(6, 6, (255, 236, 248))
+    t.por(4, 4, (255, 255, 255), 0.9)
+    return t
+
+
+# ---------------------------------------------------------------- MikuDayo (bandeira exclusiva do Booster)
+# Miku em pixel art (21x18), refeita a partir da referência: metade esquerda de cada linha, a direita é o espelho.
+MIKU_METADE = [
+    "....KKKKKKK",
+    "..KKTKRKTTT",
+    "..KTKRKTTTT",
+    ".KTKRKTTTTT",
+    ".KTKKTTTDTT",
+    ".KTTKTTDTTB",
+    "KBBTBTTDTSS",
+    "KBBBDBDSSSD",
+    "KBBBKBBKSSB",
+    "KBBBKBBKSSS",
+    "KBBBRKBKSSS",
+    "KBBBKKBPSSS",
+    "KBBBK.KKKGK",
+    "KBBBK...KKD",
+    ".KBBK..KKGT",
+    ".KBBK.KSDGT",
+    "..KTK.KKKTK",
+    "...KK..KKKK",
+]
+MIKU_CORES = {
+    "K": (24, 22, 28), "T": (125, 210, 210), "B": (82, 190, 236), "D": (70, 140, 208), "S": (252, 232, 216),
+    "R": (236, 60, 52), "P": (248, 176, 190), "G": (172, 178, 184),
+}
+MIKU = [m + m[-2::-1] for m in MIKU_METADE]
+
+# Fonte 3x5 (só as letras usadas nos nomes).
+FONTE = {
+    "M": ["X.X", "XXX", "XXX", "X.X", "X.X"], "I": ["XXX", ".X.", ".X.", ".X.", "XXX"], "K": ["X.X", "X.X", "XX.", "X.X", "X.X"],
+    "U": ["X.X", "X.X", "X.X", "X.X", "XXX"], "D": ["XX.", "X.X", "X.X", "X.X", "XX."], "A": [".X.", "X.X", "XXX", "X.X", "X.X"],
+    "Y": ["X.X", "X.X", ".X.", ".X.", ".X."], "O": ["XXX", "X.X", "X.X", "X.X", "XXX"], "W": ["X.X", "X.X", "XXX", "XXX", "X.X"],
+    "E": ["XXX", "X..", "XX.", "X..", "XXX"], "N": ["XX.", "X.X", "X.X", "X.X", "X.X"], "L": ["X..", "X..", "X..", "X..", "XXX"],
+    "X": ["X.X", "X.X", ".X.", "X.X", "X.X"], " ": ["...", "...", "...", "...", "..."],
+}
+
+
+def escrever_pixel(t: Tela, x: int, y: int, texto: str, cor: tuple, sombra: tuple | None = None) -> int:
+    """Escreve com a fonte 3x5 (1 px entre letras) e devolve o x do fim."""
+    for ch in texto:
+        for j, linha in enumerate(FONTE[ch]):
+            for i, c in enumerate(linha):
+                if c == "X":
+                    if sombra:
+                        t.por(x + i + 1, y + j + 1, sombra)
+                    t.por(x + i, y + j, cor)
+        x += 4
+    return x - 1
+
+
+def miku(t: Tela, x0: int, y0: int) -> None:
+    for j, linha in enumerate(MIKU):
+        for i, c in enumerate(linha):
+            if c in MIKU_CORES:
+                t.por(x0 + i, y0 + j, MIKU_CORES[c])
+
+
+def nota(t: Tela, x: int, y: int, cor: tuple) -> None:
+    """Colcheia de 3x5 px."""
+    for dx, dy in ((1, 0), (1, 1), (1, 2), (1, 3), (2, 0), (2, 1), (0, 3), (0, 4), (1, 4)):
+        t.por(x + dx, y + dy, cor)
+
+
+def pano_mikudayo(k: int) -> Tela:
+    t = fundo((176, 232, 248), (46, 130, 206))
+    moldura(t, (16, 70, 130), (255, 255, 255))
+    # Listras de luz suaves descendo na diagonal (andam a cada quadro) e notinhas subindo.
+    for x in range(3, PW - 3):
+        y = int((x * 0.6 + k * 8) % (PH + 12)) - 6
+        t.por(x, y, (255, 255, 255), 0.2)
+        t.por(x, y + 1, (255, 255, 255), 0.12)
+    miku(t, 5, 7 + (1 if k in (1, 2) else 0))  # a Miku balança de leve
+    # Nome: MIKU / DAYO em branco com sombra azul; abaixo, o de quem sugeriu.
+    escrever_pixel(t, 31, 5, "MIKU", (255, 255, 255), (16, 70, 130))
+    escrever_pixel(t, 31, 12, "DAYO", (190, 255, 250), (16, 70, 130))
+    for x in range(29, 52):
+        t.por(x, 19, (255, 255, 255), 0.7)
+    escrever_pixel(t, 29, 22, "WENDLX", (255, 255, 255), (16, 70, 130))
+    for n, (nx, ny) in enumerate(((50, 5), (50, 12), (27, 3))):
+        nota(t, nx, (ny - 2 * ((k + n) % 4)) % 14 + 3, (255, 255, 255) if n % 2 else (230, 255, 252))
+    for n, (sx, sy) in enumerate(((4, 5), (4, 26))):
+        estrela4(t, sx, sy, 2 if (n + k) % 3 else 3, (255, 255, 255), (255, 255, 255))
+    return t
+
+
+def enfeite_mikudayo() -> Tela:
+    """Topo do mastro: a Miku (cabeça) em miniatura."""
+    t = Tela(14, 14)
+    ta = Tela(21, 18)
+    miku(ta, 0, 0)
+    t.img.alpha_composite(ta.img.crop((0, 0, 21, 15)).resize((14, 10), Image.BOX), (0, 2))
     return t
 
 
@@ -930,6 +1064,8 @@ ESTILOS = [
      ((190, 210, 235), (140, 165, 200), (255, 255, 255), (170, 200, 235)), ((245, 250, 255), (120, 160, 210), (190, 225, 250)), ((255, 255, 255), (170, 215, 250))),
     ("booster", "Booster", pano_booster, sem_caudas, enfeite_booster,
      ((96, 40, 140), (62, 22, 96), (255, 140, 205), (190, 80, 150)), ((255, 160, 214), (96, 34, 128), (255, 238, 250)), ((255, 244, 251), (255, 130, 200))),
+    ("mikudayo", "MikuDayo", pano_mikudayo, sem_caudas, enfeite_mikudayo,
+     ((38, 176, 190), (20, 110, 130), (255, 255, 255), (150, 225, 235)), ((125, 210, 210), (24, 22, 28), (252, 232, 216)), ((255, 255, 255), (82, 190, 236))),
 ]
 
 

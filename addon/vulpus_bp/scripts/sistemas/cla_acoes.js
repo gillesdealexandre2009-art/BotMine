@@ -26,6 +26,7 @@ import {
   editarCla,
   EMBLEMAS,
   ESTILOS_BANDEIRA,
+  ESTILOS_SO_BOOSTER,
   infoNivelCla,
   LIMITES,
   membroDe,
@@ -684,7 +685,8 @@ export function mudarTemaCla(player, tema) {
  */
 export function mudarEstiloBandeira(player, estilo) {
   const booster = player.hasTag(TAG_BOOSTER);
-  if (estilo === "booster" ? !booster : !(temSelo(player) || (estilo === "" && booster))) return falhar(player, estilo === "booster" ? textos.ESTILO_SO_BOOSTER : textos.ESTILO_SO_KITSUNE);
+  const soBooster = ESTILOS_SO_BOOSTER.includes(estilo);
+  if (soBooster ? !booster : !(temSelo(player) || (estilo === "" && booster))) return falhar(player, soBooster ? textos.ESTILO_SO_BOOSTER : textos.ESTILO_SO_KITSUNE);
   if (estilo !== "" && !ESTILOS_BANDEIRA.includes(estilo)) return false;
   return ajustar(player, "editar", (c) => {
     c.estiloBandeira = estilo;
@@ -708,7 +710,7 @@ export function conferirTemaKitsune(player) {
   for (const cla of todosClas()) {
     // o Booster mantém o que é do Booster (tema animado do clã e a bandeira Booster) mesmo sem o selo Kitsune
     const tema = !!cla.tema && cla.temaPor === player.id && !(booster && temaValido(cla.tema) && TEMAS_COR[cla.tema].grupo === "booster");
-    const estilo = !!cla.estiloBandeira && cla.estiloPor === player.id && !(booster && cla.estiloBandeira === "booster");
+    const estilo = !!cla.estiloBandeira && cla.estiloPor === player.id && !(booster && ESTILOS_SO_BOOSTER.includes(cla.estiloBandeira));
     if (!tema && !estilo) continue;
     /** @type {{ tema: boolean, estilo: boolean }} */
     const saiu = { tema: false, estilo: false };

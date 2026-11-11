@@ -26,6 +26,7 @@ import {
   editarCla,
   EMBLEMAS,
   ESTILOS_BANDEIRA,
+  ESTILOS_SO_BOOSTER,
   infoNivelCla,
   iniciarClas,
   logStaff,
@@ -716,13 +717,13 @@ async function menuEstiloBandeira(player, voltar) {
       acoes.mudarEstiloBandeira(p, "");
       await voltar();
     });
-    for (const estilo of ESTILOS_BANDEIRA) {
+    for (const estilo of ESTILOS_BANDEIRA.filter((e) => !ESTILOS_SO_BOOSTER.includes(e))) {
       lista.botao(textos.BOTAO_ESTILO_ITEM(estilo, cla.estiloBandeira === estilo), iconeEstilo(estilo), async (p) => {
         acoes.mudarEstiloBandeira(p, estilo);
         await voltar();
       });
     }
-  } else for (const estilo of ESTILOS_BANDEIRA) lista.rotulo(textos.ESTILO_TRANCADO(estilo));
+  } else for (const estilo of ESTILOS_BANDEIRA.filter((e) => !ESTILOS_SO_BOOSTER.includes(e))) lista.rotulo(textos.ESTILO_TRANCADO(estilo));
   await lista.voltar(voltar).abrir(player);
 }
 
