@@ -7,7 +7,7 @@
         "enchanted": "armor_enchanted"
       },
       "textures": {
-        "default": "textures/models/armor/kitsune_1",
+        "default": "textures/models/armor/kitsune",
         "enchanted": "textures/misc/enchanted_actor_glint"
       },
       "geometry": {

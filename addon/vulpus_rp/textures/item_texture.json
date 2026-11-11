@@ -37,6 +37,42 @@
     },
     "vulpus_kitsune_spear": {
       "textures": "textures/vulpus/itens/kitsune_spear"
+    },
+    "vulpus_caudas_helmet": {
+      "textures": "textures/vulpus/itens/caudas_helmet"
+    },
+    "vulpus_caudas_chestplate": {
+      "textures": "textures/vulpus/itens/caudas_chestplate"
+    },
+    "vulpus_caudas_leggings": {
+      "textures": "textures/vulpus/itens/caudas_leggings"
+    },
+    "vulpus_caudas_boots": {
+      "textures": "textures/vulpus/itens/caudas_boots"
+    },
+    "vulpus_cristal_helmet": {
+      "textures": "textures/vulpus/itens/cristal_helmet"
+    },
+    "vulpus_cristal_chestplate": {
+      "textures": "textures/vulpus/itens/cristal_chestplate"
+    },
+    "vulpus_cristal_leggings": {
+      "textures": "textures/vulpus/itens/cristal_leggings"
+    },
+    "vulpus_cristal_boots": {
+      "textures": "textures/vulpus/itens/cristal_boots"
+    },
+    "vulpus_mikudayo_helmet": {
+      "textures": "textures/vulpus/itens/mikudayo_helmet"
+    },
+    "vulpus_mikudayo_chestplate": {
+      "textures": "textures/vulpus/itens/mikudayo_chestplate"
+    },
+    "vulpus_mikudayo_leggings": {
+      "textures": "textures/vulpus/itens/mikudayo_leggings"
+    },
+    "vulpus_mikudayo_boots": {
+      "textures": "textures/vulpus/itens/mikudayo_boots"
     }
   }
 }

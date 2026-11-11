@@ -83,50 +83,10 @@ def test_nenhum_item_tem_vantagem_escondida():
             assert proibido not in texto, (n, proibido)
 
 
-def test_geometria_enxuta_sem_inchar():
-    geo = json.loads((RP / "models" / "entity" / "kitsune_armor.geo.json").read_text(encoding="utf-8"))
-    for peca in PECAS:
-        g = geo[f"geometry.vulpus.kitsune_{peca}"]
-        assert g["texturewidth"] == 64 and g["textureheight"] == 64
-        for osso in g["bones"]:
-            for cubo in osso.get("cubes", []):
-                inf = cubo.get("inflate", 0)
-                assert inf <= 0.95, (peca, osso["name"], inf)       # a armadura padrão do jogo usa 1.0 (e 0.5 nas calças)
-                assert all(float(x).is_integer() for x in cubo["size"]), (peca, cubo)  # caixa UV só aceita tamanho inteiro
-                u, v = cubo["uv"]
-                w, h, d = cubo["size"]
-                assert u + 2 * d + 2 * w <= 64 and v + d + h <= 64, (peca, cubo)
-    # volume base (o que realmente envolve o corpo): peitoral 0.6, capacete 0.6, botas 0.6, calças 0.35 no máximo
-    corpo = {"helmet": ("head", 0.6), "chestplate": ("body", 0.6), "leggings": ("rightLeg", 0.35), "boots": ("rightLeg", 0.6)}
-    for peca, (osso_nome, maximo) in corpo.items():
-        base = next(o for o in geo[f"geometry.vulpus.kitsune_{peca}"]["bones"] if o["name"] == osso_nome)["cubes"][0]
-        assert base["inflate"] <= maximo, peca
-
-
-def test_camadas_se_afastam_o_bastante_para_nao_piscar_textura():
-    """Peitoral, calças e botas não podem ficar a menos de 0,25 unidade entre si (z-fighting a distância)."""
-    geo = json.loads((RP / "models" / "entity" / "kitsune_armor.geo.json").read_text(encoding="utf-8"))
-    def inf(peca, osso):
-        return next(o for o in geo[f"geometry.vulpus.kitsune_{peca}"]["bones"] if o["name"] == osso)["cubes"][0]["inflate"]
-    assert inf("chestplate", "body") - inf("leggings", "body") >= 0.25
-    assert inf("boots", "rightLeg") - inf("leggings", "rightLeg") >= 0.25
-
-
 def test_attachables_e_texturas_no_lugar():
     from PIL import Image
 
-    geo = json.loads((RP / "models" / "entity" / "kitsune_armor.geo.json").read_text(encoding="utf-8"))
-    for peca in PECAS:
-        for sufixo, jogador in (("", False), (".player", True)):
-            att = json.loads((RP / "attachables" / f"kitsune_{peca}{sufixo}.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"]
-            assert att["geometry"]["default"] in geo
-            assert (RP / (att["textures"]["default"] + ".png")).exists()
-            assert ("item" in att) == jogador
-            if jogador:
-                assert att["animations"]["offset"] == f"animation.armor.{peca}.offset"  # ajuste de Steve/Alex e skins personalizadas, como no jogo
-    for camada in (1, 2):
-        im = Image.open(RP / "textures" / "models" / "armor" / f"kitsune_{camada}.png")
-        assert im.size == (64, 64) and im.mode == "RGBA" and im.getchannel("A").getextrema()[1] == 255
+    # a armadura (geometria, atlas e attachables) é conferida em tests/test_armaduras.py
     for n in TODOS:
         assert Image.open(RP / "textures" / "vulpus" / "itens" / f"kitsune_{n}.png").size == (16, 16)
     assert Image.open(RP / "textures" / "entity" / "spear" / "kitsune_spear.png").size == (32, 32)

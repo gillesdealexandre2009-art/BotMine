@@ -17,15 +17,26 @@ Kitsune, **durabilidade = wiki − 2** e **dano = wiki − 1**. As peças são e
 Nada além do necessário: sem efeito de poção, sem partícula, sem script que mexa em atributo. O teste
 `test_nenhum_item_tem_vantagem_escondida` falha se aparecer qualquer componente fora da lista permitida.
 
-## 2. O problema do volume ("armadura inchada")
+## 2. O problema do volume ("armadura inchada") e como as novas evitam
 
-* A armadura **Ausente** (e qualquer armadura sem o attachable `.player`) usa a geometria humanoide genérica, sem a animação de offset do
-  jogador. Já a armadura padrão do jogo usa **inflate 1,0** (corpo 1,01; calças 0,5), o que dá o visual "grosso".
-* A **Kitsune** usa geometria própria, enxuta: capacete/peitoral/botas **0,6**, calças **0,35**, braços 0,55. As placas em relevo
-  (ombreira, braçadeira, coxote, gola, placa do peito) ficam **0,25 a 0,4** além do corpo: espessura controlada, sem "inflar".
-* Afastamento entre camadas (peitoral × calças × botas) de pelo menos **0,25** para não piscar textura (z-fighting); testado.
-* O `attachable .player` usa `animation.armor.<peça>.offset`, a mesma do jogo, que acompanha Steve/Alex e skins personalizadas.
-* Prévia 3D (conferência de geometria, **não** é captura do jogo): `docs/previas/` e `tools/kitsune_render.py`.
+A armadura padrão do jogo usa **inflate 1,0** (corpo 1,01; calças 0,5): a peça inteira engorda e fica "grossa". Os addons de exemplo
+(ArmorPlus, Kuro no Michi) evitam isso do mesmo jeito, e é o que a VULPUS faz agora (`tools/armaduras_motor.py`, `armaduras_temas.py`,
+`gerar_armaduras.py`):
+
+* **Nenhum `inflate`.** Cada peça é montada com 10 a 30 cubos pequenos e justos ao corpo: a casca base passa só ~0,2 a 0,45 do corpo de cada
+  lado e os detalhes em relevo (placas, ombreiras, gola, faixas, cristais) ficam 0,25 a 0,5 acima da casca.
+* **Geometria 1.12, tamanhos fracionários e UV por face**: a espessura é a que o desenho pede (a caixa UV da 1.8 só aceitava tamanho inteiro).
+* **Atlas 128x128** de materiais 16x16 (laca em placas, tecido, metal, pérola, gema...): um mesmo desenho de cubos serve a vários temas.
+* **Rosto, cabelo e pescoço à mostra** porque simplesmente não há cubo ali (nada de textura transparente de enchimento).
+* Nada de peças diferentes no mesmo plano (z-fighting): `tests/test_armaduras.py` confere todos os pares de cubos.
+* Os attachables continuam como os do jogo: um para o jogador (com `animation.armor.<peça>.offset`, que acompanha Steve/Alex e skins) e um
+  padrão para outros humanoides (suporte de armadura, mobs).
+* Prévia 3D (traçado de raios, conferência de geometria, **não** é captura do jogo): `docs/previas/armaduras.png`.
+
+Conjuntos (todos só visuais, com os números da Netherite): **Kitsune** (`vulpus:kitsune_<peça>`, redesenhada), **Nove Caudas** (upgrade
+visual de uma peça Kitsune, `vulpus:caudas_<peça>`) e, só para Boosters, **Cristal Booster** (`vulpus:cristal_<peça>`) e **MikuDayo**
+(`vulpus:mikudayo_<peça>`). Na Forja: Netherite → Kitsune (todos), Kitsune → Nove Caudas (todos) e Netherite → Cristal/MikuDayo (tag Booster,
+conferida na lista e de novo na confirmação).
 
 ## 3. O que o Bedrock NÃO deixa copiar (limitações conhecidas)
 

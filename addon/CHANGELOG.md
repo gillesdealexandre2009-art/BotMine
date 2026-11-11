@@ -12,6 +12,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 💙 **Nova bandeira MikuDayo** (só para Boosters): a Hatsune Miku em pixel art sobre um pano azul, com notas musicais e o nome de **Wendlx**, que sugeriu. Escolha em `/booster` › Bandeira.
 
+🛡️ **Armaduras redesenhadas:** a armadura **Kitsune** ganhou um visual novo, bem mais justo ao corpo (acabou o "inchaço"): capacete de samurai com orelhas de raposa, peitoral laqueado com faixa e emblema, ombreiras em lâminas, coxotes e grevas. Continua só visual: mesmos números da Netherite.
+
+🦊 **Nove Caudas (upgrade):** na **Forja Kitsune**, uma peça Kitsune vira a versão Nove Caudas (branca e dourada, com nove caudas em leque nas costas), mantendo durabilidade e encantamentos.
+
+💎 **Armaduras exclusivas de Booster:** **Cristal Booster** (coroa, ombreiras e gema de cristal) e **MikuDayo** (fones, tranças azul-turquesa, gravata e saia). Na Forja, uma peça de Netherite vira uma delas. Também tem boneco de vitrine no spawn mostrando todas as armaduras.
+
 🖼️ **Molduras:** corrigido o alinhamento da borda do tema nas 6 direções (parede, chão e teto).
 
 ---

@@ -27,14 +27,15 @@ import { confirmar, Lista } from "../core/forms.js";
 import { lerMundo, salvarMundo } from "../core/db.js";
 import { ehStaff } from "../core/permissoes.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
-import { ICONES } from "../config.js";
+import { ICONES, TAG_BOOSTER } from "../config.js";
+import { ARMADURAS, SO_BOOSTER, TEMAS_EXTRAS } from "../textos/forja_temas.js";
 import { ENCANTO } from "../textos/leilao.js";
 import * as textos from "../textos/forja_kitsune.js";
 
 /** @typedef {import("@minecraft/server").Container} Container */
 /** @typedef {{ dim: string, x: number, y: number, z: number }} PosForja */
 /** @typedef {{ peca: string, destino: string, icone: string }} Receita */
-/** @typedef {{ slot: number, id: string, peca: string, destino: string, assinatura: string }} Entrada */
+/** @typedef {{ slot: number, id: string, peca: string, destino: string, assinatura: string, nomeOrigem: string, nomeDestino: string, icone: string, booster: boolean, lore: readonly string[] }} Entrada */
 /** @typedef {{ token: number, pos: PosForja, entradas: Entrada[] }} Sessao */
 
 export const BLOCO_FORJA = "vulpus:forja_kitsune";
@@ -122,25 +123,27 @@ function assinaturaDe(item) {
 /**
  * Lore do item novo: a do original, se a pessoa já escreveu uma; senão a descrição da coleção ("só visual, mesmas propriedades").
  * @param {ItemStack} original
- * @returns {string[]}
+ * @param {readonly string[]} [padrao]
+ * @returns {readonly string[]}
  */
-function loreEsperada(original) {
+function loreEsperada(original, padrao = textos.LORE_COLECAO) {
   const lore = original.getLore();
-  return lore.length ? lore : textos.LORE_COLECAO;
+  return lore.length ? lore : padrao;
 }
 
 /**
  * Monta o item Kitsune com as propriedades do original e CONFERE o resultado antes de devolver. Não mexe em inventário nenhum.
  * @param {ItemStack} original
  * @param {string} destino
+ * @param {readonly string[]} [lorePadrao] lore se o original não tinha
  * @returns {ItemStack | undefined} undefined se não deu para copiar tudo com segurança
  */
-function montarKitsune(original, destino) {
+function montarKitsune(original, destino, lorePadrao = textos.LORE_COLECAO) {
   try {
     const novo = new ItemStack(destino, 1);
     if (original.nameTag) novo.nameTag = original.nameTag;
-    const lore = loreEsperada(original);
-    novo.setLore(lore);
+    const lore = loreEsperada(original, lorePadrao);
+    novo.setLore([...lore]);
     novo.lockMode = original.lockMode;
     novo.keepOnDeath = original.keepOnDeath;
     const colocar = original.getCanPlaceOn();
@@ -170,7 +173,7 @@ function montarKitsune(original, destino) {
     const igualDano = danoEsperado === undefined || danoDe(novo) === danoEsperado;
     const igualMeta =
       (novo.nameTag ?? "") === (original.nameTag ?? "") &&
-      JSON.stringify(novo.getLore()) === JSON.stringify(loreEsperada(original)) &&
+      JSON.stringify(novo.getLore()) === JSON.stringify(loreEsperada(original, lorePadrao)) &&
       novo.lockMode === original.lockMode &&
       novo.keepOnDeath === original.keepOnDeath &&
       JSON.stringify(novo.getCanPlaceOn()) === JSON.stringify(original.getCanPlaceOn()) &&
@@ -196,7 +199,17 @@ function elegiveis(player) {
   for (let slot = 0; slot < container.size; slot++) {
     const item = container.getItem(slot);
     const receita = item ? RECEITAS[item.typeId] : undefined;
-    if (item && receita && item.amount === 1) saida.push({ slot, id: item.typeId, peca: receita.peca, destino: receita.destino, assinatura: assinaturaDe(item) });
+    if (item && receita && item.amount === 1) {
+      saida.push({ slot, id: item.typeId, peca: receita.peca, destino: receita.destino, assinatura: assinaturaDe(item), nomeOrigem: textos.NOME_NETHERITE(receita.peca), nomeDestino: textos.NOME_KITSUNE(receita.peca), icone: receita.icone, booster: false, lore: textos.LORE_COLECAO });
+    }
+    // temas extras das armaduras: upgrade Nove Caudas (de uma peça Kitsune) e as duas de Booster (de uma de Netherite)
+    for (const extra of TEMAS_EXTRAS) {
+      if (!item || item.amount !== 1 || !item.typeId.startsWith(extra.origem) || (extra.booster && !player.hasTag(TAG_BOOSTER))) continue;
+      const peca = item.typeId.slice(extra.origem.length);
+      if (!ARMADURAS.includes(peca)) continue;
+      const origem = extra.origem.startsWith("minecraft:") ? textos.NOME_NETHERITE(peca) : textos.NOME_KITSUNE(peca);
+      saida.push({ slot, id: item.typeId, peca, destino: extra.destino + peca, assinatura: assinaturaDe(item), nomeOrigem: origem, nomeDestino: `${textos.PECAS[/** @type {keyof typeof textos.PECAS} */ (peca)]} ${extra.nome}`, icone: `textures/vulpus/itens/${extra.tema}_${peca}`, booster: extra.booster, lore: extra.lore });
+    }
   }
   return saida;
 }
@@ -229,8 +242,8 @@ async function abrirForja(player, pos) {
     for (const entrada of entradas) {
       const item = container?.getItem(entrada.slot);
       lista.botao(
-        textos.BOTAO_ITEM(textos.NOME_NETHERITE(entrada.peca), item ? restamDe(item) : undefined, item ? maximoDe(item) : undefined, item ? encantosDe(item).length : 0),
-        RECEITAS[entrada.id].icone,
+        textos.BOTAO_ITEM(entrada.destino === RECEITAS[entrada.id]?.destino ? entrada.nomeOrigem : `${entrada.nomeOrigem} → ${entrada.nomeDestino}`, item ? restamDe(item) : undefined, item ? maximoDe(item) : undefined, item ? encantosDe(item).length : 0),
+        entrada.icone,
         (p) => escolher(p, sessao.token, entrada),
       );
     }
@@ -260,7 +273,7 @@ async function escolher(player, token, entrada) {
     const detalhes = textos.DETALHES(restamDe(item), maximoDe(item), resumoEncantos(item), item.nameTag);
     const aceito = await confirmar(player, {
       titulo: textos.TITULO_CONFIRMAR,
-      texto: textos.CONFIRMAR(textos.NOME_NETHERITE(entrada.peca), textos.NOME_KITSUNE(entrada.peca), detalhes),
+      texto: textos.CONFIRMAR(entrada.nomeOrigem, entrada.nomeDestino, detalhes),
       sim: textos.BOTAO_FORJAR,
       nao: textos.BOTAO_CANCELAR,
     });
@@ -298,6 +311,10 @@ function trocar(player, token, entrada) {
       return;
     }
     sessoes.delete(player.id); // a confirmação vale uma vez só
+    if (entrada.booster && !player.hasTag(TAG_BOOSTER)) {
+      erro(player, SO_BOOSTER);
+      return;
+    }
     const estado = forjaValida(player, sessao.pos);
     if (estado !== "ok") {
       erro(player, estado === "sumiu" ? textos.FORJA_SUMIU : textos.MUITO_LONGE);
@@ -309,7 +326,7 @@ function trocar(player, token, entrada) {
       erro(player, textos.ITEM_MUDOU);
       return;
     }
-    const novo = montarKitsune(atual, entrada.destino);
+    const novo = montarKitsune(atual, entrada.destino, entrada.lore);
     if (!novo) {
       erro(player, textos.FALHOU_COPIA);
       registrarForja(player, "cópia recusada", `${entrada.id} slot ${entrada.slot}`);
@@ -335,7 +352,7 @@ function trocar(player, token, entrada) {
       registrarForja(player, restaurou ? "falha (original devolvido)" : "FALHA GRAVE", `${entrada.id} slot ${entrada.slot}`);
       return;
     }
-    ok(player, textos.SUCESSO(textos.NOME_KITSUNE(entrada.peca)));
+    ok(player, textos.SUCESSO(entrada.nomeDestino));
     som(player, "random.anvil_use", { volume: 0.8 });
     registrarForja(player, "forjou", `${entrada.id} -> ${entrada.destino} | dur ${restamDe(atual) ?? "?"}/${maximoDe(atual) ?? "?"} | ${encantosDe(atual).length} enc.`);
   } catch (e) {

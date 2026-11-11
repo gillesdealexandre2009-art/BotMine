@@ -8,7 +8,7 @@ Uso (dentro de BotVulpus/addon):
     python tools/kitsune_equip.py --previa      só gera as pranchas de conferência em docs/previas/ (não escreve no pack)
     python tools/kitsune_equip.py --escrever    escreve geometria, texturas, attachables, itens, lang e item_texture.json
 
-Armadura: geometria própria e ENXUTA (inflate 0,3 a 0,6, contra 0,5 a 1,0 da armadura padrão do jogo) para não ficar "inchada".
+Armadura: agora em tools/gerar_armaduras.py (geometria 1.12 sem inflate, vários cubos justos ao corpo).
 As placas em relevo têm 0,25 a 0,4 de espessura. Os attachables seguem o jogo: um para o jogador (com a animação de offset, que ajusta
 a armadura aos modelos Steve/Alex e a skins personalizadas) e um padrão para outros humanoides.
 """
@@ -69,6 +69,7 @@ NOMES = {
 DESC_PT = "Uma peça da coleção Kitsune. Sua aparência carrega a tradição de antigos guerreiros, sem alterar o poder do equipamento original."
 DESC_EN = "A piece of the Kitsune collection. Its look carries the tradition of ancient warriors, without changing the power of the original gear."
 ITENS = list(NOMES)
+ARMADURA = ("helmet", "chestplate", "leggings", "boots")  # geradas por tools/gerar_armaduras.py
 
 # ----------------------------------------------------------------------------- geometria legada 1.8.0 (a mesma estrutura de ossos da armadura do jogo)
 OSSOS_BASE = {
@@ -782,22 +783,14 @@ def main():
     print("prévias em", PREVIAS)
     if not escrever:
         return
-    (RP / "models" / "entity").mkdir(parents=True, exist_ok=True)
-    (RP / "models" / "entity" / "kitsune_armor.geo.json").write_text(json.dumps(geometria_json(), indent=1), encoding="utf-8")
-    (RP / "textures" / "models" / "armor").mkdir(parents=True, exist_ok=True)
-    c1.save(RP / "textures" / "models" / "armor" / "kitsune_1.png")
-    c2.save(RP / "textures" / "models" / "armor" / "kitsune_2.png")
+    # A ARMADURA (geometria, texturas, attachables e itens das quatro peças) agora é gerada por tools/gerar_armaduras.py (rode-o depois deste).
     (RP / "textures" / "vulpus" / "itens").mkdir(parents=True, exist_ok=True)
     for k, im in iconess.items():
         im.save(RP / "textures" / "vulpus" / "itens" / f"kitsune_{k}.png")
     (BP / "items").mkdir(exist_ok=True)
-    for item in ITENS:
+    for item in (i for i in ITENS if i not in ARMADURA):
         (BP / "items" / f"kitsune_{item}.json").write_text(json.dumps(json_item(item), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (RP / "attachables").mkdir(exist_ok=True)
-    for peca in ("helmet", "chestplate", "leggings", "boots"):
-        att = attachable_armadura(peca, LAYER[peca])
-        (RP / "attachables" / f"kitsune_{peca}.json").write_text(json.dumps(att["padrao"], indent=2), encoding="utf-8")
-        (RP / "attachables" / f"kitsune_{peca}.player.json").write_text(json.dumps(att["jogador"], indent=2), encoding="utf-8")
     (RP / "textures" / "entity" / "spear").mkdir(parents=True, exist_ok=True)
     textura_lanca().save(RP / "textures" / "entity" / "spear" / "kitsune_spear.png")
     (RP / "attachables" / "kitsune_spear.json").write_text(json.dumps(attachable_lanca(), indent=2), encoding="utf-8")

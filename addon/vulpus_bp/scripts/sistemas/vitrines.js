@@ -3,6 +3,7 @@
 //  - bandeira_kitsune: uma bandeira que troca entre os estilos Kitsune (o nome do estilo aparece em cima);
 //  - bandeira_booster: a bandeira Booster, com o texto em cima alternando;
 //  - nomes_kitsune: um boneco (suporte de armadura) com o nome e a tag do clã trocando de cor, uma a uma, por todos os temas do Kitsune;
+//  - armaduras: um boneco que troca, de tempos em tempos, entre as armaduras cosméticas (Kitsune, Nove Caudas e as duas do Booster);
 //  - nomes_booster: o mesmo para o Booster, com as cores animadas do nome e do clã e a mensagem em branco rosado (quartzo).
 // Tudo é só enfeite: nada aqui mexe em clã, guerra ou bandeira de verdade (ctf.js ignora as de vitrine).
 import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
@@ -28,6 +29,7 @@ const DIMENSOES = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end
 const PASSO = 6; // ticks entre as atualizações (anima as cores "onda")
 const TICKS_BANDEIRA = 120; // 6 s por estilo
 const TICKS_NOME = 80; // 4 s por tema
+const TICKS_ARMADURA = 160; // 8 s por conjunto de armadura
 const REBUSCA = 100;
 const AMOSTRA_NOME = "Raposinha";
 const AMOSTRA_CLA = "VUL";
@@ -38,6 +40,7 @@ export const TIPOS = Object.freeze({
   bandeira_booster: "Bandeira Booster",
   nomes_kitsune: "Boneco: cores de nome e clã Kitsune",
   nomes_booster: "Boneco: cores de nome e clã Booster",
+  armaduras: "Boneco: armaduras (Kitsune, Nove Caudas e Booster)",
 });
 
 /** @type {Map<string, Entity[]>} tipo → entidades principais (cache, refeito a cada REBUSCA ticks) */
@@ -116,6 +119,30 @@ function textoDe(boneco) {
   }
 }
 
+/** Conjuntos de armadura que o boneco mostra: [tema, nome, cor do nome, prefixo do id]. A Kitsune guarda o id de sempre (vulpus:kitsune_<peça>). */
+const CONJUNTOS = Object.freeze([
+  ["kitsune", "Kitsune", "§c", "vulpus:kitsune_"],
+  ["caudas", "Nove Caudas (upgrade)", "§6", "vulpus:caudas_"],
+  ["cristal", "Cristal Booster", "§d", "vulpus:cristal_"],
+  ["mikudayo", "MikuDayo (Booster)", "§b", "vulpus:mikudayo_"],
+]);
+/** @type {Map<string, string>} id do boneco → conjunto que ele está vestindo */
+const vestindo = new Map();
+
+/** Veste o boneco com as quatro peças de um conjunto (só enfeite). @param {Entity} boneco @param {string} prefixo */
+function vestirConjunto(boneco, prefixo) {
+  const eq = boneco.getComponent("minecraft:equippable");
+  if (!eq) return;
+  /** @type {[EquipmentSlot, string][]} */
+  const pecas = [
+    [EquipmentSlot.Head, "helmet"],
+    [EquipmentSlot.Chest, "chestplate"],
+    [EquipmentSlot.Legs, "leggings"],
+    [EquipmentSlot.Feet, "boots"],
+  ];
+  for (const [slot, peca] of pecas) eq.setEquipment(slot, new ItemStack(prefixo + peca, 1));
+}
+
 /** @param {number} tick @param {number} passo */
 const indice = (tick, passo) => Math.floor(tick / passo);
 
@@ -142,6 +169,18 @@ function animar(tipo, e, tick) {
     const cla = pintar(AMOSTRA_CLA, id, fase) ?? AMOSTRA_CLA;
     const t = textoDe(e);
     if (t) escrever(t, `§6✦ §8[${cla}§8] ${nome}§r\n§7${tema.nome}`);
+  } else if (tipo === "armaduras") {
+    const [tema, nome, cor, prefixo] = CONJUNTOS[indice(tick, TICKS_ARMADURA) % CONJUNTOS.length];
+    if (vestindo.get(e.id) !== tema) {
+      vestindo.set(e.id, tema);
+      try {
+        vestirConjunto(e, prefixo);
+      } catch (err) {
+        registrarErro("Vitrine: armadura do boneco", err);
+      }
+    }
+    const t = textoDe(e);
+    if (t) escrever(t, `${cor}✦ ${nome} ✦§r\n§7Só visual: o poder é o da Netherite`);
   } else if (tipo === "nomes_booster") {
     const pares = [["brilhoametista", "claametista"], ["brilhorose", "clarose"]];
     const [nomeId, claId] = pares[indice(tick, TICKS_NOME) % pares.length];
@@ -180,7 +219,7 @@ function criar(dim, r) {
   e.addTag(TAG_ID + r.id);
   e.setRotation({ x: 0, y: r.yaw });
   if (bandeira) e.setProperty("vulpus:cor", 0);
-  else vestir(e, r.tipo === "nomes_booster" ? { red: 255, green: 126, blue: 182 } : { red: 240, green: 130, blue: 40 });
+  else if (r.tipo !== "armaduras") vestir(e, r.tipo === "nomes_booster" ? { red: 255, green: 126, blue: 182 } : { red: 240, green: 130, blue: 40 });
   return e;
 }
 
