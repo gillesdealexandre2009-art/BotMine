@@ -152,6 +152,14 @@ const indice = (tick, passo) => Math.floor(tick / passo);
 /** @param {string} tipo @param {Entity} e @param {number} tick */
 function animar(tipo, e, tick) {
   const fase = Math.floor(tick / PASSO);
+  if ((tipo === "nomes_kitsune" || tipo === "nomes_booster") && !vestindo.has(e.id)) {
+    vestindo.set(e.id, "nomes"); // os bonecos de nomes ganham a armadura do tema (os já colocados antes também)
+    try {
+      vestirConjunto(e, tipo === "nomes_booster" ? "vulpus:cristal_" : "vulpus:kitsune_");
+    } catch (err) {
+      registrarErro("Vitrine: armadura do boneco de nomes", err);
+    }
+  }
   if (tipo === "bandeira_kitsune") {
     const kitsune = ESTILOS_BANDEIRA.filter((x) => !ESTILOS_SO_BOOSTER.includes(x)); // as do Booster têm a vitrine só delas
     const nome = kitsune[indice(tick, TICKS_BANDEIRA) % kitsune.length];
@@ -329,6 +337,22 @@ export function removerVitrine(player) {
     return false;
   }
 }
+
+// Vitrine é só para olhar: ninguém (nem a dona, sem querer) tira a armadura, troca peça ou derruba o boneco. Vale em qualquer lugar, com ou sem lobby.
+world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+  try {
+    if (ev.target.hasTag(TAG_VITRINE)) ev.cancel = true;
+  } catch (e) {
+    registrarErro("Vitrines: interação", e);
+  }
+});
+world.beforeEvents.entityHurt.subscribe((ev) => {
+  try {
+    if (ev.hurtEntity.hasTag(TAG_VITRINE)) ev.cancel = true;
+  } catch (e) {
+    registrarErro("Vitrines: dano", e);
+  }
+});
 
 registrarComando(
   { nome: "vitrine", descricao: "Coloca ou remove vitrines do spawn (bandeiras e bonecos que trocam de visual), só o dono", parametros: [{ nome: "tipo", tipo: "texto" }] },

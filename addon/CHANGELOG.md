@@ -22,6 +22,8 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 🧍 **Bonecos das vitrines no spawn:** o suporte de armadura (armor stand) sumia no lobby porque o jogo o conta como "bicho" e o spawn apagava bichos. Agora ele é liberado no lobby e no Arcade, e os bonecos das vitrines aparecem vestidos: o de nomes Kitsune com a armadura Kitsune, o de nomes Booster com a Cristal, e os de armaduras trocando de conjunto.
 
+🛡️ **Vitrines à prova de mão boba:** ninguém consegue tirar a armadura, trocar peça ou bater nos bonecos das vitrines do spawn. As armaduras também foram refeitas para não piscar nem brigar com as outras peças e com a sua skin.
+
 🎀 **Kitsune e Booster separados:** as armaduras, bandeiras e nomes de cada um têm a sua própria vitrine no spawn, e cada painel (Kitsune e Booster) agora tem o botão das suas armaduras, explicando como conseguir.
 
 🖼️ **Molduras mais bonitas:** a borda agora tem dois degraus (um friso escuro por fora e o anel claro com uma linha de incrustação por dentro), gemas nos quatro cantos e um fundo de veludo com detalhes. Cada tema mantém as suas cores.

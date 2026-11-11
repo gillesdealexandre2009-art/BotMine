@@ -308,9 +308,88 @@ def longe_da_pele(pecas):
     return pecas
 
 
+# ----------------------------------------------------------------------------- sem faces brigando (z-fighting)
+# Duas faces que olham para o mesmo lado, quase no mesmo plano e se sobrepondo, "piscam" no jogo. Isso vale entre QUAISQUER cubos da armadura
+# (de ossos e peças diferentes: braço x tronco, calça x bota...) e contra a pele do jogador (corpo e a segunda camada, em repouso).
+# Aqui o cubo menor da dupla é empurrado para fora (0,1 além do plano do outro) até não sobrar nenhuma briga.
+TOLERANCIA = 0.07
+EMPURRAO = 0.1
+PELE_JOGADOR = [  # (mínimo, máximo) do corpo e da camada extra (0,25 maior), em repouso
+    ((-4, 24, -4), (4, 32, 4)), ((-4.25, 23.75, -4.25), (4.25, 32.25, 4.25)),
+    ((-4, 12, -2), (4, 24, 2)), ((-4.25, 11.75, -2.25), (4.25, 24.25, 2.25)),
+    ((-8, 12, -2), (-4, 24, 2)), ((-8.25, 11.75, -2.25), (-3.75, 24.25, 2.25)),
+    ((4, 12, -2), (8, 24, 2)), ((3.75, 11.75, -2.25), (8.25, 24.25, 2.25)),
+    ((-3.9, 0, -2), (0.1, 12, 2)), ((-4.15, -0.25, -2.25), (0.35, 12.25, 2.25)),
+    ((-0.1, 0, -2), (3.9, 12, 2)), ((-0.35, -0.25, -2.25), (4.15, 12.25, 2.25)),
+]
+
+
+def _caixa(c):
+    lo = list(c["o"])
+    return lo, [lo[i] + c["s"][i] for i in range(3)]
+
+
+def _briga(alo, ahi, blo, bhi):
+    """(eixo, lado) da primeira briga entre duas caixas, ou None. lado 0 = face de menor coordenada, 1 = de maior."""
+    for eixo in range(3):
+        outros = [j for j in range(3) if j != eixo]
+        if not all(min(ahi[j], bhi[j]) - max(alo[j], blo[j]) > 0.05 for j in outros):
+            continue
+        for lado, (fa, fb) in enumerate(((alo[eixo], blo[eixo]), (ahi[eixo], bhi[eixo]))):
+            if abs(fa - fb) < TOLERANCIA:
+                return eixo, lado
+    return None
+
+
+def _empurrar(c, eixo, lado, ate):
+    """Leva a face (eixo, lado) do cubo para `ate` (para fora), crescendo o cubo."""
+    o, sz = list(c["o"]), list(c["s"])
+    if lado == 0:
+        sz[eixo] += o[eixo] - ate
+        o[eixo] = ate
+    else:
+        sz[eixo] = ate - o[eixo]
+    c["o"], c["s"] = tuple(o), tuple(sz)
+
+
+def sem_brigas(pecas):
+    cubos = [c for lista in pecas.values() for c in lista if not c["r"]]
+    for _ in range(60):
+        achou = False
+        for i, a in enumerate(cubos):
+            alo, ahi = _caixa(a)
+            for pele_lo, pele_hi in PELE_JOGADOR:
+                b = _briga(alo, ahi, list(pele_lo), list(pele_hi))
+                if b:
+                    eixo, lado = b
+                    _empurrar(a, eixo, lado, (pele_lo[eixo] - 0.12) if lado == 0 else (pele_hi[eixo] + 0.12))
+                    achou = True
+                    alo, ahi = _caixa(a)
+            for bcubo in cubos[i + 1:]:
+                blo, bhi = _caixa(bcubo)
+                b = _briga(alo, ahi, blo, bhi)
+                if not b:
+                    continue
+                eixo, lado = b
+                vol = lambda c: c["s"][0] * c["s"][1] * c["s"][2]  # noqa: E731
+                menor, maior = (a, bcubo) if vol(a) < vol(bcubo) else (bcubo, a)
+                mlo, mhi = _caixa(maior)
+                _empurrar(menor, eixo, lado, (mlo[eixo] - EMPURRAO) if lado == 0 else (mhi[eixo] + EMPURRAO))
+                achou = True
+                alo, ahi = _caixa(a)
+        if not achou:
+            break
+    return pecas
+
+
+def acabar(pecas):
+    """Alarga as cascas (longe da pele) e tira toda briga de faces."""
+    return sem_brigas(longe_da_pele(pecas))
+
+
 TEMAS = {
-    "kitsune": {"cubos": lambda: longe_da_pele(kitsune(False)), "forma": "raposa"},
-    "caudas": {"cubos": lambda: longe_da_pele(kitsune(True)), "forma": "raposa"},
-    "cristal": {"cubos": lambda: longe_da_pele(cristal()), "forma": "gema"},
-    "mikudayo": {"cubos": lambda: longe_da_pele(miku()), "forma": "gema"},
+    "kitsune": {"cubos": lambda: acabar(kitsune(False)), "forma": "raposa"},
+    "caudas": {"cubos": lambda: acabar(kitsune(True)), "forma": "raposa"},
+    "cristal": {"cubos": lambda: acabar(cristal()), "forma": "gema"},
+    "mikudayo": {"cubos": lambda: acabar(miku()), "forma": "gema"},
 }

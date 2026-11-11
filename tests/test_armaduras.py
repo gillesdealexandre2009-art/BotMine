@@ -123,3 +123,44 @@ def test_attachables_e_atlas(tema, peca):
     im = Image.open(RP / "textures" / "models" / "armor" / f"{tema}.png")
     assert im.size == (128, 128) and im.mode == "RGBA" and im.getchannel("A").getextrema()[0] == 0  # os blocos de material são opacos; o resto é vazio
     assert Image.open(RP / "textures" / "vulpus" / "itens" / f"{arq(tema, peca)}.png").size == (16, 16)
+
+
+PELE = [  # corpo e segunda camada da pele do jogador, em repouso: (mínimo, máximo)
+    ((-4, 24, -4), (4, 32, 4)), ((-4.25, 23.75, -4.25), (4.25, 32.25, 4.25)), ((-4, 12, -2), (4, 24, 2)), ((-4.25, 11.75, -2.25), (4.25, 24.25, 2.25)),
+    ((-8, 12, -2), (-4, 24, 2)), ((-8.25, 11.75, -2.25), (-3.75, 24.25, 2.25)), ((4, 12, -2), (8, 24, 2)), ((3.75, 11.75, -2.25), (8.25, 24.25, 2.25)),
+    ((-3.9, 0, -2), (0.1, 12, 2)), ((-4.15, -0.25, -2.25), (0.35, 12.25, 2.25)), ((-0.1, 0, -2), (3.9, 12, 2)), ((-0.35, -0.25, -2.25), (4.15, 12.25, 2.25)),
+]
+
+
+def _caixa(c):
+    lo = c["origin"]
+    return lo, [lo[i] + c["size"][i] for i in range(3)]
+
+
+def _briga(alo, ahi, blo, bhi, tol=0.06):
+    """Faces que olham para o mesmo lado, quase no mesmo plano, com sobreposição nos outros dois eixos (piscam no jogo)."""
+    for eixo in range(3):
+        if not all(min(ahi[j], bhi[j]) - max(alo[j], blo[j]) > 0.05 for j in range(3) if j != eixo):
+            continue
+        if abs(alo[eixo] - blo[eixo]) < tol or abs(ahi[eixo] - bhi[eixo]) < tol:
+            return True
+    return False
+
+
+@pytest.mark.parametrize("tema", TEMAS)
+def test_nenhuma_face_briga_com_outra_nem_com_a_pele_do_jogador(tema):
+    """Entre QUAISQUER cubos (ossos e peças diferentes, como braço x tronco) e contra a pele do jogador: o que piscava nas capturas."""
+    geo = geo_de(tema)
+    cubos = []
+    for peca in PECAS:
+        for o in geo[f"geometry.vulpus.{tema}_{peca}"]["bones"]:
+            for c in o.get("cubes", []):
+                if "rotation" not in c:
+                    cubos.append((peca, o["name"], c))
+    for i, (pa, oa, a) in enumerate(cubos):
+        alo, ahi = _caixa(a)
+        for lo, hi in PELE:
+            assert not _briga(alo, ahi, lo, hi), (tema, pa, oa, a["origin"], "pele")
+        for pb, ob, b in cubos[i + 1:]:
+            blo, bhi = _caixa(b)
+            assert not _briga(alo, ahi, blo, bhi), (tema, pa, oa, pb, ob, a["origin"], b["origin"])
