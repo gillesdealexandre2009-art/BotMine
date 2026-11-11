@@ -60,7 +60,7 @@ import { PincelMundo } from "./obras_pincel.js";
  * @property {number} nivel
  * @property {boolean} soltou
  */
-/** @typedef {{ restante: number, desde: number, antes: number, partida: Partida | undefined, prontos: Set<string> }} EstadoSala */
+/** @typedef {{ restante: number, desde: number, antes: number, partida: Partida | undefined, prontos: Set<string>, areaAberta: boolean, vazioDesde: number, avisou: number }} EstadoSala */
 
 export const DIM_HUNTER = "vulpus:hunter";
 const CHAVE = "vulpus:hunter";
@@ -104,6 +104,20 @@ function dados() {
   const d = lerMundo(CHAVE, undefined);
   return d && typeof d === "object" ? { lobby: !!d.lobby, vagas: Array.isArray(d.vagas) ? d.vagas : [] } : { lobby: false, vagas: [] };
 }
+/** Mantém o lobby carregado (o jogo só carrega uma dimensão própria quando há alguém ou uma área carregada nela). */
+function abrirAreaLobby() {
+  const dim = dimHunter();
+  if (!dim) return;
+  try {
+    dim.runCommand(`tickingarea add ${-LOBBY_R - 6} ${CHAO} ${-LOBBY_R - 6} ${LOBBY_R + 6} ${CHAO} ${LOBBY_R + 6} vulpus_hunter_lobby`);
+  } catch {
+    // já existe: está aberta
+  }
+}
+world.afterEvents.worldLoad.subscribe(() => system.runTimeout(() => {
+  if (config().hunterLigado && montado()) abrirAreaLobby();
+}, 100));
+
 /** O Hunter está aberto ao público? (ligado e com o lobby e as 5 florestas montados) */
 export const hunterAberto = () => !!config().hunterLigado && montado();
 const montado = () => {
@@ -141,7 +155,7 @@ function editarStats(p, f) {
 
 // ---------------------------------------------------------------- estado em memória
 /** @type {Map<string, EstadoSala>} */
-const salas = new Map(SALAS.map((s) => [s.id, { restante: -1, desde: 0, antes: 0, partida: undefined, prontos: new Set() }]));
+const salas = new Map(SALAS.map((s) => [s.id, { restante: -1, desde: 0, antes: 0, partida: undefined, prontos: new Set(), areaAberta: false, vazioDesde: 0, avisou: -9999 }]));
 /** quem está no Hunter (lobby ou partida): id → sala (ou "" no lobby) @type {Map<string, string>} */
 const noHunter = new Map();
 /** @type {Map<string, string>} jogador → partida em que está (id da sala) */
@@ -197,6 +211,7 @@ export function entrarNoHunter(player) {
   if (!config().hunterLigado) return void msg(player, t.DESLIGADO);
   if (!montado() || !dimHunter()) return void msg(player, t.NAO_MONTADO);
   if (noHunter.has(player.id)) return;
+  abrirAreaLobby();
   if (emMinigame(player) || guardaDe(player.id)) return void erro(player, t.OCUPADO);
   noHunter.set(player.id, "");
   admitir(player, (certo, motivo) => {
@@ -214,7 +229,7 @@ function irAoLobby(p, primeira) {
   const dim = dimHunter();
   if (!dim) return void sair(p);
   const c = LOBBY_PONTOS.chegada;
-  esperarCarga(dim, [c], 30, (carregou) => {
+  esperarCarga(dim, [c], 60, (carregou) => {
     if (!p.isValid) return;
     if (!carregou) {
       erro(p, t.FALHA_ENTRADA);
@@ -298,7 +313,18 @@ system.runInterval(() => {
         p.onScreenDisplay.setActionBar(t.SALA_CHEIA);
         continue;
       }
-      if (!e.prontos.has(id)) p.onScreenDisplay.setActionBar(t.NA_CABINE(salaDef(c.sala).nome));
+      if (!e.prontos.has(id)) {
+        p.onScreenDisplay.setActionBar(t.NA_CABINE(salaDef(c.sala).nome));
+        // quem entra numa caçada vazia avisa o lobby: ninguém precisa ficar sozinho esperando (e ninguém é tirado do lobby por falta de gente)
+        const def = salaDef(c.sala);
+        if (def.modo === "multi" && e.prontos.size + 1 < def.min && system.currentTick - e.avisou > 20 * 25) {
+          e.avisou = system.currentTick;
+          for (const [oid, os] of noHunter) {
+            const q = oid !== id && os === "" ? jog(oid) : undefined;
+            if (q?.isValid) msg(q, t.CHAMADA(p.name, def.nome, e.prontos.size + 1, def.min));
+          }
+        }
+      }
       e.prontos.add(id);
     }
   } catch (e) {
@@ -328,6 +354,18 @@ system.runInterval(() => {
         continue;
       }
       const n = e.prontos.size;
+      if (n > 0 && !e.areaAberta) {
+        e.areaAberta = true;
+        abrirAreaComando(dim, `vulpus_hunter_${s.vaga}`, s.vaga);
+      }
+      if (n > 0) e.vazioDesde = 0;
+      else if (e.areaAberta) {
+        if (e.vazioDesde === 0) e.vazioDesde = system.currentTick;
+        else if (system.currentTick - e.vazioDesde > 20 * 60) {
+          e.areaAberta = false;
+          soltarArea(`vulpus_hunter_${s.vaga}`);
+        }
+      }
       const novo = passoDaContagem(s, { restante: e.restante, desde: e.desde }, n, e.antes);
       e.restante = novo.restante;
       e.desde = novo.desde;
@@ -389,9 +427,10 @@ function iniciarPartida(s, ids) {
   e.prontos.clear();
   e.restante = -1;
   e.desde = 0;
-  abrirAreaComando(dim, `vulpus_hunter_${s.vaga}`, s.vaga);
+  e.areaAberta = true;
+  abrirAreaComando(dim, `vulpus_hunter_${s.vaga}`, s.vaga); // (se já está aberta pela contagem, o comando só falha e segue)
   const pts = pontosDaVaga(s.vaga);
-  esperarCarga(dim, [pts.centro, pts.monstro, ...pts.nascimentos], 40, (carregou) => {
+  esperarCarga(dim, [pts.centro, pts.monstro, ...pts.nascimentos], 150, (carregou) => {
     if (!carregou) return void cancelarPartida(partida, "a floresta não carregou");
     try {
       const pincel = new PincelMundo(dim);
@@ -450,12 +489,6 @@ function tirarNevoa(p) {
 
 /** Abre a área carregada da floresta por comando (o createTickingArea do script pendura em certas dimensões próprias). @param {Dimension} dim @param {string} nome @param {number} vaga */
 function abrirAreaComando(dim, nome, vaga) {
-  try {
-    const a = areaDaVaga(vaga);
-    dim.runCommand(`tickingarea remove ${nome}`);
-  } catch {
-    // não existia
-  }
   try {
     const a = areaDaVaga(vaga);
     dim.runCommand(`tickingarea add ${a.from.x} ${CHAO} ${a.from.z} ${a.to.x} ${CHAO} ${a.to.z} ${nome}`);
@@ -929,6 +962,7 @@ function devolverAoLobby(partida) {
     e.prontos.clear();
     e.restante = -1;
   }
+  if (e) e.areaAberta = false;
   soltarArea(`vulpus_hunter_${partida.vaga}`);
 }
 
@@ -1108,6 +1142,7 @@ registrarComando(
     if (a === "montar") return void montar(p);
     if (a === "ligar") {
       salvarConfig({ hunterLigado: true });
+      abrirAreaLobby();
       return ok(p, t.DONO_LIGADO);
     }
     if (a === "desligar") {

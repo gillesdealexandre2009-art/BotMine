@@ -89,3 +89,6 @@ export const DONO_PRONTO = "§aHunter montado! Use /vulpus:hunter ligar para abr
 export const DONO_LIGADO = "§aThe Hunter está LIGADO: a máquina do Arcade já leva ao lobby.";
 export const DONO_DESLIGADO = "§7The Hunter está desligado.";
 export const DONO_SO_DONO = "Só o dono usa isso.";
+
+/** @param {string} nome @param {string} sala @param {number} n @param {number} min */
+export const CHAMADA = (nome, sala, n, min) => `${KIZA} §e${nome}§f está esperando em §c${sala}§f (${n}/${min}). Entrem na cabine para a caçada começar!`;
