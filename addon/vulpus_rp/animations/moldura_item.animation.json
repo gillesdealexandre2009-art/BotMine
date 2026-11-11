@@ -11,7 +11,7 @@
             0
           ]
         },
-        "rightItem": {
+        "miolo": {
           "position": [
             "query.property('vulpus:cx')",
             "query.property('vulpus:cy')",
@@ -21,8 +21,15 @@
             "query.property('vulpus:rx')",
             "query.property('vulpus:ry')",
             "query.property('vulpus:rz') + query.property('vulpus:sg') * query.property('vulpus:giro') * 45"
+          ]
+        },
+        "rightItem": {
+          "position": [
+            "query.property('vulpus:ox')",
+            "query.property('vulpus:oy')",
+            "query.property('vulpus:oz')"
           ],
-          "scale": 1.2
+          "scale": "query.property('vulpus:esc') / 100"
         }
       }
     }

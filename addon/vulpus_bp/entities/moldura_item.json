@@ -49,7 +49,7 @@
             -64,
             64
           ],
-          "default": 12,
+          "default": 6,
           "client_sync": true
         },
         "vulpus:rx": {
@@ -96,6 +96,42 @@
           ],
           "default": 0,
           "client_sync": false
+        },
+        "vulpus:ox": {
+          "type": "int",
+          "range": [
+            -64,
+            64
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:oy": {
+          "type": "int",
+          "range": [
+            -64,
+            64
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:oz": {
+          "type": "int",
+          "range": [
+            -64,
+            64
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:esc": {
+          "type": "int",
+          "range": [
+            10,
+            300
+          ],
+          "default": 45,
+          "client_sync": true
         }
       }
     },

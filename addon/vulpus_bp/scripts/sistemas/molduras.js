@@ -12,7 +12,7 @@
 import { BlockPermutation, EnchantmentType, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { lerMundo, salvarMundo } from "../core/db.js";
 import { gravarItem, lerItem, limparItem } from "../core/moldura_armazem.js";
-import { comLado, lerEstado, propriedadesDe, restaurado, valoresDoLado } from "../core/moldura_calibracao.js";
+import { comLado, lerEstado, paraGuardar, propriedadesDe, restaurado, valoresDoLado } from "../core/moldura_calibracao.js";
 import { contarTipo, deveRefazer, encolherIndice, faltaNoBalanco, indiceCabe, montarRegistro, registrarFalta } from "../core/moldura_regras.js";
 import { ehStaff } from "../core/permissoes.js";
 import { msg, registrarErro, som } from "../core/util.js";
@@ -191,7 +191,7 @@ function aplicarCalibracao(ex, estado = estadoCalibracao()) {
 export function salvarCalibracao(lado, valores) {
   const atual = estadoCalibracao();
   const novo = lado < 0 ? restaurado(atual) : comLado(atual, lado, valores);
-  salvarMundo(CHAVE_CALIBRACAO, novo);
+  salvarMundo(CHAVE_CALIBRACAO, paraGuardar(novo));
   let n = 0;
   for (const nome of ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"]) {
     for (const e of world.getDimension(nome).getEntities({ type: EXIBIDOR })) {

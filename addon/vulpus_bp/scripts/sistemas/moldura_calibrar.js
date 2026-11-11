@@ -15,7 +15,7 @@ import { estadoCalibracao, salvarCalibracao } from "./molduras.js";
 const TITULO = "§eCalibrar moldura";
 const CORPO = [
   "§7Ajuste onde e como o item aparece dentro da moldura. Vale na hora para todas as molduras carregadas.",
-  "§7Posição em pixels (16 pixels = 1 bloco). Giro em graus.",
+  "§7Posição em pixels (16 pixels = 1 bloco), giro em graus, tamanho em %. O item gira em volta do CENTRO; use Item no giro para centrar o item nesse ponto.",
   "§7Dica: coloque um item na moldura, ajuste, aperte ESC para olhar e use §f/vulpus:calibrarmoldura§7 para voltar.",
   "§7Cada lado (parede, chão, teto) tem os seus valores.",
 ].join("\n");
@@ -37,7 +37,7 @@ export async function menuCalibrarMoldura(player, voltar) {
   const lista = new Lista(TITULO).texto(CORPO);
   LADOS.forEach((nome, lado) => {
     const v = valoresDoLado(estadoCalibracao(), lado);
-    lista.botao(`${nome}\n§7posição ${v[0]}, ${v[1]}, ${v[2]} · giro ${v[3]}, ${v[4]}, ${v[5]} · sentido ${v[6]}`, ICONES.ajustes, (p) => editar(p, lado, aqui));
+    lista.botao(`${nome}\n§7centro ${v[0]}, ${v[1]}, ${v[2]} · giro ${v[3]}, ${v[4]}, ${v[5]} · tamanho ${v[10]}%`, ICONES.ajustes, (p) => editar(p, lado, aqui));
   });
   lista.botao("§cVoltar ao padrão (os 3 lados)", ICONES.apagar, async (p) => {
     if (!soDono(p)) return;

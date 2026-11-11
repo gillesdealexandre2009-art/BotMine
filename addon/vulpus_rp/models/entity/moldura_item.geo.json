@@ -51,16 +51,25 @@
           ]
         },
         {
-          "name": "rightItem",
-          "parent": "rightArm",
+          "name": "miolo",
+          "parent": "root",
           "pivot": [
             0,
             0,
-            -6.1
+            0
           ],
           "rotation": [
             0,
             90,
+            0
+          ]
+        },
+        {
+          "name": "rightItem",
+          "parent": "miolo",
+          "pivot": [
+            0,
+            0,
             0
           ]
         }
