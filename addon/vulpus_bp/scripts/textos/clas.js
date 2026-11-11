@@ -506,7 +506,7 @@ export const BASE_APERTADA = (raio) => `A base ficou menor que o raio ${raio} do
 export const BASE_DESMARCADA = "Base tirada. A área está livre.";
 export const BASE_SEM_CONSTRUIR = "§cSeu cargo ainda não mexe na base do clã.";
 /** @param {Cla} cla */
-export const BASE_PROTEGIDA = (cla) => `§cTerritório de ${TAG(cla)}§c: só o clã mexe aqui.`;
+export const BASE_PROTEGIDA = (cla) => `§cVocê não pode: o território é de ${TAG(cla)}§c. Inicie uma guerra para atacá-lo (Menu › Clã › Guerras).`;
 /** @param {Cla} cla */
 export const ZONA_PROTEGIDA = (cla) => `§cPerto da base de ${TAG(cla)}§c: sem redstone, líquidos ou entidades de fora.`;
 /** @param {Cla} cla @param {boolean} meu @param {boolean} guerra */

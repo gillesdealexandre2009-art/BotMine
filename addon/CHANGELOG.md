@@ -4,6 +4,14 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 11/11/2026: Bases protegidas do fogo e molduras alinhadas
+
+🔥 **Bola de fogo não queima mais a base dos outros:** quem não é do clã (e não está em guerra) não consegue incendiar um território com bola de fogo; o fogo some na hora. O aviso agora diz o caminho: **inicie uma guerra** (Menu › Clã › Guerras) para poder atacar.
+
+🖼️ **Molduras:** corrigido o alinhamento da borda do tema nas 6 direções (parede, chão e teto).
+
+---
+
 ## 10/11/2026: Fornalha do Nether, carne podre útil e molduras mais seguras
 
 🔥 A **Fornalha do Nether** chegou! Receita: **pedregulho** no topo e nos lados e **3 rochas do Nether** embaixo. Acenda com o **isqueiro** e ela **nunca mais apaga**: não gasta combustível e funde **2× mais rápido** que a fornalha comum. O preço é o risco: encostar nela machuca, igualzinho a um cacto. Toque nela para abrir o menu: escolha o item e a quantidade, o que está fundindo fica guardado na fornalha e você volta depois para **Coletar** (quebrar a fornalha devolve tudo).

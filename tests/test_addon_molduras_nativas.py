@@ -24,6 +24,7 @@ console.log(JSON.stringify({
   apoio: [n.apoioDe({ x: 5, y: 70, z: 5 }, "north"), n.apoioDe({ x: 5, y: 70, z: 5 }, "up"), n.apoioDe({ x: 5, y: 70, z: 5 }, "east"), n.apoioDe({ x: 5, y: 70, z: 5 }, "nada") ?? null],
   ehNativa: [n.ehNativa("minecraft:frame"), n.ehNativa("minecraft:glow_frame"), n.ehNativa("vulpus:moldura_sakura"), n.ehNativa(undefined)],
   tipos: n.TIPOS_DE_PELE,
+  posicoes: n.FACES.map((f) => n.posicaoDaPele({ x: 10, y: 64, z: -3 }, f)), semPos: n.posicaoDaPele({ x: 0, y: 0, z: 0 }, "norte") ?? null,
   estilos: [...idParaEstilo.entries()], itens: [...estiloParaId.entries()],
   nativoDoEstilo: [n.nativoDoEstilo(0), n.nativoDoEstilo(1), n.nativoDoEstilo(13)],
 }));
@@ -49,6 +50,7 @@ def test_regras_puras():
         None,
     ]
     assert d["apoio"] == [{"x": 5, "y": 70, "z": 6}, {"x": 5, "y": 69, "z": 5}, {"x": 4, "y": 70, "z": 5}, None]  # o apoio fica do lado oposto ao que a moldura olha
+    assert d["semPos"] is None and len(d["posicoes"]) == 6
     assert d["ehNativa"] == [True, True, False, False]
     assert d["tipos"] == [f"vulpus:moldura_pele_{f}" for f in d["faces"]]
     assert d["nativoDoEstilo"] == ["minecraft:glow_frame", "minecraft:frame", "minecraft:frame"]
@@ -66,14 +68,18 @@ def test_geometria_de_cada_face_fica_no_lado_do_apoio():
         cubos = por_face[face]["bones"][0]["cubes"]
         fundo = cubos[-1]
         centro = [fundo["origin"][i] + fundo["size"][i] / 2 for i in range(3)]
-        esperado = [-v * (7.35 if face == "down" else 7.45) for v in d["frente"][face]]  # o fundo da moldura nativa fica 0,55 px para dentro da face (0,65 no teto)
-        assert centro == pytest.approx(esperado, abs=0.02), face
+        assert centro == pytest.approx([0, 0, 0], abs=0.02), face  # a geometria é centrada no fundo da moldura; o script põe a entidade ali
+        # o fundo da moldura nativa fica 0,55 px para dentro da face (0,65 no teto): é onde a entidade nasce
+        fundo_px = 7.35 if face == "down" else 7.45
+        esperado = [10.5 - d["frente"][face][0] * fundo_px / 16, 64.5 - d["frente"][face][1] * fundo_px / 16, -2.5 - d["frente"][face][2] * fundo_px / 16]
+        assert d["posicoes"][d["faces"].index(face)] == pytest.approx(dict(zip("xyz", esperado)), abs=1e-6), face
         espessura = min(fundo["size"])
         assert espessura == pytest.approx(0.02)
         assert sorted(fundo["size"]) == pytest.approx([0.02, 10.0, 10.0])  # 10 x 10 px
-        for c in cubos:  # tudo dentro do bloco (16 px) e nada atravessa o apoio
+        for c in cubos:  # tudo dentro do bloco (16 px) e nada atravessa o apoio, já na posição da entidade
             for i in range(3):
-                assert -8.0 - 1e-6 <= c["origin"][i] and c["origin"][i] + c["size"][i] <= 8.0 + 1e-6, (face, c)
+                deslocamento = -d["frente"][face][i] * fundo_px
+                assert -8.0 - 1e-6 <= c["origin"][i] + deslocamento and c["origin"][i] + c["size"][i] + deslocamento <= 8.0 + 1e-6, (face, c)
         # o anel é mais largo que o fundo (cobre a madeira nativa de 12 px) e fica à frente do fundo, em direção a quem olha
         anel = cubos[:4]
         eixo = [i for i in range(3) if d["frente"][face][i] != 0][0]

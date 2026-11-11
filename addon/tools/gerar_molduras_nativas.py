@@ -6,8 +6,10 @@ cima dela, uma entidade fina (`vulpus:moldura_pele_<face>`) que desenha a borda 
 `gerar_molduras.py`). Uma entidade por face (6), com a geometria já virada para aquele lado: assim não há rotação de entidade para errar.
 A moldura INVISÍVEL é a `minecraft:glow_frame`, escondida no servidor inteiro por um `blocks.json` do resource pack.
 
-Medidas em pixels, relativas ao centro do bloco (a entidade nasce no centro). O fundo da moldura nativa fica 0,55 px para dentro da face do
-bloco e a madeira dela tem cerca de 1 px de espessura (medido no jogo; o teto desenha o fundo 0,1 px mais fundo que as outras faces).
+Medidas em pixels. A geometria é CENTRADA NO FUNDO da moldura (o fundo fica na origem do modelo) e a entidade é colocada, pelo script, exatamente
+onde o fundo da moldura nativa fica (`profundidade do fundo`, abaixo, a partir do centro do bloco, em direção ao apoio). Assim a posição não depende
+da convenção de giro do desenho das entidades. O fundo da moldura nativa fica 0,55 px para dentro da face do bloco e a madeira dela tem cerca de
+1 px de espessura (medido no jogo; o teto desenha o fundo 0,1 px mais fundo que as outras faces).
 
 Uso, a partir da pasta addon/:   python tools/gerar_molduras_nativas.py     (idempotente)
 Escreve: vulpus_bp/entities/moldura_pele_<face>.json, vulpus_rp/{entity/moldura_pele_<face>.entity.json, models/entity/moldura_pele.geo.json,
@@ -42,17 +44,23 @@ LARG = 1.05  # largura do anel
 PLACA = 5.0  # meia largura do fundo (10 x 10 px)
 
 
+def profundidade_do_fundo(face: str) -> float:
+    """Distância, em px, do centro do bloco até o fundo da moldura nativa (em direção ao apoio)."""
+    return FUNDO_Z_TETO if face == "down" else FUNDO_Z
+
+
 def cubos_canonicos(face: str) -> list[tuple[str, tuple[float, float, float], tuple[float, float, float], str]]:
-    """(nome, origem, tamanho, material) no modelo canônico."""
+    """(nome, origem, tamanho, material) no modelo canônico, com a origem NO FUNDO da moldura."""
+    z_placa = profundidade_do_fundo(face)
+    frente = ANEL_FRENTE - z_placa  # negativo: à frente do fundo
     prof = ANEL_FUNDO - ANEL_FRENTE
     miolo = 2 * FORA - 2 * LARG
-    z_placa = FUNDO_Z_TETO if face == "down" else FUNDO_Z
     return [
-        ("topo", (-FORA, FORA - LARG, ANEL_FRENTE), (2 * FORA, LARG, prof), "anel"),
-        ("base", (-FORA, -FORA, ANEL_FRENTE), (2 * FORA, LARG, prof), "anel"),
-        ("esq", (-FORA, -FORA + LARG, ANEL_FRENTE), (LARG, miolo, prof), "anel"),
-        ("dir", (FORA - LARG, -FORA + LARG, ANEL_FRENTE), (LARG, miolo, prof), "anel"),
-        ("fundo", (-PLACA, -PLACA, z_placa - 0.01), (2 * PLACA, 2 * PLACA, 0.02), "fundo"),
+        ("topo", (-FORA, FORA - LARG, frente), (2 * FORA, LARG, prof), "anel"),
+        ("base", (-FORA, -FORA, frente), (2 * FORA, LARG, prof), "anel"),
+        ("esq", (-FORA, -FORA + LARG, frente), (LARG, miolo, prof), "anel"),
+        ("dir", (FORA - LARG, -FORA + LARG, frente), (LARG, miolo, prof), "anel"),
+        ("fundo", (-PLACA, -PLACA, -0.01), (2 * PLACA, 2 * PLACA, 0.02), "fundo"),
     ]
 
 

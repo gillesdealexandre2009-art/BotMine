@@ -64,6 +64,21 @@ export function comandoDeColocar(x, y, z, estilo, face) {
   return `setblock ${Math.floor(x)} ${Math.floor(y)} ${Math.floor(z)} ${nativoDoEstilo(estilo)} ["facing_direction"=${facing}]`;
 }
 
+/** Distância, em pixels, do centro do bloco até o fundo da moldura nativa (em direção ao apoio): 7,45; no teto 7,35. @param {string} face */
+export const profundidadeDoFundo = (face) => (face === "down" ? 7.35 : 7.45);
+
+/**
+ * Onde a pele nasce: o fundo da moldura nativa. A geometria da pele é centrada nesse ponto, então a posição não depende de como o jogo gira as entidades.
+ * @param {{ x: number, y: number, z: number }} pos posição do bloco @param {string} face
+ * @returns {{ x: number, y: number, z: number } | undefined}
+ */
+export function posicaoDaPele(pos, face) {
+  const f = FRENTE[face];
+  if (!f) return undefined;
+  const d = profundidadeDoFundo(face) / 16;
+  return { x: Math.floor(pos.x) + 0.5 - f[0] * d, y: Math.floor(pos.y) + 0.5 - f[1] * d, z: Math.floor(pos.z) + 0.5 - f[2] * d };
+}
+
 /**
  * Onde fica o apoio de uma moldura (o bloco onde ela está presa).
  * @param {{ x: number, y: number, z: number }} pos @param {string} face

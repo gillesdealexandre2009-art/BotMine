@@ -7,7 +7,7 @@
 // são convertidas quando alguém clica nelas ou quando a varredura as encontra, e o item que estava dentro é solto.
 // A moldura comum do jogo (sem pele) nunca é tocada, só protegida nas áreas protegidas.
 import { GameMode, ItemStack, system, world } from "@minecraft/server";
-import { apoioDe, comandoDeColocar, ehNativa, entidadeDaPele, mapasDeEstilo, tagDaPele, TIPOS_DE_PELE } from "../core/moldura_nativa.js";
+import { apoioDe, comandoDeColocar, ehNativa, entidadeDaPele, mapasDeEstilo, posicaoDaPele, tagDaPele, TIPOS_DE_PELE } from "../core/moldura_nativa.js";
 import { ehStaff } from "../core/permissoes.js";
 import { msg, registrarErro, som } from "../core/util.js";
 import { ID_INVISIVEL, MOLDURAS } from "../textos/loja_molduras.js";
@@ -67,7 +67,9 @@ export function converter(block, estilo) {
   if (!comando) throw new Error(`face desconhecida: ${face}`);
   for (const antiga of peles(dim, pos)) antiga.remove();
   dim.runCommand(comando); // o comando monta também a moldura (bloco + o que o jogo guarda nela), como se fosse a do jogo
-  const pele = dim.spawnEntity(entidadeDaPele(face), centro(pos));
+  const onde = posicaoDaPele(pos, face);
+  if (!onde) throw new Error(`face desconhecida: ${face}`);
+  const pele = dim.spawnEntity(entidadeDaPele(face), onde); // no fundo da moldura nativa; a geometria da pele é centrada nele
   pele.setProperty("vulpus:pele", estilo);
   pele.addTag(tagDaPele(dim.id, pos.x, pos.y, pos.z));
 }

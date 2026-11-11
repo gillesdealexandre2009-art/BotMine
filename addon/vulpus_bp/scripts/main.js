@@ -92,6 +92,7 @@ import "./sistemas/banimento.js";
 import "./sistemas/cla_dados.js";
 import "./sistemas/cla_guerra.js";
 import "./sistemas/cla_terreno.js";
+import "./sistemas/cla_fogo.js";
 import "./sistemas/ctf.js";
 import "./sistemas/clas.js";
 import "./sistemas/cacada.js";
