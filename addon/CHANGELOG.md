@@ -10,7 +10,7 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 🥩 **Carne podre agora serve para algo:** ela vira **couro** na fornalha, no defumador, na fogueira e na Fornalha do Nether, e **4 carnes podres** viram **1 pó de osso** na bancada.
 
-🖼️ **Molduras refeitas por dentro:** o item agora fica guardado dentro da moldura e volta inteiro (nome, encantos e durabilidade) ao tirar ou quebrar. Ele só sai da sua mão depois de a moldura confirmar que o guardou; se não der certo, continua com você. Corrigimos o problema de itens (como espadas) sumirem ao colocá-los na moldura.
+🖼️ **Molduras de verdade:** as molduras da loja agora são a moldura do próprio jogo, com a borda no tema da sua bandeira por cima. O item aparece do jeito certo, gira ao clicar, funciona com funil e comparador e não some mais (acabou o problema das espadas). A **Moldura Invisível** é só o item, sem a madeira. As molduras antigas viram as novas quando você clica nelas, e o que estava dentro cai no chão. A moldura brilhante comum do jogo também fica invisível.
 
 ---
 

@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Gera a camada visual (PELE) das molduras NATIVAS da VULPUS.
+
+A moldura é a do próprio jogo (`minecraft:frame`): ela guarda e desenha o item, gira, solta e tem as regras de sempre. A VULPUS só põe, por
+cima dela, uma entidade fina (`vulpus:moldura_pele_<face>`) que desenha a borda e o fundo no tema de cada bandeira (as 13 peles de
+`gerar_molduras.py`). Uma entidade por face (6), com a geometria já virada para aquele lado: assim não há rotação de entidade para errar.
+A moldura INVISÍVEL é a `minecraft:glow_frame`, escondida no servidor inteiro por um `blocks.json` do resource pack.
+
+Medidas em pixels, relativas ao centro do bloco (a entidade nasce no centro). O fundo da moldura nativa fica 0,55 px para dentro da face do
+bloco e a madeira dela tem cerca de 1 px de espessura (medido no jogo; o teto desenha o fundo 0,1 px mais fundo que as outras faces).
+
+Uso, a partir da pasta addon/:   python tools/gerar_molduras_nativas.py     (idempotente)
+Escreve: vulpus_bp/entities/moldura_pele_<face>.json, vulpus_rp/{entity/moldura_pele_<face>.entity.json, models/entity/moldura_pele.geo.json,
+         render_controllers/moldura_pele.render_controllers.json, textures/vulpus/entidades/moldura_pele_<n>.png, blocks.json}
+"""
+from __future__ import annotations
+
+import json
+import random
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from gerar_molduras import ESTILOS, hx  # noqa: E402  (a paleta das 13 peles)
+
+RAIZ = Path(__file__).resolve().parent.parent
+BP, RP = RAIZ / "vulpus_bp", RAIZ / "vulpus_rp"
+
+# índice = `facing_direction` da moldura nativa
+FACES = ["down", "up", "north", "south", "west", "east"]
+
+# Medidas do modelo canônico (frente para o NORTE; o apoio fica em +z).
+FUNDO_Z = 7.45  # plano do fundo da moldura nativa
+FUNDO_Z_TETO = 7.35  # no teto o fundo da nativa fica um pouco mais fundo
+ANEL_FRENTE = 6.85  # um pouco à frente da madeira nativa (não briga com ela)
+ANEL_FUNDO = 8.0  # até a face do bloco
+FORA = 6.05  # meia largura externa do anel (a nativa tem 12 px)
+LARG = 1.05  # largura do anel
+PLACA = 5.0  # meia largura do fundo (10 x 10 px)
+
+
+def cubos_canonicos(face: str) -> list[tuple[str, tuple[float, float, float], tuple[float, float, float], str]]:
+    """(nome, origem, tamanho, material) no modelo canônico."""
+    prof = ANEL_FUNDO - ANEL_FRENTE
+    miolo = 2 * FORA - 2 * LARG
+    z_placa = FUNDO_Z_TETO if face == "down" else FUNDO_Z
+    return [
+        ("topo", (-FORA, FORA - LARG, ANEL_FRENTE), (2 * FORA, LARG, prof), "anel"),
+        ("base", (-FORA, -FORA, ANEL_FRENTE), (2 * FORA, LARG, prof), "anel"),
+        ("esq", (-FORA, -FORA + LARG, ANEL_FRENTE), (LARG, miolo, prof), "anel"),
+        ("dir", (FORA - LARG, -FORA + LARG, ANEL_FRENTE), (LARG, miolo, prof), "anel"),
+        ("fundo", (-PLACA, -PLACA, z_placa - 0.01), (2 * PLACA, 2 * PLACA, 0.02), "fundo"),
+    ]
+
+
+def girar(face: str, p: tuple[float, float, float]) -> tuple[float, float, float]:
+    """Leva um ponto do modelo canônico (apoio em +z) para a face pedida (o apoio vai para o lado oposto ao que ela olha)."""
+    x, y, z = p
+    return {
+        "north": (x, y, z),  # olha para o norte (-z); apoio ao sul (+z)
+        "south": (-x, y, -z),  # olha para o sul; apoio ao norte
+        "west": (z, y, -x),  # olha para oeste (-x); apoio a leste (+x)
+        "east": (-z, y, x),  # olha para leste; apoio a oeste
+        "up": (x, -z, y),  # olha para cima; apoio embaixo (-y)
+        "down": (x, z, -y),  # olha para baixo; apoio em cima (+y)
+    }[face]
+
+
+def caixa(face: str, origem, tamanho) -> tuple[list[float], list[float]]:
+    a = girar(face, origem)
+    b = girar(face, tuple(origem[i] + tamanho[i] for i in range(3)))
+    menor = [round(min(a[i], b[i]), 4) for i in range(3)]
+    maior = [round(max(a[i], b[i]), 4) for i in range(3)]
+    return menor, [round(maior[i] - menor[i], 4) for i in range(3)]
+
+
+def uv_do_material(material: str) -> dict:
+    u = 0 if material == "anel" else 8  # textura 16x16: anel à esquerda, fundo à direita
+    return {lado: {"uv": [u, 0], "uv_size": [8, 8]} for lado in ("north", "south", "east", "west", "up", "down")}
+
+
+def geometria(face: str) -> dict:
+    cubos = []
+    for _nome, origem, tamanho, material in cubos_canonicos(face):
+        o, s = caixa(face, origem, tamanho)
+        cubos.append({"origin": o, "size": s, "uv": uv_do_material(material)})
+    return {
+        "description": {
+            "identifier": f"geometry.vulpus.moldura_pele_{face}",
+            "texture_width": 16,
+            "texture_height": 16,
+            "visible_bounds_width": 2,
+            "visible_bounds_height": 2,
+            "visible_bounds_offset": [0, 0, 0],
+        },
+        "bones": [{"name": "pele", "pivot": [0, 0, 0], "cubes": cubos}],
+    }
+
+
+def textura(borda: str, realce: str, sombra: str) -> Image.Image:
+    """16x16: o anel à esquerda (0..8) e o fundo à direita (8..16), no estilo das molduras-bloco."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    rnd = random.Random(borda + realce)
+    b, r, s = hx(borda), hx(realce), hx(sombra)
+    for y in range(8):
+        for x in range(8):
+            t = y / 7
+            cor = tuple(int(b[i] * (1 - t * 0.25) + s[i] * t * 0.25) for i in range(3))
+            if rnd.random() < 0.10:
+                cor = tuple(min(255, c + 14) for c in cor)
+            if y == 0 or x == 0:
+                cor = r
+            img.putpixel((x, y), cor + (255,))
+    for y in range(8):
+        for x in range(8, 16):
+            cor = tuple(int(c * 0.35 + 18) for c in s)
+            if rnd.random() < 0.12:
+                cor = tuple(min(255, c + 10) for c in cor)
+            img.putpixel((x, y), cor + (255,))
+    return img
+
+
+def escrever(p: Path, conteudo: str) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(conteudo, encoding="utf-8")
+
+
+def json_(p: Path, d) -> None:
+    escrever(p, json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+
+
+def entidade_bp(face: str) -> dict:
+    return {
+        "format_version": "1.26.0",
+        "minecraft:entity": {
+            "description": {
+                "identifier": f"vulpus:moldura_pele_{face}",
+                "is_experimental": False,
+                "is_summonable": True,
+                "is_spawnable": False,
+                "properties": {"vulpus:pele": {"type": "int", "range": [0, len(ESTILOS)], "default": 0, "client_sync": True}},
+            },
+            "components": {
+                "minecraft:type_family": {"family": ["vulpus_moldura_pele", "inanimate"]},
+                "minecraft:collision_box": {"width": 0.01, "height": 0.01},
+                "minecraft:physics": {"has_gravity": False, "has_collision": False},
+                "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+                "minecraft:damage_sensor": {"triggers": {"cause": "all", "deals_damage": "no"}},
+                "minecraft:knockback_resistance": {"value": 1.0},
+                "minecraft:fire_immune": {},
+                "minecraft:persistent": {},
+            },
+        },
+    }
+
+
+def cliente(face: str) -> dict:
+    texturas = {f"p{i}": f"textures/vulpus/entidades/moldura_pele_{i}" for i in range(len(ESTILOS) + 1)}  # p0 = transparente (marcador da invisível)
+    return {
+        "format_version": "1.10.0",
+        "minecraft:client_entity": {
+            "description": {
+                "identifier": f"vulpus:moldura_pele_{face}",
+                "materials": {"default": "entity_alphatest"},
+                "textures": texturas,
+                "geometry": {"default": f"geometry.vulpus.moldura_pele_{face}"},
+                "render_controllers": ["controller.render.vulpus.moldura_pele"],
+            }
+        },
+    }
+
+
+def main() -> None:
+    json_(RP / "models/entity/moldura_pele.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f) for f in FACES]})
+    json_(
+        RP / "render_controllers/moldura_pele.render_controllers.json",
+        {
+            "format_version": "1.8.0",
+            "render_controllers": {
+                "controller.render.vulpus.moldura_pele": {
+                    "arrays": {"textures": {"Array.pele": [f"Texture.p{i}" for i in range(len(ESTILOS) + 1)]}},
+                    "geometry": "Geometry.default",
+                    "materials": [{"*": "Material.default"}],
+                    "textures": ["Array.pele[query.property('vulpus:pele')]"],
+                }
+            },
+        },
+    )
+    for face in FACES:
+        json_(BP / f"entities/moldura_pele_{face}.json", entidade_bp(face))
+        json_(RP / f"entity/moldura_pele_{face}.entity.json", cliente(face))
+    for i, (_e, _nome, b, r, s, _preco, _conq) in enumerate(ESTILOS, 1):
+        destino = RP / f"textures/vulpus/entidades/moldura_pele_{i}.png"
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        textura(b, r, s).save(destino)
+    marcador = RP / "textures/vulpus/entidades/moldura_pele_0.png"  # a invisível não desenha nada, mas a entidade-marcador diz que a moldura é da VULPUS
+    Image.new("RGBA", (16, 16), (0, 0, 0, 0)).save(marcador)
+    # a moldura invisível é a brilhante do jogo, sem a madeira (vale para o servidor inteiro; o item continua sendo desenhado pelo jogo)
+    json_(RP / "blocks.json", {"glow_frame": {"blockshape": "invisible", "textures": "itemframe_background", "sound": "itemframe"}})
+    print(f"ok: {len(FACES)} faces, {len(ESTILOS)} peles")
+
+
+if __name__ == "__main__":
+    main()
