@@ -24,6 +24,78 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "vulpus:cx": {
+          "type": "int",
+          "range": [
+            -64,
+            64
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:cy": {
+          "type": "int",
+          "range": [
+            -64,
+            64
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:cz": {
+          "type": "int",
+          "range": [
+            -64,
+            64
+          ],
+          "default": 12,
+          "client_sync": true
+        },
+        "vulpus:rx": {
+          "type": "int",
+          "range": [
+            -180,
+            180
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:ry": {
+          "type": "int",
+          "range": [
+            -180,
+            180
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:rz": {
+          "type": "int",
+          "range": [
+            -180,
+            180
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:sg": {
+          "type": "int",
+          "range": [
+            -1,
+            1
+          ],
+          "default": 1,
+          "client_sync": true
+        },
+        "vulpus:cal": {
+          "type": "int",
+          "range": [
+            0,
+            30000
+          ],
+          "default": 0,
+          "client_sync": false
         }
       }
     },

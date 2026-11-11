@@ -12,6 +12,7 @@
 import { BlockPermutation, EnchantmentType, EquipmentSlot, GameMode, ItemStack, Player, system, world } from "@minecraft/server";
 import { lerMundo, salvarMundo } from "../core/db.js";
 import { gravarItem, lerItem, limparItem } from "../core/moldura_armazem.js";
+import { comLado, lerEstado, propriedadesDe, restaurado, valoresDoLado } from "../core/moldura_calibracao.js";
 import { contarTipo, deveRefazer, encolherIndice, faltaNoBalanco, indiceCabe, montarRegistro, registrarFalta } from "../core/moldura_regras.js";
 import { ehStaff } from "../core/permissoes.js";
 import { msg, registrarErro, som } from "../core/util.js";
@@ -174,6 +175,38 @@ function marcarCheia(b, cheia) {
   }
 }
 
+const CHAVE_CALIBRACAO = "vulpus:moldura_cal";
+
+/** Calibração guardada no mundo (posição e giro do item dentro da moldura; ajustada pelo Dono no jogo). */
+export const estadoCalibracao = () => lerEstado(lerMundo(CHAVE_CALIBRACAO));
+
+/** Põe nas propriedades da entidade os valores do lado dela (a animação do cliente as lê). @param {Entity} ex @param {ReturnType<typeof estadoCalibracao>} [estado] */
+function aplicarCalibracao(ex, estado = estadoCalibracao()) {
+  const lado = Number(ex.getProperty("vulpus:lado") ?? 0);
+  for (const [nome, valor] of Object.entries(propriedadesDe(valoresDoLado(estado, lado)))) ex.setProperty(nome, valor);
+  ex.setProperty("vulpus:cal", estado.v);
+}
+
+/** Guarda a calibração (um lado, ou todos de volta ao padrão com lado < 0) e aplica na hora em todas as molduras carregadas. @param {number} lado @param {number[]} [valores] @returns {number} quantas entidades foram ajustadas */
+export function salvarCalibracao(lado, valores) {
+  const atual = estadoCalibracao();
+  const novo = lado < 0 ? restaurado(atual) : comLado(atual, lado, valores);
+  salvarMundo(CHAVE_CALIBRACAO, novo);
+  let n = 0;
+  for (const nome of ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"]) {
+    for (const e of world.getDimension(nome).getEntities({ type: EXIBIDOR })) {
+      if (!e.isValid) continue;
+      try {
+        aplicarCalibracao(e, novo);
+        n++;
+      } catch (err) {
+        registrarErro("Molduras: calibrar", err);
+      }
+    }
+  }
+  return n;
+}
+
 /**
  * Cria a entidade de exibição já com o item (contêiner + exibição, conferidos). Se algo falhar, NÃO deixa a entidade para trás e lança.
  * @param {Block} b @param {ItemStack} item @param {number} giro @returns {Entity}
@@ -185,6 +218,7 @@ function criarExibidor(b, item, giro) {
     ex.setRotation({ x: 0, y: yaw });
     ex.setProperty("vulpus:lado", lado);
     ex.setProperty("vulpus:giro", giro);
+    aplicarCalibracao(ex);
     const r = gravarItem(ex, item);
     if (!r.ok) throw new Error(`gravarItem: ${"motivo" in r ? r.motivo : "?"}`);
   } catch (e) {
@@ -640,6 +674,7 @@ let rodada = 0;
 system.runInterval(() => {
   try {
     rodada++;
+    const calibracao = estadoCalibracao();
     for (const nome of ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"]) {
       const dim = world.getDimension(nome);
       for (const e of dim.getEntities({ type: ANTIGA })) {
@@ -671,6 +706,7 @@ system.runInterval(() => {
         }
         const c = centro(b);
         if (Math.hypot(l.x - c.x, l.y - c.y, l.z - c.z) > 0.2) e.teleport(c, { dimension: dim }); // moveram a entidade: volta para o centro
+        if (Number(e.getProperty("vulpus:cal") ?? 0) !== calibracao.v) aplicarCalibracao(e, calibracao); // calibração mudou (ou é entidade antiga)
       }
     }
     if (rodada % 2 === 0) conferirRegistros();

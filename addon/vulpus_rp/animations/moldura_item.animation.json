@@ -12,10 +12,15 @@
           ]
         },
         "rightItem": {
+          "position": [
+            "query.property('vulpus:cx')",
+            "query.property('vulpus:cy')",
+            "query.property('vulpus:cz')"
+          ],
           "rotation": [
-            0,
-            0,
-            "query.property('vulpus:giro') * 45"
+            "query.property('vulpus:rx')",
+            "query.property('vulpus:ry')",
+            "query.property('vulpus:rz') + query.property('vulpus:sg') * query.property('vulpus:giro') * 45"
           ],
           "scale": 1.2
         }
