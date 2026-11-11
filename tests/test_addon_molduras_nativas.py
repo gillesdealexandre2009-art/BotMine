@@ -112,7 +112,7 @@ def test_entidades_texturas_e_resource_pack():
     assert Image.open(RP / "textures/vulpus/entidades/moldura_pele_0.png").getextrema()[3] == (0, 0)  # a pele 0 (marcador da invisível) é transparente
     for i in range(1, 14):
         im = Image.open(RP / f"textures/vulpus/entidades/moldura_pele_{i}.png")
-        assert im.size == (16, 16) and im.getextrema()[3][1] == 255
+        assert im.size == (32, 32) and im.getextrema()[3][1] == 255
     # só a moldura brilhante fica invisível, no servidor inteiro; a comum continua visível
     blocos = json.loads((RP / "blocks.json").read_text(encoding="utf-8"))
     assert list(blocos) == ["glow_frame"] and blocos["glow_frame"]["blockshape"] == "invisible"

@@ -18,6 +18,8 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 💎 **Armaduras exclusivas de Booster:** **Cristal Booster** (coroa, ombreiras e gema de cristal) e **MikuDayo** (fones, tranças azul-turquesa, gravata e saia). Na Forja, uma peça de Netherite vira uma delas. Também tem boneco de vitrine no spawn mostrando todas as armaduras.
 
+🖼️ **Molduras mais bonitas:** a borda agora tem dois degraus (um friso escuro por fora e o anel claro com uma linha de incrustação por dentro), gemas nos quatro cantos e um fundo de veludo com detalhes. Cada tema mantém as suas cores.
+
 🖼️ **Molduras:** corrigido o alinhamento da borda do tema nas 6 direções (parede, chão e teto).
 
 ---

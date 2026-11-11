@@ -42,6 +42,13 @@ ANEL_FUNDO = 8.0  # até a face do bloco
 FORA = 6.05  # meia largura externa do anel (a nativa tem 12 px)
 LARG = 1.05  # largura do anel
 PLACA = 5.0  # meia largura do fundo (10 x 10 px)
+LIP_FORA = 6.95  # meia largura externa do friso de fora (a "moldura" aparenta ter 2 px de borda, em degraus)
+LIP_FRENTE = 7.3  # o friso de fora fica um degrau atrás do anel
+STUD = 3.0  # lado dos rebites de canto
+STUD_FRENTE = 6.45  # os rebites saem à frente do anel
+STUD_CENTRO = 6.3  # centro dos rebites (nos cantos)
+LADO_TEX = 32  # textura 32x32: quatro blocos de 16x16 (anel, friso, rebite e fundo)
+BLOCOS = {"anel": (0, 0), "lip": (16, 0), "stud": (0, 16), "fundo": (16, 16)}
 
 
 def profundidade_do_fundo(face: str) -> float:
@@ -50,18 +57,31 @@ def profundidade_do_fundo(face: str) -> float:
 
 
 def cubos_canonicos(face: str) -> list[tuple[str, tuple[float, float, float], tuple[float, float, float], str]]:
-    """(nome, origem, tamanho, material) no modelo canônico, com a origem NO FUNDO da moldura."""
+    """(nome, origem, tamanho, material) no modelo canônico, com a origem NO FUNDO da moldura. Ordem: anel (4), friso (4), rebites (4), fundo."""
     z_placa = profundidade_do_fundo(face)
     frente = ANEL_FRENTE - z_placa  # negativo: à frente do fundo
     prof = ANEL_FUNDO - ANEL_FRENTE
     miolo = 2 * FORA - 2 * LARG
-    return [
+    lip_frente = LIP_FRENTE - z_placa
+    lip_prof = ANEL_FUNDO - LIP_FRENTE
+    lip_larg = LIP_FORA - FORA
+    lip_miolo = 2 * FORA
+    stud_frente = STUD_FRENTE - z_placa
+    stud_prof = ANEL_FUNDO - STUD_FRENTE
+    cubos = [
         ("topo", (-FORA, FORA - LARG, frente), (2 * FORA, LARG, prof), "anel"),
         ("base", (-FORA, -FORA, frente), (2 * FORA, LARG, prof), "anel"),
         ("esq", (-FORA, -FORA + LARG, frente), (LARG, miolo, prof), "anel"),
         ("dir", (FORA - LARG, -FORA + LARG, frente), (LARG, miolo, prof), "anel"),
-        ("fundo", (-PLACA, -PLACA, -0.01), (2 * PLACA, 2 * PLACA, 0.02), "fundo"),
+        ("lip_topo", (-LIP_FORA, FORA, lip_frente), (2 * LIP_FORA, lip_larg, lip_prof), "lip"),
+        ("lip_base", (-LIP_FORA, -LIP_FORA, lip_frente), (2 * LIP_FORA, lip_larg, lip_prof), "lip"),
+        ("lip_esq", (-LIP_FORA, -FORA, lip_frente), (lip_larg, lip_miolo, lip_prof), "lip"),
+        ("lip_dir", (FORA, -FORA, lip_frente), (lip_larg, lip_miolo, lip_prof), "lip"),
     ]
+    for nome, sx, sy in (("nw", -1, 1), ("ne", 1, 1), ("sw", -1, -1), ("se", 1, -1)):
+        cubos.append((f"rebite_{nome}", (sx * STUD_CENTRO - STUD / 2, sy * STUD_CENTRO - STUD / 2, stud_frente), (STUD, STUD, stud_prof), "stud"))
+    cubos.append(("fundo", (-PLACA, -PLACA, -0.01), (2 * PLACA, 2 * PLACA, 0.02), "fundo"))
+    return cubos
 
 
 def girar(face: str, p: tuple[float, float, float]) -> tuple[float, float, float]:
@@ -85,21 +105,26 @@ def caixa(face: str, origem, tamanho) -> tuple[list[float], list[float]]:
     return menor, [round(maior[i] - menor[i], 4) for i in range(3)]
 
 
-def uv_do_material(material: str) -> dict:
-    u = 0 if material == "anel" else 8  # textura 16x16: anel à esquerda, fundo à direita
-    return {lado: {"uv": [u, 0], "uv_size": [8, 8]} for lado in ("north", "south", "east", "west", "up", "down")}
-
-
+def uv_do_material(material: str, tamanho) -> dict:
+    """Região de cada face: o centro do bloco 16x16 do material, no tamanho da face (sem esticar). `tamanho` = (x, y, z) da caixa final."""
+    bx, by = BLOCOS[material]
+    dx, dy, dz = tamanho
+    dims = {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}
+    saida = {}
+    for lado, (w, h) in dims.items():
+        w, h = min(max(w, 0.02), 16.0), min(max(h, 0.02), 16.0)
+        saida[lado] = {"uv": [round(bx + (16 - w) / 2, 3), round(by + (16 - h) / 2, 3)], "uv_size": [round(w, 3), round(h, 3)]}
+    return saida
 def geometria(face: str) -> dict:
     cubos = []
     for _nome, origem, tamanho, material in cubos_canonicos(face):
         o, s = caixa(face, origem, tamanho)
-        cubos.append({"origin": o, "size": s, "uv": uv_do_material(material)})
+        cubos.append({"origin": o, "size": s, "uv": uv_do_material(material, s)})
     return {
         "description": {
             "identifier": f"geometry.vulpus.moldura_pele_{face}",
-            "texture_width": 16,
-            "texture_height": 16,
+            "texture_width": LADO_TEX,
+            "texture_height": LADO_TEX,
             "visible_bounds_width": 2,
             "visible_bounds_height": 2,
             "visible_bounds_offset": [0, 0, 0],
@@ -108,27 +133,65 @@ def geometria(face: str) -> dict:
     }
 
 
+def _mais(c, k):
+    return tuple(max(0, min(255, int(v * k))) for v in c)
+
+
 def textura(borda: str, realce: str, sombra: str) -> Image.Image:
-    """16x16: o anel à esquerda (0..8) e o fundo à direita (8..16), no estilo das molduras-bloco."""
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    """32x32 em quatro blocos 16x16: anel (claro, com uma linha de incrustação), friso de fora (escuro), rebite de canto e fundo (veludo)."""
+    img = Image.new("RGBA", (LADO_TEX, LADO_TEX), (0, 0, 0, 0))
     rnd = random.Random(borda + realce)
     b, r, s = hx(borda), hx(realce), hx(sombra)
-    for y in range(8):
-        for x in range(8):
-            t = y / 7
-            cor = tuple(int(b[i] * (1 - t * 0.25) + s[i] * t * 0.25) for i in range(3))
-            if rnd.random() < 0.10:
-                cor = tuple(min(255, c + 14) for c in cor)
-            if y == 0 or x == 0:
-                cor = r
-            img.putpixel((x, y), cor + (255,))
-    for y in range(8):
-        for x in range(8, 16):
-            cor = tuple(int(c * 0.35 + 18) for c in s)
-            if rnd.random() < 0.12:
-                cor = tuple(min(255, c + 10) for c in cor)
-            img.putpixel((x, y), cor + (255,))
+
+    def pintar(bx, by, f):
+        for y in range(16):
+            for x in range(16):
+                img.putpixel((bx + x, by + y), tuple(f(x, y)) + (255,))
+
+    def anel(x, y):  # linha de incrustação no meio (vale para a barra horizontal e a vertical) e pontinhos de luz
+        c = b
+        if rnd.random() < 0.12:
+            c = _mais(b, 1.12)
+        if y in (7, 8) or x in (7, 8):
+            c = r if (x + y) % 4 else _mais(r, 0.82)
+        if y in (6, 9) and x not in (7, 8):
+            c = _mais(b, 0.82)
+        return c
+
+    def friso(x, y):
+        c = _mais(s, 0.9)
+        if rnd.random() < 0.15:
+            c = _mais(s, 1.12)
+        if y in (7, 8) or x in (7, 8):
+            c = _mais(b, 0.8) if (x + y) % 3 else _mais(s, 0.65)
+        return c
+
+    def rebite(x, y):  # gema de 4x4 no centro do bloco (o rebite mostra o miolo)
+        if 6 <= x <= 9 and 6 <= y <= 9:
+            if (x, y) in ((7, 7),):
+                return (255, 255, 255)
+            if x in (7, 8) and y in (7, 8):
+                return r
+            return _mais(b, 0.85) if (x in (6, 9) and y in (6, 9)) else _mais(r, 0.9)
+        return _mais(s, 0.7)
+
+    def fundo(x, y):
+        c = _mais(s, 0.34)
+        if rnd.random() < 0.1:
+            c = _mais(s, 0.42)
+        if min(x, y, 15 - x, 15 - y) in (2, 3):
+            c = _mais(s, 0.26)
+        if (x in (3, 12) and y in (3, 12)) or ((x, y) in ((4, 4), (11, 4), (4, 11), (11, 11))):
+            c = _mais(b, 0.55)
+        return c
+
+    pintar(*BLOCOS["anel"], anel)
+    pintar(*BLOCOS["lip"], friso)
+    pintar(*BLOCOS["stud"], rebite)
+    pintar(*BLOCOS["fundo"], fundo)
     return img
+
+
 
 
 def escrever(p: Path, conteudo: str) -> None:
@@ -205,7 +268,7 @@ def main() -> None:
         destino.parent.mkdir(parents=True, exist_ok=True)
         textura(b, r, s).save(destino)
     marcador = RP / "textures/vulpus/entidades/moldura_pele_0.png"  # a invisível não desenha nada, mas a entidade-marcador diz que a moldura é da VULPUS
-    Image.new("RGBA", (16, 16), (0, 0, 0, 0)).save(marcador)
+    Image.new("RGBA", (LADO_TEX, LADO_TEX), (0, 0, 0, 0)).save(marcador)
     # a moldura invisível é a brilhante do jogo, sem a madeira (vale para o servidor inteiro; o item continua sendo desenhado pelo jogo)
     json_(RP / "blocks.json", {"glow_frame": {"blockshape": "invisible", "textures": "itemframe_background", "sound": "itemframe"}})
     print(f"ok: {len(FACES)} faces, {len(ESTILOS)} peles")
