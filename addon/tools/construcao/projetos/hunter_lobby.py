@@ -220,7 +220,7 @@ def anel_espera(c: Cena) -> None:
 
 # ================================================================== cabines
 def cabine(c: Cena, px: int, pz: int, lado: int, solo: bool) -> None:
-    """Pavilhão 5x5 aberto para o centro; lado = -1 abre para leste (cabine a oeste), +1 abre para oeste (cabine a leste)."""
+    """Pavilhão 5x5 aberto para o centro; `lado` = para onde fica a PAREDE DE TRÁS (-1 = oeste, a cabine do lado oeste; +1 = leste). A frente (aberta) olha o centro."""
     cor_pad = "minecraft:light_blue_concrete" if solo else "minecraft:red_concrete"
     borda = "minecraft:cyan_terracotta" if solo else "minecraft:crimson_planks"
     vidro = "minecraft:light_blue_stained_glass" if solo else "minecraft:red_stained_glass"
@@ -235,10 +235,10 @@ def cabine(c: Cena, px: int, pz: int, lado: int, solo: bool) -> None:
         for dz in (-2, 2):
             c.caixa(px + dx, 1, pz + dz, px + dx, 6, pz + dz, "minecraft:dark_oak_log")
             c.ponto(px + dx, 1, pz + dz, "minecraft:mossy_cobblestone")
-    fundo_x = px + 2 * (-lado)  # lado de trás (junto à parede)
+    fundo_x = px + 2 * lado  # lado de trás (junto à parede do salão)
     # parede do fundo com vitral e luz atrás; laterais com guarda-corpo baixo
     c.caixa(fundo_x, 1, pz - 1, fundo_x, 5, pz + 1, vidro)
-    c.caixa(fundo_x - (-lado), 1, pz - 1, fundo_x - (-lado), 5, pz + 1, "minecraft:sea_lantern")
+    c.caixa(fundo_x + lado, 1, pz - 1, fundo_x + lado, 5, pz + 1, "minecraft:sea_lantern")
     for dz in (-2, 2):
         for dx in (-1, 0, 1):
             c.ponto(px + dx, 1, pz + dz, "minecraft:dark_oak_fence")
@@ -254,13 +254,13 @@ def cabine(c: Cena, px: int, pz: int, lado: int, solo: bool) -> None:
     c.ponto(px, 8, pz, laje("minecraft:dark_oak_slab"))
     c.ponto(px, 6, pz, lume)
     # luz da cor da cabine nos cantos da frente
-    frente_x = px + 2 * lado
+    frente_x = px - 2 * lado
     for dz in (-2, 2):
         c.ponto(frente_x, 2, pz + dz, lume_p)
     # dois bancos de espera na frente (escadas voltadas para o pad) e um poste de luz
-    bx = px + 4 * lado
+    bx = px - 4 * lado  # os bancos ficam na frente (do lado do centro)
     for dz in (-1, 1):
-        c.ponto(bx, 1, pz + dz, escada("minecraft:spruce_stairs", OESTE if lado == 1 else LESTE, False))
+        c.ponto(bx, 1, pz + dz, escada("minecraft:spruce_stairs", LESTE if lado == 1 else OESTE, False))
     c.ponto(bx, 1, pz, "minecraft:dark_oak_fence")
     c.ponto(bx, 2, pz, lume_p)
 

@@ -139,3 +139,26 @@ def test_lobby_e_uma_estrutura_com_ancoras_das_cabines():
     assert "structureManager.place(LOBBY_ESTRUTURA" in hunter and "LOBBY_VERSAO" in hunter  # o lobby antigo (script) é refeito como estrutura
     # as salas SOLO ficam a oeste e as CAÇADA a leste do centro (como o desenho)
     assert d["ancoras"]["pad_solo1"][0] < d["ancoras"]["centro"][0] < d["ancoras"]["pad_caca1"][0]
+
+
+def test_cabines_abrem_para_o_centro_e_tem_o_vidro_atras():
+    """A frente de cada cabine (aberta, onde se entra) olha o centro do salão; o vitral fica na parede de trás (erro já cometido: estavam invertidas)."""
+    import sys
+
+    sys.path.insert(0, str(RAIZ / "addon/tools/construcao/projetos"))
+    sys.dont_write_bytecode = True
+    import hunter_lobby as H
+
+    cena = H.main()
+    for nome, ponto in H.ANCORAS.items():
+        if not nome.startswith("pad_"):
+            continue
+        px, pz = ponto[0], ponto[2]
+        atras = 1 if px > H.CX else -1  # a parede de trás fica do lado de fora (longe do centro)
+        vidro = cena.blocos.get((px + 2 * atras, 2, pz))
+        assert vidro is not None and "stained_glass" in str(vidro), nome
+        for passo in (-2, -3, -4):  # na frente (rumo ao centro) o caminho até o pad está livre na altura da pessoa
+            for dy in (1, 2):
+                b = cena.blocos.get((px + passo * atras, dy, pz))
+                assert b is None or "carpet" in str(b) or "stairs" in str(b) or "fence" in str(b) or "lantern" in str(b) or "slab" in str(b), (nome, passo, dy, b)
+        assert (px - 2 * atras, 1, pz) not in cena.blocos or "carpet" in str(cena.blocos[(px - 2 * atras, 1, pz)])  # a entrada (centro do lado da frente) está livre

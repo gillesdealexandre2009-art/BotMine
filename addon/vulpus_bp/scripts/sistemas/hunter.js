@@ -64,7 +64,7 @@ import { PincelMundo } from "./obras_pincel.js";
 
 export const DIM_HUNTER = "vulpus:hunter";
 const CHAVE = "vulpus:hunter";
-const LOBBY_VERSAO = 2;
+const LOBBY_VERSAO = 3;
 const PROP_PREF = "vulpus:hunter:pref";
 const PROP_STAT = "vulpus:hunter:stat";
 const TAG_PRESA = "vulpus_presa";
@@ -103,7 +103,7 @@ function dimHunter() {
 /** @returns {{ lobby: boolean, vagas: number[] }} */
 function dados() {
   const d = lerMundo(CHAVE, undefined);
-  // lobbyV 2 = o lobby novo (estrutura do Pavilhão da Floresta Silenciosa); o antigo (script) precisa ser refeito
+  // lobbyV 3 = o lobby da estrutura do Pavilhão da Floresta Silenciosa com as cabines viradas para o centro; versões antigas precisam ser refeitas
   return d && typeof d === "object" ? { lobby: d.lobbyV === LOBBY_VERSAO, vagas: Array.isArray(d.vagas) ? d.vagas : [] } : { lobby: false, vagas: [] };
 }
 /** Mantém o lobby carregado (o jogo só carrega uma dimensão própria quando há alguém ou uma área carregada nela). */
