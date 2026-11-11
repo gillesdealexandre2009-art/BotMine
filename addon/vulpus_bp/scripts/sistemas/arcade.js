@@ -739,7 +739,7 @@ registrarComando({ nome: "skybound", descricao: "Abre o menu do Skybound (ilha, 
 /** @param {import("@minecraft/server").Entity} e */
 function ehMobIntruso(e) {
   try {
-    if (e.typeId.startsWith("vulpus:") || e.typeId === "minecraft:player") return false;
+    if (e.typeId.startsWith("vulpus:") || e.typeId === "minecraft:player" || e.typeId === "minecraft:armor_stand") return false; // armor stand tem a família "mob", mas é decoração
     return !!e.getComponent("minecraft:type_family")?.hasTypeFamily("mob");
   } catch {
     return false;

@@ -278,7 +278,8 @@ system.runInterval(() => {
 world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
   try {
     if (String(cause) !== "Spawned" && String(cause) !== "Born") return;
-    if (!lobbyAtual() || !entity.isValid || entity.typeId.startsWith("vulpus:")) return;
+    // o suporte de armadura tem a família "mob" no jogo, mas é decoração (bonecos das vitrines do spawn): nunca some
+    if (!lobbyAtual() || !entity.isValid || entity.typeId.startsWith("vulpus:") || entity.typeId === "minecraft:armor_stand") return;
     if (!dentro(entity.dimension.id, entity.location)) return;
     if (entity.getComponent("minecraft:type_family")?.hasTypeFamily("mob")) entity.remove();
   } catch (e) {

@@ -20,6 +20,8 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 🛠️ **Corrigido:** as armaduras novas não "brigam" mais com a camada de roupa da sua skin (jaqueta, mangas, calças): antes davam piscadas e partes atravessadas no personagem. Nas molduras, o fundo também não pisca mais por cima do fundo original.
 
+🧍 **Bonecos das vitrines no spawn:** o suporte de armadura (armor stand) sumia no lobby porque o jogo o conta como "bicho" e o spawn apagava bichos. Agora ele é liberado no lobby e no Arcade, e as vitrines (nomes, armaduras) ficam firmes.
+
 🎀 **Kitsune e Booster separados:** as armaduras, bandeiras e nomes de cada um têm a sua própria vitrine no spawn, e cada painel (Kitsune e Booster) agora tem o botão das suas armaduras, explicando como conseguir.
 
 🖼️ **Molduras mais bonitas:** a borda agora tem dois degraus (um friso escuro por fora e o anel claro com uma linha de incrustação por dentro), gemas nos quatro cantos e um fundo de veludo com detalhes. Cada tema mantém as suas cores.
