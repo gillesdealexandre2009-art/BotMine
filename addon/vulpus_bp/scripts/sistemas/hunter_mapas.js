@@ -6,37 +6,42 @@
 // Paleta (60-30-10): lobby = ardósia escura (60) + carvalho-escuro e musgo (30) + vermelho e ciano (10, as cabines);
 // floresta = musgo/grama e pinheiros (60), troncos escuros e pedra (30), luz de lanterna ciano e vermelho do portão (10).
 import { CHAO, centroDaVaga, METADE, SALAS, sorteador } from "../core/hunter_regras.js";
+import { GEO } from "./arcade_geo.js";
 import { arbusto, betula, carvalho, carvalhoEscuro, pedregulho, pinheiro, troncoCaido } from "./obras_arvores.js";
 
 /** @typedef {import("./obras_pincel.js").Pincel} Pincel */
 /** @typedef {{ x: number, y: number, z: number }} Ponto */
 
 // ============================================================================================================== LOBBY
-/** Meia largura do salão do lobby (interior 41x41) e altura do teto. */
-export const LOBBY_R = 20;
-const TETO = CHAO + 12;
-const ARDOSIA = ["minecraft:deepslate_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_tiles", "minecraft:cracked_deepslate_bricks"];
+// O lobby é uma ESTRUTURA feita com a biblioteca de construção (addon/tools/construcao/projetos/hunter_lobby.py: o Pavilhão da Floresta
+// Silenciosa, com render e crítica), exportada para vulpus_bp/structures/vulpus/hunter_lobby.mcstructure. Aqui só se coloca a estrutura e
+// se lê onde ficam as cabines (os pontos vêm de arcade_geo.js, gerado junto com a estrutura).
+const L = GEO.hunter_lobby;
+export const LOBBY_ESTRUTURA = "vulpus:hunter_lobby";
+/** Canto mínimo da estrutura no mundo: escolhido para o "centro" do salão cair em (0, CHAO, 0). */
+export const LOBBY_ORIGEM = Object.freeze({ x: -L.ancoras.centro[0], y: CHAO - L.ancoras.pad_solo1[1], z: -L.ancoras.centro[2] });
+/** @param {number[]} a ponto local (x, y, z) @returns {Ponto} */
+const mundo = (a) => ({ x: LOBBY_ORIGEM.x + a[0], y: LOBBY_ORIGEM.y + a[1], z: LOBBY_ORIGEM.z + a[2] });
+/** Retângulo (com folga) para manter carregado/obra do lobby. */
+export const LOBBY_AREA = Object.freeze({
+  from: { x: LOBBY_ORIGEM.x - 8, z: LOBBY_ORIGEM.z - 8 },
+  to: { x: LOBBY_ORIGEM.x + L.tamanho[0] + 8, z: LOBBY_ORIGEM.z + L.tamanho[2] + 8 },
+});
 
-/** Cabines: onde fica cada sala no lobby (pad 3x3 onde se fica para ficar "pronto"). Oeste = SOLO (ciano), leste = CAÇADA (vermelho). */
+/** Cabines: onde fica cada sala no lobby (centro do pad 3x3 onde se fica para ficar "pronto"). Oeste = SOLO (azul), leste = CAÇADA (vermelho). */
 export const CABINES = Object.freeze(
-  SALAS.map((s, i) => {
-    const solo = s.modo === "solo";
-    const idx = solo ? i : i - 2; // posição dentro da fileira
-    const z = solo ? (idx === 0 ? -7 : 7) : [-12, 0, 12][idx];
-    const x = solo ? -LOBBY_R + 3 : LOBBY_R - 3;
-    return { sala: s.id, x, z, lado: solo ? -1 : 1, solo };
+  SALAS.map((s) => {
+    const q = mundo(L.ancoras[`pad_${s.id}`]);
+    return { sala: s.id, x: q.x, z: q.z, solo: s.modo === "solo" };
   }),
 );
 
-/** Onde a pessoa nasce ao chegar no lobby, e a faixa da saída (volta ao Arcade). */
+/** Onde a pessoa nasce ao chegar no lobby (olhando para o sul) e a faixa da saída (o véu ciano: volta ao Arcade). */
 export const LOBBY_PONTOS = Object.freeze({
-  chegada: { x: 0.5, y: CHAO + 1, z: -LOBBY_R + 5.5 },
-  saida: { x1: -2, x2: 2, z1: -LOBBY_R, z2: -LOBBY_R + 2 },
-  centro: { x: 0.5, y: CHAO + 6, z: 0.5 },
+  chegada: { x: mundo(L.ancoras.chegada).x + 0.5, y: mundo(L.ancoras.chegada).y, z: mundo(L.ancoras.chegada).z + 0.5 },
+  saida: { x1: mundo(L.ancoras.saida).x, x2: mundo([L.ancoras.saida[3], 0, 0]).x, z1: mundo(L.ancoras.saida).z, z2: mundo([0, 0, L.ancoras.saida[5]]).z },
+  centro: { x: mundo(L.ancoras.centro).x + 0.5, y: mundo(L.ancoras.centro).y + 5, z: mundo(L.ancoras.centro).z + 0.5 },
 });
-
-/** Escolha de bloco por peso estável (sem Math.random: a obra sai igual todas as vezes). @param {string[]} lista @param {number} a @param {number} b */
-const mistura = (lista, a, b) => lista[(((a * 73856093) ^ (b * 19349663)) >>> 0) % lista.length];
 
 /** Preenche em pedaços de 16 (o jogo recusa volumes enormes). @param {Pincel} p */
 function* encher(p, x1, y1, z1, x2, y2, z2, tipo) {
@@ -46,118 +51,19 @@ function* encher(p, x1, y1, z1, x2, y2, z2, tipo) {
   }
 }
 
-/** Uma cabine: nicho de 7 de largura por 5 de fundo, pad 3x3 colorido, lanternas e arco de entrada. @param {Pincel} p @param {{ x: number, z: number, lado: number, solo: boolean }} c */
-function cabine(p, c) {
-  const { x: cx, z: cz, lado, solo } = c;
-  const lume = solo ? "minecraft:soul_lantern" : "minecraft:lantern";
-  const pad = solo ? "minecraft:light_blue_concrete" : "minecraft:red_concrete";
-  const borda = solo ? "minecraft:cyan_terracotta" : "minecraft:crimson_planks";
-  const fundoX = cx + lado * 2; // parede do fundo do nicho (junto à parede do salão)
-  // piso do nicho e o pad 3x3
-  p.fill(Math.min(cx - 2, cx + 2), CHAO, cz - 3, Math.max(cx - 2, cx + 2), CHAO, cz + 3, "minecraft:polished_blackstone");
-  p.fill(cx - 1, CHAO, cz - 1, cx + 1, CHAO, cz + 1, pad);
-  for (let d = -2; d <= 2; d++) {
-    p.set(cx + d, CHAO, cz - 2, borda);
-    p.set(cx + d, CHAO, cz + 2, borda);
-    p.set(cx - 2, CHAO, cz + d, borda);
-    p.set(cx + 2, CHAO, cz + d, borda);
-  }
-  // fundo e laterais do nicho (mais alto que o salão: 6)
-  p.fill(fundoX, CHAO + 1, cz - 3, fundoX, CHAO + 6, cz + 3, "minecraft:polished_deepslate");
-  p.fill(cx - 2, CHAO + 1, cz - 3, cx + 2, CHAO + 6, cz - 3, "minecraft:deepslate_bricks");
-  p.fill(cx - 2, CHAO + 1, cz + 3, cx + 2, CHAO + 6, cz + 3, "minecraft:deepslate_bricks");
-  p.fill(cx - 2, CHAO + 6, cz - 3, cx + 2, CHAO + 6, cz + 3, "minecraft:stripped_dark_oak_log");
-  // vitral no fundo (luz atrás do vitral) e lanternas nos cantos do nicho
-  p.fill(fundoX, CHAO + 2, cz - 1, fundoX, CHAO + 4, cz + 1, solo ? "minecraft:light_blue_stained_glass" : "minecraft:red_stained_glass");
-  p.fill(fundoX + lado, CHAO + 2, cz - 1, fundoX + lado, CHAO + 4, cz + 1, "minecraft:sea_lantern");
-  for (const dz of [-2, 2]) p.set(cx + lado, CHAO + 3, cz + dz, lume, { hanging: false });
-  // arco de entrada (do lado do salão): dois pilares de carvalho-escuro e viga
-  const frente = cx - lado * 3;
-  for (const dz of [-3, 3]) p.fill(frente, CHAO + 1, cz + dz, frente, CHAO + 5, cz + dz, "minecraft:stripped_dark_oak_log");
-  p.fill(frente, CHAO + 5, cz - 3, frente, CHAO + 5, cz + 3, "minecraft:dark_oak_planks");
-  p.fill(frente, CHAO + 6, cz - 3, frente, CHAO + 6, cz + 3, "minecraft:crimson_planks");
-  p.set(frente, CHAO + 4, cz - 2, lume, { hanging: true });
-  p.set(frente, CHAO + 4, cz + 2, lume, { hanging: true });
-  // fecha o resto do nicho no teto
-  p.fill(Math.min(cx - 2, cx + 2), CHAO + 7, cz - 3, Math.max(cx - 2, cx + 2), CHAO + 7, cz + 3, "minecraft:deepslate_tiles");
-}
-
 /**
- * O lobby: salão de ardósia escura com cinco cabines (2 SOLO a oeste, 3 CAÇADA a leste), monólito verde no centro, entrada/saída ao norte.
+ * Limpa a área do lobby (o lobby antigo, se houver). A estrutura é colocada em seguida por quem chama (hunter.js: structureManager.place
+ * com LOBBY_ESTRUTURA em LOBBY_ORIGEM); este arquivo não importa o jogo para continuar testável em Node.
  * @param {Pincel} p
  */
 export function* construirLobby(p) {
-  const R = LOBBY_R;
-  yield* encher(p, -R - 3, CHAO - 4, -R - 3, R + 3, TETO + 4, R + 3, "minecraft:air");
-  yield* encher(p, -R - 2, CHAO - 4, -R - 2, R + 2, CHAO - 1, R + 2, "minecraft:deepslate");
-  // piso: xadrez discreto de ladrilho e ardósia polida, com um anel de carvalho-escuro e um círculo de musgo no centro
-  for (let z = -R; z <= R; z++) {
-    for (let x = -R; x <= R; x++) {
-      const d = Math.hypot(x, z);
-      let b = (x + z) % 2 === 0 ? "minecraft:deepslate_tiles" : "minecraft:polished_deepslate";
-      if (d < 6.5) b = d < 4.5 ? "minecraft:moss_block" : "minecraft:mossy_stone_bricks";
-      else if (d >= 12.5 && d < 13.5) b = "minecraft:dark_oak_planks";
-      p.set(x, CHAO, z, b);
-    }
-    if (z % 4 === 0) yield;
-  }
-  // paredes (3 camadas: fundo recuado, plano de ladrilho, pilares salientes) e teto
-  for (let i = -R - 1; i <= R + 1; i++) {
-    for (const [x, z] of [[i, -R - 1], [i, R + 1], [-R - 1, i], [R + 1, i]]) {
-      for (let y = CHAO + 1; y <= TETO; y++) p.set(x, y, z, mistura(ARDOSIA, x + y, z));
-    }
-    if (i % 4 === 0) yield;
-  }
-  yield* encher(p, -R - 1, TETO + 1, -R - 1, R + 1, TETO + 1, R + 1, "minecraft:deepslate_tiles");
-  // pilares salientes a cada 5 blocos, com lanterna pendurada no alto
-  for (let i = -R + 4; i <= R - 4; i += 5) {
-    for (const [x, z] of [[i, -R], [i, R]]) {
-      p.fill(x, CHAO + 1, z, x, TETO - 1, z, "minecraft:stripped_dark_oak_log");
-      p.set(x, TETO - 2, z + (z < 0 ? 1 : -1), "minecraft:lantern", { hanging: false });
-    }
-  }
-  // vigas do teto (carvalho-escuro) e lanternas penduradas em correntes
-  for (let z = -R + 5; z <= R - 5; z += 10) {
-    p.fill(-R, TETO, z, R, TETO, z, "minecraft:dark_oak_planks");
-    for (let x = -R + 5; x <= R - 5; x += 10) {
-      p.set(x, TETO - 1, z, "minecraft:iron_chain", { pillar_axis: "y" });
-      p.set(x, TETO - 2, z, "minecraft:iron_chain", { pillar_axis: "y" });
-      p.set(x, TETO - 3, z, "minecraft:lantern", { hanging: true });
-    }
-  }
-  // janelas altas de vidro verde na parede sul (luz atrás do vitral)
-  for (let x = -14; x <= 14; x += 7) {
-    p.fill(x - 1, CHAO + 4, R + 1, x + 1, CHAO + 9, R + 1, "minecraft:green_stained_glass");
-    p.fill(x - 1, CHAO + 4, R + 2, x + 1, CHAO + 9, R + 2, "minecraft:sea_lantern");
-  }
-  // monólito central: pilar de ardósia com um "olho" vermelho no alto e luzes verdes no pé (ponto focal)
-  p.fill(-1, CHAO + 1, -1, 1, CHAO + 1, 1, "minecraft:polished_blackstone");
-  p.fill(0, CHAO + 2, 0, 0, CHAO + 7, 0, "minecraft:polished_deepslate");
-  p.fill(-1, CHAO + 2, 0, 1, CHAO + 2, 0, "minecraft:deepslate_bricks");
-  p.fill(0, CHAO + 2, -1, 0, CHAO + 2, 1, "minecraft:deepslate_bricks");
-  p.set(0, CHAO + 8, 0, "minecraft:shroomlight");
-  p.set(0, CHAO + 9, 0, "minecraft:crying_obsidian");
-  for (const [dx, dz] of [[2, 2], [-2, 2], [2, -2], [-2, -2]]) {
-    p.set(dx, CHAO + 1, dz, "minecraft:moss_carpet");
-    p.set(dx, CHAO + 2, dz, "minecraft:soul_lantern", { hanging: false });
-  }
-  yield;
-  // as cabines
-  for (const c of CABINES) cabine(p, c);
-  // porta de saída ao norte (volta ao Arcade): arco de carvalho-escuro com cortina de ciano
-  const zN = -R;
-  for (const x of [-3, 3]) p.fill(x, CHAO + 1, zN, x, CHAO + 5, zN, "minecraft:stripped_dark_oak_log");
-  p.fill(-3, CHAO + 6, zN, 3, CHAO + 6, zN, "minecraft:dark_oak_planks");
-  p.fill(-2, CHAO + 1, zN, 2, CHAO + 5, zN, "minecraft:cyan_stained_glass");
-  p.fill(-2, CHAO + 1, zN - 1, 2, CHAO + 5, zN - 1, "minecraft:sea_lantern");
-  p.set(-3, CHAO + 4, zN + 1, "minecraft:soul_lantern", { hanging: true });
-  p.set(3, CHAO + 4, zN + 1, "minecraft:soul_lantern", { hanging: true });
-  // luz escondida: nada fica no escuro (ninguém nasce mob aqui, é só conforto)
-  for (let z = -R + 3; z <= R - 3; z += 6) for (let x = -R + 3; x <= R - 3; x += 6) p.set(x, CHAO + 9, z, "minecraft:light_block_12");
-  yield;
+  const o = LOBBY_ORIGEM;
+  yield* encher(p, o.x - 6, CHAO - 6, o.z - 6, o.x + L.tamanho[0] + 6, CHAO + L.tamanho[1] + 8, o.z + L.tamanho[2] + 6, "minecraft:air");
 }
 
 // ============================================================================================================== FLORESTA
+/** Escolha de bloco por peso estável (sem Math.random: a obra sai igual todas as vezes). @param {string[]} lista @param {number} a @param {number} b */
+const mistura = (lista, a, b) => lista[(((a * 73856093) ^ (b * 19349663)) >>> 0) % lista.length];
 const NASCEDOURO_R = 34; // raio dos pontos de nascimento das presas
 const POSTE_R = 27; // raio dos postes de lanterna
 const PRACA_R = 9; // praça central (chão liso)

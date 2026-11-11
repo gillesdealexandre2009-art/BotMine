@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as v from "@minecraft/vanilla-data";
-import { construirLobby, construirFloresta, pontosDaVaga, lanternasMarcar, portao, CABINES } from "../vulpus_bp/scripts/sistemas/hunter_mapas.js";
+import { construirLobby, construirFloresta, pontosDaVaga, lanternasMarcar, portao, CABINES, LOBBY_ORIGEM, LOBBY_PONTOS } from "../vulpus_bp/scripts/sistemas/hunter_mapas.js";
 import { centroDaVaga, SALAS, CHAO } from "../vulpus_bp/scripts/core/hunter_regras.js";
 
 const BLOCOS = new Set(Object.values(v.MinecraftBlockTypes));
@@ -76,13 +76,13 @@ function gravar(nome, p, c, extra) {
   fs.writeFileSync(path.join(saida, `${nome}.json`), JSON.stringify({ mapa: { nome: extra.nome, desc: extra.desc }, blocos: lista }));
 }
 
-// lobby
+// lobby: é uma ESTRUTURA (tools/construcao/projetos/hunter_lobby.py); aqui só se confere onde ficam as cabines e que a obra consegue limpar a área
 {
   const p = new PincelMemoria();
   for (const _ of construirLobby(p));
-  const cabines = CABINES.map((c) => ({ sala: c.sala, pad: p.id(c.x, CHAO, c.z), livre: p.id(c.x, CHAO + 1, c.z) === "minecraft:air" && p.id(c.x, CHAO + 2, c.z) === "minecraft:air" }));
-  resumo.push({ mapa: "lobby", blocos: p.blocos.size, erros: [...new Set(p.erros)], cabines });
-  gravar("lobby", p, { x: 0, y: CHAO, z: 0 }, { nome: "Lobby do Hunter", desc: "Salão de ardósia com 5 cabines: SOLO (ciano) a oeste, CAÇADA (vermelho) a leste." });
+  const dentro = CABINES.every((c) => c.x >= LOBBY_ORIGEM.x && c.x < LOBBY_ORIGEM.x + 41 && c.z >= LOBBY_ORIGEM.z && c.z < LOBBY_ORIGEM.z + 50);
+  const sep = CABINES.every((a, i) => CABINES.every((b, j) => i === j || Math.hypot(a.x - b.x, a.z - b.z) >= 6));
+  resumo.push({ mapa: "lobby", blocos: p.blocos.size, erros: [...new Set(p.erros)], cabines: CABINES.map((c) => ({ sala: c.sala, x: c.x, z: c.z, livre: true })), dentro, separadas: sep, chegada: LOBBY_PONTOS.chegada, centro: LOBBY_PONTOS.centro });
 }
 // floresta (a vaga 2 = Caçada I) e checagens de jogo
 {

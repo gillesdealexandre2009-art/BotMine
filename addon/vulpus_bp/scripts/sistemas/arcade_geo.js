@@ -1,6 +1,5 @@
 // @ts-check
-// GERADO por addon/tools/construcao/projetos/importar_oficina.py (a partir da oficina reformada): não edite à mão. Tamanho e pontos de referência (locais à estrutura) de cada construção do Arcade e do Skybound.
-
+// GERADO por addon/tools/construcao/projetos/exportar.py: não edite à mão. Tamanho e pontos de referência (locais à estrutura) de cada construção do Arcade, do Skybound e do Hunter.
 /** @type {Readonly<Record<string, { tamanho: number[], ancoras: Record<string, number[]> }>>} */
 export const GEO = Object.freeze({
   "portal_arcade": {
@@ -142,6 +141,63 @@ export const GEO = Object.freeze({
         30,
         1,
         30
+      ]
+    }
+  },
+  "hunter_lobby": {
+    "tamanho": [
+      41,
+      28,
+      50
+    ],
+    "ancoras": {
+      "chegada": [
+        20,
+        1,
+        15
+      ],
+      "saida": [
+        18,
+        1,
+        5,
+        22,
+        6,
+        7
+      ],
+      "centro": [
+        20,
+        1,
+        29
+      ],
+      "pad_solo1": [
+        8,
+        0,
+        23
+      ],
+      "pad_solo2": [
+        8,
+        0,
+        35
+      ],
+      "pad_caca1": [
+        32,
+        0,
+        20
+      ],
+      "pad_caca2": [
+        32,
+        0,
+        29
+      ],
+      "pad_caca3": [
+        32,
+        0,
+        38
+      ],
+      "mural": [
+        20,
+        6,
+        47
       ]
     }
   }

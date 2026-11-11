@@ -18,7 +18,7 @@ import { DIFICULDADES, LOBBY, PREPARO_MONSTRO, SALAS, centroDaVaga, dicaDeDireca
 import { mostrarTitulo } from "../core/tela.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
 import * as t from "../textos/hunter.js";
-import { areaDaVaga, caixaDaVaga, CABINES, construirFloresta, construirLobby, LOBBY_PONTOS, LOBBY_R, lanternaPega, lanternasMarcar, pontosDaVaga, portao } from "./hunter_mapas.js";
+import { areaDaVaga, caixaDaVaga, CABINES, construirFloresta, construirLobby, LOBBY_AREA, LOBBY_ESTRUTURA, LOBBY_ORIGEM, LOBBY_PONTOS, lanternaPega, lanternasMarcar, pontosDaVaga, portao } from "./hunter_mapas.js";
 import { emMinigame } from "./mg_estado.js";
 import { guardaDe } from "./mg_cofre.js";
 import { admitir, esperarCarga, ganchos, liberar } from "./mg.js";
@@ -64,6 +64,7 @@ import { PincelMundo } from "./obras_pincel.js";
 
 export const DIM_HUNTER = "vulpus:hunter";
 const CHAVE = "vulpus:hunter";
+const LOBBY_VERSAO = 2;
 const PROP_PREF = "vulpus:hunter:pref";
 const PROP_STAT = "vulpus:hunter:stat";
 const TAG_PRESA = "vulpus_presa";
@@ -102,16 +103,18 @@ function dimHunter() {
 /** @returns {{ lobby: boolean, vagas: number[] }} */
 function dados() {
   const d = lerMundo(CHAVE, undefined);
-  return d && typeof d === "object" ? { lobby: !!d.lobby, vagas: Array.isArray(d.vagas) ? d.vagas : [] } : { lobby: false, vagas: [] };
+  // lobbyV 2 = o lobby novo (estrutura do Pavilhão da Floresta Silenciosa); o antigo (script) precisa ser refeito
+  return d && typeof d === "object" ? { lobby: d.lobbyV === LOBBY_VERSAO, vagas: Array.isArray(d.vagas) ? d.vagas : [] } : { lobby: false, vagas: [] };
 }
 /** Mantém o lobby carregado (o jogo só carrega uma dimensão própria quando há alguém ou uma área carregada nela). */
 function abrirAreaLobby() {
   const dim = dimHunter();
   if (!dim) return;
   try {
-    dim.runCommand(`tickingarea add ${-LOBBY_R - 6} ${CHAO} ${-LOBBY_R - 6} ${LOBBY_R + 6} ${CHAO} ${LOBBY_R + 6} vulpus_hunter_lobby`);
-  } catch {
-    // já existe: está aberta
+    dim.runCommand(`tickingarea add ${LOBBY_AREA.from.x} ${CHAO} ${LOBBY_AREA.from.z} ${LOBBY_AREA.to.x} ${CHAO} ${LOBBY_AREA.to.z} vulpus_hunter_lobby`);
+  } catch (e) {
+    // "já existe" é normal; qualquer outra coisa (limite de áreas carregadas, por exemplo) vai para o log
+    if (!/exist|already|j[aá] /i.test(String(e))) registrarErro("Hunter: área do lobby", e);
   }
 }
 world.afterEvents.worldLoad.subscribe(() => system.runTimeout(() => {
@@ -229,12 +232,10 @@ function irAoLobby(p, primeira) {
   const dim = dimHunter();
   if (!dim) return void sair(p);
   const c = LOBBY_PONTOS.chegada;
-  esperarCarga(dim, [c], 60, (carregou) => {
+  esperarCarga(dim, [c], 40, (carregou) => {
     if (!p.isValid) return;
-    if (!carregou) {
-      erro(p, t.FALHA_ENTRADA);
-      return void sair(p);
-    }
+    // se a área não abriu a tempo, teleporta mesmo assim: o próprio teleporte carrega o lobby (o Arcade faz assim)
+    if (!carregou) registrarErro("Hunter: lobby ainda não carregado, entrando mesmo assim", new Error("sem área carregada"));
     try {
       noHunter.set(p.id, "");
       p.teleport(c, { dimension: dim, rotation: { x: 8, y: 0 } });
@@ -430,15 +431,19 @@ function iniciarPartida(s, ids) {
   e.areaAberta = true;
   abrirAreaComando(dim, `vulpus_hunter_${s.vaga}`, s.vaga); // (se já está aberta pela contagem, o comando só falha e segue)
   const pts = pontosDaVaga(s.vaga);
-  esperarCarga(dim, [pts.centro, pts.monstro, ...pts.nascimentos], 150, (carregou) => {
-    if (!carregou) return void cancelarPartida(partida, "a floresta não carregou");
-    try {
-      const pincel = new PincelMundo(dim);
-      lanternasMarcar(pincel, s.vaga, partida.ativos);
-      portao(pincel, s.vaga, false);
-    } catch (err) {
-      registrarErro("Hunter: preparar floresta", err);
-    }
+  esperarCarga(dim, [pts.centro, pts.monstro, ...pts.nascimentos], 100, (carregou) => {
+    if (!carregou) registrarErro("Hunter: floresta ainda não carregada, começando mesmo assim", new Error("sem área carregada"));
+    const preparar = (/** @type {number} */ tentativa) => {
+      try {
+        const pincel = new PincelMundo(dim);
+        lanternasMarcar(pincel, s.vaga, partida.ativos);
+        portao(pincel, s.vaga, false);
+        if (pincel.falhas > 0 && tentativa < 6) system.runTimeout(() => preparar(tentativa + 1), 20); // os blocos só entram com o chão carregado: tenta de novo
+      } catch (err) {
+        registrarErro("Hunter: preparar floresta", err);
+      }
+    };
+    preparar(0);
     let i = 0;
     for (const j of partida.jog.values()) {
       const p = jog(j.id);
@@ -1084,7 +1089,7 @@ async function montar(p) {
   const dim = dimHunter();
   if (!dim) return erro(p, `A dimensão do Hunter não existe (${registrada ? "sem erro" : erroRegistro || "registro falhou"}). Reinicie o servidor uma vez.`);
   const etapas = [
-    { nome: "lobby", gerador: construirLobby, area: { from: { x: -LOBBY_R - 6, z: -LOBBY_R - 6 }, to: { x: LOBBY_R + 6, z: LOBBY_R + 6 } }, vaga: -1 },
+    { nome: "lobby", gerador: construirLobby, area: LOBBY_AREA, vaga: -1 },
     ...SALAS.map((s) => ({ nome: s.nome, gerador: (/** @type {any} */ pincel) => construirFloresta(pincel, s.vaga), area: areaDaVaga(s.vaga), vaga: s.vaga })),
   ];
   const feitos = dados();
@@ -1120,10 +1125,18 @@ async function montar(p) {
         })(),
       );
     });
+    if (et.vaga < 0) {
+      try {
+        world.structureManager.place(LOBBY_ESTRUTURA, dim, { x: LOBBY_ORIGEM.x, y: LOBBY_ORIGEM.y, z: LOBBY_ORIGEM.z });
+      } catch (e) {
+        registrarErro("Hunter: colocar o lobby", e);
+        return erro(p, `Não consegui colocar a estrutura do lobby (${LOBBY_ESTRUTURA}): ${String(e).slice(0, 80)}`);
+      }
+    }
     const d = dados();
     if (et.vaga < 0) d.lobby = true;
     else if (!d.vagas.includes(et.vaga)) d.vagas.push(et.vaga);
-    salvarMundo(CHAVE, d);
+    salvarMundo(CHAVE, { lobbyV: d.lobby ? LOBBY_VERSAO : 0, vagas: d.vagas });
     try {
       dim.runCommand(`tickingarea remove ${nomeArea}`);
     } catch {

@@ -76,8 +76,7 @@ def desenhar(dados: dict, destino: Path, esc: float, corte, rotulo: str | None =
 def main() -> None:
     origem, saida = Path(sys.argv[1]), Path(sys.argv[2])
     saida.mkdir(parents=True, exist_ok=True)
-    lobby = json.loads((origem / "lobby.json").read_text(encoding="utf-8"))
-    desenhar(lobby, saida / "hunter_lobby.png", 11, lambda x, y, z: y <= 11 and x <= 20 and z <= 20, "Lobby do Hunter (sem teto e sem as paredes leste e sul)")
+    # o lobby é uma estrutura (renders reais em docs/previas/hunter_lobby_*.png, feitos pelo Minecraft Creator Tools)
     floresta = json.loads((origem / "floresta.json").read_text(encoding="utf-8"))
     desenhar(floresta, saida / "hunter_floresta.png", 7, lambda x, y, z: y <= 26, "Floresta silenciosa (inteira)")
     desenhar(floresta, saida / "hunter_praca.png", 18, lambda x, y, z: abs(x) <= 14 and -14 <= z <= 14 and y <= 12, "Praça, portão e câmara de fuga")

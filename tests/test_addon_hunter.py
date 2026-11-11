@@ -122,3 +122,20 @@ def test_nasce_desligado_e_esta_ligado_ao_arcade():
     assert "ev.cancel = true; // nada machuca de verdade" in hunter  # ninguém morre
     assert "registerCustomDimension(DIM_HUNTER)" in hunter and "vulpus:hunter" in hunter
     assert "minecraft:ender_eye" not in hunter  # o olho de ender seria arremessado: o Farejar usa a bússola
+
+
+def test_lobby_e_uma_estrutura_com_ancoras_das_cabines():
+    est = BP / "structures/vulpus/hunter_lobby.mcstructure"
+    assert est.exists() and est.stat().st_size > 50_000
+    geo = (BP / "scripts/sistemas/arcade_geo.js").read_text(encoding="utf-8")
+    ini = geo.index("Object.freeze(") + len("Object.freeze(")
+    d = json.loads(geo[ini : geo.rindex(");")])["hunter_lobby"]
+    assert d["tamanho"][0] <= 64 and d["tamanho"][2] <= 64  # limite de uma estrutura
+    for chave in ("chegada", "saida", "centro", "pad_solo1", "pad_solo2", "pad_caca1", "pad_caca2", "pad_caca3"):
+        assert chave in d["ancoras"], chave
+    mapas = (BP / "scripts/sistemas/hunter_mapas.js").read_text(encoding="utf-8")
+    assert "GEO.hunter_lobby" in mapas and "@minecraft/server" not in mapas  # lê as âncoras da estrutura e continua testável em Node
+    hunter = (BP / "scripts/sistemas/hunter.js").read_text(encoding="utf-8")
+    assert "structureManager.place(LOBBY_ESTRUTURA" in hunter and "LOBBY_VERSAO" in hunter  # o lobby antigo (script) é refeito como estrutura
+    # as salas SOLO ficam a oeste e as CAÇADA a leste do centro (como o desenho)
+    assert d["ancoras"]["pad_solo1"][0] < d["ancoras"]["centro"][0] < d["ancoras"]["pad_caca1"][0]
