@@ -11,6 +11,7 @@ import * as acoes from "./cla_acoes.js";
 import { claDe, ESTILOS_SO_BOOSTER, pode } from "./cla_dados.js";
 import { ESTILOS_BANDEIRA_INFO } from "../textos/clas.js";
 import { CHEGADA_DICA } from "../textos/kitsune_extras.js";
+import * as textosArmadura from "../textos/forja_temas.js";
 import { alternarChegada, CHEGADA_MAX, definirChegadaTexto, menuCorMensagem, nomeCorMensagem } from "./kitsune_extras.js";
 import { definirTemaNome, temaNomeDe } from "./kitsune.js";
 
@@ -44,6 +45,9 @@ export async function menuBooster(player, voltar) {
   lista.botao(`Cor do nome (animada)\n§7${temaNomeDe(player) ? "em uso" : "nenhuma"}`, ICONES.tema, (p) => menuCorNome(p, aqui));
   lista.botao("Cor do clã (animada)\n§7tag e nome do clã", ICONES.tema, (p) => menuCorCla(p, aqui));
   lista.botao("Bandeira Booster do clã", ICONES.bandeira, (p) => menuBandeira(p, aqui));
+  lista.botao(textosArmadura.BOTAO_ARMADURAS_BOOSTER, ICONES.kitsune, async (p) => {
+    await new Lista(textosArmadura.TITULO_ARMADURAS_BOOSTER).texto(textosArmadura.INFO_ARMADURAS_BOOSTER).voltar(aqui).abrir(p);
+  });
   lista.botao(`Cor da mensagem\n§7${nomeCorMensagem(player) || "branco"}`, ICONES.tema, (p) => menuCorMensagem(p, aqui));
   lista.botao(`Frase de chegada\n§7${extras.chegadaTexto || "(sorteia as da toca)"}`, ICONES.kitsune, async (p) => {
     const resposta = await perguntar(p, "Frase de chegada", [

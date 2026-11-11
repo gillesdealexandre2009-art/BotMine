@@ -17,3 +17,12 @@ export const TEMAS_EXTRAS = Object.freeze([
 ]);
 
 export const SO_BOOSTER = "§cEssa armadura é exclusiva de quem impulsiona o servidor do Discord. A troca foi cancelada e nada foi consumido.";
+
+export const BOTAO_ARMADURAS_KITSUNE = "Armaduras Kitsune\n§7Kitsune e Nove Caudas";
+export const BOTAO_ARMADURAS_BOOSTER = "Armaduras Booster\n§7Cristal e MikuDayo";
+export const TITULO_ARMADURAS_KITSUNE = "Armaduras Kitsune";
+export const TITULO_ARMADURAS_BOOSTER = "Armaduras Booster";
+export const INFO_ARMADURAS_KITSUNE =
+  "§7Armaduras só visuais (mesmos números da Netherite).\n\n§c• Kitsune§7: samurai-raposa, preta e vermelha.\n§6• Nove Caudas§7: o upgrade, branca e dourada, com nove caudas nas costas.\n\n§7Como conseguir: leve uma peça de §fNetherite§7 à §fForja Kitsune§7 do spawn e escolha Kitsune. Depois, na mesma forja, uma peça Kitsune pode virar Nove Caudas. Durabilidade e encantamentos são mantidos; não tem volta.";
+export const INFO_ARMADURAS_BOOSTER =
+  "§7Armaduras só visuais, exclusivas de quem impulsiona o servidor (mesmos números da Netherite).\n\n§d• Cristal Booster§7: coroa, ombreiras e gema de cristal.\n§b• MikuDayo§7: fones, tranças azul-turquesa, gravata e saia.\n\n§7Como conseguir: leve uma peça de §fNetherite§7 à §fForja Kitsune§7 do spawn e escolha a armadura Booster. Durabilidade e encantamentos são mantidos; não tem volta.";

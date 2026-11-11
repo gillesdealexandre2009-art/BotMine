@@ -15,6 +15,7 @@ import { erro, msg, ok, registrarErro } from "../core/util.js";
 import { pintar, TEMAS_COR, temasDoGrupo, temasPorFamilia, temaValido } from "../cores.js";
 import * as geral from "../textos/geral.js";
 import * as textos from "../textos/kitsune.js";
+import * as textosArmadura from "../textos/forja_temas.js";
 import * as textosAntecipado from "../textos/antecipado.js";
 import * as textosTempo from "../textos/kitsune_tempo.js";
 import { menuAbate } from "./abate.js";
@@ -303,6 +304,9 @@ export async function menuKitsune(player, voltar) {
   }
   lista.botao(textos.BOTAO_COR, ICONES.tema, (p) => menuTemaNome(p, aqui));
   lista.botao(textos.BOTAO_ABATE, ICONES.ajustes, (p) => menuAbate(p, aqui));
+  lista.botao(textosArmadura.BOTAO_ARMADURAS_KITSUNE, ICONES.kitsune, async (p) => {
+    await new Lista(textosArmadura.TITULO_ARMADURAS_KITSUNE).texto(textosArmadura.INFO_ARMADURAS_KITSUNE).voltar(aqui).abrir(p);
+  });
   if (apelidoDe(player)) {
     lista.botao(textos.BOTAO_TIRAR, ICONES.nao, async (p) => {
       tirarApelido(p);

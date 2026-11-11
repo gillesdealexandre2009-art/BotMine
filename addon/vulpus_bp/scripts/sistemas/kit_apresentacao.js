@@ -97,12 +97,15 @@ export async function menuKits(player, voltar) {
       await menuKits(p, voltar);
     });
   }
-  lista.cabecalho("Vitrines do spawn (entidades que trocam de visual)");
-  for (const [id, nome] of Object.entries(VITRINES)) {
-    lista.botao("Colocar aqui: " + nome, "textures/ui/plus", async (p) => {
-      colocarVitrine(p, id);
-      await menuKits(p, voltar);
-    });
+  // Kitsune e Booster são coisas separadas: cada um tem a sua lista de vitrines (bandeira, nomes e armaduras)
+  for (const [sufixo, titulo] of [["_kitsune", "Vitrines Kitsune (bandeira, nomes e armaduras)"], ["_booster", "Vitrines Booster (bandeira, nomes e armaduras)"]]) {
+    lista.cabecalho(titulo);
+    for (const [id, nome] of Object.entries(VITRINES).filter(([chave]) => chave.endsWith(sufixo))) {
+      lista.botao("Colocar aqui: " + nome, "textures/ui/plus", async (p) => {
+        colocarVitrine(p, id);
+        await menuKits(p, voltar);
+      });
+    }
   }
   lista.botao("Remover a vitrine mais próxima", "textures/ui/cancel", async (p) => {
     removerVitrine(p);

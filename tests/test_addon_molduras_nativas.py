@@ -70,7 +70,7 @@ def test_geometria_de_cada_face_fica_no_lado_do_apoio():
         centro = [fundo["origin"][i] + fundo["size"][i] / 2 for i in range(3)]
         assert centro == pytest.approx([0, 0, 0], abs=0.02), face  # a geometria é centrada no fundo da moldura; o script põe a entidade ali
         # o fundo da moldura nativa fica 0,55 px para dentro da face (0,65 no teto): é onde a entidade nasce
-        fundo_px = 7.35 if face == "down" else 7.45
+        fundo_px = 7.23 if face == "down" else 7.33
         esperado = [10.5 - d["frente"][face][0] * fundo_px / 16, 64.5 - d["frente"][face][1] * fundo_px / 16, -2.5 - d["frente"][face][2] * fundo_px / 16]
         assert d["posicoes"][d["faces"].index(face)] == pytest.approx(dict(zip("xyz", esperado)), abs=1e-6), face
         espessura = min(fundo["size"])

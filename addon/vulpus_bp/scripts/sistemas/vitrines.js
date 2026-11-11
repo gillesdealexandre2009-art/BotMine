@@ -3,7 +3,8 @@
 //  - bandeira_kitsune: uma bandeira que troca entre os estilos Kitsune (o nome do estilo aparece em cima);
 //  - bandeira_booster: a bandeira Booster, com o texto em cima alternando;
 //  - nomes_kitsune: um boneco (suporte de armadura) com o nome e a tag do clã trocando de cor, uma a uma, por todos os temas do Kitsune;
-//  - armaduras: um boneco que troca, de tempos em tempos, entre as armaduras cosméticas (Kitsune, Nove Caudas e as duas do Booster);
+//  - armaduras_kitsune: um boneco que troca entre as armaduras do selo Kitsune (Kitsune e Nove Caudas);
+//  - armaduras_booster: o mesmo para as armaduras do Booster (Cristal e MikuDayo). Kitsune e Booster são coisas separadas, cada uma com a sua vitrine;
 //  - nomes_booster: o mesmo para o Booster, com as cores animadas do nome e do clã e a mensagem em branco rosado (quartzo).
 // Tudo é só enfeite: nada aqui mexe em clã, guerra ou bandeira de verdade (ctf.js ignora as de vitrine).
 import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
@@ -40,7 +41,8 @@ export const TIPOS = Object.freeze({
   bandeira_booster: "Bandeira Booster",
   nomes_kitsune: "Boneco: cores de nome e clã Kitsune",
   nomes_booster: "Boneco: cores de nome e clã Booster",
-  armaduras: "Boneco: armaduras (Kitsune, Nove Caudas e Booster)",
+  armaduras_kitsune: "Boneco: armaduras Kitsune (Kitsune e Nove Caudas)",
+  armaduras_booster: "Boneco: armaduras Booster (Cristal e MikuDayo)",
 });
 
 /** @type {Map<string, Entity[]>} tipo → entidades principais (cache, refeito a cada REBUSCA ticks) */
@@ -119,13 +121,17 @@ function textoDe(boneco) {
   }
 }
 
-/** Conjuntos de armadura que o boneco mostra: [tema, nome, cor do nome, prefixo do id]. A Kitsune guarda o id de sempre (vulpus:kitsune_<peça>). */
-const CONJUNTOS = Object.freeze([
-  ["kitsune", "Kitsune", "§c", "vulpus:kitsune_"],
-  ["caudas", "Nove Caudas (upgrade)", "§6", "vulpus:caudas_"],
-  ["cristal", "Cristal Booster", "§d", "vulpus:cristal_"],
-  ["mikudayo", "MikuDayo (Booster)", "§b", "vulpus:mikudayo_"],
-]);
+/** Conjuntos de armadura de cada vitrine: [tema, nome, cor do nome, prefixo do id]. A Kitsune guarda o id de sempre (vulpus:kitsune_<peça>). */
+const CONJUNTOS = Object.freeze({
+  armaduras_kitsune: /** @type {readonly (readonly [string, string, string, string])[]} */ ([
+    ["kitsune", "Kitsune", "§c", "vulpus:kitsune_"],
+    ["caudas", "Nove Caudas (upgrade)", "§6", "vulpus:caudas_"],
+  ]),
+  armaduras_booster: /** @type {readonly (readonly [string, string, string, string])[]} */ ([
+    ["cristal", "Cristal Booster", "§d", "vulpus:cristal_"],
+    ["mikudayo", "MikuDayo", "§b", "vulpus:mikudayo_"],
+  ]),
+});
 /** @type {Map<string, string>} id do boneco → conjunto que ele está vestindo */
 const vestindo = new Map();
 
@@ -169,8 +175,9 @@ function animar(tipo, e, tick) {
     const cla = pintar(AMOSTRA_CLA, id, fase) ?? AMOSTRA_CLA;
     const t = textoDe(e);
     if (t) escrever(t, `§6✦ §8[${cla}§8] ${nome}§r\n§7${tema.nome}`);
-  } else if (tipo === "armaduras") {
-    const [tema, nome, cor, prefixo] = CONJUNTOS[indice(tick, TICKS_ARMADURA) % CONJUNTOS.length];
+  } else if (tipo === "armaduras_kitsune" || tipo === "armaduras_booster") {
+    const lista = CONJUNTOS[tipo];
+    const [tema, nome, cor, prefixo] = lista[indice(tick, TICKS_ARMADURA) % lista.length];
     if (vestindo.get(e.id) !== tema) {
       vestindo.set(e.id, tema);
       try {
@@ -219,7 +226,7 @@ function criar(dim, r) {
   e.addTag(TAG_ID + r.id);
   e.setRotation({ x: 0, y: r.yaw });
   if (bandeira) e.setProperty("vulpus:cor", 0);
-  else if (r.tipo !== "armaduras") vestir(e, r.tipo === "nomes_booster" ? { red: 255, green: 126, blue: 182 } : { red: 240, green: 130, blue: 40 });
+  else if (!r.tipo.startsWith("armaduras")) vestir(e, r.tipo === "nomes_booster" ? { red: 255, green: 126, blue: 182 } : { red: 240, green: 130, blue: 40 });
   return e;
 }
 
@@ -285,15 +292,25 @@ export function colocarVitrine(player, tipo) {
   }
   try {
     const l = player.location;
-    const pos = { x: Math.floor(l.x) + 0.5, y: Math.floor(l.y), z: Math.floor(l.z) + 0.5 };
+    const yawRad = (player.getRotation().y * Math.PI) / 180;
+    // 2 blocos à frente de quem coloca (e não em cima dela), olhando para ela
+    const pos = { x: Math.floor(l.x - Math.sin(yawRad) * 2) + 0.5, y: Math.floor(l.y), z: Math.floor(l.z + Math.cos(yawRad) * 2) + 0.5 };
     const dim = player.dimension;
     const registro = { id: `${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, tipo, d: dim.id, x: pos.x, y: pos.y, z: pos.z, yaw: player.getRotation().y + 180 };
     const lista = lerRegistros();
     lista.push(registro);
     gravarRegistros(lista);
-    criar(dim, registro);
+    const entidade = criar(dim, registro);
     proximaBusca = 0; // entra na animação já
     ok(player, `Vitrine colocada: ${TIPOS[tipo]}. Para tirar, chegue perto e use /vulpus:vitrine remover.`);
+    // confere logo depois que a entidade continua lá (se algum sistema do spawn a apagar, a dona fica sabendo em vez de achar que não funcionou)
+    system.runTimeout(() => {
+      try {
+        if (!entidade.isValid && player.isValid) erro(player, "A vitrine sumiu logo depois de criada: algo neste lugar a removeu. Me avise o que fica aqui perto (lobby, zona protegida).");
+      } catch {
+        // jogador saiu
+      }
+    }, 40);
     return true;
   } catch (e) {
     registrarErro("Vitrine: colocar", e);

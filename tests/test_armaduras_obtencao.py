@@ -24,7 +24,7 @@ def test_booster_e_conferido_de_novo_na_confirmacao():
 
 
 def test_vitrine_de_armaduras_mostra_os_quatro_conjuntos():
-    assert 'armaduras: "Boneco: armaduras' in VITRINES
+    assert 'armaduras_kitsune: "Boneco' in VITRINES and 'armaduras_booster: "Boneco' in VITRINES
     for prefixo in ("vulpus:kitsune_", "vulpus:caudas_", "vulpus:cristal_", "vulpus:mikudayo_"):
         assert f'"{prefixo}"' in VITRINES
-    assert 'tipo === "armaduras"' in VITRINES and "vestirConjunto" in VITRINES
+    assert 'tipo === "armaduras_kitsune" || tipo === "armaduras_booster"' in VITRINES and "vestirConjunto" in VITRINES

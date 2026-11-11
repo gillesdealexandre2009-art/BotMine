@@ -35,8 +35,9 @@ BP, RP = RAIZ / "vulpus_bp", RAIZ / "vulpus_rp"
 FACES = ["down", "up", "north", "south", "west", "east"]
 
 # Medidas do modelo canônico (frente para o NORTE; o apoio fica em +z).
-FUNDO_Z = 7.45  # plano do fundo da moldura nativa
-FUNDO_Z_TETO = 7.35  # no teto o fundo da nativa fica um pouco mais fundo
+AVANCO = 0.12  # a pele fica 0,12 px à frente do fundo da nativa (no mesmo plano, as duas texturas brigariam: z-fighting)
+FUNDO_Z = 7.45 - AVANCO  # plano do fundo da pele (o da moldura nativa fica em 7,45)
+FUNDO_Z_TETO = 7.35 - AVANCO  # no teto o fundo da nativa fica um pouco mais fundo
 ANEL_FRENTE = 6.85  # um pouco à frente da madeira nativa (não briga com ela)
 ANEL_FUNDO = 8.0  # até a face do bloco
 FORA = 6.05  # meia largura externa do anel (a nativa tem 12 px)

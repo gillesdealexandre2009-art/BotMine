@@ -128,7 +128,7 @@ def kitsune(caudas=False):
         C("rightArm", -8.55, 19.7, 0, 0.3, 3.0, 0.5, "cloth"),                            # cordão da ombreira
     )
     calcas = [
-        C("body", 0, 9.6, 0, 8.6, 2.6, 4.7, m_lac),                                       # cinta / kusazuri
+        C("body", 0, 9.6, 0, 8.6, 2.6, 4.9, m_lac),                                       # cinta / kusazuri
         C("body", -3.0, 8.2, -2.55, 2.3, 2.4, 0.3, "cloth"),                              # franjas
         C("body", 3.0, 8.2, -2.55, 2.3, 2.4, 0.3, "cloth"),
     ]
@@ -197,7 +197,7 @@ def cristal():
         C("rightArm", -8.6, 23.0, 1.0, 1.2, 3.2, 1.2, "gem", rot=(10, 0, -40)),
         C("rightArm", -5.4, 24.0, -1.2, 1.2, 3.0, 1.2, "gem", rot=(-10, 0, 8)),
     )
-    calcas = [C("body", 0, 9.6, 0, 8.6, 2.6, 4.7, "lac"), C("body", 0, 9.5, -2.5, 2.2, 2.6, 0.4, "gem", rot=(0, 0, 0))]
+    calcas = [C("body", 0, 9.6, 0, 8.6, 2.6, 4.9, "lac"), C("body", 0, 9.5, -2.5, 2.2, 2.6, 0.4, "gem", rot=(0, 0, 0))]
     calcas += par(
         C("rightLeg", -1.9, 5.5, 0, 4.45, 6.5, 4.9, "cloth2"),
         C("rightLeg", -1.9, 6.1, -2.55, 3.7, 3.9, 0.4, "lac"),
@@ -277,9 +277,40 @@ def miku():
     return {"helmet": capacete, "chestplate": peito, "leggings": calcas, "boots": botas}
 
 
+# ----------------------------------------------------------------------------- longe da pele do jogador
+# A pele do jogador tem uma SEGUNDA camada (jaqueta, mangas, calças e chapéu) 0,25 maior que o corpo (corpo 8,5; membros 4,5; cabeça 8,5).
+# Peça de armadura que fique dentro ou no mesmo plano dessa camada "pisca" (z-fighting) com o personagem. Aqui toda casca é alargada
+# para passar essa camada com folga (>= 0,15 de cada lado), sem inflar a peça: só os cubos que já eram do tamanho de uma casca crescem.
+CENTRO_X = {"rightArm": -6.0, "leftArm": 6.0, "rightLeg": -1.9, "leftLeg": 1.9}
+ALARGAR_MEMBRO = 1.12
+ALARGAR_CORPO = 1.03
+
+
+def longe_da_pele(pecas):
+    for lista in pecas.values():
+        for c in lista:
+            if c["r"]:
+                continue
+            ox, oy, oz = c["o"]
+            w, h, d = c["s"]
+            osso = c["b"]
+            if osso in CENTRO_X:
+                cx = CENTRO_X[osso]
+                novo_cx = cx + (ox + w / 2 - cx) * ALARGAR_MEMBRO
+                nw = w * ALARGAR_MEMBRO
+                c["o"], c["s"] = (novo_cx - nw / 2, oy, oz), (nw, h, d)
+            elif osso == "body" and w >= 8.4:
+                nw = w * ALARGAR_CORPO
+                c["o"], c["s"] = (-nw / 2 + (ox + w / 2) * ALARGAR_CORPO, oy, oz), (nw, h, d)
+            elif osso == "head" and 8.6 <= w <= 9.0 and 8.6 <= d <= 9.0:
+                nw, nd = w * ALARGAR_CORPO, d * ALARGAR_CORPO
+                c["o"], c["s"] = (-nw / 2 + (ox + w / 2) * ALARGAR_CORPO, oy, -nd / 2 + (oz + d / 2) * ALARGAR_CORPO), (nw, h, nd)
+    return pecas
+
+
 TEMAS = {
-    "kitsune": {"cubos": lambda: kitsune(False), "forma": "raposa"},
-    "caudas": {"cubos": lambda: kitsune(True), "forma": "raposa"},
-    "cristal": {"cubos": cristal, "forma": "gema"},
-    "mikudayo": {"cubos": miku, "forma": "gema"},
+    "kitsune": {"cubos": lambda: longe_da_pele(kitsune(False)), "forma": "raposa"},
+    "caudas": {"cubos": lambda: longe_da_pele(kitsune(True)), "forma": "raposa"},
+    "cristal": {"cubos": lambda: longe_da_pele(cristal()), "forma": "gema"},
+    "mikudayo": {"cubos": lambda: longe_da_pele(miku()), "forma": "gema"},
 }
