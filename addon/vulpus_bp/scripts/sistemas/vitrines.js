@@ -7,7 +7,7 @@
 //  - armaduras_booster: o mesmo para as armaduras do Booster (Cristal e MikuDayo). Kitsune e Booster são coisas separadas, cada uma com a sua vitrine;
 //  - nomes_booster: o mesmo para o Booster, com as cores animadas do nome e do clã e a mensagem em branco rosado (quartzo).
 // Tudo é só enfeite: nada aqui mexe em clã, guerra ou bandeira de verdade (ctf.js ignora as de vitrine).
-import { EquipmentSlot, ItemStack, system, world } from "@minecraft/server";
+import { system, world } from "@minecraft/server";
 import { registrarComando } from "../core/comandos.js";
 import { lerMundo, salvarMundo } from "../core/db.js";
 import { ehDono } from "../core/dono.js";
@@ -135,18 +135,15 @@ const CONJUNTOS = Object.freeze({
 /** @type {Map<string, string>} id do boneco → conjunto que ele está vestindo */
 const vestindo = new Map();
 
-/** Veste o boneco com as quatro peças de um conjunto (só enfeite). @param {Entity} boneco @param {string} prefixo */
+/**
+ * Veste o boneco com as quatro peças de um conjunto (só enfeite). O suporte de armadura NÃO expõe o componente "minecraft:equippable" ao
+ * script (medido no servidor de verdade), então a roupa vai por `replaceitem`, rodado como o próprio boneco.
+ * @param {Entity} boneco @param {string} prefixo
+ */
 function vestirConjunto(boneco, prefixo) {
-  const eq = boneco.getComponent("minecraft:equippable");
-  if (!eq) return;
-  /** @type {[EquipmentSlot, string][]} */
-  const pecas = [
-    [EquipmentSlot.Head, "helmet"],
-    [EquipmentSlot.Chest, "chestplate"],
-    [EquipmentSlot.Legs, "leggings"],
-    [EquipmentSlot.Feet, "boots"],
-  ];
-  for (const [slot, peca] of pecas) eq.setEquipment(slot, new ItemStack(prefixo + peca, 1));
+  for (const [slot, peca] of [["head", "helmet"], ["chest", "chestplate"], ["legs", "leggings"], ["feet", "boots"]]) {
+    boneco.runCommand(`replaceitem entity @s slot.armor.${slot} 0 ${prefixo}${peca} 1`);
+  }
 }
 
 /** @param {number} tick @param {number} passo */
@@ -226,7 +223,7 @@ function criar(dim, r) {
   e.addTag(TAG_ID + r.id);
   e.setRotation({ x: 0, y: r.yaw });
   if (bandeira) e.setProperty("vulpus:cor", 0);
-  else if (!r.tipo.startsWith("armaduras")) vestir(e, r.tipo === "nomes_booster" ? { red: 255, green: 126, blue: 182 } : { red: 240, green: 130, blue: 40 });
+  else if (!r.tipo.startsWith("armaduras")) vestirConjunto(e, r.tipo === "nomes_booster" ? "vulpus:cristal_" : "vulpus:kitsune_");
   return e;
 }
 
@@ -249,29 +246,6 @@ function conferirRegistros() {
     } catch (e) {
       registrarErro("Vitrine: conferir", e);
     }
-  }
-}
-
-/** Veste o boneco: peças de couro tingidas. @param {Entity} boneco @param {{ red: number, green: number, blue: number }} cor */
-function vestir(boneco, cor) {
-  try {
-    const eq = boneco.getComponent("minecraft:equippable");
-    if (!eq) return;
-    /** @type {[EquipmentSlot, string][]} */
-    const pecas = [
-      [EquipmentSlot.Head, "minecraft:leather_helmet"],
-      [EquipmentSlot.Chest, "minecraft:leather_chestplate"],
-      [EquipmentSlot.Legs, "minecraft:leather_leggings"],
-      [EquipmentSlot.Feet, "minecraft:leather_boots"],
-    ];
-    for (const [slot, id] of pecas) {
-      const item = new ItemStack(id, 1);
-      const tinta = item.getComponent("minecraft:dyeable");
-      if (tinta) tinta.color = { red: cor.red, green: cor.green, blue: cor.blue };
-      eq.setEquipment(slot, item);
-    }
-  } catch (e) {
-    registrarErro("Vitrine: roupa do boneco", e);
   }
 }
 

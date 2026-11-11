@@ -28,3 +28,5 @@ def test_vitrine_de_armaduras_mostra_os_quatro_conjuntos():
     for prefixo in ("vulpus:kitsune_", "vulpus:caudas_", "vulpus:cristal_", "vulpus:mikudayo_"):
         assert f'"{prefixo}"' in VITRINES
     assert 'tipo === "armaduras_kitsune" || tipo === "armaduras_booster"' in VITRINES and "vestirConjunto" in VITRINES
+    # o suporte de armadura não expõe "minecraft:equippable" ao script (medido): a roupa vai por replaceitem, rodado como o boneco
+    assert "replaceitem entity @s slot.armor." in VITRINES and 'getComponent("minecraft:equippable")' not in VITRINES
