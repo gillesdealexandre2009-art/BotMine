@@ -50,6 +50,12 @@ injusto. Partidas curtas (5 a 8 min) porque o público inclui crianças.
 * O monstro (entidade com IA própria de perseguição) **patrulha**, **investiga** o último som e **persegue**; perdeu o alvo por 6 s, volta a investigar.
   Fica um pouco mais rápido a cada lanterna. Sempre dá um aviso sonoro antes de entrar em perseguição.
 
+### Captura e resgate (estilo Flee the Facility)
+O 2º golpe do monstro NÃO elimina: a presa vai para uma **cápsula** (4 celas de grades no centro da floresta), parada, e as outras podem
+**resgatá-la** ficando perto da cápsula por 3 s (volta ferida, imune por alguns segundos). A caçada só acaba quando todas as presas estão
+presas ou escaparam. Quem mexe numa lanterna **faz barulho**: o monstro sente a direção. Perto do monstro o **coração bate** (mais rápido
+quanto mais perto) e, no SOLO normal/difícil, a visão escurece por instantes.
+
 ## 4. Lobby (estilo DOORS)
 
 Salão com 5 cabines: 2 SOLO (azul) e 3 CAÇADA (vermelho). Em cada uma, um texto flutuante mostra o estado:
@@ -57,8 +63,9 @@ Salão com 5 cabines: 2 SOLO (azul) e 3 CAÇADA (vermelho). Em cada uma, um text
 
 ## 5. Mapa: a floresta silenciosa
 
-81x81, neblina, árvores de 4 espécies sorteadas por semente, arbustos (esconderijos), pedras e troncos caídos, 8 postes de lanterna
-(4 ativos por partida), plaza central com o portão (arco de pedra com grades) e uma bolha de luz atrás dele. Barreira invisível no limite.
+81x81 jogáveis, chão em manchas suaves, árvores de 4 espécies (mata FECHADA da borda para fora, nada de vazio à vista), **muralha de folhas e teto
+de copas** (esconde o céu), neblina densa, arbustos (esconderijos), 8 postes de lanterna (4 ativos), praça central com o portão e 4 cápsulas de
+captura. Barreira invisível no limite. Nenhum bicho nasce sozinho na dimensão.
 
 ## 6. Arquivos
 

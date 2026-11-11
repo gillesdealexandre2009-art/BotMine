@@ -67,13 +67,27 @@ const mistura = (lista, a, b) => lista[(((a * 73856093) ^ (b * 19349663)) >>> 0)
 const NASCEDOURO_R = 34; // raio dos pontos de nascimento das presas
 const POSTE_R = 27; // raio dos postes de lanterna
 const PRACA_R = 9; // praça central (chão liso)
+/** Até onde vai a mata fechada em volta da área jogável (a barreira invisível fica em METADE + 1). */
+const FORA = METADE + 14;
+/** Altura do teto de copas (acima do chão): esconde o céu e a borda do mundo. */
+const TETO_Y = 21;
+const FOLHA = { persistent_bit: true, update_bit: false };
 
-/** Altura do relevo (0 a 2) numa posição RELATIVA ao centro da arena: ondulação suave, praça central lisa. @param {number} dx @param {number} dz */
+/** Altura do relevo (0 ou 1) numa posição RELATIVA ao centro da arena: ondulação larga e suave; a praça fica lisa. @param {number} dx @param {number} dz */
 export function relevo(dx, dz) {
   const d = Math.hypot(dx, dz);
   if (d < PRACA_R + 3) return 0;
-  const v = 1 + 0.9 * Math.sin(dx / 8.3 + 1.1) * Math.cos(dz / 10.7 - 0.4) + 0.5 * Math.sin((dx + dz) / 6.1);
-  return Math.max(0, Math.min(2, Math.round(v)));
+  const v = 0.5 + 0.8 * Math.sin(dx / 11.3 + 1.1) * Math.cos(dz / 13.7 - 0.4) + 0.35 * Math.sin((dx + dz) / 8.1);
+  return v > 0.78 ? 1 : 0;
+}
+
+/** Que chão vai numa coluna: manchas largas de grama, musgo, podzol e terra solta (ruído suave, nada de xadrez). @param {number} dx @param {number} dz */
+export function tipoDeChao(dx, dz) {
+  const v = Math.sin(dx * 0.27 + 1.7) * Math.sin(dz * 0.23 - 0.6) + 0.6 * Math.sin((dx - dz) * 0.17) + 0.3 * Math.sin(dx * 0.61 + dz * 0.43);
+  if (v > 1.0) return "minecraft:moss_block";
+  if (v < -0.95) return "minecraft:podzol";
+  if (v < -0.62) return "minecraft:coarse_dirt";
+  return "minecraft:grass_block";
 }
 
 /** @param {number} vaga */
@@ -83,7 +97,8 @@ export function chaoDaVaga(vaga) {
 }
 
 /**
- * Os pontos da arena de uma vaga (em coordenadas do mundo): nascimentos das presas, postes, portão, câmara de fuga e monstro.
+ * Os pontos da arena de uma vaga (em coordenadas do mundo): nascimentos das presas, postes de lanterna, portão, câmara de fuga, monstro e as
+ * 4 cápsulas (onde as presas capturadas ficam presas até serem resgatadas).
  * @param {number} vaga
  */
 export function pontosDaVaga(vaga) {
@@ -99,7 +114,8 @@ export function pontosDaVaga(vaga) {
     return pt(Math.round(Math.cos(a) * POSTE_R), Math.round(Math.sin(a) * POSTE_R));
   });
   const portao = { arco: pt(0, -3), camara: pt(0, -9), barras: [-2, -1, 0, 1, 2].map((dx) => pt(dx, -3)) };
-  return { centro: pt(0, 0), nascimentos: nasc, postes, portao, monstro: pt(0, 8), camarote: { x: cx + 0.5, y: CHAO + 28, z: cz + 0.5 } };
+  const capsulas = [pt(-8, 3), pt(8, 3), pt(-6, 11), pt(6, 11)];
+  return { centro: pt(0, 0), nascimentos: nasc, postes, portao, capsulas, monstro: pt(0, 6), camarote: { x: cx + 0.5, y: CHAO + 28, z: cz + 0.5 } };
 }
 
 /** Os dois lados da arena em coordenadas do mundo (para `dentro`). @param {number} vaga */
@@ -111,7 +127,7 @@ export function caixaDaVaga(vaga) {
 /** @param {number} vaga */
 export function areaDaVaga(vaga) {
   const c = centroDaVaga(vaga);
-  const F = METADE + 12;
+  const F = FORA + 3;
   return { from: { x: c.x - F, y: CHAO - 6, z: c.z - F }, to: { x: c.x + F, y: CHAO + 40, z: c.z + F } };
 }
 
@@ -137,7 +153,7 @@ export function portao(p, vaga, aberto) {
   }
 }
 
-/** Praça central, portão e câmara de fuga. @param {Pincel} p @param {number} vaga */
+/** Praça central, portão, câmara de fuga e as cápsulas de captura. @param {Pincel} p @param {number} vaga */
 function* pracaEPortao(p, vaga) {
   const { cx, cz } = chaoDaVaga(vaga);
   const Y = CHAO;
@@ -171,6 +187,23 @@ function* pracaEPortao(p, vaga) {
   p.fill(cx - 4, Y + 7, z0, cx + 4, Y + 7, z1, "minecraft:stone_bricks");
   p.fill(cx - 3, Y + 1, z0 + 1, cx + 3, Y + 6, z1 - 1, "minecraft:air");
   p.fill(cx - 1, Y + 6, z0 + 2, cx + 1, Y + 6, z1 - 2, "minecraft:sea_lantern");
+  // cápsulas de captura: cela 5x5 de grades de ferro com chão de pedra negra e uma luz de alma dentro (a pessoa fica no centro)
+  for (const q of pontosDaVaga(vaga).capsulas) {
+    const y0 = q.y;
+    p.fill(q.x - 2, y0, q.z - 2, q.x + 2, y0, q.z + 2, "minecraft:polished_blackstone");
+    p.fill(q.x - 1, y0 + 1, q.z - 1, q.x + 1, y0 + 4, q.z + 1, "minecraft:air");
+    for (let i = -2; i <= 2; i++) {
+      for (let dy = 1; dy <= 4; dy++) {
+        p.set(q.x + i, y0 + dy, q.z - 2, "minecraft:iron_bars");
+        p.set(q.x + i, y0 + dy, q.z + 2, "minecraft:iron_bars");
+        p.set(q.x - 2, y0 + dy, q.z + i, "minecraft:iron_bars");
+        p.set(q.x + 2, y0 + dy, q.z + i, "minecraft:iron_bars");
+      }
+    }
+    p.fill(q.x - 2, y0 + 5, q.z - 2, q.x + 2, y0 + 5, q.z + 2, "minecraft:polished_blackstone");
+    p.set(q.x, y0 + 4, q.z, "minecraft:soul_lantern", { hanging: true });
+    for (const [dx, dz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) p.fill(q.x + dx, y0 + 1, q.z + dz, q.x + dx, y0 + 4, q.z + dz, "minecraft:polished_blackstone");
+  }
   yield;
 }
 
@@ -184,52 +217,58 @@ function poste(p, x, y, z) {
 }
 
 /**
- * A floresta de uma vaga. Árvores de 4 espécies por semente (a vaga), arbustos (esconderijos), pedras, troncos caídos, praça com portão,
- * 8 postes de lanterna, barreira invisível no limite e luz fraca escondida.
+ * A floresta de uma vaga: chão em manchas suaves, árvores de 4 espécies (mais densas para a borda), arbustos (esconderijos), pedras, troncos
+ * caídos, praça com portão e cápsulas, 8 postes de lanterna, MATA FECHADA em volta + muralha de folhas + TETO DE COPAS (nada de céu nem de
+ * vazio à vista), barreira invisível no limite e luz fraca escondida.
  * @param {Pincel} p @param {number} vaga
  */
 export function* construirFloresta(p, vaga) {
   const { cx, cz } = chaoDaVaga(vaga);
   const rng = sorteador(7919 * (vaga + 3));
-  const F = METADE + 11;
+  const F = FORA + 2;
   yield* encher(p, cx - F, CHAO - 6, cz - F, cx + F, CHAO + 40, cz + F, "minecraft:air");
   yield* encher(p, cx - F, CHAO - 5, cz - F, cx + F, CHAO - 1, cz + F, "minecraft:dirt");
-  // chão com relevo; manchas de musgo, podzol e terra
+  // chão com relevo largo e manchas suaves
   for (let dz = -F; dz <= F; dz++) {
     for (let dx = -F; dx <= F; dx++) {
       const h = Math.abs(dx) <= METADE + 1 && Math.abs(dz) <= METADE + 1 ? relevo(dx, dz) : 0;
-      const y = CHAO + h;
-      if (h > 0) p.fill(cx + dx, CHAO, cz + dz, cx + dx, y - 1, cz + dz, "minecraft:dirt");
-      const r = mistura(["minecraft:grass_block", "minecraft:grass_block", "minecraft:grass_block", "minecraft:podzol", "minecraft:moss_block", "minecraft:coarse_dirt"], dx * 3 + 11, dz * 5 + 7);
-      p.set(cx + dx, y, cz + dz, r);
+      if (h > 0) p.set(cx + dx, CHAO, cz + dz, "minecraft:dirt");
+      p.set(cx + dx, CHAO + h, cz + dz, tipoDeChao(dx, dz));
     }
     if (dz % 3 === 0) yield;
   }
   yield* pracaEPortao(p, vaga);
-  // postes de lanterna e nascimentos livres de árvore
   const pts = pontosDaVaga(vaga);
-  const proibidos = [...pts.postes, ...pts.nascimentos, pts.monstro].map((q) => ({ x: q.x, z: q.z }));
+  const proibidos = [...pts.postes, ...pts.nascimentos, pts.monstro].map((q) => ({ x: q.x, z: q.z, r: 4 }));
+  for (const q of pts.capsulas) proibidos.push({ x: q.x, z: q.z, r: 5 });
   for (const q of pts.postes) poste(p, q.x, q.y, q.z);
-  const longe = (x, z, r) => proibidos.every((q) => Math.hypot(q.x - x, q.z - z) > r);
-  // árvores: grade de 5x5 com variação, mais densas perto da borda; trilhas livres até a praça (8 braços)
-  const trilha = (dx, dz) => {
+  const longe = (/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ r) => proibidos.every((q) => Math.hypot(q.x - x, q.z - z) > Math.max(r, q.r));
+  // trilhas livres de árvore: 8 braços a partir da praça (por onde se corre)
+  const trilha = (/** @type {number} */ dx, /** @type {number} */ dz) => {
     const a = Math.atan2(dz, dx);
     const k = (a / (Math.PI / 4) + 16) % 1;
-    return Math.hypot(dx, dz) > PRACA_R && Math.min(k, 1 - k) < 0.07 + 0.012 * (Math.hypot(dx, dz) / 10) ? false : true;
+    const rr = Math.hypot(dx, dz);
+    return !(rr > PRACA_R && rr < METADE - 3 && Math.min(k, 1 - k) < 0.07 + 0.012 * (rr / 10));
   };
   let n = 0;
-  for (let gz = -METADE; gz <= METADE; gz += 5) {
-    for (let gx = -METADE; gx <= METADE; gx += 5) {
+  // mata: árvores em grade de 3x3 com variação, ESPESSAS da borda para fora (a barreira fica em METADE + 1)
+  for (let gz = -F + 1; gz <= F - 1; gz += 3) {
+    for (let gx = -F + 1; gx <= F - 1; gx += 3) {
       const d = Math.hypot(gx, gz);
-      if (d < PRACA_R + 5) continue;
-      const dens = 0.42 + 0.25 * (d / METADE);
+      if (d < PRACA_R + 4) continue;
+      const bordaX = Math.max(Math.abs(gx), Math.abs(gz));
+      const fora = bordaX > METADE - 2;
+      const dens = fora ? 0.97 : 0.3 + 0.28 * (d / METADE);
       if (rng() > dens) continue;
       const dx = gx + Math.floor(rng() * 3) - 1, dz = gz + Math.floor(rng() * 3) - 1;
       const x = cx + dx, z = cz + dz;
-      if (!longe(x, z, 4) || !trilha(dx, dz)) continue;
-      const y = CHAO + relevo(dx, dz);
+      if (!fora && (!longe(x, z, 4) || !trilha(dx, dz))) continue;
+      const y = CHAO + (fora ? 0 : relevo(dx, dz));
       const t = rng();
-      if (t < 0.34) carvalhoEscuro(p, x, y, z, rng);
+      if (fora) {
+        if (t < 0.55) pinheiro(p, x, y, z, rng, 3);
+        else carvalhoEscuro(p, x, y, z, rng);
+      } else if (t < 0.34) carvalhoEscuro(p, x, y, z, rng);
       else if (t < 0.64) pinheiro(p, x, y, z, rng, 3);
       else if (t < 0.8) betula(p, x, y, z, rng);
       else carvalho(p, x, y, z, rng);
@@ -238,7 +277,7 @@ export function* construirFloresta(p, vaga) {
     }
   }
   // arbustos (esconderijos), pedras e troncos caídos entre as árvores
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 110; i++) {
     const dx = Math.floor(rng() * (2 * METADE - 4)) - METADE + 2, dz = Math.floor(rng() * (2 * METADE - 4)) - METADE + 2;
     if (Math.hypot(dx, dz) < PRACA_R + 3 || !longe(cx + dx, cz + dz, 3) || !trilha(dx, dz)) continue;
     const x = cx + dx, z = cz + dz, y = CHAO + relevo(dx, dz);
@@ -248,25 +287,35 @@ export function* construirFloresta(p, vaga) {
     else troncoCaido(p, x, y, z, rng);
     if (i % 12 === 0) yield;
   }
-  // flores e samambaias no chão (só em grama, nunca em cima de bloco)
-  for (let i = 0; i < 260; i++) {
+  // samambaias, grama alta e cogumelos no chão (só onde há grama e ar em cima)
+  for (let i = 0; i < 420; i++) {
     const dx = Math.floor(rng() * (2 * METADE)) - METADE, dz = Math.floor(rng() * (2 * METADE)) - METADE;
     if (Math.hypot(dx, dz) < PRACA_R + 1) continue;
     const x = cx + dx, z = cz + dz, y = CHAO + relevo(dx, dz);
-    if (p.id(x, y + 1, z) === "minecraft:air" && p.id(x, y, z) === "minecraft:grass_block") p.set(x, y + 1, z, rng() < 0.5 ? "minecraft:fern" : "minecraft:short_grass");
+    if (p.id(x, y + 1, z) === "minecraft:air" && p.id(x, y, z) === "minecraft:grass_block") {
+      const r = rng();
+      p.set(x, y + 1, z, r < 0.45 ? "minecraft:fern" : r < 0.9 ? "minecraft:short_grass" : "minecraft:brown_mushroom");
+    }
   }
   yield;
-  // borda: muro de pinheiros densos e a barreira invisível até o alto (ninguém sai, ninguém joga pérola por cima)
+  // muralha de folhas (do chão ao teto) no anel mais de fora, e o TETO DE COPAS por cima de tudo: nada de céu nem de vazio à vista
+  const folha = "minecraft:dark_oak_leaves";
+  for (let dz = -F; dz <= F; dz++) {
+    for (let dx = -F; dx <= F; dx++) {
+      const borda = Math.max(Math.abs(dx), Math.abs(dz)) >= F - 1;
+      if (borda) p.fill(cx + dx, CHAO + 1, cz + dz, cx + dx, CHAO + TETO_Y + 1, cz + dz, folha, false, FOLHA);
+      else if (rng() > 0.06 || Math.max(Math.abs(dx), Math.abs(dz)) > METADE) p.fill(cx + dx, CHAO + TETO_Y, cz + dz, cx + dx, CHAO + TETO_Y + 1, cz + dz, mistura([folha, folha, "minecraft:spruce_leaves", "minecraft:azalea_leaves"], dx, dz), false, FOLHA);
+    }
+    if (dz % 2 === 0) yield;
+  }
+  // barreira invisível no limite da área jogável (ninguém sai, ninguém joga pérola por cima)
   for (let i = -METADE - 1; i <= METADE + 1; i++) {
     for (const [dx, dz] of [[i, -METADE - 1], [i, METADE + 1], [-METADE - 1, i], [METADE + 1, i]]) {
-      p.fill(cx + dx, CHAO, cz + dz, cx + dx, CHAO + 32, cz + dz, "minecraft:barrier");
-    }
-    if (i % 3 === 0 && i % 2 === 0) {
-      for (const [dx, dz] of [[i, -METADE - 3], [i, METADE + 3], [-METADE - 3, i], [METADE + 3, i]]) pinheiro(p, cx + dx, CHAO, cz + dz, rng, 3);
+      p.fill(cx + dx, CHAO, cz + dz, cx + dx, CHAO + TETO_Y, cz + dz, "minecraft:barrier");
     }
     if (i % 8 === 0) yield;
   }
-  // luz fraca e escondida nas copas (dá para enxergar um pouco na neblina; os postes e o portão são as luzes de verdade)
-  for (let dz = -METADE + 6; dz <= METADE - 6; dz += 12) for (let dx = -METADE + 6; dx <= METADE - 6; dx += 12) p.set(cx + dx, CHAO + 14, cz + dz, "minecraft:light_block_3");
+  // luz fraca escondida debaixo das copas (dá para ver um pouco; os postes, o portão e as cápsulas são as luzes de verdade)
+  for (let dz = -METADE + 5; dz <= METADE - 5; dz += 9) for (let dx = -METADE + 5; dx <= METADE - 5; dx += 9) p.set(cx + dx, CHAO + 12, cz + dz, "minecraft:light_block_5");
   yield;
 }

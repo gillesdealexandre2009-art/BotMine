@@ -101,7 +101,14 @@ function gravar(nome, p, c, extra) {
   // postes: chão sólido embaixo e nada de árvore em cima
   const postesOk = pt.postes.every((q) => p.id(q.x, q.y, q.z) !== "minecraft:air" && p.id(q.x, q.y + 1, q.z) === "minecraft:mossy_cobblestone_wall");
   const camaraLivre = p.id(pt.portao.camara.x, pt.portao.camara.y + 1, pt.portao.camara.z) === "minecraft:air" && p.id(pt.portao.camara.x, pt.portao.camara.y + 2, pt.portao.camara.z) === "minecraft:air";
-  resumo.push({ mapa: "floresta", blocos: p.blocos.size, erros: [...new Set(p.erros)], comLanterna, fechado, aberto, nascimentosOk, postesOk, camaraLivre });
+  // cápsulas: chão sólido, 3x3 livres por dentro (a pessoa fica no centro) e grades em volta
+  const capsulasOk = pt.capsulas.every((c) => p.id(c.x, c.y, c.z) === "minecraft:polished_blackstone" && p.id(c.x, c.y + 1, c.z) === "minecraft:air" && p.id(c.x, c.y + 2, c.z) === "minecraft:air" && p.id(c.x + 2, c.y + 2, c.z) === "minecraft:iron_bars" && p.id(c.x - 2, c.y + 2, c.z) === "minecraft:iron_bars");
+  // teto de copas e muralha: nenhum buraco no anel de fora (nada de vazio à vista) e copas por cima
+  const c0 = centroDaVaga(vaga);
+  let furos = 0;
+  for (let dx = -55; dx <= 55; dx += 5) if (p.id(c0.x + dx, CHAO + 8, c0.z + 56) !== "minecraft:dark_oak_leaves" && p.id(c0.x + dx, CHAO + 8, c0.z + 56) !== "minecraft:spruce_log" && p.id(c0.x + dx, CHAO + 8, c0.z + 56) !== "minecraft:dark_oak_log") furos++;
+  const tetoOk = p.id(c0.x + 20, CHAO + 21, c0.z + 20) !== "minecraft:air" || p.id(c0.x + 21, CHAO + 21, c0.z + 20) !== "minecraft:air";
+  resumo.push({ mapa: "floresta", blocos: p.blocos.size, erros: [...new Set(p.erros)], comLanterna, fechado, aberto, nascimentosOk, postesOk, camaraLivre, capsulasOk, furos, tetoOk });
   // a prévia mostra o portão fechado e as lanternas
   portao(p, vaga, false);
   gravar("floresta", p, centroDaVaga(vaga), { nome: "A floresta silenciosa", desc: "81x81, neblina, 8 postes de lanterna (4 ativos), praça com portão e câmara de fuga." });

@@ -27,15 +27,15 @@ export const SALA_CHEIA = "§cEssa sala está cheia ou já em partida.";
 export const NA_CABINE = (nome) => `§aVocê está pronta(o) em ${nome}. §7Saia da cabine para cancelar.`;
 
 // ---------------------------------------------------------------- partida
-export const PAPEL_PRESA = `${KIZA} Você é uma §aPRESA§f. Ache as lanternas, abra o portão e escape. Não deixe o monstro te pegar duas vezes!`;
+export const PAPEL_PRESA = `${KIZA} Você é uma §aPRESA§f. Ache as lanternas, abra o portão e escape. Se o monstro te pegar duas vezes você vai para uma §dcápsula§f: os outros podem te §aresgatar§f ficando perto dela por 3 s!`;
 export const PAPEL_MONSTRO = `${KIZA} Você é o §cMONSTRO§f. Ficará parado por alguns segundos. Depois, caçe as presas: o §6Farejar§f (bússola) mostra a direção, a §6Investida§f (pena) dá um arranque.`;
 export const PAPEL_SOLO = `${KIZA} Sozinha(o) contra o monstro da floresta. Pegue §b{n}§f lanternas e escape pelo portão.`;
 export const TITULO_COMECO = "§cA CAÇADA";
 export const SUB_PRESA = "§7Ache as lanternas. Fique em silêncio.";
 export const SUB_MONSTRO = "§7Espere... e então cace.";
 export const SOLTO = "§c§lO monstro foi solto!";
-export const HUD_PRESA = (pegas, total, seg, fase, estado) =>
-  `§b${pegas}/${total} lanternas §8| §f${Math.floor(Math.max(0, seg) / 60)}:${String(Math.max(0, seg) % 60).padStart(2, "0")} §8| ${fase === "tempestade" ? "§5§lTEMPESTADE" : "§7floresta"}${estado === "ferida" ? " §8| §cferida(o)" : ""}`;
+export const HUD_PRESA = (pegas, total, seg, fase, estado, presos = 0) =>
+  `§b${pegas}/${total} lanternas §8| §f${Math.floor(Math.max(0, seg) / 60)}:${String(Math.max(0, seg) % 60).padStart(2, "0")} §8| ${fase === "tempestade" ? "§5§lTEMPESTADE" : "§7floresta"}${estado === "ferida" ? " §8| §cferida(o)" : ""}${presos > 0 ? ` §8| §d${presos} presa(s) na cápsula` : ""}`;
 export const HUD_MONSTRO = (vivas, total, seg, fase) => `§c${vivas}/${total} presas livres §8| §f${Math.floor(Math.max(0, seg) / 60)}:${String(Math.max(0, seg) % 60).padStart(2, "0")} §8| ${fase === "tempestade" ? "§5§lTEMPESTADE" : "§7caçada"}`;
 export const HUD_PREPARO = (s) => `§7Espalhem-se... o monstro acorda em §f${s} s`;
 export const HUD_PREPARO_MONSTRO = (s) => `§7Você acorda em §f${s} s`;
@@ -92,3 +92,16 @@ export const DONO_SO_DONO = "Só o dono usa isso.";
 
 /** @param {string} nome @param {string} sala @param {number} n @param {number} min */
 export const CHAMADA = (nome, sala, n, min) => `${KIZA} §e${nome}§f está esperando em §c${sala}§f (${n}/${min}). Entrem na cabine para a caçada começar!`;
+
+// ---------------------------------------------------------------- cápsulas e resgate
+export const PRESO = "§d§lVOCÊ FOI CAPTURADA(O)";
+export const PRESO_SUB = "§7Espere: alguém pode te resgatar!";
+export const HUD_PRESO = "§dVocê está na cápsula. §7Torça para um amigo te resgatar...";
+/** @param {number} pct @param {string} nome */
+export const RESGATE = (pct, nome) => `§aResgatando §f${nome}§a... §f${"█".repeat(Math.floor(pct / 10))}§8${"█".repeat(10 - Math.floor(pct / 10))}`;
+/** @param {string} quem */
+export const RESGATADA = (quem) => `${KIZA} §a${quem}§f te resgatou! Corra!`;
+/** @param {string} nome */
+export const RESGATOU = (nome) => `${KIZA} Você resgatou §a${nome}§f!`;
+/** @param {string} dir */
+export const PING = (dir) => `§6Alguém está mexendo numa lanterna ao §f${dir}§6!`;

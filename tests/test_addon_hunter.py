@@ -89,6 +89,7 @@ def test_mapas_em_memoria_validos():
     assert all(c["livre"] for c in resumo["lobby"]["cabines"]) and len(resumo["lobby"]["cabines"]) == 5
     f = resumo["floresta"]
     assert f["comLanterna"] == 4 and f["fechado"] and f["aberto"] and f["nascimentosOk"] and f["postesOk"] and f["camaraLivre"]
+    assert f["capsulasOk"] and f["tetoOk"] and f["furos"] == 0  # cápsulas de captura, teto de copas e muralha sem furo (nada de vazio à vista)
 
 
 def test_entidades_do_monstro_e_neblina():

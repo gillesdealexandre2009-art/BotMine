@@ -32,11 +32,13 @@ import { PincelMundo } from "./obras_pincel.js";
  * @property {string} id
  * @property {string} nome
  * @property {"presa" | "monstro"} papel
- * @property {"viva" | "ferida" | "capturada" | "escapou" | "saiu"} estado
+ * @property {"viva" | "ferida" | "preso" | "escapou" | "saiu"} estado
  * @property {number} feridas
  * @property {number} vidasExtras
  * @property {number} ultimoGolpe  tick do último golpe sofrido (imunidade curta)
- * @property {{ poste: number, ms: number } | null} canal
+ * @property {{ poste: number, ms: number, preso?: string } | null} canal
+ * @property {number} capsula  cápsula em que está preso (-1 = nenhuma)
+ * @property {number} batida  tick do próximo batimento de coração (perto do monstro)
  */
 /**
  * @typedef {object} Partida
@@ -65,6 +67,7 @@ import { PincelMundo } from "./obras_pincel.js";
 export const DIM_HUNTER = "vulpus:hunter";
 const CHAVE = "vulpus:hunter";
 const LOBBY_VERSAO = 3;
+const FLORESTA_VERSAO = 2; // 2 = floresta densa com teto de copas, cápsulas de resgate e chão em manchas suaves
 const PROP_PREF = "vulpus:hunter:pref";
 const PROP_STAT = "vulpus:hunter:stat";
 const TAG_PRESA = "vulpus_presa";
@@ -104,7 +107,7 @@ function dimHunter() {
 function dados() {
   const d = lerMundo(CHAVE, undefined);
   // lobbyV 3 = o lobby da estrutura do Pavilhão da Floresta Silenciosa com as cabines viradas para o centro; versões antigas precisam ser refeitas
-  return d && typeof d === "object" ? { lobby: d.lobbyV === LOBBY_VERSAO, vagas: Array.isArray(d.vagas) ? d.vagas : [] } : { lobby: false, vagas: [] };
+  return d && typeof d === "object" ? { lobby: d.lobbyV === LOBBY_VERSAO, vagas: d.florV === FLORESTA_VERSAO && Array.isArray(d.vagas) ? d.vagas : [] } : { lobby: false, vagas: [] };
 }
 /** Mantém o lobby carregado (o jogo só carrega uma dimensão própria quando há alguém ou uma área carregada nela). */
 function abrirAreaLobby() {
@@ -416,7 +419,7 @@ function iniciarPartida(s, ids) {
     const monstro = p.id === partida.monstroId;
     partida.jog.set(p.id, {
       id: p.id, nome: p.name, papel: monstro ? "monstro" : "presa", estado: "viva", feridas: 0,
-      vidasExtras: s.modo === "solo" ? DIFICULDADES[/** @type {keyof typeof DIFICULDADES} */ (partida.dificuldade)].vidasExtras : 0, ultimoGolpe: -9999, canal: null,
+      vidasExtras: s.modo === "solo" ? DIFICULDADES[/** @type {keyof typeof DIFICULDADES} */ (partida.dificuldade)].vidasExtras : 0, ultimoGolpe: -9999, canal: null, capsula: -1, batida: 0,
     });
     noHunter.set(p.id, s.id);
     emPartida.set(p.id, s.id);
@@ -560,7 +563,7 @@ function cicloPartida(partida) {
   }
   // 3) fora da arena / caiu: volta ao ponto de nascimento
   for (const j of partida.jog.values()) {
-    if (j.estado === "capturada" || j.estado === "escapou" || j.estado === "saiu") continue;
+    if (j.estado === "preso" || j.estado === "escapou" || j.estado === "saiu") continue;
     const p = jog(j.id);
     if (!p) continue;
     const l = p.location;
@@ -594,12 +597,13 @@ function cicloPartida(partida) {
   }
   const hudAgora = agora % 20 < 5;
   if (hudAgora) hud(partida, seg, fase);
+  ambiente(partida, agora);
   // 7) a sombra segue o monstro-pessoa; a IA mostra a animação certa
   atualizarMonstro(partida);
   // 8) fim?
   const jogadores = [...partida.jog.values()].filter((j) => j.papel === "presa");
   const escaparam = jogadores.filter((j) => j.estado === "escapou").length;
-  const capturados = jogadores.filter((j) => j.estado === "capturada" || j.estado === "saiu").length;
+  const capturados = jogadores.filter((j) => j.estado === "preso" || j.estado === "saiu").length;
   const fim = resultado({ presas: jogadores.length, escaparam, capturados, tempoAcabou: fase === "fim" });
   if (fim) encerrar(partida, fim, escaparam, capturados);
 }
@@ -627,6 +631,25 @@ function cuidarDaPresa(partida, j, dim, pts, agora) {
   const p = jog(j.id);
   if (!p || !p.isValid) return;
   const l = p.location;
+  // resgate: parada perto de uma cápsula com alguém preso, por 3 s
+  /** @type {Jog | undefined} */
+  let preso;
+  for (const o of partida.jog.values()) {
+    if (o.estado !== "preso" || o.capsula < 0) continue;
+    const c = pts.capsulas[o.capsula];
+    if (Math.hypot(l.x - (c.x + 0.5), l.z - (c.z + 0.5)) <= 3.4 && Math.abs(l.y - c.y) <= 3) preso = o;
+  }
+  if (preso) {
+    if (!j.canal || j.canal.preso !== preso.id) j.canal = { poste: -1, ms: 0, preso: preso.id };
+    j.canal.ms += 5;
+    p.onScreenDisplay.setActionBar(t.RESGATE(Math.min(100, Math.round((j.canal.ms / TICKS_CANAL) * 100)), preso.nome));
+    if (j.canal.ms >= TICKS_CANAL) {
+      j.canal = null;
+      resgatar(partida, preso, p, dim);
+    }
+    return;
+  }
+  if (j.canal?.preso) j.canal = null;
   // fuga: dentro da câmara com o portão aberto
   if (partida.portaoAberto && l.z < pts.centro.z - 4 && Math.abs(l.x - pts.centro.x) <= 4 && l.z > pts.centro.z - 11 && l.y >= CHAO - 1) {
     escapar(partida, j, p);
@@ -646,6 +669,11 @@ function cuidarDaPresa(partida, j, dim, pts, agora) {
   }
   if (!j.canal || j.canal.poste !== alvo) j.canal = { poste: alvo, ms: 0 };
   j.canal.ms += 5; // este laço roda de 5 em 5 ticks
+  if (j.canal.ms % 20 === 0) {
+    // quem mexe numa lanterna faz barulho: o monstro sente a direção (como os computadores do Flee the Facility)
+    const mon = partida.monstroId ? jog(partida.monstroId) : undefined;
+    if (mon?.isValid) mon.onScreenDisplay.setActionBar(t.PING(dicaDeDirecao(mon.location, pts.postes[alvo]).direcao));
+  }
   p.onScreenDisplay.setActionBar(t.CANAL(Math.min(100, Math.round((j.canal.ms / TICKS_CANAL) * 100))));
   if (j.canal.ms >= TICKS_CANAL) {
     j.canal = null;
@@ -707,7 +735,8 @@ function hud(partida, seg, fase) {
       const falta = Math.max(0, PREPARO_MONSTRO - seg);
       p.onScreenDisplay.setActionBar(j.papel === "monstro" ? t.HUD_PREPARO_MONSTRO(falta) : t.HUD_PREPARO(falta));
     } else if (j.papel === "monstro") p.onScreenDisplay.setActionBar(t.HUD_MONSTRO(vivas, totalPresas, restante, fase));
-    else if (!j.canal) p.onScreenDisplay.setActionBar(t.HUD_PRESA(partida.pegas.size, partida.necessarias, restante, fase, j.estado));
+    else if (j.estado === "preso") p.onScreenDisplay.setActionBar(t.HUD_PRESO);
+    else if (!j.canal) p.onScreenDisplay.setActionBar(t.HUD_PRESA(partida.pegas.size, partida.necessarias, restante, fase, j.estado, [...partida.jog.values()].filter((o) => o.estado === "preso").length));
   }
 }
 
@@ -893,11 +922,8 @@ function golpear(partida, id, quem) {
     // monstro saindo
   }
   if (r.capturada) {
-    j.estado = "capturada";
     partida.capturas++;
-    p.removeTag(TAG_PRESA);
-    mostrarTitulo(p, t.CAPTURADA, { entrada: 3, fica: 50, saida: 10 });
-    virarEspectador(partida, p);
+    prender(partida, j, p);
     const m = partida.monstroId ? jog(partida.monstroId) : undefined;
     if (m) editarStats(m, (s) => {
       s.c++;
@@ -912,6 +938,87 @@ function golpear(partida, id, quem) {
     p.addEffect("slowness", 20 * 8, { amplifier: 0, showParticles: true });
   }
 }
+
+// ---------------------------------------------------------------- cápsulas (captura e resgate, como no Flee the Facility)
+/** O 2º golpe prende a presa numa cápsula (não a elimina): as outras podem resgatar. @param {Partida} partida @param {Jog} j @param {Player} p */
+function prender(partida, j, p) {
+  const dim = dimHunter();
+  if (!dim) return;
+  const usadas = new Set([...partida.jog.values()].filter((o) => o.estado === "preso").map((o) => o.capsula));
+  const k = [0, 1, 2, 3].find((i) => !usadas.has(i)) ?? 0;
+  j.estado = "preso";
+  j.capsula = k;
+  j.canal = null;
+  try {
+    p.removeTag(TAG_PRESA); // o monstro com IA não persegue quem está preso
+    limparEfeitos(p);
+    p.addEffect("saturation", 20 * 600, { amplifier: 0, showParticles: false });
+    const c = pontosDaVaga(partida.vaga).capsulas[k];
+    p.teleport({ x: c.x + 0.5, y: c.y + 1, z: c.z + 0.5 }, { dimension: dim, rotation: { x: 10, y: 0 } });
+    andar(p, false);
+    mostrarTitulo(p, t.PRESO, { subtitulo: t.PRESO_SUB, entrada: 3, fica: 60, saida: 10 });
+    tocar(p, "random.anvil_land", 0.8);
+  } catch (e) {
+    registrarErro("Hunter: prender", e);
+  }
+}
+
+/** Solta quem estava preso: volta ferida(o), imune por 3 s e solta do lado de fora da cápsula. @param {Partida} partida @param {Jog} j @param {Player} quem @param {Dimension} dim */
+function resgatar(partida, j, quem, dim) {
+  const p = jog(j.id);
+  const k = j.capsula;
+  if (!p || !p.isValid || j.estado !== "preso") return;
+  j.estado = "ferida";
+  j.feridas = 1;
+  j.vidasExtras = 0;
+  j.capsula = -1;
+  j.ultimoGolpe = system.currentTick + 60; // imune por 5 s no total (IMUNE_APOS_GOLPE conta a partir do golpe)
+  try {
+    const c = pontosDaVaga(partida.vaga).capsulas[Math.max(0, k)];
+    p.teleport({ x: c.x + 0.5, y: c.y + 1, z: c.z + 3.6 }, { dimension: dim });
+    andar(p, true);
+    p.addTag(TAG_PRESA);
+    p.addEffect("slowness", 20 * 5, { amplifier: 0, showParticles: false });
+    msg(p, t.RESGATADA(quem.name));
+    msg(quem, t.RESGATOU(j.nome));
+    tocar(p, "random.levelup", 1.2);
+    tocar(quem, "random.levelup", 1.4);
+  } catch (e) {
+    registrarErro("Hunter: resgatar", e);
+  }
+}
+
+// ---------------------------------------------------------------- atmosfera: batimentos perto do monstro e sons da floresta
+/** @param {Partida} partida @param {number} agora */
+function ambiente(partida, agora) {
+  const m = monstroDe(partida);
+  for (const j of partida.jog.values()) {
+    if (j.estado === "saiu") continue;
+    const p = jog(j.id);
+    if (!p || !p.isValid) continue;
+    // som da floresta, de tempos em tempos (cada um no seu ritmo)
+    if ((agora + (j.id.length * 37) % 400) % 400 < 5) tocar(p, "ambient.cave", 0.6);
+    if (j.papel !== "presa" || (j.estado !== "viva" && j.estado !== "ferida") || !m || partida.estado !== "jogando") continue;
+    const ml = m.location;
+    const d = Math.hypot(p.location.x - ml.x, p.location.z - ml.z);
+    if (d > 22 || agora < j.batida) continue;
+    j.batida = agora + (d < 9 ? 12 : d < 15 ? 22 : 34); // quanto mais perto, mais rápido bate
+    tocar(p, "mob.warden.heartbeat", d < 9 ? 1.3 : 0.9);
+    if (d < 9 && partida.sala.modo === "solo" && DIFICULDADES[/** @type {keyof typeof DIFICULDADES} */ (partida.dificuldade)].susto) p.addEffect("darkness", 30, { amplifier: 0, showParticles: false });
+  }
+}
+
+// nenhum bicho nasce sozinho na floresta escura (só o que é do addon)
+world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+  try {
+    if (entity.dimension.id !== DIM_HUNTER) return;
+    const id = entity.typeId;
+    if (id === "minecraft:player" || id.startsWith("vulpus:") || id === "minecraft:item" || id === "minecraft:xp_orb" || id === "minecraft:armor_stand") return;
+    entity.remove();
+  } catch {
+    // já saiu
+  }
+});
 
 // ---------------------------------------------------------------- fim da partida
 /** @param {Partida} partida @param {"presas" | "monstro" | "parcial"} fim @param {number} escaparam @param {number} capturados */
@@ -1136,7 +1243,7 @@ async function montar(p) {
     const d = dados();
     if (et.vaga < 0) d.lobby = true;
     else if (!d.vagas.includes(et.vaga)) d.vagas.push(et.vaga);
-    salvarMundo(CHAVE, { lobbyV: d.lobby ? LOBBY_VERSAO : 0, vagas: d.vagas });
+    salvarMundo(CHAVE, { lobbyV: d.lobby ? LOBBY_VERSAO : 0, florV: FLORESTA_VERSAO, vagas: d.vagas });
     try {
       dim.runCommand(`tickingarea remove ${nomeArea}`);
     } catch {
