@@ -164,3 +164,22 @@ def test_nenhuma_face_briga_com_outra_nem_com_a_pele_do_jogador(tema):
         for pb, ob, b in cubos[i + 1:]:
             blo, bhi = _caixa(b)
             assert not _briga(alo, ahi, blo, bhi), (tema, pa, oa, pb, ob, a["origin"], b["origin"])
+
+
+@pytest.mark.parametrize("tema", TEMAS)
+def test_nenhuma_face_briga_nem_nos_cubos_girados(tema):
+    """Mesma conferência, em 3D de verdade (caixas orientadas): inclui os cubos GIRADOS (cristais, caudas, fones) e a pele do jogador."""
+    import sys
+
+    sys.path.insert(0, str(ADDON / "tools"))
+    sys.dont_write_bytecode = True
+    import armaduras_temas as T
+
+    cubos = [c for lista in T.TEMAS[tema]["cubos"]().values() for c in lista]
+    obbs = [T._obb(c) for c in cubos]
+    peles = [T._pele_obb(lo, hi) for lo, hi in T.PELE_JOGADOR]
+    for i, A in enumerate(obbs):
+        for P in peles:
+            assert not T._briga_obb(A, P), (tema, cubos[i]["b"], cubos[i]["o"])
+        for j in range(i + 1, len(obbs)):
+            assert not T._briga_obb(A, obbs[j]), (tema, cubos[i]["b"], cubos[i]["o"], cubos[j]["b"], cubos[j]["o"])

@@ -103,18 +103,18 @@ def kitsune(caudas=False):
     )
     peito = [
         C("body", 0, 12.0, 0, 8.7, 11.9, 4.8, m_lac),                                     # casca
-        C("body", 0, 13.6, -2.6, 7.4, 8.2, 0.4, m_lac),                                   # placa do peito
+        C("body", 0, 14.1, -2.6, 7.4, 8.0, 0.4, m_lac),                                   # placa do peito
         C("body", 0, 16.6, -2.9, 6.0, 6.0, 0.25, "emblem"),                               # medalhão
         C("body", 0, 15.0, -2.95, 0.6, 6.5, 0.2, "cloth"),                                # cordões
         C("body", -2.4, 14.0, -2.95, 0.5, 7.6, 0.2, "cloth"),
         C("body", 2.4, 14.0, -2.95, 0.5, 7.6, 0.2, "cloth"),
         C("body", 0, 22.45, 0, 9.0, 1.6, 5.3, "cloth"),                                   # gola
         C("body", 0, 23.9, 2.15, 6.4, 1.7, 0.7, m_lac),                                   # gola alta de trás
-        C("body", 0, 12.2, 0, 9.0, 1.8, 5.2, "cloth"),                                    # obi
+        C("body", 0, 12.2, 0, 9.0, 1.8, 5.0, "cloth"),                                    # obi
         C("body", 0, 12.1, -2.8, 2.2, 1.9, 0.5, "pearl"),                                 # nó do obi
         C("body", -0.4, 10.0, -2.85, 0.6, 2.3, 0.35, "cloth"),                            # pontas penduradas
         C("body", 0.5, 9.7, -2.85, 0.6, 2.6, 0.35, "cloth"),
-        C("body", 0, 13.6, 2.6, 7.4, 8.2, 0.4, m_lac),                                    # placa das costas
+        C("body", 0, 14.1, 2.6, 7.4, 8.0, 0.4, m_lac),                                    # placa das costas
         C("body", 0, 13.8, 3.0, 2.6, 9.5, 0.25, "cloth"),      # sashimono (estandarte)
     ]
     peito += par(
@@ -176,14 +176,14 @@ def cristal():
     )
     peito = [
         C("body", 0, 12.0, 0, 8.7, 11.9, 4.8, "lac"),
-        C("body", 0, 13.6, -2.6, 7.4, 8.2, 0.4, "metal"),
+        C("body", 0, 14.1, -2.6, 7.4, 8.0, 0.4, "metal"),
         C("body", 0, 15.6, -2.95, 3.4, 3.4, 0.7, "gem", rot=(0, 0, 45)),                   # gema do peito
         C("body", 0, 15.6, -2.9, 1.8, 1.8, 0.8, "pearl", rot=(0, 0, 45)),
         C("body", 0, 22.45, 0, 9.0, 1.6, 5.3, "stripe"),
         C("body", 0, 23.9, 2.15, 6.4, 1.7, 0.7, "lac"),
-        C("body", 0, 12.2, 0, 9.0, 1.8, 5.2, "cloth"),
+        C("body", 0, 12.2, 0, 9.0, 1.8, 5.0, "cloth"),
         C("body", 0, 12.1, -2.8, 2.2, 1.9, 0.5, "accent"),
-        C("body", 0, 13.6, 2.6, 7.4, 8.2, 0.4, "metal"),
+        C("body", 0, 14.1, 2.6, 7.4, 8.0, 0.4, "metal"),
         C("body", 0, 15.4, 3.0, 3.4, 3.4, 0.7, "gem", rot=(0, 0, 45)),
     ]
     peito += par(
@@ -246,7 +246,7 @@ def miku():
         C("body", 0, 22.5, 0, 9.0, 1.5, 5.3, "cloth2"),                                       # colarinho
         C("body", 0, 22.55, -2.7, 1.2, 1.5, 0.3, "gem"),
         C("body", 0, 12.4, 0, 9.1, 0.9, 5.3, "stripe"),                                       # cinto de listras
-        C("body", 0, 13.0, 2.5, 7.8, 9.8, 0.4, "cloth2"),
+        C("body", 0, 13.0, 2.5, 7.8, 9.4, 0.4, "cloth2"),
         C("body", 0, 16.6, 2.95, 6.0, 6.0, 0.3, "emblem"),
     ]
     peito += par(
@@ -310,8 +310,13 @@ def longe_da_pele(pecas):
 
 # ----------------------------------------------------------------------------- sem faces brigando (z-fighting)
 # Duas faces que olham para o mesmo lado, quase no mesmo plano e se sobrepondo, "piscam" no jogo. Isso vale entre QUAISQUER cubos da armadura
-# (de ossos e peças diferentes: braço x tronco, calça x bota...) e contra a pele do jogador (corpo e a segunda camada, em repouso).
-# Aqui o cubo menor da dupla é empurrado para fora (0,1 além do plano do outro) até não sobrar nenhuma briga.
+# (de ossos e peças diferentes, GIRADOS OU NÃO: cristais, caudas, fones) e contra a pele do jogador (corpo e a segunda camada, em repouso).
+# A conferência é feita de verdade em 3D (caixas orientadas): cada face é amostrada e comparada com as faces paralelas de outros cubos.
+# O cubo menor da dupla é empurrado para fora (0,1 além do plano do outro) até não sobrar nenhuma briga.
+import numpy as np  # noqa: E402
+
+from armaduras_motor import rotacao  # noqa: E402
+
 TOLERANCIA = 0.07
 EMPURRAO = 0.1
 PELE_JOGADOR = [  # (mínimo, máximo) do corpo e da camada extra (0,25 maior), em repouso
@@ -322,62 +327,139 @@ PELE_JOGADOR = [  # (mínimo, máximo) do corpo e da camada extra (0,25 maior), 
     ((-3.9, 0, -2), (0.1, 12, 2)), ((-4.15, -0.25, -2.25), (0.35, 12.25, 2.25)),
     ((-0.1, 0, -2), (3.9, 12, 2)), ((-0.35, -0.25, -2.25), (4.15, 12.25, 2.25)),
 ]
+_GRADE = [(u, v) for u in np.linspace(0.08, 0.92, 9) for v in np.linspace(0.08, 0.92, 9)]
 
 
-def _caixa(c):
-    lo = list(c["o"])
-    return lo, [lo[i] + c["s"][i] for i in range(3)]
+def _obb(c):
+    """(centro no mundo, matriz R local→mundo, meio-tamanho)."""
+    o, sz = np.array(c["o"], float), np.array(c["s"], float)
+    centro_local = o + sz / 2
+    if c.get("r"):
+        piv = np.array(c["p"], float) if c.get("p") else centro_local
+        R = rotacao(c["r"])
+        return R @ (centro_local - piv) + piv, R, sz / 2
+    return centro_local, np.eye(3), sz / 2
 
 
-def _briga(alo, ahi, blo, bhi):
-    """(eixo, lado) da primeira briga entre duas caixas, ou None. lado 0 = face de menor coordenada, 1 = de maior."""
+def _pele_obb(lo, hi):
+    lo, hi = np.array(lo, float), np.array(hi, float)
+    return (lo + hi) / 2, np.eye(3), (hi - lo) / 2
+
+
+def _briga_obb(A, B):
+    """(eixo local de A, lado) da primeira face de A que briga com uma face paralela de B, ou None. lado 0 = face de menor coordenada local."""
+    ca, Ra, ha = A
+    cb, Rb, hb = B
+    if np.linalg.norm(ca - cb) > np.linalg.norm(ha) + np.linalg.norm(hb) + 0.2:
+        return None  # longe demais para dividir plano
     for eixo in range(3):
-        outros = [j for j in range(3) if j != eixo]
-        if not all(min(ahi[j], bhi[j]) - max(alo[j], blo[j]) > 0.05 for j in outros):
-            continue
-        for lado, (fa, fb) in enumerate(((alo[eixo], blo[eixo]), (ahi[eixo], bhi[eixo]))):
-            if abs(fa - fb) < TOLERANCIA:
-                return eixo, lado
+        for lado in (0, 1):
+            sinal = 1.0 if lado else -1.0
+            n = Ra[:, eixo] * sinal
+            # face de B com a mesma direção (normal para o mesmo lado) e plano quase igual
+            for ej in range(3):
+                for sj in (-1.0, 1.0):
+                    nb = Rb[:, ej] * sj
+                    if float(n @ nb) < 0.995:
+                        continue
+                    plano_a = float(n @ (ca + n * ha[eixo]))
+                    plano_b = float(nb @ (cb + nb * hb[ej]))
+                    if abs(plano_a - plano_b) >= TOLERANCIA:
+                        continue
+                    e1, e2 = [k for k in range(3) if k != eixo]
+                    if ej == eixo and np.allclose(Ra, Rb, atol=1e-6):
+                        # caixas com a mesma orientação: sobreposição exata dos intervalos nos dois eixos do plano (amostrar perderia faixas finas)
+                        d = cb - ca
+                        if all((ha[k] + hb[k]) - abs(float(d @ Ra[:, k])) > 0.05 for k in (e1, e2)):
+                            return eixo, lado, plano_b
+                        continue
+                    # orientações diferentes: amostra a face de A e vê quantos pontos caem dentro da face de B
+                    base = ca + n * ha[eixo]
+                    batidas = 0
+                    for u, v in _GRADE:
+                        pt = base + Ra[:, e1] * ((u * 2 - 1) * ha[e1]) + Ra[:, e2] * ((v * 2 - 1) * ha[e2])
+                        loc = Rb.T @ (pt - cb)
+                        f1, f2 = [k for k in range(3) if k != ej]
+                        if abs(loc[f1]) <= hb[f1] and abs(loc[f2]) <= hb[f2]:
+                            batidas += 1
+                    if batidas >= 4:
+                        return eixo, lado, plano_b
     return None
 
 
-def _empurrar(c, eixo, lado, ate):
-    """Leva a face (eixo, lado) do cubo para `ate` (para fora), crescendo o cubo."""
+def _empurrar(c, eixo, lado, plano_b, para_dentro=False):
+    """Leva a face (eixo local, lado) do cubo para 0,1 além do plano `plano_b` (medido ao longo da normal da face), crescendo o cubo.
+    Com `para_dentro`, ao contrário: recua a face 0,1 para trás do plano (usado para desfazer empurrões que se perseguem)."""
+    cen, R, h = _obb(c)
+    sinal = 1.0 if lado else -1.0
+    n = R[:, eixo] * sinal
+    plano_a = float(n @ (cen + n * h[eixo]))
+    cresce = (plano_b - plano_a) + EMPURRAO  # quanto a face tem de andar para fora
+    cresce = max(cresce, 0.03)
+    if para_dentro:
+        cresce = (plano_b - plano_a) - EMPURRAO  # negativo: a face fica 0,1 atrás do plano do outro
     o, sz = list(c["o"]), list(c["s"])
+    if c.get("r") and not c.get("p"):
+        c["p"] = tuple(o[i] + sz[i] / 2 for i in range(3))  # o pivô não pode andar junto com o cubo
     if lado == 0:
-        sz[eixo] += o[eixo] - ate
-        o[eixo] = ate
-    else:
-        sz[eixo] = ate - o[eixo]
+        o[eixo] -= cresce
+    sz[eixo] += cresce
     c["o"], c["s"] = tuple(o), tuple(sz)
 
 
 def sem_brigas(pecas):
-    cubos = [c for lista in pecas.values() for c in lista if not c["r"]]
-    for _ in range(60):
+    cubos = [c for lista in pecas.values() for c in lista]
+    pele = [_pele_obb(lo, hi) for lo, hi in PELE_JOGADOR]
+    for _ in range(80):
         achou = False
+        obbs = [_obb(c) for c in cubos]
         for i, a in enumerate(cubos):
-            alo, ahi = _caixa(a)
-            for pele_lo, pele_hi in PELE_JOGADOR:
-                b = _briga(alo, ahi, list(pele_lo), list(pele_hi))
+            A = obbs[i]
+            for P in pele:
+                b = _briga_obb(A, P)
                 if b:
-                    eixo, lado = b
-                    _empurrar(a, eixo, lado, (pele_lo[eixo] - 0.12) if lado == 0 else (pele_hi[eixo] + 0.12))
+                    eixo, lado, plano = b
+                    # contra a pele: sempre o cubo da armadura é que sai
+                    _empurrar(a, eixo, lado, plano)
                     achou = True
-                    alo, ahi = _caixa(a)
-            for bcubo in cubos[i + 1:]:
-                blo, bhi = _caixa(bcubo)
-                b = _briga(alo, ahi, blo, bhi)
+                    A = _obb(a)
+                    obbs[i] = A
+            for j in range(i + 1, len(cubos)):
+                bcubo = cubos[j]
+                B = obbs[j]
+                b = _briga_obb(A, B)
                 if not b:
                     continue
-                eixo, lado = b
+                eixo, lado, plano = b
                 vol = lambda c: c["s"][0] * c["s"][1] * c["s"][2]  # noqa: E731
-                menor, maior = (a, bcubo) if vol(a) < vol(bcubo) else (bcubo, a)
-                mlo, mhi = _caixa(maior)
-                _empurrar(menor, eixo, lado, (mlo[eixo] - EMPURRAO) if lado == 0 else (mhi[eixo] + EMPURRAO))
+                if vol(a) <= vol(bcubo):
+                    _empurrar(a, eixo, lado, plano)
+                    A = _obb(a)
+                    obbs[i] = A
+                else:
+                    b2 = _briga_obb(B, A)
+                    if b2:
+                        _empurrar(bcubo, *b2)
+                        obbs[j] = _obb(bcubo)
                 achou = True
-                alo, ahi = _caixa(a)
         if not achou:
+            break
+    # sobra de empurrões que se perseguem: recua a face do cubo menor para trás do plano do outro
+    for _ in range(10):
+        obbs = [_obb(c) for c in cubos]
+        feito = False
+        for i, a in enumerate(cubos):
+            for j in range(i + 1, len(cubos)):
+                b = _briga_obb(obbs[i], obbs[j])
+                if not b:
+                    continue
+                menor, A, B = (a, obbs[i], obbs[j]) if a["s"][0] * a["s"][1] * a["s"][2] <= cubos[j]["s"][0] * cubos[j]["s"][1] * cubos[j]["s"][2] else (cubos[j], obbs[j], obbs[i])
+                r = _briga_obb(A, B)
+                if r:
+                    _empurrar(menor, r[0], r[1], r[2], para_dentro=True)
+                    feito = True
+                    obbs = [_obb(c) for c in cubos]
+        if not feito:
             break
     return pecas
 
