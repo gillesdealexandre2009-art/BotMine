@@ -1,0 +1,210 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "vulpus:hunter_monstro",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false,
+      "properties": {
+        "vulpus:pele": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:movimento": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "vulpus:vel_0": {
+        "minecraft:movement": {
+          "value": 0.2
+        }
+      },
+      "vulpus:vel_1": {
+        "minecraft:movement": {
+          "value": 0.23
+        }
+      },
+      "vulpus:vel_2": {
+        "minecraft:movement": {
+          "value": 0.26
+        }
+      },
+      "vulpus:vel_3": {
+        "minecraft:movement": {
+          "value": 0.3
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "vulpus_hunter"
+        ]
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.9
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:persistent": {},
+      "minecraft:nameable": {
+        "allow_name_tag_renaming": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "all",
+          "deals_damage": "no"
+        }
+      },
+      "minecraft:follow_range": {
+        "value": 40,
+        "max": 60
+      },
+      "minecraft:attack": {
+        "damage": 1
+      },
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "can_pass_doors": false,
+        "can_break_doors": false,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": true,
+        "must_see_forget_duration": 6,
+        "reselect_targets": true,
+        "entity_types": [
+          {
+            "filters": {
+              "all_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "has_tag",
+                  "subject": "other",
+                  "value": "vulpus_presa"
+                }
+              ]
+            },
+            "max_dist": 40
+          }
+        ]
+      },
+      "minecraft:behavior.melee_attack": {
+        "priority": 3,
+        "speed_multiplier": 1.15,
+        "track_target": true,
+        "reach_multiplier": 1.2
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 0.85,
+        "xz_dist": 24
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 9
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "vulpus:vel_1"
+          ]
+        }
+      },
+      "vulpus:vel_0": {
+        "remove": {
+          "component_groups": [
+            "vulpus:vel_1",
+            "vulpus:vel_2",
+            "vulpus:vel_3"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "vulpus:vel_0"
+          ]
+        }
+      },
+      "vulpus:vel_1": {
+        "remove": {
+          "component_groups": [
+            "vulpus:vel_0",
+            "vulpus:vel_2",
+            "vulpus:vel_3"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "vulpus:vel_1"
+          ]
+        }
+      },
+      "vulpus:vel_2": {
+        "remove": {
+          "component_groups": [
+            "vulpus:vel_0",
+            "vulpus:vel_1",
+            "vulpus:vel_3"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "vulpus:vel_2"
+          ]
+        }
+      },
+      "vulpus:vel_3": {
+        "remove": {
+          "component_groups": [
+            "vulpus:vel_0",
+            "vulpus:vel_1",
+            "vulpus:vel_2"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "vulpus:vel_3"
+          ]
+        }
+      }
+    }
+  }
+}

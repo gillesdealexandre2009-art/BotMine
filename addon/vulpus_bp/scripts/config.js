@@ -208,6 +208,8 @@ export const PADROES = {
   petMaxAtivos: 1,
   petKitsuneLote: 5,
   mgLigado: true,
+  /** The Hunter (Arcade): só abre depois que o dono monta (/vulpus:hunter montar) e liga (/vulpus:hunter ligar). */
+  hunterLigado: false,
   mgMinJogadores: 2,
   mgMaxJogadores: 8,
   mgContagemSeg: 60,

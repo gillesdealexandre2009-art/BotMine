@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vulpus:hunter_sombra",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "p0": "textures/entity/observador/observador_1",
+        "p1": "textures/entity/observador/observador_2",
+        "p2": "textures/entity/observador/observador_3",
+        "p3": "textures/entity/observador/observador_4"
+      },
+      "geometry": {
+        "default": "geometry.vulpus.vulto"
+      },
+      "animations": {
+        "parado": "animation.vulpus.vulto.parado",
+        "andar": "animation.vulpus.vulto.andar",
+        "correr": "animation.vulpus.vulto.correr",
+        "agachado": "animation.vulpus.vulto.agachado",
+        "olhar": "animation.vulpus.vulto.olhar"
+      },
+      "scripts": {
+        "animate": [
+          "olhar",
+          {
+            "parado": "query.property('vulpus:movimento') == 0"
+          },
+          {
+            "andar": "query.property('vulpus:movimento') == 1"
+          },
+          {
+            "agachado": "query.property('vulpus:movimento') == 2"
+          },
+          {
+            "correr": "query.property('vulpus:movimento') == 3"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vulpus.vulto"
+      ]
+    }
+  }
+}

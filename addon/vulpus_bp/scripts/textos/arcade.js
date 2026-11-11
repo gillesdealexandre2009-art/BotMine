@@ -78,3 +78,7 @@ export const DONO_MONTANDO = "§7Montando o Arcade e o Skybound... não saia daq
 export const DONO_MONTADO = "§aArcade e Skybound montados.";
 export const DONO_PORTAL_OK = (/** @type {string} */ onde) => `§aPortal do Arcade colocado em §f${onde}§a (virado para o sul).`;
 export const DONO_AJUDA = "Use: /vulpus:arcade montar | portal | ir | status";
+
+export const MENU_HUNTER_CORPO = "§7Uma floresta silenciosa demais. Só dá para escapar se você for esperta(o).\n\n§bSOLO§7: você contra o monstro da floresta.\n§cCAÇADA§7: um jogador vira o monstro e caça os outros. Ache as lanternas, abra o portão e escape!";
+export const COMO_HUNTER =
+  "§7No lobby há cabines: entre numa para ficar pronta(o). §bSOLO§7 começa em segundos; §cCAÇADA§7 precisa de 3 pessoas.\n\n§fPresas: §7achem as lanternas (fique parada perto de uma por 3 s), o portão abre e vocês escapam. O monstro te acerta 2 vezes e você é capturada(o).\n§fMonstro: §7espere, depois cace. Use o Farejar e a Investida.\n\n§8Tudo aqui é só diversão: ninguém perde itens nem vida de verdade.";

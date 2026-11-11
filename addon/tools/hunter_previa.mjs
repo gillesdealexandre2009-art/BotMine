@@ -1,0 +1,109 @@
+// Constrói o lobby e a floresta do Hunter EM MEMÓRIA (sem o jogo) e:
+//  1. confere cada bloco e cada estado contra a lista oficial do jogo (@minecraft/vanilla-data);
+//  2. confere o que importa para jogar (nada flutuando no portão, pontos livres, lanternas visíveis);
+//  3. grava os blocos em JSON para tools/hunter_previa.py desenhar a prévia.
+// Uso: node tools/hunter_previa.mjs [pasta_saida]   (sem pasta: só confere e imprime o resumo em JSON)
+import fs from "node:fs";
+import path from "node:path";
+import * as v from "@minecraft/vanilla-data";
+import { construirLobby, construirFloresta, pontosDaVaga, lanternasMarcar, portao, CABINES } from "../vulpus_bp/scripts/sistemas/hunter_mapas.js";
+import { centroDaVaga, SALAS, CHAO } from "../vulpus_bp/scripts/core/hunter_regras.js";
+
+const BLOCOS = new Set(Object.values(v.MinecraftBlockTypes));
+const dts = fs.readFileSync(new URL("../node_modules/@minecraft/vanilla-data/lib/mojang-block.d.ts", import.meta.url), "utf8");
+const tipos = new Map();
+for (const m of dts.matchAll(/export type (\w+States) = Pick<BlockStateSuperset, ([^>]+)>;/g)) tipos.set(m[1], [...m[2].matchAll(/'([^']+)'/g)].map((x) => x[1]));
+const estadosDe = new Map();
+for (const m of dts.matchAll(/'(minecraft:[a-z0-9_]+)': (\w+States);/g)) estadosDe.set(m[1], tipos.get(m[2]) ?? []);
+
+class PincelMemoria {
+  constructor() {
+    this.ops = 0;
+    this.blocos = new Map();
+    this.erros = [];
+  }
+  checar(tipo, estados) {
+    if (!BLOCOS.has(tipo)) this.erros.push(`bloco inexistente: ${tipo}`);
+    if (estados) {
+      const ok = estadosDe.get(tipo) ?? [];
+      for (const k of Object.keys(estados)) if (!ok.includes(k)) this.erros.push(`estado ${k} não existe em ${tipo}`);
+    }
+  }
+  fill(x1, y1, z1, x2, y2, z2, tipo, soAr = false, estados = undefined) {
+    this.ops++;
+    this.checar(tipo, estados);
+    for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
+      for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
+        for (let z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
+          const k = `${x},${y},${z}`;
+          if (tipo === "minecraft:air") this.blocos.delete(k);
+          else if (!soAr || !this.blocos.has(k)) this.blocos.set(k, tipo);
+        }
+  }
+  set(x, y, z, tipo, estados) {
+    this.ops++;
+    this.checar(tipo, estados);
+    const k = `${x},${y},${z}`;
+    if (tipo === "minecraft:air") this.blocos.delete(k);
+    else this.blocos.set(k, tipo);
+  }
+  id(x, y, z) {
+    return this.blocos.get(`${x},${y},${z}`) ?? "minecraft:air";
+  }
+  estados() {
+    return undefined;
+  }
+  superficie() {
+    return undefined;
+  }
+  placa() {}
+  existe(id) {
+    return BLOCOS.has(id);
+  }
+}
+
+const saida = process.argv[2];
+const resumo = [];
+function gravar(nome, p, c, extra) {
+  if (!saida) return;
+  fs.mkdirSync(saida, { recursive: true });
+  const lista = [];
+  for (const [k, t] of p.blocos) {
+    const [x, y, z] = k.split(",").map(Number);
+    if (t === "minecraft:barrier" || t.startsWith("minecraft:light_block")) continue; // invisíveis no jogo
+    lista.push([x - c.x, y - c.y, z - c.z, t.replace("minecraft:", "")]);
+  }
+  fs.writeFileSync(path.join(saida, `${nome}.json`), JSON.stringify({ mapa: { nome: extra.nome, desc: extra.desc }, blocos: lista }));
+}
+
+// lobby
+{
+  const p = new PincelMemoria();
+  for (const _ of construirLobby(p));
+  const cabines = CABINES.map((c) => ({ sala: c.sala, pad: p.id(c.x, CHAO, c.z), livre: p.id(c.x, CHAO + 1, c.z) === "minecraft:air" && p.id(c.x, CHAO + 2, c.z) === "minecraft:air" }));
+  resumo.push({ mapa: "lobby", blocos: p.blocos.size, erros: [...new Set(p.erros)], cabines });
+  gravar("lobby", p, { x: 0, y: CHAO, z: 0 }, { nome: "Lobby do Hunter", desc: "Salão de ardósia com 5 cabines: SOLO (ciano) a oeste, CAÇADA (vermelho) a leste." });
+}
+// floresta (a vaga 2 = Caçada I) e checagens de jogo
+{
+  const vaga = 2;
+  const p = new PincelMemoria();
+  for (const _ of construirFloresta(p, vaga));
+  const pt = pontosDaVaga(vaga);
+  lanternasMarcar(p, vaga, [0, 3, 5, 6]);
+  const comLanterna = pt.postes.filter((q) => p.id(q.x, q.y + 4, q.z) === "minecraft:soul_lantern").length;
+  portao(p, vaga, false);
+  const fechado = pt.portao.barras.every((b) => p.id(b.x, pt.portao.arco.y + 2, b.z) === "minecraft:iron_bars");
+  portao(p, vaga, true);
+  const aberto = pt.portao.barras.every((b) => p.id(b.x, pt.portao.arco.y + 2, b.z) === "minecraft:air");
+  // pontos de nascimento: chão sólido e dois blocos de ar em cima
+  const nascimentosOk = [...pt.nascimentos, pt.monstro].every((q) => p.id(q.x, q.y, q.z) !== "minecraft:air" && p.id(q.x, q.y + 1, q.z) === "minecraft:air" && p.id(q.x, q.y + 2, q.z) === "minecraft:air");
+  // postes: chão sólido embaixo e nada de árvore em cima
+  const postesOk = pt.postes.every((q) => p.id(q.x, q.y, q.z) !== "minecraft:air" && p.id(q.x, q.y + 1, q.z) === "minecraft:mossy_cobblestone_wall");
+  const camaraLivre = p.id(pt.portao.camara.x, pt.portao.camara.y + 1, pt.portao.camara.z) === "minecraft:air" && p.id(pt.portao.camara.x, pt.portao.camara.y + 2, pt.portao.camara.z) === "minecraft:air";
+  resumo.push({ mapa: "floresta", blocos: p.blocos.size, erros: [...new Set(p.erros)], comLanterna, fechado, aberto, nascimentosOk, postesOk, camaraLivre });
+  // a prévia mostra o portão fechado e as lanternas
+  portao(p, vaga, false);
+  gravar("floresta", p, centroDaVaga(vaga), { nome: "A floresta silenciosa", desc: "81x81, neblina, 8 postes de lanterna (4 ativos), praça com portão e câmara de fuga." });
+}
+console.log(JSON.stringify(resumo));

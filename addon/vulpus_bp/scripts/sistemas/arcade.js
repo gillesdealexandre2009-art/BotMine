@@ -17,6 +17,7 @@ import { ehStaff } from "../core/permissoes.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
 import * as t from "../textos/arcade.js";
 import { GEO } from "./arcade_geo.js";
+import { entrarNoHunter, hunterAberto } from "./hunter.js";
 import { localSpawn } from "./spawn.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -338,6 +339,16 @@ async function menuMaquina(player, tema) {
       .abrir(player);
     return;
   }
+  if (tema === "hunter" && hunterAberto()) {
+    await new Lista(t.MENU_MAQUINA_TITULO("THE HUNTER"))
+      .texto(t.MENU_HUNTER_CORPO)
+      .botao(t.BOTAO_ENTRAR, "textures/ui/icon_recipe_nature", (p) => entrarNoHunter(p))
+      .botao(t.BOTAO_COMO, "textures/ui/book_metatag_default", async (p) => {
+        await new Lista(t.MENU_MAQUINA_TITULO("THE HUNTER")).texto(t.COMO_HUNTER).botao(t.BOTAO_ENTRAR, "textures/ui/icon_recipe_nature", (q) => entrarNoHunter(q)).abrir(p);
+      })
+      .abrir(player);
+    return;
+  }
   const nome = tema === "backrooms" ? "THE BACKROOMS" : "THE HUNTER";
   const frase = tema === "backrooms" ? t.FRASE_BACKROOMS : t.FRASE_HUNTER;
   som(player, "block.beacon.deactivate", { volume: 0.5, pitch: 1.2 });
@@ -457,7 +468,7 @@ system.runInterval(() => {
         for (const [tema, m] of /** @type {[string, Ponto][]} */ (maquinas)) {
           const dist = Math.hypot(j.x - m.x, j.z - m.z);
           if (dist < 30) brilhos.push({ x: m.x + 0.5, y: m.y + 3.2, z: m.z + 0.5 });
-          if (dist < 5 && Math.abs(j.y - m.y) < 4) barra = tema === "skybound" ? t.BARRA_MAQUINA : t.BARRA_MAQUINA_BREVE;
+          if (dist < 5 && Math.abs(j.y - m.y) < 4) barra = tema === "skybound" || (tema === "hunter" && hunterAberto()) ? t.BARRA_MAQUINA : t.BARRA_MAQUINA_BREVE;
         }
         const sv = caixa(ORIGEM_ARCADE, a.saida);
         if (Math.hypot(j.x - (sv.x1 + sv.x2) / 2, j.z - sv.z1) < 7) barra = t.BARRA_SAIDA;
@@ -784,7 +795,7 @@ function textosFixos() {
   ];
   for (const [tema, tx, l] of maquinas) {
     const p = somar(ORIGEM_ARCADE, l);
-    texto(`arcade:${tema}`, { x: p.x + 0.5, y: p.y + 3.1, z: p.z + 0.5 }, DIM_ARCADE, tx);
+    texto(`arcade:${tema}`, { x: p.x + 0.5, y: p.y + 3.1, z: p.z + 0.5 }, DIM_ARCADE, tema === "hunter" && hunterAberto() ? "§cThe Hunter\n§7toque na máquina para caçar" : tx);
   }
   const c = somar(ORIGEM_ARCADE, a.centro);
   texto("arcade:centro", { x: c.x + 0.5, y: c.y + 14.5, z: c.z + 0.5 }, DIM_ARCADE, "§d✦ ARCADE ✦\n§7onde os sonhos viram fliperama");
