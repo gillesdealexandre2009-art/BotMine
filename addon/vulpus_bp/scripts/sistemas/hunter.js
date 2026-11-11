@@ -18,7 +18,7 @@ import { DIFICULDADES, LOBBY, PREPARO_MONSTRO, SALAS, centroDaVaga, dicaDeDireca
 import { mostrarTitulo } from "../core/tela.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
 import * as t from "../textos/hunter.js";
-import { aprimorarCabines, areaDaVaga, caixaDaVaga, CABINES, construirFloresta, construirLobby, LOBBY_AREA, LOBBY_ESTRUTURA, LOBBY_ORIGEM, LOBBY_PONTOS, lanternaPega, lanternasMarcar, pontosDaVaga, portao } from "./hunter_mapas.js";
+import { abrirEntrada, aprimorarCabines, areaDaVaga, consertarArvore, caixaDaVaga, CABINES, construirFloresta, construirLobby, LOBBY_AREA, LOBBY_ESTRUTURA, LOBBY_ORIGEM, LOBBY_PONTOS, lanternaPega, lanternasMarcar, pontosDaVaga, portao } from "./hunter_mapas.js";
 import { emMinigame } from "./mg_estado.js";
 import { guardaDe } from "./mg_cofre.js";
 import { admitir, esperarCarga, ganchos, liberar } from "./mg.js";
@@ -1008,6 +1008,21 @@ function ambiente(partida, agora) {
   }
 }
 
+// Varredura: nenhum bicho fica no Hunter (lobby ou floresta), nem os que nasceram antes de a regra existir ou que vieram da geração do chunk.
+system.runInterval(() => {
+  try {
+    const dim = dimHunter();
+    if (!dim) return;
+    for (const e of dim.getEntities()) {
+      const id = e.typeId;
+      if (id === "minecraft:player" || id.startsWith("vulpus:") || id === "minecraft:item" || id === "minecraft:xp_orb" || id === "minecraft:armor_stand") continue;
+      e.remove();
+    }
+  } catch (err) {
+    registrarErro("Hunter: varredura de bichos", err);
+  }
+}, 100);
+
 // nenhum bicho nasce sozinho na floresta escura (só o que é do addon)
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   try {
@@ -1260,6 +1275,38 @@ registrarComando(
     if (a === "") return void menuHunter(p);
     if (!ehDono(p)) return erro(p, t.DONO_SO_DONO);
     if (a === "montar") return void montar(p);
+    if (a === "consertar") {
+      const dim = dimHunter();
+      if (!dim) return erro(p, "A dimensão do Hunter não existe.");
+      abrirAreaLobby();
+      return void esperarCarga(dim, [{ x: LOBBY_PONTOS.saida.x1, y: CHAO, z: LOBBY_PONTOS.saida.z2 }, { x: LOBBY_PONTOS.centro.x, y: CHAO, z: LOBBY_PONTOS.centro.z }], 60, (carregou) => {
+        if (!carregou) return erro(p, "O lobby não carregou. Entre no Hunter e tente de novo.");
+        try {
+          const pincel = new PincelMundo(dim);
+          const aberta = abrirEntrada(pincel);
+          const arvore = consertarArvore(pincel);
+          msg(p, `§aLobby consertado: §7corredor da entrada (${aberta} blocos abertos) e galhos da árvore (${arvore} blocos colocados). Nada do que você construiu foi removido.`);
+        } catch (e) {
+          registrarErro("Hunter: consertar o lobby", e);
+          erro(p, "Não consegui consertar o lobby (veja o log).");
+        }
+      });
+    }
+    if (a === "entrada") {
+      const dim = dimHunter();
+      if (!dim) return erro(p, "A dimensão do Hunter não existe.");
+      abrirAreaLobby();
+      return void esperarCarga(dim, [{ x: LOBBY_PONTOS.saida.x1, y: CHAO, z: LOBBY_PONTOS.saida.z2 }], 60, (carregou) => {
+        if (!carregou) return erro(p, "O lobby não carregou. Entre no Hunter e tente de novo.");
+        try {
+          const n = abrirEntrada(new PincelMundo(dim));
+          msg(p, n > 0 ? `§aCorredor da entrada aberto (${n} blocos). §7Agora dá para ir do arco até o véu de volta ao Arcade.` : "§7O corredor da entrada já estava aberto.");
+        } catch (e) {
+          registrarErro("Hunter: abrir entrada", e);
+          erro(p, "Não consegui abrir o corredor (veja o log).");
+        }
+      });
+    }
     if (a === "cabines") {
       const dim = dimHunter();
       if (!dim) return erro(p, "A dimensão do Hunter não existe.");
@@ -1288,6 +1335,6 @@ registrarComando(
       const d = dados();
       return msg(p, `§7Hunter: ligado=${config().hunterLigado}, lobby=${d.lobby}, vagas=${d.vagas.join(",") || "-"}, dentro=${noHunter.size}, dimensão=${registrada ? "ok" : erroRegistro || "?"}`);
     }
-    erro(p, "Uso: /vulpus:hunter [montar | cabines | ligar | desligar | status]");
+    erro(p, "Uso: /vulpus:hunter [montar | cabines | consertar | entrada | ligar | desligar | status]");
   },
 );

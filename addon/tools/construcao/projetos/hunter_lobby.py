@@ -186,11 +186,23 @@ def arvore(c: Cena) -> None:
     # galhos: do tronco para as nervuras (subindo em diagonal), com bulbos de luz
     for k in range(8):
         a = math.radians(k * 45 + 22.5)
+        ant = None
         for i in range(0, 8):
-            x, z = round(CX + math.cos(a) * (2 + i)), round(CZ + math.sin(a) * (2 + i))
-            c.ponto(x, topo - 4 + i // 2, z, "minecraft:dark_oak_log")
-        c.ponto(round(CX + math.cos(a) * 8), topo - 6, round(CZ + math.sin(a) * 8), "minecraft:shroomlight")
-        c.ponto(round(CX + math.cos(a) * 8), topo - 5, round(CZ + math.sin(a) * 8), CORRENTE)
+            x, z, y = round(CX + math.cos(a) * (2 + i)), round(CZ + math.sin(a) * (2 + i)), topo - 4 + i // 2
+            if ant is not None:
+                ax, ay, az = ant
+                # cada bloco encosta no anterior por uma FACE (nada de galho ligado só pela quina: era o "tronco voando")
+                if x != ax:
+                    c.ponto(x, ay, az, "minecraft:dark_oak_log")  # primeiro anda em x, depois em z, depois sobe: sempre face com face
+                if z != az:
+                    c.ponto(x, ay, z, "minecraft:dark_oak_log")
+            c.ponto(x, y, z, "minecraft:dark_oak_log")
+            ant = (x, y, z)
+        # o bulbo de luz pende do FIM do galho, ligado por uma corrente contínua
+        ex, ey, ez = ant
+        for y in range(ey - 1, ey - 4, -1):
+            c.ponto(ex, y, ez, CORRENTE)
+        c.ponto(ex, ey - 4, ez, "minecraft:shroomlight")
     # o "olho": um bulbo vermelho no alto do tronco, o ponto focal
     c.ponto(CX, topo + 1, CZ, "minecraft:shroomlight")
     for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -292,15 +304,15 @@ def entrada(c: Cena) -> None:
         for z in range(z0 - 9, z0 + 3):
             c.ponto(x, 0, z, "minecraft:polished_deepslate" if (x + z) % 2 == 0 else "minecraft:deepslate_tiles")
     c.oca(CX - 4, 1, z0 - 9, CX + 4, 9, z0 - 2, MUSGO_PEDRA, piso=False, teto=True)
-    c.limpar(CX - 3, 1, z0 - 9, CX + 3, 8, z0 - 3)
+    c.limpar(CX - 3, 1, z0 - 9, CX + 3, 8, z0 - 2)  # inclui a parede da frente do corredor (z0 - 2): antes ela fechava a passagem
     for dx in (-3, 3):
         c.caixa(CX + dx, 1, z0 + 1, CX + dx, 8, z0 + 1, "minecraft:dark_oak_log")
     c.caixa(CX - 3, 8, z0 + 1, CX + 3, 8, z0 + 1, "minecraft:stripped_dark_oak_log")
     c.caixa(CX - 2, 9, z0 + 1, CX + 2, 9, z0 + 1, MUSGO_PEDRA)
     for dx in (-1, 0, 1):
         c.ponto(CX + dx, 10, z0 + 1, "minecraft:stone_brick_slab")
-    c.ponto(CX - 2, 7, z0 + 2, ALMA)
-    c.ponto(CX + 2, 7, z0 + 2, ALMA)
+    c.ponto(CX - 2, 7, z0 + 1, ALMA)
+    c.ponto(CX + 2, 7, z0 + 1, ALMA)
     # véu de vidro ciano no fim do corredor (volta ao Arcade), com luz atrás
     zv = z0 - 8
     c.caixa(CX - 2, 1, zv, CX + 2, 6, zv, "minecraft:cyan_stained_glass")

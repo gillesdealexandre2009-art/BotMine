@@ -13,6 +13,8 @@ import { arbusto, betula, carvalho, carvalhoEscuro, pedregulho, pinheiro, tronco
 /** @typedef {{ x: number, y: number, z: number }} Ponto */
 
 // ============================================================================================================== LOBBY
+/** y do topo do tronco da árvore do lobby, em relação ao chão (igual ao `topo` de hunter_lobby.py: COPA_Y + int((R + 1.6) * ALT) - 3). */
+const ARVORE_TOPO_Y = 24;
 // O lobby é uma ESTRUTURA feita com a biblioteca de construção (addon/tools/construcao/projetos/hunter_lobby.py: o Pavilhão da Floresta
 // Silenciosa, com render e crítica), exportada para vulpus_bp/structures/vulpus/hunter_lobby.mcstructure. Aqui só se coloca a estrutura e
 // se lê onde ficam as cabines (os pontos vêm de arcade_geo.js, gerado junto com a estrutura).
@@ -59,6 +61,68 @@ function* encher(p, x1, y1, z1, x2, y2, z2, tipo) {
 export function* construirLobby(p) {
   const o = LOBBY_ORIGEM;
   yield* encher(p, o.x - 6, CHAO - 6, o.z - 6, o.x + L.tamanho[0] + 6, CHAO + L.tamanho[1] + 8, o.z + L.tamanho[2] + 6, "minecraft:air");
+}
+
+/**
+ * Conserta a árvore do lobby: os galhos saíram ligados só pelas quinas e o bulbo de luz pendia no ar ("tronco voando"). Põe os blocos que faltam
+ * para cada galho encostar no anterior por uma face e liga o bulbo ao fim do galho por uma corrente. Não remove nada; idempotente.
+ * Constantes iguais às de hunter_lobby.py (topo do tronco, centro).
+ * @param {Pincel} p
+ * @returns {number} blocos colocados
+ */
+export function consertarArvore(p) {
+  const cx = LOBBY_ORIGEM.x + L.ancoras.centro[0], cz = LOBBY_ORIGEM.z + L.ancoras.centro[2];
+  const topo = CHAO + ARVORE_TOPO_Y;
+  let n = 0;
+  /** @param {number} x @param {number} y @param {number} z @param {string} id @param {Record<string, string | number | boolean>} [estados] */
+  const por = (x, y, z, id, estados) => {
+    if (p.id(x, y, z) !== id) {
+      p.set(x, y, z, id, estados);
+      n++;
+    }
+  };
+  for (let k = 0; k < 8; k++) {
+    const a = ((k * 45 + 22.5) * Math.PI) / 180;
+    /** @type {number[] | null} */
+    let ant = null;
+    for (let i = 0; i < 8; i++) {
+      const x = Math.round(cx + Math.cos(a) * (2 + i)), z = Math.round(cz + Math.sin(a) * (2 + i)), y = topo - 4 + Math.floor(i / 2);
+      if (ant) {
+        if (x !== ant[0]) por(x, ant[1], ant[2], "minecraft:dark_oak_log"); // anda em x, depois em z, depois sobe: sempre face com face
+        if (z !== ant[2]) por(x, ant[1], z, "minecraft:dark_oak_log");
+      }
+      por(x, y, z, "minecraft:dark_oak_log");
+      ant = [x, y, z];
+    }
+    if (ant) {
+      // corrente contínua do fim do galho até o bulbo; apaga o bulbo/corrente soltos da versão antiga (a 1 e 2 blocos acima do bulbo antigo)
+      for (const y of [topo - 6, topo - 5]) if (["minecraft:shroomlight", "minecraft:iron_chain"].includes(String(p.id(Math.round(cx + Math.cos(a) * 8), y, Math.round(cz + Math.sin(a) * 8))))) p.set(Math.round(cx + Math.cos(a) * 8), y, Math.round(cz + Math.sin(a) * 8), "minecraft:air");
+      for (let y = ant[1] - 1; y > ant[1] - 4; y--) por(ant[0], y, ant[2], "minecraft:iron_chain", { pillar_axis: "y" });
+      por(ant[0], ant[1] - 4, ant[2], "minecraft:shroomlight");
+    }
+  }
+  return n;
+}
+
+/**
+ * Abre o corredor da entrada/saída: a estrutura saiu com uma parede fechando a passagem entre o arco e o véu de volta ao Arcade (erro de construção).
+ * Limpa só essa fileira de blocos (a do fim da faixa `saida`), sem tocar no resto do que o dono editou.
+ * @param {Pincel} p
+ * @returns {number} quantos blocos foram abertos
+ */
+export function abrirEntrada(p) {
+  const s = LOBBY_PONTOS.saida;
+  let n = 0;
+  for (let x = s.x1 - 1; x <= s.x2 + 1; x++) {
+    for (let y = CHAO + 1; y <= CHAO + 8; y++) {
+      const id = p.id(x, y, s.z2);
+      if (id && id !== "minecraft:air") {
+        p.set(x, y, s.z2, "minecraft:air");
+        n++;
+      }
+    }
+  }
+  return n;
 }
 
 /**

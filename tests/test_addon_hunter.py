@@ -154,6 +154,24 @@ def test_lobby_e_uma_estrutura_com_ancoras_das_cabines():
     assert d["ancoras"]["pad_solo1"][0] < d["ancoras"]["centro"][0] < d["ancoras"]["pad_caca1"][0]
 
 
+def test_corredor_da_entrada_esta_livre_do_arco_ate_o_veu():
+    """O corredor entre o arco e o véu de volta ao Arcade não tem parede no meio (a estrutura saiu fechada: erro de construção)."""
+    import sys
+
+    sys.path.insert(0, str(RAIZ / "addon/tools/construcao/projetos"))
+    sys.dont_write_bytecode = True
+    import hunter_lobby as H
+
+    cena = H.main()
+    z0 = H.CZ - H.R - 1
+    for z in range(z0 - 7, z0 + 3):  # do véu (z0 - 8) até dentro do salão
+        for y in (1, 2):
+            b = cena.blocos.get((H.CX, y, z))
+            assert b is None or "carpet" in str(b), (z, y, b)
+    hunter = (BP / "scripts/sistemas/hunter.js").read_text(encoding="utf-8")
+    assert "abrirEntrada(new PincelMundo(dim))" in hunter and "varredura de bichos" in hunter
+
+
 def test_cabines_abrem_para_o_centro_e_tem_o_vidro_atras():
     """A frente de cada cabine (aberta, onde se entra) olha o centro do salão; o vitral fica na parede de trás (erro já cometido: estavam invertidas)."""
     import sys
@@ -175,3 +193,15 @@ def test_cabines_abrem_para_o_centro_e_tem_o_vidro_atras():
                 b = cena.blocos.get((px + passo * atras, dy, pz))
                 assert b is None or "carpet" in str(b) or "stairs" in str(b) or "fence" in str(b) or "lantern" in str(b) or "slab" in str(b), (nome, passo, dy, b)
         assert (px - 2 * atras, 1, pz) not in cena.blocos or "carpet" in str(cena.blocos[(px - 2 * atras, 1, pz)])  # a entrada (centro do lado da frente) está livre
+
+
+def test_a_estrutura_do_lobby_nao_tem_pecas_soltas():
+    """A validação da biblioteca de construção acha peças que não encostam no resto (foi o "tronco voando"): aviso de peça solta é erro."""
+    import sys
+
+    sys.path.insert(0, str(RAIZ / "addon/tools/construcao/projetos"))
+    sys.dont_write_bytecode = True
+    import hunter_lobby as H
+
+    soltas = [a for a in H.main().validar() if "SOLTA" in a.upper()]
+    assert soltas == [], soltas[:3]
