@@ -106,7 +106,7 @@ async function menuBandeira(player, voltar) {
   }
   const aqui = () => menuBandeira(player, voltar);
   const editar = pode(cla, player.id, "editar");
-  const lista = new Lista("Bandeira Booster").texto(`§7Escolha a bandeira do seu clã: a Booster (cristal rosa) ou a MikuDayo (azul, com a Miku).${editar ? "" : `\n${SEM_PERMISSAO}`}`);
+  const lista = new Lista("Bandeira Booster").texto(`§7Escolha a bandeira do seu clã: a Booster (cristal com coroa) ou a MikuDayo (azul, com a Miku).${editar ? "" : `\n${SEM_PERMISSAO}`}`);
   for (const estilo of ESTILOS_SO_BOOSTER) {
     lista.botao(`${ESTILOS_BANDEIRA_INFO[estilo]?.nome ?? estilo}${cla.estiloBandeira === estilo ? " §a✔" : ""}`, `textures/vulpus/ui/bandeira_${estilo}`, async (p) => {
       if (!editar) erro(p, SEM_PERMISSAO);

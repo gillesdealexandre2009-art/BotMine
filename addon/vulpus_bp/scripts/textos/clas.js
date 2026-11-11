@@ -456,7 +456,7 @@ export const ESTILOS_BANDEIRA_INFO = {
   amanhecer: { nome: "Amanhecer", desc: "sol nascendo entre nuvens rosadas e raios de luz" },
   mare: { nome: "Maré", desc: "ondas azuis que correm no pano e gotas em volta" },
   nevasca: { nome: "Nevasca", desc: "flocos de neve caindo sobre um pano de gelo" },
-  booster: { nome: "Booster ✦", desc: "cristal rosa que brilha sobre um pano violeta, com estrelas ✦ e brilho girando em volta (só quem impulsiona o servidor)" },
+  booster: { nome: "Booster ✦", desc: "cristal com coroa e um anel de luz orbitando sobre um pano violeta, com estrelas ✦ brilhando (só quem impulsiona o servidor)" },
   mikudayo: { nome: "MikuDayo", desc: "a Hatsune Miku em pixel art sobre um pano azul, com notas musicais e o nome de Wendlx (só quem impulsiona o servidor)" },
 };
 /** @param {string} estilo */
