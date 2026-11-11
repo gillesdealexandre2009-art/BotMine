@@ -238,7 +238,7 @@ def cabine(c: Cena, px: int, pz: int, lado: int, solo: bool) -> None:
     fundo_x = px + 2 * lado  # lado de trás (junto à parede do salão)
     # parede do fundo com vitral e luz atrás; laterais com guarda-corpo baixo
     c.caixa(fundo_x, 1, pz - 1, fundo_x, 5, pz + 1, vidro)
-    c.caixa(fundo_x + lado, 1, pz - 1, fundo_x + lado, 5, pz + 1, "minecraft:sea_lantern")
+    c.caixa(fundo_x + lado, 1, pz - 1, fundo_x + lado, 5, pz + 1, "minecraft:shroomlight")  # luz escondida orgânica (correção do dono)
     for dz in (-2, 2):
         for dx in (-1, 0, 1):
             c.ponto(px + dx, 1, pz + dz, "minecraft:dark_oak_fence")
@@ -253,6 +253,23 @@ def cabine(c: Cena, px: int, pz: int, lado: int, solo: bool) -> None:
                 c.ponto(x, 7, z, "minecraft:dark_oak_planks")
     c.ponto(px, 8, pz, laje("minecraft:dark_oak_slab"))
     c.ponto(px, 6, pz, lume)
+    # (correções do dono, 2026-11-11) pés e capitéis de escada nos postes, forro com laje e alçapão, laje sobre a cerca, luz de trás em cogumelo brilhante
+    sobe = {(1, 0): OESTE, (-1, 0): LESTE, (0, 1): NORTE, (0, -1): SUL}  # a parte alta da escada encosta no poste
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            for dx, dz in ((sx, 0), (0, sz)):
+                direc = sobe[(dx, dz)]
+                c.ponto(px + 2 * sx + dx, 1, pz + 2 * sz + dz, escada("minecraft:dark_oak_stairs", direc, False))
+                c.ponto(px + 2 * sx + dx, 6, pz + 2 * sz + dz, escada("minecraft:dark_oak_stairs", direc, True))
+    for k in (-1, 0, 1):
+        for x, z in ((px + k, pz - 2), (px + k, pz + 2), (px - 2, pz + k), (px + 2, pz + k)):
+            c.ponto(x, 6, z, laje("minecraft:spruce_slab", em_cima=True))
+    for k in range(-1, 2):
+        c.ponto(px + k, 6, pz - 3, ("minecraft:dark_oak_trapdoor", {"direction": 0, "open_bit": False, "upside_down_bit": True}))
+        c.ponto(px + k, 6, pz + 3, ("minecraft:dark_oak_trapdoor", {"direction": 0, "open_bit": False, "upside_down_bit": True}))
+    for dx in (-1, 0, 1):
+        for dz in (-2, 2):
+            c.ponto(px + dx, 2, pz + dz, laje("minecraft:spruce_slab"))  # laje sobre a cerca: ninguém para em meio bloco
     # luz da cor da cabine nos cantos da frente
     frente_x = px - 2 * lado
     for dz in (-2, 2):
@@ -262,7 +279,8 @@ def cabine(c: Cena, px: int, pz: int, lado: int, solo: bool) -> None:
     for dz in (-1, 1):
         c.ponto(bx, 1, pz + dz, escada("minecraft:spruce_stairs", LESTE if lado == 1 else OESTE, False))
     c.ponto(bx, 1, pz, "minecraft:dark_oak_fence")
-    c.ponto(bx, 2, pz, lume_p)
+    c.ponto(bx, 2, pz, laje("minecraft:spruce_slab"))
+    c.ponto(bx, 3, pz, lume_p)
 
 
 # ================================================================== entrada e mural

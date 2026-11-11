@@ -61,6 +61,64 @@ export function* construirLobby(p) {
   yield* encher(p, o.x - 6, CHAO - 6, o.z - 6, o.x + L.tamanho[0] + 6, CHAO + L.tamanho[1] + 8, o.z + L.tamanho[2] + 6, "minecraft:air");
 }
 
+/**
+ * Aprimoramento das cabines (feito pelo dono à mão em UMA cabine; aqui o mesmo para TODAS): pés e capitéis de escada nos postes, forro com laje e
+ * alçapão sob o teto, laje em cima das cercas (ninguém para em meio bloco e fica fora do pad) e o vitral iluminado por cogumelo brilhante em vez de
+ * lanterna-do-mar. Idempotente; pula a cabine que já tem escada na base dos postes (a que o dono já fez).
+ * @param {Pincel} p
+ * @returns {{ sala: string, feita: boolean }[]}
+ */
+export function aprimorarCabines(p) {
+  const resultado = [];
+  for (const c of CABINES) {
+    const lado = c.solo ? -1 : 1; // lado da parede de trás (oeste = -1, leste = +1)
+    const y1 = CHAO + 1;
+    const jaTem = [[-3, -2], [-2, -3], [3, 2], [2, 3], [3, -2], [-2, 3], [-3, 2], [2, -3]].some(([dx, dz]) => String(p.id(c.x + dx, y1, c.z + dz) ?? "").includes("stairs"));
+    if (jaTem) {
+      resultado.push({ sala: c.sala, feita: false });
+      continue;
+    }
+    // escadas que "sobem" na direção do poste (a parte alta encosta nele): base (y+1) e capitel (y+6, de cabeça para baixo)
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const px = c.x + 2 * sx, pz = c.z + 2 * sz;
+        const alvos = [
+          { x: px + sx, z: pz, dir: sx === 1 ? 1 : 0 }, // fora do poste, no eixo x (1 = sobe para oeste, 0 = sobe para leste)
+          { x: px, z: pz + sz, dir: sz === 1 ? 3 : 2 }, // fora do poste, no eixo z (3 = sobe para norte, 2 = sobe para sul)
+        ];
+        for (const a of alvos) {
+          p.set(a.x, y1, a.z, "minecraft:dark_oak_stairs", { weirdo_direction: a.dir, upside_down_bit: false });
+          p.set(a.x, CHAO + 6, a.z, "minecraft:dark_oak_stairs", { weirdo_direction: a.dir, upside_down_bit: true });
+        }
+      }
+    }
+    // forro: laje de abeto no alto do vão (y+6) e alçapões de carvalho-escuro sob o beiral (anel a 3 blocos do centro)
+    for (let k = -1; k <= 1; k++) {
+      p.set(c.x + k, CHAO + 6, c.z - 2, "minecraft:spruce_slab", { "minecraft:vertical_half": "top" });
+      p.set(c.x + k, CHAO + 6, c.z + 2, "minecraft:spruce_slab", { "minecraft:vertical_half": "top" });
+      p.set(c.x - 2, CHAO + 6, c.z + k, "minecraft:spruce_slab", { "minecraft:vertical_half": "top" });
+      p.set(c.x + 2, CHAO + 6, c.z + k, "minecraft:spruce_slab", { "minecraft:vertical_half": "top" });
+    }
+    for (let k = -1; k <= 1; k++) {
+      p.set(c.x + k, CHAO + 6, c.z - 3, "minecraft:dark_oak_trapdoor", { direction: 0, open_bit: false, upside_down_bit: true });
+      p.set(c.x + k, CHAO + 6, c.z + 3, "minecraft:dark_oak_trapdoor", { direction: 0, open_bit: false, upside_down_bit: true });
+    }
+    // laje em cima das cercas: ninguém fica em meio bloco (nem no canto, fora do pad)
+    for (let k = -1; k <= 1; k++) {
+      for (const z of [c.z - 2, c.z + 2]) if (String(p.id(c.x + k, y1, z) ?? "").includes("fence")) p.set(c.x + k, CHAO + 2, z, "minecraft:spruce_slab", { "minecraft:vertical_half": "bottom" });
+    }
+    const bx = c.x - 4 * lado;
+    if (String(p.id(bx, y1, c.z) ?? "").includes("fence")) {
+      p.set(bx, CHAO + 2, c.z, "minecraft:spruce_slab", { "minecraft:vertical_half": "bottom" });
+      p.set(bx, CHAO + 3, c.z, "minecraft:lantern", { hanging: false });
+    }
+    // luz de trás: cogumelo brilhante no lugar da lanterna-do-mar
+    for (let dz = -1; dz <= 1; dz++) for (let dy = 1; dy <= 5; dy++) if (p.id(c.x + 3 * lado, CHAO + dy, c.z + dz) === "minecraft:sea_lantern") p.set(c.x + 3 * lado, CHAO + dy, c.z + dz, "minecraft:shroomlight");
+    resultado.push({ sala: c.sala, feita: true });
+  }
+  return resultado;
+}
+
 // ============================================================================================================== FLORESTA
 /** Escolha de bloco por peso estável (sem Math.random: a obra sai igual todas as vezes). @param {string[]} lista @param {number} a @param {number} b */
 const mistura = (lista, a, b) => lista[(((a * 73856093) ^ (b * 19349663)) >>> 0) % lista.length];

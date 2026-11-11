@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import * as v from "@minecraft/vanilla-data";
-import { construirLobby, construirFloresta, pontosDaVaga, lanternasMarcar, portao, CABINES, LOBBY_ORIGEM, LOBBY_PONTOS } from "../vulpus_bp/scripts/sistemas/hunter_mapas.js";
+import { aprimorarCabines, construirLobby, construirFloresta, pontosDaVaga, lanternasMarcar, portao, CABINES, LOBBY_ORIGEM, LOBBY_PONTOS } from "../vulpus_bp/scripts/sistemas/hunter_mapas.js";
 import { centroDaVaga, SALAS, CHAO } from "../vulpus_bp/scripts/core/hunter_regras.js";
 
 const BLOCOS = new Set(Object.values(v.MinecraftBlockTypes));
@@ -83,6 +83,18 @@ function gravar(nome, p, c, extra) {
   const dentro = CABINES.every((c) => c.x >= LOBBY_ORIGEM.x && c.x < LOBBY_ORIGEM.x + 41 && c.z >= LOBBY_ORIGEM.z && c.z < LOBBY_ORIGEM.z + 50);
   const sep = CABINES.every((a, i) => CABINES.every((b, j) => i === j || Math.hypot(a.x - b.x, a.z - b.z) >= 6));
   resumo.push({ mapa: "lobby", blocos: p.blocos.size, erros: [...new Set(p.erros)], cabines: CABINES.map((c) => ({ sala: c.sala, x: c.x, z: c.z, livre: true })), dentro, separadas: sep, chegada: LOBBY_PONTOS.chegada, centro: LOBBY_PONTOS.centro });
+}
+// aprimoramento das cabines (o que o dono fez numa, aplicado em todas): blocos e estados válidos e uma cabine "já feita" é pulada
+{
+  const p = new PincelMemoria();
+  const feitas = aprimorarCabines(p);
+  const e = [...new Set(p.erros)];
+  const stairs = [...p.blocos.values()].filter((b) => b === "minecraft:dark_oak_stairs").length;
+  // segunda passada: agora todas têm escada na base dos postes, então nenhuma é refeita
+  const q = new PincelMemoria();
+  for (const [k, v] of p.blocos) q.blocos.set(k, v);
+  const de_novo = aprimorarCabines(q).filter((f) => f.feita).length;
+  resumo.push({ mapa: "cabines", erros: e, feitas: feitas.filter((f) => f.feita).length, escadas: stairs, refeitasNaSegundaPassada: de_novo });
 }
 // floresta (a vaga 2 = Caçada I) e checagens de jogo
 {

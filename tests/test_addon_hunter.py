@@ -92,6 +92,18 @@ def test_mapas_em_memoria_validos():
     assert f["capsulasOk"] and f["tetoOk"] and f["furos"] == 0  # cápsulas de captura, teto de copas e muralha sem furo (nada de vazio à vista)
 
 
+def test_aprimoramento_das_cabines_vale_para_todas_e_e_idempotente():
+    """O que o dono fez à mão numa cabine (pé de escada, forro, laje sobre a cerca, luz de cogumelo) é aplicado nas 5; a que já tem é pulada."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node não instalado")
+    r = subprocess.run([node, "tools/hunter_previa.mjs"], capture_output=True, text=True, encoding="utf-8", timeout=180, cwd=ADDON)
+    c = next(m for m in json.loads(r.stdout) if m["mapa"] == "cabines")
+    assert c["erros"] == [] and c["feitas"] == 5 and c["escadas"] >= 5 * 16 and c["refeitasNaSegundaPassada"] == 0
+    hunter = (BP / "scripts/sistemas/hunter.js").read_text(encoding="utf-8")
+    assert 'a === "cabines"' in hunter and "aprimorarCabines(new PincelMundo(dim))" in hunter
+
+
 def test_entidades_do_monstro_e_neblina():
     monstro = json.loads((BP / "entities/hunter_monstro.json").read_text(encoding="utf-8"))["minecraft:entity"]
     assert monstro["description"]["identifier"] == "vulpus:hunter_monstro"

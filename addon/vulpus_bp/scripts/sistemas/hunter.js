@@ -18,7 +18,7 @@ import { DIFICULDADES, LOBBY, PREPARO_MONSTRO, SALAS, centroDaVaga, dicaDeDireca
 import { mostrarTitulo } from "../core/tela.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
 import * as t from "../textos/hunter.js";
-import { areaDaVaga, caixaDaVaga, CABINES, construirFloresta, construirLobby, LOBBY_AREA, LOBBY_ESTRUTURA, LOBBY_ORIGEM, LOBBY_PONTOS, lanternaPega, lanternasMarcar, pontosDaVaga, portao } from "./hunter_mapas.js";
+import { aprimorarCabines, areaDaVaga, caixaDaVaga, CABINES, construirFloresta, construirLobby, LOBBY_AREA, LOBBY_ESTRUTURA, LOBBY_ORIGEM, LOBBY_PONTOS, lanternaPega, lanternasMarcar, pontosDaVaga, portao } from "./hunter_mapas.js";
 import { emMinigame } from "./mg_estado.js";
 import { guardaDe } from "./mg_cofre.js";
 import { admitir, esperarCarga, ganchos, liberar } from "./mg.js";
@@ -1260,6 +1260,21 @@ registrarComando(
     if (a === "") return void menuHunter(p);
     if (!ehDono(p)) return erro(p, t.DONO_SO_DONO);
     if (a === "montar") return void montar(p);
+    if (a === "cabines") {
+      const dim = dimHunter();
+      if (!dim) return erro(p, "A dimensão do Hunter não existe.");
+      abrirAreaLobby();
+      return void esperarCarga(dim, CABINES.map((c) => ({ x: c.x, y: CHAO, z: c.z })), 60, (carregou) => {
+        if (!carregou) return erro(p, "O lobby não carregou. Entre no Hunter e tente de novo.");
+        try {
+          const feitas = aprimorarCabines(new PincelMundo(dim));
+          msg(p, `§7Cabines aprimoradas: §a${feitas.filter((f) => f.feita).map((f) => f.sala).join(", ") || "nenhuma"}§7. Já estavam do seu jeito: §f${feitas.filter((f) => !f.feita).map((f) => f.sala).join(", ") || "nenhuma"}§7.`);
+        } catch (e) {
+          registrarErro("Hunter: aprimorar cabines", e);
+          erro(p, "Não consegui aprimorar as cabines (veja o log).");
+        }
+      });
+    }
     if (a === "ligar") {
       salvarConfig({ hunterLigado: true });
       abrirAreaLobby();
@@ -1273,6 +1288,6 @@ registrarComando(
       const d = dados();
       return msg(p, `§7Hunter: ligado=${config().hunterLigado}, lobby=${d.lobby}, vagas=${d.vagas.join(",") || "-"}, dentro=${noHunter.size}, dimensão=${registrada ? "ok" : erroRegistro || "?"}`);
     }
-    erro(p, "Uso: /vulpus:hunter [montar | ligar | desligar | status]");
+    erro(p, "Uso: /vulpus:hunter [montar | cabines | ligar | desligar | status]");
   },
 );
