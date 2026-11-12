@@ -91,7 +91,7 @@ class FichaModal(discord.ui.Modal, title="Buscar jogador"):
 
 class AbrirCorteModal(discord.ui.Modal, title="Abrir corte"):
     nick = discord.ui.TextInput(label="Nick do jogador (Minecraft)", min_length=2, max_length=40)
-    infracao = discord.ui.TextInput(label="Infração: xray, dupe, cheat, conduta, abuso, outra", min_length=3, max_length=10, default="conduta")
+    infracao = discord.ui.TextInput(label="Infração", placeholder="xray, dupe, cheat, conduta, abuso ou outra", min_length=3, max_length=10, default="conduta")
     resumo = discord.ui.TextInput(label="O que aconteceu", style=discord.TextStyle.paragraph, min_length=5, max_length=800)
     incidente = discord.ui.TextInput(label="Nº do incidente ligado (opcional)", required=False, max_length=8)
 
