@@ -782,6 +782,18 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.28.0",
+        "Equipe em cinco áreas, triagem de alertas e logs separados",
+        [
+            "🗂️ **Canais da equipe reorganizados** em cinco áreas: Central da equipe, Operações Helpers, Operações Staff, Liderança e Administração. Cada pessoa vê só o que a função precisa",
+            "🔎 **Triagem de alertas:** o alerta de X-ray ou dupe nasce Pendente. A Staff **descarta** (falso positivo) ou **assume**, e cada caso ganha uma **thread de provas**; alertas repetidos do mesmo jogador entram no mesmo caso",
+            "📁 Caso concluído vira um resumo no **arquivo de casos**, com responsável, conclusão e justificativa",
+            "📜 **logs-punicoes** só com punições; tíquetes, denúncias, cortes e ranks vão para o **registro de decisões**; a **auditoria** ganhou canal próprio",
+            "🛡️ O **log do modo Staff** agora é uma mensagem por sessão (quem, quando, quanto tempo e quem foi visitado), em vez de uma por entrada e saída",
+            "📦 Canais antigos (manuais, chats e mídias separados) foram para um arquivo só do Admin, sem apagar nada. Para aplicar: `/administracao setup`",
+        ],
+    ),
+    (
         "1.27.0",
         "Negociações, placares certinhos e Kiza mais conversadora",
         [
@@ -2530,6 +2542,8 @@ ADM_MODO_TITULO = "🛡️ Modo Staff"
 ADM_MODO_ENTROU = "{quem} entrou no modo Staff (espectador, sem coordenadas)."
 ADM_MODO_SAIU = "{quem} saiu do modo Staff e voltou ao lugar de antes. Ficou **{tempo}**."
 ADM_MODO_TP = "{quem} foi até **{alvo}**."
+ADM_SESSAO_ABERTA = "{quem} está no modo Staff (espectador, sem coordenadas)."
+ADM_SESSAO_FECHADA = "{quem} usou o modo Staff por **{tempo}** e voltou ao lugar de antes."
 
 
 # ---- Saudade: DMs para quem sumiu (só se a IA estiver fora do ar; o '|' separa os balões). {nome} {dias} {servidor}

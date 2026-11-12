@@ -545,7 +545,7 @@ class Corte(commands.Cog):
                 texto = await self._transcricao(canal, corte)
                 import io
 
-                await enviar_log(self.bot, guild, "logs_mod", embed=embed(f"📜 Transcrição da corte #{corte['numero']}", f"Veredito: {truncar(veredito, 800)}", config.COR_INFO), arquivo=discord.File(io.BytesIO(texto.encode("utf-8")), filename=f"corte-{corte['numero']:03d}.txt"))
+                await enviar_log(self.bot, guild, "logs_mod", embed=embed(f"📜 Transcrição da corte #{corte['numero']}", f"Veredito: {truncar(veredito, 800)}", config.COR_INFO), arquivo=discord.File(io.BytesIO(texto.encode("utf-8")), filename=f"corte-{corte['numero']:03d}.txt"), espelho="decisoes")
             except Exception:
                 log.warning("Falha ao gerar a transcrição da corte %s", corte_id, exc_info=True)
             try:  # o canal fica para consulta, mas ninguém escreve mais nele (a equipe segue lendo)

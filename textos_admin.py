@@ -1,4 +1,4 @@
-"""Textos da administração: as categorias do Discord para a equipe (Cantinho STAFF, HELPER e HEADERS) e os manuais de cada uma.
+"""Textos da administração: os manuais da equipe (Staff, Helper e Headers) e as mensagens de abertura dos canais. A estrutura dos canais está em `utils/estrutura_equipe.py`.
 
 Só dados e texto, sem Discord (por isso dá para testar tudo). O cog `cogs/administracao.py` cria os canais e posta os embeds.
 Tudo aqui precisa ser verdade: se mudar um comando do bot ou do jogo, mude o manual junto (e o de dentro do jogo,
@@ -7,46 +7,6 @@ Tudo aqui precisa ser verdade: se mudar um comando do bot ou do jogo, mude o man
 from __future__ import annotations
 
 HIERARQUIA = "**Dono** › **Admin** › **Header Staff** › **Staff** › **Header Helper** › **Helper**"
-
-# --------------------------------------------------------------------------- categorias e canais
-# tipo do canal: "texto", "voz". "quem" = quem vê a categoria (chaves de QUEM_VE no cog). "escreve" = quem pode escrever no canal de texto
-# (None = todos que veem; "admin" = só Admin, o canal é só de leitura, como o manual).
-CATEGORIAS = (
-    {
-        "chave": "staff",
-        "nome": "🛡️ Cantinho STAFF",
-        "quem": ("admin", "header_staff", "staff"),
-        "canais": (
-            {"chave": "manual", "nome": "📖・manual", "tipo": "texto", "escreve": "admin", "tema": "Como a Staff trabalha: leia aqui primeiro."},
-            {"chave": "chat", "nome": "💬・chat", "tipo": "texto", "escreve": None, "tema": "Conversa da Staff. O que é falado aqui fica aqui."},
-            {"chave": "midias", "nome": "🎞️・midias", "tipo": "texto", "escreve": None, "tema": "Provas (prints e vídeos), registros e achados da Staff."},
-            {"chave": "call", "nome": "📞 Call Staff", "tipo": "voz", "escreve": None, "tema": ""},
-            {"chave": "modo_log", "nome": "📜・log-modo-staff", "tipo": "texto", "escreve": "admin", "tema": "A Kiza registra aqui quem entrou, saiu e visitou alguém no modo Staff do jogo."},
-            {"chave": "incidentes", "nome": "🚨・incidentes", "tipo": "texto", "escreve": "admin", "tema": "Denúncias do jogo, alertas dos detectores e investigações. Use os botões e /incidente."},
-        ),
-    },
-    {
-        "chave": "helper",
-        "nome": "🤝 Cantinho HELPER",
-        "quem": ("admin", "header_staff", "staff", "header_helper", "helper"),
-        "canais": (
-            {"chave": "manual", "nome": "📖・manual", "tipo": "texto", "escreve": "admin", "tema": "Como os Helpers trabalham: leia aqui primeiro."},
-            {"chave": "chat", "nome": "💬・chat", "tipo": "texto", "escreve": None, "tema": "Conversa dos Helpers e da Staff."},
-            {"chave": "midias", "nome": "🎞️・midias", "tipo": "texto", "escreve": None, "tema": "Provas e registros que ajudam a Staff."},
-            {"chave": "call", "nome": "📞 Call Helper", "tipo": "voz", "escreve": None, "tema": ""},
-        ),
-    },
-    {
-        "chave": "headers",
-        "nome": "👑 Cantinho HEADERS",
-        "quem": ("admin", "header_staff", "header_helper"),
-        "canais": (
-            {"chave": "manual", "nome": "📖・manual", "tipo": "texto", "escreve": "admin", "tema": "Como liderar a sua categoria: leia aqui primeiro."},
-            {"chave": "chat", "nome": "💬・chat", "tipo": "texto", "escreve": None, "tema": "Conversa dos Headers com o Admin."},
-            {"chave": "call", "nome": "📞 Call Headers", "tipo": "voz", "escreve": None, "tema": ""},
-        ),
-    },
-)
 
 # --------------------------------------------------------------------------- manuais
 # Cada manual é uma lista de mensagens; cada mensagem é uma lista de embeds (titulo, descricao). O limite do Discord é 10 embeds
@@ -132,10 +92,12 @@ MANUAIS = {
         [
             (
                 "🚨 Incidentes e denúncias",
-                "Toda denúncia feita no jogo (`/vulpus:denunciar`), todo alerta dos detectores (X-ray e dupe) e toda investigação sua viram um **incidente** no canal **🚨・incidentes**.\n\n"
+                "Toda denúncia feita no jogo (`/vulpus:denunciar`), todo alerta dos detectores (X-ray e dupe) e toda investigação sua viram um **incidente** no canal **🔎・investigacoes**.\n\n"
                 "**Regra de ouro: um incidente é informação para investigar, não prova.** Uma denúncia, um alerta ou várias denúncias sobre a mesma pessoa **não bastam** para punir. "
                 "Junte evidência (vídeo, histórico de blocos, conversa) e só então decida.\n\n"
-                "**Estados:** Pendente › Em análise › Evidência insuficiente / Confirmada / Não confirmada › Encerrada. Use os botões do incidente. **Conclusões pedem justificativa**, que fica no histórico.\n\n"
+                "**Triagem:** um alerta de detector nasce **Pendente** (triagem). Verifique os dados: se for falso positivo, **Descartar**; se houver o que apurar, **Assumir** (vira Em análise e abre a **thread de provas** do caso). Alertas repetidos do mesmo jogador entram no mesmo caso.\n\n"
+                "**Estados:** Pendente › Em análise › Evidência insuficiente / Confirmada / Não confirmada › Encerrada. Use os botões do incidente. **Conclusões pedem justificativa**, que fica no histórico e vai para o **📁・arquivo-de-casos**.\n\n"
+                "**Provas:** ficam na **thread do caso** (prints, vídeos, coordenadas), nunca soltas em conversa.\n\n"
                 "**Nível do alerta (detectores):** *indício* (um sinal), *padrão suspeito* (dois sinais juntos). Só a equipe **confirma**.\n\n"
                 "**Comandos:** `/incidente ver`, `/incidente listar`, `/incidente historico`, `/incidente nota`, `/incidente relacionar`, `/incidente duplicada`, "
                 "`/incidente abrir` (investigação sua), `/incidente blocos` (quem colocou, quebrou ou abriu o quê, onde e quando; autor desconhecido quando a ação não diz quem foi) e `/incidente abusos` (quem tentou abusar das denúncias).\n\n"
@@ -157,11 +119,12 @@ MANUAIS = {
             ),
             (
                 "📌 Seus canais",
-                "• **📖・manual**: este guia (só leitura).\n"
-                "• **💬・chat**: a conversa da equipe.\n"
-                "• **🎞️・midias**: provas, prints e vídeos de casos.\n"
-                "• **📞 Call Staff**: ligação da equipe.\n"
-                "• **📜・log-modo-staff**: o registro automático do modo Staff (só leitura).",
+                "• **📖・guia-staff** e **🛠️・painel-staff**: o passo a passo e os botões da Staff.\n"
+                "• **📥・escalonamentos**: casos que os Helpers escalaram.\n"
+                "• **🔎・investigacoes**: alertas dos detectores e denúncias do jogo, com triagem e thread de provas.\n"
+                "• **📁・arquivo-de-casos**: resumo de cada caso concluído.\n"
+                "• **📜・log-modo-staff**: uma mensagem por sessão do modo Staff (só leitura).\n"
+                "• **💬・chat-equipe** e **📞 Call Staff**: conversa e ligação.",
             ),
         ],
     ],
@@ -204,10 +167,11 @@ MANUAIS = {
             ),
             (
                 "📌 Seus canais",
-                "• **📖・manual**: este guia (só leitura).\n"
-                "• **💬・chat**: conversa dos Helpers e da Staff.\n"
-                "• **🎞️・midias**: prints e vídeos que ajudem a Staff.\n"
-                "• **📞 Call Helper**: ligação da equipe de Helpers.",
+                "• **📖・central-de-documentacao**: este guia (só leitura).\n"
+                "• **📖・guia-helper** e **🛠️・painel-helper**: o que você pode fazer e os botões (buscar jogador, escalar caso).\n"
+                "• **💬・chat-equipe**: conversa da equipe inteira.\n"
+                "• **📞 Call Helper**: ligação da equipe de Helpers.\n"
+                "Prova de um caso (print, vídeo) vai na **thread do caso**, que a Staff abre; você a descreve ao escalar.",
             ),
         ],
     ],
@@ -253,42 +217,76 @@ MANUAIS = {
     ],
 }
 
-# --------------------------------------------------------------------------- mensagens de abertura dos canais de conversa
-ABERTURA_CHAT = {
-    "staff": (
-        "💬 Chat da Staff",
-        "Aqui a equipe conversa, combina e pede ajuda.\n\n"
-        "• O que é falado aqui **fica aqui**.\n• Casos de punição: ponha o **motivo e a prova** e marque o Header se precisar.\n"
-        "• Respeito sempre. Discorde com educação.",
+# --------------------------------------------------------------------------- mensagens de abertura dos canais
+# chave do canal (utils/estrutura_equipe.py) -> (título, descrição). A Kiza posta (ou edita) uma por canal.
+ABERTURAS = {
+    "avisos_equipe": (
+        "📢 Avisos da equipe",
+        "Avisos oficiais da Administração para toda a equipe: mudanças de regra, novidades e combinados.\n\n"
+        "Só a Administração escreve aqui. Dúvidas vão no **💬・chat-equipe**.",
     ),
-    "helper": (
-        "💬 Chat dos Helpers",
-        "Aqui os Helpers e a Staff conversam e tiram dúvidas.\n\n"
-        "• Não sabe o que fazer? **Pergunte**, é para isso que este canal existe.\n• Viu algo grave? Chame a Staff.\n"
-        "• O que é falado aqui **fica aqui**.",
+    "documentacao": (
+        "📖 Central de documentação",
+        "Tudo o que a equipe precisa saber, num lugar só: cargos, regras, comandos e o mapa dos canais.\n\n"
+        "O guia de cada área fica no canal dela; aqui estão as bases comuns.",
     ),
-    "headers": (
-        "💬 Chat dos Headers",
-        "Espaço de conversa entre os Headers e o Admin: combinar prioridades, tirar dúvidas e alinhar a equipe.",
+    "chat_equipe": (
+        "💬 Chat da equipe",
+        "Aqui Helpers, Staff, Headers e Admin conversam e tiram dúvidas.\n\n"
+        "• Não sabe o que fazer? **Pergunte**.\n"
+        "• Viu algo grave? Use o painel para **escalar**; não resolva sozinho.\n"
+        "• O que é falado aqui **fica aqui**.\n"
+        "• Caso de punição não se discute aqui: o motivo e a prova ficam no caso.",
+    ),
+    "escalonamentos": (
+        "📥 Escalonamentos",
+        "Os casos que os **Helpers escalam** pelo painel chegam aqui, com o nick, o relato e quem escalou.\n\n"
+        "A Staff assume, apura e, se for preciso, abre um incidente ou uma corte.",
+    ),
+    "investigacoes": (
+        "🔎 Investigações",
+        "Cada caso é uma mensagem com botões e uma **thread de provas**.\n\n"
+        "**Fluxo:** detector, denúncia ou investigação › **triagem** (Pendente) › **Descartar** (falso positivo) ou **Assumir** (Em análise) › decisão com justificativa.\n\n"
+        "• Alertas repetidos do mesmo jogador entram no **mesmo caso**.\n"
+        "• Prova se anexa **na thread do caso**: print, vídeo, coordenadas, histórico de mineração.\n"
+        "• Alerta é indício, não prova. Quem conclui é a Staff.",
+    ),
+    "arquivo_de_casos": (
+        "📁 Arquivo de casos",
+        "A Kiza guarda aqui um resumo de cada caso **concluído**: jogador, conclusão, justificativa, responsável e o link para o caso.\n\n"
+        "É só leitura. Serve para consultar como casos parecidos foram decididos.",
+    ),
+    "log_modo_staff": (
+        "📜 Log do modo Staff",
+        "A Kiza registra aqui, sozinha, cada **sessão** do modo Staff do jogo: quem, quando começou, quanto durou e **quem foi visitado**. "
+        "Uma mensagem por sessão, atualizada até a pessoa sair.\n\n"
+        "Serve para a equipe ser transparente. O resumo da semana sai com `/equipe`.",
+    ),
+    "chat_lideranca": (
+        "💬 Chat da liderança",
+        "Espaço dos Headers e do Admin: combinar prioridades, tirar dúvidas e alinhar a equipe.\n\n"
+        "Ser líder não dá acesso às áreas dos outros: o Header Helper não vê as investigações da Staff, porque o acesso segue a necessidade de cada função.",
+    ),
+    "auditoria": (
+        "📋 Auditoria",
+        "A Kiza copia aqui as **ações administrativas** registradas na auditoria: quem fez o quê, em quem, quando e o resultado.\n\n"
+        "É o registro imutável do servidor. Só leitura.",
+    ),
+    "registro_decisoes": (
+        "⚖️ Registro de decisões",
+        "Decisões e atendimento da equipe: **tíquetes fechados**, denúncias aprovadas ou rejeitadas, transcrições de corte e ranks.\n\n"
+        "Punição não vem para cá: vai para **📜・logs-punicoes**.",
+    ),
+    "logs_punicoes": (
+        "📜 Logs de punições",
+        "Cópia de **toda ação punitiva** aplicada: exílios, suspensões, banimentos, liberações e alterações, com motivo e prova.\n\n"
+        "Tíquetes, denúncias e cortes ficam no **⚖️・registro-de-decisoes**.",
+    ),
+    "aprovacoes": (
+        "⚖️ Aprovações",
+        "Sentenças graves (banimento, limpeza de inventário, prisão longa) esperam aqui a aprovação de um **2º administrador**, com os botões Aprovar e Recusar.",
     ),
 }
-ABERTURA_MIDIAS = {
-    "staff": (
-        "🎞️ Mídias da Staff",
-        "Guarde aqui as **provas** (prints e vídeos) e os registros de casos.\n\n"
-        "• Escreva, junto, **quem**, **o quê** e **quando**.\n• Tire dados pessoais antes de postar.\n"
-        "• Não divulgue o que está aqui fora da equipe.",
-    ),
-    "helper": (
-        "🎞️ Mídias dos Helpers",
-        "Prints e vídeos que ajudam a Staff a decidir um caso.\n\n• Diga **quem**, **o quê** e **quando**.\n• Tire dados pessoais antes de postar.",
-    ),
-}
-ABERTURA_LOG = (
-    "📜 Log do modo Staff",
-    "A Kiza registra aqui, sozinha, quando alguém da equipe **entra** e **sai** do modo Staff do jogo e **quem visitou**.\n\n"
-    "Serve para a equipe ser transparente. Para ver o resumo da semana, o Header usa `/equipe`.",
-)
 
 
 def manual_do(chave: str) -> list[list[tuple[str, str]]]:

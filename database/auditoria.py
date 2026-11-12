@@ -53,3 +53,9 @@ class AuditoriaMixin:
             params.append(antes_de)
         params.append(max(1, min(int(limite), 200)))
         return await self._todos(f"SELECT * FROM auditoria WHERE {' AND '.join(cond)} ORDER BY id DESC LIMIT ?", params)  # type: ignore[attr-defined]
+
+    async def auditoria_depois_de(self, guild_id: int, id_minimo: int, limite: int = 60):
+        """Registros com id MAIOR que `id_minimo`, do mais antigo para o mais novo (para copiar para o canal da Administração)."""
+        return await self._todos(  # type: ignore[attr-defined]
+            "SELECT * FROM auditoria WHERE guild_id = ? AND id > ? ORDER BY id ASC LIMIT ?", (guild_id, int(id_minimo), max(1, min(int(limite), 200)))
+        )

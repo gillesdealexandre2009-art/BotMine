@@ -15,7 +15,7 @@ from discord.ext import commands
 
 import config
 from cogs.central_adm import ACOES, AcaoModal, embed_auditoria, ficha_do_jogador
-from utils.equipe_layout import CATEGORIAS, CanalEquipe, CategoriaEquipe, cargos_que_veem, chave_config
+
 from utils.helpers import embed, publicar_ou_editar, responder, truncar
 from utils.permissoes import exigir_nivel, ids_header, nivel_do_membro, tem_permissao
 
@@ -270,62 +270,6 @@ class PainelEquipe(commands.Cog):
     def views_persistentes(self) -> list[discord.ui.View]:
         return [PainelAdminView(self.bot), PainelStaffView(self.bot), PainelHelperView(self.bot)]
 
-    # ------------------------------------------------------------ criação (só o que falta)
-    async def _overwrites(self, guild: discord.Guild, cat: CategoriaEquipe, canal: Optional[CanalEquipe]) -> dict:
-        """Permissões: ninguém vê; os cargos do nível veem (só o bot escreve nos painéis); o bot sempre vê e escreve."""
-        banco = self.bot.banco
-        ow: dict = {guild.default_role: discord.PermissionOverwrite(view_channel=False)}
-        if guild.me is not None:
-            ow[guild.me] = discord.PermissionOverwrite(view_channel=True, send_messages=True, embed_links=True, manage_channels=True, manage_messages=True)
-        if canal is not None and canal.so_dono:
-            dono = guild.owner or (guild.get_member(guild.owner_id) if guild.owner_id else None)
-            if dono is not None:
-                ow[dono] = discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True, manage_messages=True, attach_files=True, embed_links=True)
-            return ow
-        header_staff, header_helper = await ids_header(self.bot, guild.id)
-        por_nivel = await banco.cargos_por_nivel(guild.id)
-        for rid in cargos_que_veem(cat.nivel, por_nivel, header_staff, header_helper):
-            cargo = guild.get_role(rid)
-            if cargo is None:
-                continue
-            escreve = canal is not None and canal.escrita_livre
-            ow[cargo] = discord.PermissionOverwrite(view_channel=True, read_message_history=True, send_messages=escreve, attach_files=escreve, embed_links=escreve)
-        return ow
-
-    async def _garantir(self, guild: discord.Guild) -> tuple[list[str], list[str]]:
-        """Cria categorias e canais que faltam. Devolve (criados, avisos). Nunca apaga nem sobrescreve o que existe."""
-        banco = self.bot.banco
-        criados: list[str] = []
-        avisos: list[str] = []
-        for cat in CATEGORIAS:
-            cat_id = await banco.get_config_int(guild.id, f"categoria_equipe_{cat.chave}")
-            categoria = guild.get_channel(cat_id) if cat_id else None
-            if not isinstance(categoria, discord.CategoryChannel):
-                categoria = await guild.create_category(cat.nome, overwrites=await self._overwrites(guild, cat, None), reason="Setup da equipe")
-                await banco.set_config(guild.id, f"categoria_equipe_{cat.chave}", str(categoria.id))
-                criados.append(f"categoria {cat.nome}")
-            if cat.gerencia_canais:
-                # quem vê a categoria pode criar canais novos nela (ex.: cortes); o resto das permissões é herdado
-                header_staff, header_helper = await ids_header(self.bot, guild.id)
-                for rid in cargos_que_veem(cat.nivel, await banco.cargos_por_nivel(guild.id), header_staff, header_helper):
-                    cargo = guild.get_role(rid)
-                    if cargo is not None and not categoria.overwrites_for(cargo).manage_channels:
-                        atual = categoria.overwrites_for(cargo)
-                        atual.update(manage_channels=True)
-                        try:
-                            await categoria.set_permissions(cargo, overwrite=atual, reason="Setup da equipe: pode criar canais na categoria")
-                        except discord.HTTPException:
-                            avisos.append(f"não consegui dar 'gerenciar canais' a {cargo.name}")
-            for canal in cat.canais:
-                canal_id = await banco.get_config_int(guild.id, chave_config(canal))
-                existente = guild.get_channel(canal_id) if canal_id else None
-                if isinstance(existente, discord.TextChannel):
-                    continue
-                novo = await guild.create_text_channel(canal.nome, category=categoria, topic=canal.descricao, overwrites=await self._overwrites(guild, cat, canal), reason="Setup da equipe")
-                await banco.set_config(guild.id, chave_config(canal), str(novo.id))
-                criados.append(f"#{novo.name}")
-        return criados, avisos
-
     async def _canal(self, guild: discord.Guild, chave: str) -> Optional[discord.TextChannel]:
         cid = await self.bot.banco.get_config_int(guild.id, f"canal_equipe_{chave}")
         canal = guild.get_channel(cid) if cid else None
@@ -352,27 +296,16 @@ class PainelEquipe(commands.Cog):
                 log.warning("Falha ao publicar %s", chave_msg, exc_info=True)
         return feitos
 
-    @app_commands.command(name="setup-equipe", description="(Admin) Cria as categorias da equipe e o canal do dono e publica os painéis.")
+    @app_commands.command(name="setup-equipe", description="(Admin) Agora é /administracao setup: cria as áreas da equipe e publica os painéis.")
     @app_commands.guild_only()
     @exigir_nivel(config.NIVEL_ADMIN)
     async def setup_equipe(self, interaction: discord.Interaction) -> None:
-        guild = interaction.guild
-        assert guild is not None
-        await interaction.response.defer(ephemeral=True)
-        try:
-            criados, avisos = await self._garantir(guild)
-        except discord.Forbidden:
-            await interaction.followup.send("⛔ Faltam permissões ao bot (Gerenciar Canais e Gerenciar Cargos). Nada foi alterado além do que já foi criado.", ephemeral=True)
-            return
-        feitos = await self.publicar_paineis(guild)
-        await self.bot.banco.auditar(
-            guild.id, ator_tipo="discord", ator_id=interaction.user.id, ator_nome=str(interaction.user), acao="setup_equipe",
-            alvo_tipo="servidor", alvo_id=guild.id, alvo_nome=guild.name, antes="", depois=", ".join(criados) or "nada novo", motivo="Criação das categorias da equipe",
+        """Atalho antigo: a estrutura da equipe (cinco áreas) é criada pelo /administracao setup, que mostra uma prévia antes de mexer."""
+        await interaction.response.send_message(
+            "🦊 A estrutura da equipe agora é organizada pelo **`/administracao setup`** (mostra uma prévia e só mexe depois de você confirmar). "
+            "Os painéis e guias são publicados por ele.",
+            ephemeral=True,
         )
-        linhas = ["**Criado:** " + (", ".join(criados) if criados else "nada (já existia tudo)"), "**Painéis publicados/atualizados:** " + (", ".join(feitos) or "nenhum")]
-        linhas += [f"⚠️ {a}" for a in avisos]
-        linhas.append("\n_O dono do servidor e quem tem a permissão Administrador do Discord enxergam todos os canais; o Discord não permite esconder canal deles._")
-        await interaction.followup.send("\n".join(linhas), ephemeral=True)
 
 
 async def setup(bot: "Kiza") -> None:

@@ -40,6 +40,7 @@ COR_ESTADO = {
 ICONE_ORIGEM = {"denuncia": "📣", "antidupe": "🧪", "antixray": "⛏️", "manual": "🕵️"}
 BOTOES = (
     ("assumir", "Assumir", discord.ButtonStyle.primary),
+    ("descartar", "Descartar", discord.ButtonStyle.success),  # triagem de alerta automático: falso positivo
     ("em_analise", "Em análise", discord.ButtonStyle.secondary),
     ("evidencia_insuficiente", "Evid. insuficiente", discord.ButtonStyle.secondary),
     ("confirmada", "Confirmada", discord.ButtonStyle.danger),
@@ -106,6 +107,22 @@ def embed_incidente(inc: Any, n_evidencias: int = 0, relacionados: Optional[list
     return e
 
 
+def resumo_do_caso(inc: Any, nota: str, n_evidencias: int, link: str = "") -> discord.Embed:
+    """Resumo de um caso CONCLUÍDO para o 📁・arquivo-de-casos: quem, o quê, conclusão, justificativa, responsável e onde está o caso."""
+    estado = inc["estado"]
+    e = embed(f"📁 Caso #{inc['id']} · {regras.titulo_do_incidente(inc['origem'], inc['categoria'], inc['alvo_nome'])}"[:250], None, COR_ESTADO.get(estado, config.COR_INFO))
+    e.add_field(name="Conclusão", value=regras.ESTADOS.get(estado, estado), inline=True)
+    e.add_field(name="Origem", value=regras.ORIGENS.get(inc["origem"], inc["origem"]), inline=True)
+    e.add_field(name="Responsável", value=f"<@{inc['responsavel_id']}>" if inc["responsavel_id"] else "ninguém assumiu", inline=True)
+    e.add_field(name="Justificativa", value=(nota or "—")[:1000], inline=False)
+    ligacoes = [f"{n_evidencias} evidência(s) registrada(s)"]
+    if link:
+        ligacoes.append(f"[ver o caso e a thread de provas]({link})")
+    e.add_field(name="Provas e histórico", value=" · ".join(ligacoes), inline=False)
+    e.set_footer(text="Informação para consulta. A decisão e a justificativa são da Staff.")
+    return e
+
+
 def linha_historico(h: Any) -> str:
     quando = f"<t:{h['quando']}:f>"
     if h["acao"] == "estado":
@@ -123,10 +140,13 @@ def linha_bloco(r: Any) -> str:
     return f"<t:{r['ts']}:f> · **{quem}** {r['acao']} `{r['bloco']}` em `{r['dim']}` {r['x']}, {r['y']}, {r['z']}" + (f" ({r['extra']})" if r["extra"] else "")
 
 
-def view_incidente(incidente_id: int, estado: str) -> discord.ui.View:
-    """Botões do incidente. Encerrados deixam só Em análise (reabrir). Os custom_id são estáveis (sobrevivem a reinício)."""
+def view_incidente(incidente_id: int, estado: str, origem: str = "") -> discord.ui.View:
+    """Botões do incidente. Encerrados deixam só Em análise (reabrir). Os custom_id são estáveis (sobrevivem a reinício).
+    "Descartar" só aparece na triagem (alerta automático ainda Pendente): falso positivo sem precisar escrever justificativa."""
     view = discord.ui.View(timeout=None)
     for acao, rotulo, estilo in BOTOES:
+        if acao == "descartar" and not (origem in regras.ORIGENS_AUTOMATICAS and estado in regras.ESTADOS_TRIAGEM):
+            continue
         item = BotaoIncidente(incidente_id, acao, rotulo, estilo)
         if acao == estado or (estado in ("encerrada", "nao_confirmada", "confirmada", "evidencia_insuficiente") and acao not in ("em_analise", "encerrada")):
             item.item.disabled = acao == estado or estado == "encerrada"
@@ -192,7 +212,7 @@ class Incidentes(commands.Cog):
             return None
         evidencias = await banco.inc_evidencias(incidente_id)
         relacionados = [int(r["id"]) for r in await banco.inc_relacionados(incidente_id)]
-        return embed_incidente(inc, len(evidencias), relacionados), view_incidente(incidente_id, inc["estado"])
+        return embed_incidente(inc, len(evidencias), relacionados), view_incidente(incidente_id, inc["estado"], inc["origem"])
 
     async def anunciar(self, guild_id: int, incidente_id: int, novo: bool) -> None:
         """Posta o incidente no canal da equipe (ou atualiza o embed quando é um alerta repetido do mesmo grupo)."""
@@ -252,6 +272,10 @@ class Incidentes(commands.Cog):
             await banco.inc_atribuir(incidente_id, interaction.user.id, interaction.user.display_name)
             await interaction.response.defer()
             await self.atualizar_mensagem(incidente_id)
+            await self._garantir_thread(incidente_id)
+            return
+        if acao == "descartar":
+            await self.aplicar_estado(interaction, incidente_id, "nao_confirmada", regras.NOTA_DESCARTE)
             return
         if acao in regras.ESTADOS_CONCLUSAO:
             await interaction.response.send_modal(Justificativa(self, incidente_id, acao))
@@ -273,6 +297,70 @@ class Incidentes(commands.Cog):
         if not interaction.response.is_done():
             await interaction.response.defer()
         await self.atualizar_mensagem(incidente_id)
+        if estado in regras.ESTADOS_CONCLUSAO:
+            await self._arquivar_caso(incidente_id, nota)
+        elif estado == "em_analise":
+            await self._garantir_thread(incidente_id)  # reaberto ou em análise: a thread de provas fica aberta
+
+    # ------------------------------------------------------------------ thread de provas e arquivo de casos
+    async def _mensagem_do_caso(self, incidente_id: int) -> Optional[discord.Message]:
+        inc = await self.bot.banco.inc_obter(incidente_id)
+        if inc is None or not inc["canal_id"] or not inc["mensagem_id"]:
+            return None
+        canal = self.bot.get_channel(inc["canal_id"])
+        if not isinstance(canal, discord.TextChannel):
+            return None
+        try:
+            return await canal.fetch_message(inc["mensagem_id"])
+        except (discord.NotFound, discord.Forbidden):
+            return None
+
+    async def _garantir_thread(self, incidente_id: int) -> Optional[discord.Thread]:
+        """A prova de um caso mora numa thread da própria mensagem do caso (a thread tem o mesmo id da mensagem). Cria se faltar; reabre se estava fechada."""
+        try:
+            msg = await self._mensagem_do_caso(incidente_id)
+            inc = await self.bot.banco.inc_obter(incidente_id)
+            if msg is None or inc is None:
+                return None
+            thread = msg.thread or (msg.guild.get_thread(msg.id) if msg.guild else None)
+            if thread is not None:
+                if thread.archived or thread.locked:
+                    await thread.edit(archived=False, locked=False)
+                return thread
+            nome = f"Provas · #{incidente_id} · {inc['alvo_nome'] or 'sem alvo'}"[:100]
+            thread = await msg.create_thread(name=nome, auto_archive_duration=10080)
+            await thread.send(
+                "📎 **Provas deste caso:** anexe aqui prints, vídeos, coordenadas e o histórico de mineração. Diga **quem**, **o quê** e **quando**.\n"
+                "Tire dados pessoais antes de postar. Alerta é indício, não prova: a conclusão é da Staff, com justificativa.",
+                allowed_mentions=discord.AllowedMentions.none(),
+            )
+            return thread
+        except discord.HTTPException:
+            log.warning("Não consegui abrir a thread de provas do incidente %s", incidente_id, exc_info=True)
+            return None
+
+    async def _arquivar_caso(self, incidente_id: int, nota: str) -> None:
+        """Caso concluído: resumo no 📁・arquivo-de-casos e a thread de provas fecha (reabre se o caso voltar para análise)."""
+        banco = self.bot.banco
+        try:
+            inc = await banco.inc_obter(incidente_id)
+            msg = await self._mensagem_do_caso(incidente_id)
+            if inc is None:
+                return
+            guild = self.bot.get_guild(inc["guild_id"])
+            if guild is None:
+                return
+            cid = await banco.get_config_int(inc["guild_id"], "canal_equipe_arquivo_de_casos")
+            arquivo = guild.get_channel(cid) if cid else None
+            if isinstance(arquivo, discord.TextChannel):
+                evidencias = await banco.inc_evidencias(incidente_id)
+                link = msg.jump_url if msg is not None else ""
+                await arquivo.send(embed=resumo_do_caso(inc, nota, len(evidencias), link), allowed_mentions=discord.AllowedMentions.none())
+            thread = (msg.thread or guild.get_thread(msg.id)) if msg is not None else None
+            if thread is not None and not thread.archived:
+                await thread.edit(archived=True, locked=True)
+        except discord.HTTPException:
+            log.warning("Não consegui arquivar o caso %s", incidente_id, exc_info=True)
 
     # ------------------------------------------------------------------ comandos
     @grupo.command(name="ver", description="(Staff) Mostra os detalhes, as evidências e as ligações de um incidente.")

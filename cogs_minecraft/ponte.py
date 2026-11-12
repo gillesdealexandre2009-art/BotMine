@@ -309,6 +309,7 @@ class Ponte(commands.Cog):
         self._ip_publicado: Optional[str] = None  # o que está no painel do ip-e-porta agora (para só editar se mudar)
         self._trocas_contador: list[float] = []  # quando o nome do canal contador foi trocado (monotonic), só as da janela
         self._webhooks: dict[int, discord.Webhook] = {}  # webhook do chat-bridge por servidor (falar como o jogador)
+        self._sessoes_modo: dict[tuple[int, str], tuple[embeds.SessaoModoStaff, discord.Message]] = {}  # sessão aberta do modo Staff e a mensagem dela
         self._mexendo: dict[int, float] = {}  # pessoas cujo cargo Kitsune o próprio bot está mudando agora (monotonic até quando)
         self._tarefas: set[asyncio.Task] = set()  # tarefas soltas (atualizar painel e contador depois de um status)
         self._resumo_site: Optional[tuple[float, dict[str, Any]]] = None  # (monotonic de quando montou, resumo)
@@ -918,6 +919,9 @@ class Ponte(commands.Cog):
                 continue
             if ev["t"] == "staff_modo":
                 await self.bot.banco.adm_registrar(gid, ev["nome"], ev["acao"], ev.get("alvo", ""), ev.get("dur", 0))
+                if await self._sessao_modo_staff(gid, ev):  # uma mensagem por sessão, editada (não uma por entrada, visita e saída)
+                    enviados += 1
+                continue
             ctx = await self.contexto_de(gid, ev["nome"], com_perfil=ev["t"] == "entrada") if "nome" in ev else Contexto()
             if ev["t"] == "msg" and await self._falar_como_jogador(gid, ev, ctx):
                 enviados += 1
@@ -929,6 +933,43 @@ class Ponte(commands.Cog):
         if bans:
             resposta["ban_ok"] = ban_ok
         return web.json_response(resposta)
+
+    async def _sessao_modo_staff(self, gid: int, ev: dict[str, Any]) -> bool:
+        """Entrou/visitou/saiu do modo Staff: cria ou edita a mensagem única da sessão no log da equipe."""
+        canal = await self.canal_mc(gid, "adm_modo")
+        if canal is None:
+            return False
+        chave = (gid, ev["nome"].casefold())
+        ctx = await self.contexto_de(gid, ev["nome"])
+        acao = ev["acao"]
+        atual = self._sessoes_modo.get(chave)
+        if acao == "entrou" or atual is None:
+            # sessão nova (ou o bot reiniciou no meio de uma: aí o início é desconhecido)
+            sessao = embeds.SessaoModoStaff(ev["nome"], ev.get("cargo", ""), int(time.time()) if acao == "entrou" else 0)
+            mensagem: Optional[discord.Message] = None
+        else:
+            sessao, mensagem = atual
+        if acao == "tp":
+            sessao.visitou(ev.get("alvo", "?"))
+        elif acao == "saiu":
+            sessao.encerrar(ev.get("dur", 0))
+        e = embeds.montar_sessao_modo(sessao, ctx)
+        try:
+            if mensagem is not None:
+                try:
+                    await mensagem.edit(embed=e, allowed_mentions=discord.AllowedMentions.none())
+                except discord.NotFound:
+                    mensagem = await canal.send(embed=e, allowed_mentions=discord.AllowedMentions.none())
+            else:
+                mensagem = await canal.send(embed=e, allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException:
+            log.warning("Não consegui registrar a sessão do modo Staff", exc_info=True)
+            return False
+        if acao == "saiu":
+            self._sessoes_modo.pop(chave, None)
+        else:
+            self._sessoes_modo[chave] = (sessao, mensagem)
+        return True
 
     async def _registrar_duelo(self, gid: int, ev: dict[str, Any]) -> None:
         """Só o rankeado mexe no ELO; a foto dos dois vai para o /perfil e para o placar de duelos."""

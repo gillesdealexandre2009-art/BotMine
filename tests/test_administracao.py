@@ -17,7 +17,8 @@ from aiohttp.test_utils import TestClient, TestServer
 import config
 import textos
 import textos_admin
-from cogs.administracao import agrupar_em_campos, chave_canal, linha_da_equipe, previa, regras_do_canal
+from cogs.administracao import agrupar_em_campos, linha_da_equipe, linha_da_auditoria, previa
+from utils import estrutura_equipe as estr
 from cogs_minecraft import embeds
 from cogs_minecraft.ponte import validar_evento
 from database import Banco
@@ -188,35 +189,56 @@ def _canal(cat, chave):
 PAPEIS = {"admin": [1], "header_staff": [2], "staff": [3], "header_helper": [4], "helper": [5]}
 
 
-def test_permissoes_de_cada_categoria():
-    staff, helper, headers = _cat("staff"), _cat("helper"), _cat("headers")
-    chat = regras_do_canal(staff, _canal(staff, "chat"), PAPEIS)
-    assert chat[0]["view_channel"] is False  # @everyone não vê
-    assert set(chat) == {0, 1, 2, 3}  # Admin, Header Staff e Staff; Helper e Header Helper ficam de fora
-    assert all(chat[r]["send_messages"] and chat[r]["view_channel"] for r in (1, 2, 3))
-    manual = regras_do_canal(staff, _canal(staff, "manual"), PAPEIS)
-    assert manual[1]["send_messages"] is True and manual[3]["send_messages"] is False and manual[2]["send_messages"] is False
-    assert manual[3]["read_message_history"] is True  # lê tudo, mas não escreve no manual
-    voz = regras_do_canal(helper, _canal(helper, "call"), PAPEIS)
+def _area(chave):
+    return next(c for c in estr.CATEGORIAS if c.chave == chave)
+
+
+def _ch(chave):
+    return estr.canal_por_chave(chave)
+
+
+def test_permissoes_de_cada_area():
+    staff, helpers, lider, adm = _area("staff"), _area("helpers"), _area("lideranca"), _area("admin")
+    chat = estr.regras_do_canal(_area("central"), _ch("chat_equipe"), PAPEIS)
+    assert chat[0]["view_channel"] is False and set(chat) == {0, 1, 2, 3, 4, 5}  # toda a equipe vê, o @everyone não
+    assert all(chat[r]["send_messages"] for r in (1, 2, 3, 4, 5))
+    docs = estr.regras_do_canal(_area("central"), _ch("documentacao"), PAPEIS)
+    assert docs[1]["send_messages"] is True and docs[5]["send_messages"] is False and docs[5]["read_message_history"] is True  # só Admin escreve
+    # Staff: Header Helper e Helper ficam de fora (o acesso segue a necessidade, não a liderança)
+    inv = estr.regras_do_canal(staff, _ch("investigacoes"), PAPEIS)
+    assert set(inv) == {0, 1, 2, 3} and 4 not in inv and 5 not in inv
+    assert inv[3]["send_messages"] is False  # a Staff usa os botões; só o bot posta
+    esc = estr.regras_do_canal(staff, _ch("escalonamentos"), PAPEIS)
+    assert set(esc) == {0, 1, 2, 3} and esc[3]["send_messages"] is True  # o Helper escala pelo botão e NÃO lê os casos dos outros
+    voz = estr.regras_do_canal(helpers, _ch("call_helper"), PAPEIS)
     assert set(voz) == {0, 1, 2, 3, 4, 5} and voz[5]["connect"] is True and "send_messages" not in voz[5]
-    cheads = regras_do_canal(headers, _canal(headers, "chat"), PAPEIS)
-    assert set(cheads) == {0, 1, 2, 4}  # Staff e Helper comuns não entram no Cantinho HEADERS
+    chl = estr.regras_do_canal(lider, _ch("chat_lideranca"), PAPEIS)
+    assert set(chl) == {0, 1, 2, 4}  # Staff e Helper comuns não entram na Liderança
+    # a Administração (inclusive as aprovações de sentença grave) é só do Admin
+    for canal in ("painel_admin", "auditoria", "registro_decisoes", "logs_punicoes", "aprovacoes"):
+        assert set(estr.regras_do_canal(adm, _ch(canal), PAPEIS)) == {0, 1}
+    assert set(estr.regras_do_canal(adm, _ch("dono"), PAPEIS)) == {0}  # canal do dono: nenhum cargo (o setup põe só o dono)
     # cargo sem configuração some sem erro
-    assert set(regras_do_canal(headers, _canal(headers, "chat"), {"admin": [1]})) == {0, 1}
+    assert set(estr.regras_do_canal(lider, _ch("chat_lideranca"), {"admin": [1]})) == {0, 1}
 
 
 def test_o_log_do_modo_staff_usa_a_chave_que_a_ponte_le():
-    assert chave_canal("staff", "modo_log") == "canal_adm_modo"  # a ponte busca canal_<chave do embed> = canal_adm_modo
-    assert chave_canal("helper", "chat") == "canal_adm_helper_chat"
-    chaves = [chave_canal(c["chave"], k["chave"]) for c in textos_admin.CATEGORIAS for k in c["canais"]]
+    assert _ch("log_modo_staff").chave_config == "canal_adm_modo"  # a ponte busca canal_<chave do embed> = canal_adm_modo
+    assert _ch("investigacoes").chave_config == "canal_adm_staff_incidentes"  # o cog de incidentes lê esta
+    assert _ch("logs_punicoes").chave_config == "canal_equipe_logs_punicoes" and _ch("registro_decisoes").chave_config == "canal_equipe_registro_decisoes"
+    assert _ch("aprovacoes").chave_config == "canal_equipe_aprovacoes"  # a corte lê esta
+    assert _ch("escalonamentos").chave_config == "canal_equipe_fila_denuncias"  # o botão Escalar do Helper lê esta
+    chaves = [c.chave_config for _, c in estr.todos_os_canais()]
     assert len(chaves) == len(set(chaves))
 
 
 def test_previa_avisa_do_que_falta():
     texto = previa({"admin": ["@A"], "header_staff": [], "staff": ["@S"], "header_helper": [], "helper": ["@H"]})
-    assert "Cantinho STAFF" in texto and "Cantinho HELPER" in texto and "Cantinho HEADERS" in texto
+    for nome in ("CENTRAL DA EQUIPE", "OPERAÇÕES — HELPERS", "OPERAÇÕES — STAFF", "LIDERANÇA", "ADMINISTRAÇÃO", "ARQUIVO"):
+        assert nome in texto
     assert "Nenhum cargo definido para **Header Staff**" in texto and "Header Helper" in texto and "@S" in texto
     assert "Nenhum cargo definido" not in previa({k: ["@x"] for k in PAPEIS})
+    assert "manual da Staff" in texto  # diz o que vai para o arquivo
 
 
 def test_agrupar_em_campos_respeita_o_limite():
@@ -240,26 +262,62 @@ def test_manuais_cabem_nos_limites_do_discord():
         mensagens = textos_admin.manual_do(chave)
         assert mensagens
         for mensagem in mensagens:
-            assert 1 <= len(mensagem) <= 10
-            assert sum(len(t) + len(d) for t, d in mensagem) <= 5500
+            assert 1 <= len(mensagem) <= 9  # sobra um espaço para o embed extra (mapa dos canais)
+            assert sum(len(t) + len(d) for t, d in mensagem) <= 5000
             for titulo, descricao in mensagem:
                 assert titulo and len(titulo) <= 256 and descricao and len(descricao) <= 4000
-    for t, d in [*textos_admin.ABERTURA_CHAT.values(), *textos_admin.ABERTURA_MIDIAS.values(), textos_admin.ABERTURA_LOG]:
+    for t, d in textos_admin.ABERTURAS.values():
         assert len(t) <= 256 and len(d) <= 4000
+    assert len(estr.mapa_para_todos()) <= 4000
 
 
-def test_categorias_bem_formadas():
-    assert [c["chave"] for c in textos_admin.CATEGORIAS] == ["staff", "helper", "headers"]
-    for cat in textos_admin.CATEGORIAS:
-        assert cat["quem"][0] == "admin" and len(cat["nome"]) <= 100
-        nomes = [c["nome"] for c in cat["canais"]]
+def test_estrutura_bem_formada():
+    assert [c.chave for c in estr.CATEGORIAS] == ["central", "helpers", "staff", "lideranca", "admin"]
+    for cat in estr.CATEGORIAS:
+        assert cat.quem[0] == "admin" and len(cat.nome) <= 100
+        nomes = [c.nome for c in cat.canais]
         assert len(nomes) == len(set(nomes)) and all(len(n) <= 100 for n in nomes)
-        assert {c["tipo"] for c in cat["canais"]} <= {"texto", "voz"}
-        assert any(c["chave"] == "manual" for c in cat["canais"]) and any(c["tipo"] == "voz" for c in cat["canais"])
-    assert any(c["chave"] == "modo_log" for c in _cat("staff")["canais"])
-    # o Helper não vê o Cantinho STAFF; o Header Helper não vê o da Staff, mas os Headers se veem
-    assert "helper" not in _cat("staff")["quem"] and "header_helper" not in _cat("staff")["quem"]
-    assert set(_cat("headers")["quem"]) == {"admin", "header_staff", "header_helper"}
+        assert all(c.tipo in ("texto", "voz") and c.escreve in estr.ESCREVE for c in cat.canais)
+        assert all(len(c.tema) <= 1024 for c in cat.canais)
+    todas = [c.nome for _, c in estr.todos_os_canais()]
+    assert len(todas) == len(set(todas))
+    assert set(_area("central").quem) == set(estr.PAPEIS) and set(_area("helpers").quem) == set(estr.PAPEIS)
+    # o Header Helper não vê as investigações da Staff, e o Helper não vê a área da Staff
+    assert not {"helper", "header_helper"} & set(_area("staff").quem)
+    assert set(_area("lideranca").quem) == {"admin", "header_staff", "header_helper"}
+    assert _area("admin").quem == ("admin",)
+    # o proposto: mídias, manuais e chats separados saem; nenhum canal novo se chama como os antigos
+    nomes_antigos = {"midias", "manual", "incidentes", "fila-denuncias"}
+    assert not [n for n in todas if any(n.endswith(f"・{a}") for a in nomes_antigos)]
+    # tudo que sai vai para o arquivo; nada do que fica está na lista de arquivar
+    mantidas = {c.chave_config for _, c in estr.todos_os_canais()}
+    assert not set(estr.CANAIS_PARA_ARQUIVAR) & mantidas
+    # todo canal de texto de conteúdo tem abertura, exceto os painéis/guias que o painel_equipe publica e o canal do dono
+    sem = [c.chave for _, c in estr.todos_os_canais() if c.tipo == "texto" and c.chave not in textos_admin.ABERTURAS]
+    assert set(sem) == {"guia_helper", "painel_helper", "guia_staff", "painel_staff", "guia_lideranca", "painel_admin", "dono"}
+
+
+def test_linha_da_auditoria_mostra_quem_fez_o_que():
+    r = {"ts": 1_700_000_000, "ator_nome": "Ana", "ator_tipo": "discord", "acao": "ban", "alvo_nome": "Bia", "alvo_id": "9", "resultado": "ok", "motivo": "x-ray"}
+    assert linha_da_auditoria(r) == "<t:1700000000:t> · **Ana** · `ban` → **Bia**\n   ↳ x-ray"
+    r["resultado"], r["motivo"], r["alvo_nome"] = "falhou", "", ""
+    assert "⚠️ falhou" in linha_da_auditoria(r) and "**9**" in linha_da_auditoria(r)
+
+
+def test_auditoria_depois_de_devolve_so_o_novo_em_ordem(tmp_path):
+    async def c():
+        banco = Banco(str(tmp_path / "t.db"))
+        await banco.conectar()
+        try:
+            ids = [await banco.auditar(G, ator_tipo="discord", acao=f"a{i}") for i in range(5)]
+            await banco.auditar(2, ator_tipo="discord", acao="outro-servidor")
+            novos = await banco.auditoria_depois_de(G, ids[2])
+            assert [r["acao"] for r in novos] == ["a3", "a4"]  # do mais antigo para o mais novo, só deste servidor
+            assert await banco.auditoria_depois_de(G, ids[-1]) == []
+        finally:
+            await banco.fechar()
+
+    rodar(c)
 
 
 def _comandos_do_discord() -> set[str]:

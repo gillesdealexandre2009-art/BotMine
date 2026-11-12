@@ -315,7 +315,7 @@ class Tickets(commands.Cog):
                 if ticket["assumido_por"]:
                     e.add_field(name="Atendido por", value=f"<@{ticket['assumido_por']}>")
                 e.add_field(name="Fechado por", value=quem.mention)
-                if not await enviar_log(self.bot, guild, "logs_mod", embed=e, arquivo=arquivo):
+                if not await enviar_log(self.bot, guild, "logs_mod", embed=e, arquivo=arquivo, espelho="decisoes"):
                     # Nunca apagamos a conversa se não conseguimos guardá-la.
                     await interaction.followup.send(
                         "⚠️ Não consegui enviar a transcrição para o canal de logs, então **mantive o ticket aberto**. "

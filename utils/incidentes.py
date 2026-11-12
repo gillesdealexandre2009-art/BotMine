@@ -38,6 +38,15 @@ ESTADOS_CONCLUSAO = ("evidencia_insuficiente", "confirmada", "nao_confirmada", "
 CONFIANCAS = {"": "", "indicio": "Indício", "padrao": "Padrão suspeito", "confirmada": "Evidência confirmada"}
 CONFIANCAS_AUTOMATICAS = ("indicio", "padrao")
 
+# Alertas automáticos (anti-xray, anti-dupe) sobre a MESMA pessoa e categoria, enquanto o incidente ainda está aberto, entram como evidência
+# no incidente que já existe em vez de abrir outro: assim o detector não vira uma fila de ocorrências formais repetidas.
+JANELA_UNIR_ALERTAS_S = 12 * 3600
+ORIGENS_AUTOMATICAS = ("antidupe", "antixray")
+
+# Triagem: o detector não vira ocorrência formal sozinho. A Staff descarta (falso positivo) ou assume (investigação, com thread de provas).
+NOTA_DESCARTE = "Descartado na triagem: falso positivo ou nada a apurar."
+ESTADOS_TRIAGEM = ("pendente",)
+
 LIMITE_DESCRICAO = 300
 LIMITE_NOTA = 500
 LIMITE_DADOS = 3500  # caracteres do JSON coletado pelo servidor

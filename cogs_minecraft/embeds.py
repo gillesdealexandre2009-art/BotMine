@@ -27,6 +27,7 @@ COR_CLA_MORRE = 0x7F8C8D
 COR_GUERRA = 0xE74C3C
 COR_GUERRA_FIM = 0xF39C12
 COR_STAFF_MODO = 0x5865F2
+COR_STAFF_MODO_FIM = 0x4F545C
 COR_LOGIN = 0x3498DB
 COR_ONLINE = 0x57F287
 COR_OFFLINE = 0xED4245
@@ -251,6 +252,43 @@ def montar_staff_modo(ev: dict[str, Any], ctx: Contexto) -> discord.Embed:
     else:
         desc = textos.ADM_MODO_TP.format(quem=quem, alvo=esc(ev.get("alvo", "?")))
     return _base(textos.ADM_MODO_TITULO, desc, COR_STAFF_MODO, ev["nome"], ctx)
+
+
+class SessaoModoStaff:
+    """Uma passagem de alguém da equipe pelo modo Staff: vira UMA mensagem no log (editada ao longo da sessão), não uma por evento."""
+
+    def __init__(self, nome: str, cargo: str = "", inicio: int = 0) -> None:
+        self.nome, self.cargo, self.inicio = nome, cargo, inicio  # inicio 0 = não sei (o bot reiniciou no meio da sessão)
+        self.visitas: dict[str, int] = {}
+        self.duracao: Optional[int] = None  # None = ainda no modo Staff
+
+    def visitou(self, alvo: str) -> None:
+        self.visitas[alvo] = self.visitas.get(alvo, 0) + 1
+
+    def encerrar(self, duracao: int) -> None:
+        self.duracao = max(0, int(duracao))
+
+
+def montar_sessao_modo(sessao: SessaoModoStaff, ctx: Contexto) -> discord.Embed:
+    """Embed da sessão do modo Staff: quem, quando, por quanto tempo e quem visitou."""
+    cargo = textos.ADM_CARGOS_NOME.get(sessao.cargo, "")
+    quem = f"**{esc(sessao.nome)}**" + (f" ({cargo})" if cargo else "")
+    if sessao.duracao is None:
+        desc = textos.ADM_SESSAO_ABERTA.format(quem=quem)
+    else:
+        desc = textos.ADM_SESSAO_FECHADA.format(quem=quem, tempo=tempo_curto(sessao.duracao))
+    e = _base(textos.ADM_MODO_TITULO, desc, COR_STAFF_MODO if sessao.duracao is None else COR_STAFF_MODO_FIM, sessao.nome, ctx)
+    if sessao.inicio:
+        e.add_field(name="Início", value=f"<t:{sessao.inicio}:t>", inline=True)
+        if sessao.duracao is not None:
+            e.add_field(name="Término", value=f"<t:{sessao.inicio + sessao.duracao}:t>", inline=True)
+    e.add_field(name="Duração", value="em andamento" if sessao.duracao is None else tempo_curto(sessao.duracao), inline=True)
+    if sessao.visitas:
+        visitados = ", ".join(f"{esc(a)}" + (f" ({n}x)" if n > 1 else "") for a, n in list(sessao.visitas.items())[:20])
+        e.add_field(name=f"Jogadores visitados ({len(sessao.visitas)})", value=visitados[:1000], inline=False)
+    else:
+        e.add_field(name="Jogadores visitados", value="ninguém", inline=False)
+    return e
 
 
 def tempo_curto(segundos: int) -> str:

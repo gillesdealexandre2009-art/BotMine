@@ -50,6 +50,19 @@ class IncidentesMixin:
                     await self._evidencia_na_conexao(conn, int(existente["id"]), "servidor", "alerta", dados_json, agora_s)
                     await conn.execute("UPDATE incidentes SET atualizado_em = ? WHERE id = ?", (agora_s, existente["id"]))
                     return int(existente["id"]), False
+            if origem in regras.ORIGENS_AUTOMATICAS and (alvo_nome or alvo_id):
+                # mesmo jogador e mesma categoria, ainda aberto e com atividade recente: é o mesmo caso, não uma ocorrência nova
+                por_nome = bool(self._norm_inc(alvo_nome))
+                existente = await self._fetchone(
+                    conn,
+                    "SELECT id FROM incidentes WHERE guild_id = ? AND origem = ? AND categoria = ? AND " + ("alvo_norm = ?" if por_nome else "alvo_id = ?")
+                    + " AND estado IN ('pendente', 'em_analise') AND atualizado_em >= ? ORDER BY id DESC LIMIT 1",
+                    (guild_id, origem, categoria, self._norm_inc(alvo_nome) if por_nome else alvo_id[:64], agora_s - regras.JANELA_UNIR_ALERTAS_S),
+                )
+                if existente is not None:
+                    await self._evidencia_na_conexao(conn, int(existente["id"]), "servidor", "alerta", dados_json, agora_s)
+                    await conn.execute("UPDATE incidentes SET atualizado_em = ? WHERE id = ?", (agora_s, existente["id"]))
+                    return int(existente["id"]), False
             cur = await conn.execute(
                 "INSERT INTO incidentes (guild_id, origem, categoria, confianca, denunciante_id, denunciante_nome, alvo_id, alvo_nome, alvo_norm, "
                 "descricao, dados, grupo, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

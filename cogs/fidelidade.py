@@ -393,7 +393,7 @@ class Fidelidade(commands.Cog):
             f"{membro.mention}: {rotulo} **{antes}** → **{depois}**\nPor {interaction.user.mention}\nMotivo: {motivo}",
             config.COR_INFO,
         )
-        await enviar_log(self.bot, guild, "logs_mod", embed=e)
+        await enviar_log(self.bot, guild, "logs_mod", embed=e, espelho="decisoes")
 
     # ------------------------------------------------------------------ boas-vindas
     @commands.Cog.listener()
@@ -566,7 +566,7 @@ class Fidelidade(commands.Cog):
             f"Tíquete #{ticket['id']} de <@{autor_id}>\nPor {staff.mention}",
             config.COR_OK if aprovada else config.COR_ERRO,
         )
-        await enviar_log(self.bot, interaction.guild, "logs_mod", embed=e)  # type: ignore[arg-type]
+        await enviar_log(self.bot, interaction.guild, "logs_mod", embed=e, espelho="decisoes")  # type: ignore[arg-type]
 
     async def promover(self, interaction: discord.Interaction) -> None:
         ticket = await self._ticket_da_staff(interaction, "rank", textos.RANK_SO_STAFF, textos.RANK_PROPRIO)
@@ -641,7 +641,7 @@ class Fidelidade(commands.Cog):
             f"<@{ticket['autor_id']}> • tíquete #{ticket['id']}\nPor {staff.mention}\nRequisitos: {requisitos}",
             config.COR_OK if resultado == "aprovado" else config.COR_AVISO,
         )
-        await enviar_log(self.bot, guild, "logs_mod", embed=e)
+        await enviar_log(self.bot, guild, "logs_mod", embed=e, espelho="decisoes")
 
 
 async def setup(bot: "Kiza") -> None:

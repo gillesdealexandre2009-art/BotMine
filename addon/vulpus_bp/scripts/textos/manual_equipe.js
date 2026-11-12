@@ -1,4 +1,4 @@
-// Manuais da equipe dentro do jogo (os completos, com embed, ficam no Discord, em Cantinho STAFF e Cantinho HELPER).
+// Manuais da equipe dentro do jogo (os completos, com embed, ficam no Discord, na central de documentação, no guia-staff e no guia-lideranca).
 // Cada manual diz só o que existe de verdade no jogo e no bot; mudou um comando, mude aqui e em textos_admin.py.
 
 export const TITULO = "Manual da equipe";

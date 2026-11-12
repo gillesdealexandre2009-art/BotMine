@@ -186,6 +186,10 @@ def faltas_no_canal(canal: discord.abc.GuildChannel, guild: discord.Guild, extra
     return [nomes.get(p, p) for p in obrigatorias if not getattr(perms, p)]
 
 
+# Para onde cada tipo de log de moderação é copiado (config -> id do canal da equipe).
+CANAL_ESPELHO = {"punicoes": "canal_equipe_logs_punicoes", "decisoes": "canal_equipe_registro_decisoes"}
+
+
 async def enviar_log(
     bot: "Kiza",
     guild: discord.Guild,
@@ -194,17 +198,20 @@ async def enviar_log(
     embed: Optional[discord.Embed] = None,
     arquivo: Optional[discord.File] = None,
     conteudo: Optional[str] = None,
+    espelho: str = "punicoes",
 ) -> bool:
     """Envia algo para o canal de log configurado ('logs_mod' ou 'logs_gerais'). True se enviou.
-    Os logs de moderação também são copiados para #logs-punicoes (categoria da Administração), se ele existir."""
+    Os logs de moderação também são copiados para a equipe, se o canal existir: `espelho="punicoes"` (padrão) vai para #logs-punicoes
+    (só ações punitivas) e `espelho="decisoes"` para #registro-de-decisoes (tíquetes, denúncias, cortes, ranks: atendimento, não punição)."""
     if canal_chave == "logs_mod" and embed is not None:
-        espelho = await bot.banco.get_config_int(guild.id, "canal_equipe_logs_punicoes")
-        destino = guild.get_channel(espelho) if espelho else None
+        chave_espelho = CANAL_ESPELHO.get(espelho, CANAL_ESPELHO["punicoes"])
+        destino_id = await bot.banco.get_config_int(guild.id, chave_espelho)
+        destino = guild.get_channel(destino_id) if destino_id else None
         if isinstance(destino, discord.TextChannel) and destino.permissions_for(guild.me).send_messages:
             try:
                 await destino.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
             except discord.HTTPException:
-                log.warning("Falha ao copiar o log para #logs-punicoes", exc_info=True)
+                log.warning("Falha ao copiar o log para o espelho %s", espelho, exc_info=True)
     canal_id = await bot.banco.get_config_int(guild.id, f"canal_{canal_chave}")
     if not canal_id:
         return False
