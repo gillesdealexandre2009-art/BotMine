@@ -4,6 +4,18 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 12/11/2026: Limpeza com histórico e aviso de morte
+
+🧹 **Aviso ao morrer:** quando você renascer, o chat mostra onde ficaram seus itens, em quantos minutos eles somem sozinhos e a hora da próxima limpeza. Itens soltos no chão somem sozinhos 5 minutos depois de cair (regra do jogo, não é a limpeza).
+
+🕒 **Próxima limpeza certa:** o painel da staff agora mostra a próxima limpeza que de fato vai rodar. As marcadas perto do reinício (00:00 e 12:00) são puladas, então a próxima depois das 23:30 é às 00:30.
+
+📜 **Histórico das limpezas (staff):** Staff > Configurações > Limpeza automática > Histórico guarda as últimas 50 (hora, se foi automática ou manual, itens, mobs e quais mobs). Também sai no log do servidor.
+
+🏳️ **Bandeiras viraram estandartes:** pedestal em degraus, mastro facetado com anéis, borlas que balançam e tremular com rajadas. As Kitsune ganharam orelhas, enfeite em cruz, ponta de lança e a hitodama (fogo-fátuo) girando; os detalhes de luz do pano brilham à noite. Só visual.
+
+---
+
 ## 11/11/2026: Bases protegidas do fogo e molduras alinhadas
 
 🔥 **Bola de fogo não queima mais a base dos outros:** quem não é do clã (e não está em guerra) não consegue incendiar um território com bola de fogo; o fogo some na hora. O aviso agora diz o caminho: **inicie uma guerra** (Menu › Clã › Guerras) para poder atacar.

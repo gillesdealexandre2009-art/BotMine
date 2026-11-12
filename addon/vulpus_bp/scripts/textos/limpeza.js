@@ -46,3 +46,17 @@ export const SEM_ULTIMA = "ainda não rodou";
 export const ULTIMA = (quando, itens, mobs) => `${quando}: ${itens} itens, ${mobs} mobs`;
 /** @param {string} hora @param {number} min */
 export const PROXIMA = (hora, min) => `${hora} (em ${min} min)`;
+
+// Aviso ao renascer: onde ficaram os itens e quando somem (os itens soltos somem sozinhos 5 min depois da morte).
+/** @param {string} onde @param {string} dimensao @param {number} min @param {string} proxima */
+export const AVISO_MORTE = (onde, dimensao, min, proxima) =>
+  `§e${V}§e Seus itens estão em §f${onde}§e (${dimensao.replace("minecraft:", "")}) e somem sozinhos em até §f${min} min§e. Próxima limpeza do servidor: §f${proxima}§e.`;
+
+// Histórico
+export const BOTAO_HISTORICO = "Histórico das limpezas";
+export const TITULO_HISTORICO = "Limpeza: histórico";
+export const SEM_HISTORICO = "§7Nenhuma limpeza registrada ainda.";
+export const ORIGEM = { agendada: "auto", manual: "staff", imediata: "dono" };
+/** @param {string} quando @param {string} origem @param {number} itens @param {number} mobs @param {string} tipos */
+export const LINHA_HISTORICO = (quando, origem, itens, mobs, tipos) => `§f${quando} §7[${origem}] §f${itens} §7itens, §f${mobs} §7mobs${tipos ? ` §8(${tipos})` : ""}`;
+export const NOTA_HISTORICO = "§7Horário de Brasília. Itens soltos também somem sozinhos 5 min depois de caírem; isso não aparece aqui.";

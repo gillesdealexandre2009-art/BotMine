@@ -6,6 +6,7 @@
 // Painel: Staff > Configurações > Limpeza automática (limpeza_staff.js). Textos em textos/limpeza.js.
 import { system, world } from "@minecraft/server";
 import { config, lerMundo, salvarMundo } from "../core/db.js";
+import { acrescentarHistorico, emJanelaReinicio, historicoValido, formatarHora, proximaQueRoda, proximoSlot, resumoMobs } from "../core/limpeza_regras.js";
 import { pontoEmZona } from "../core/arg_zona.js";
 import { online } from "../core/jogadores.js";
 import { registrarErro, som } from "../core/util.js";
@@ -16,15 +17,18 @@ import { posicaoArmazem } from "./leilao_armazem.js";
 /** @typedef {import("@minecraft/server").Entity} Entity */
 /** @typedef {{ e: Entity, tipo: "item" | "mob" }} Alvo */
 /** @typedef {"aviso" | "imediato"} ModoManual */
+/** @typedef {import("../core/limpeza_regras.js").Origem} Origem */
+/** @typedef {import("../core/limpeza_regras.js").Registro} Registro */
+
+export { formatarHora, proximoSlot, emJanelaReinicio };
 
 /** Dimensões onde se limpa. As vulpus:* (lobby, minigames, Intervalo, Masmorra) ficam de fora de propósito. */
 const DIMENSOES = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
 const CHEFES = new Set(["minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian"]);
 const CHAVE_ULTIMA = "vulpus:limpeza:ultima";
+const CHAVE_HISTORICO = "vulpus:limpeza:historico";
 
 const MINUTO = 60 * 1000;
-const FUSO_BRASILIA_MS = -3 * 60 * MINUTO;
-const DIA_MS = 24 * 60 * MINUTO;
 /** Linha do tempo (em ticks desde o aviso de 60 s): 30 s aos 600, 10 s aos 1000, "5" aos 1100, depois um número a cada 30 ticks, 0 aos 1250. */
 const TICK_AVISO_30 = 600;
 const TICK_AVISO_10 = 1000;
@@ -45,39 +49,12 @@ let proxima;
 let intervaloUsado = 0;
 /** Limpeza em andamento (aviso, contagem ou remoção). */
 let andando = false;
+/** @type {Origem} de onde veio a limpeza em andamento (vai para o histórico). */
+let origemAtual = "agendada";
 /** @type {number | undefined} */
 let tarefa;
 
 // ------------------------------------------------------------------------------------ agenda (relógio de parede)
-/**
- * Próxima hora marcada depois de `ms`: múltiplos do intervalo contados da meia-noite de Brasília (30 min = :00 e :30).
- * O último passo do dia termina à meia-noite.
- * @param {number} ms
- * @param {number} intervaloMin
- */
-export function proximoSlot(ms, intervaloMin) {
-  const passo = Math.max(1, Math.floor(intervaloMin)) * MINUTO;
-  const local = ms + FUSO_BRASILIA_MS;
-  const inicioDia = Math.floor(local / DIA_MS) * DIA_MS;
-  const k = Math.floor((local - inicioDia) / passo) + 1;
-  return Math.min(inicioDia + k * passo, inicioDia + DIA_MS) - FUSO_BRASILIA_MS;
-}
-
-/**
- * Se a hora cai perto do reinício do servidor (00:00 e 12:00 de Brasília; a hospedagem avisa às HH:55): de HH:55 a HH:05.
- * @param {number} ms
- */
-export function emJanelaReinicio(ms) {
-  const minuto = Math.floor((((ms + FUSO_BRASILIA_MS) % DIA_MS) + DIA_MS) % DIA_MS / MINUTO);
-  return minuto >= 23 * 60 + 55 || minuto <= 5 || (minuto >= 11 * 60 + 55 && minuto <= 12 * 60 + 5);
-}
-
-/** "HH:MM" em Brasília. @param {number} ms */
-export function formatarHora(ms) {
-  const d = new Date(ms + FUSO_BRASILIA_MS);
-  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-}
-
 /** Calcula de novo a próxima hora se o intervalo mudou ou se ainda não existe. Nunca começa um aviso já em curso. */
 function conferirAgenda() {
   const intervalo = config().limpezaIntervaloMin;
@@ -89,7 +66,12 @@ function conferirAgenda() {
 /** Quando é a próxima limpeza agendada (ms). */
 export function proximaLimpeza() {
   conferirAgenda();
-  return /** @type {number} */ (proxima);
+  return proximaQueRoda(/** @type {number} */ (proxima), intervaloUsado, ANTECEDENCIA_MS);
+}
+
+/** Histórico das últimas limpezas (a mais nova primeiro). @returns {Registro[]} */
+export function historicoLimpezas() {
+  return historicoValido(lerMundo(CHAVE_HISTORICO));
 }
 
 /** Se há uma limpeza acontecendo agora. */
@@ -204,6 +186,8 @@ function removerEmLotes(fila) {
   let itens = 0;
   let mobs = 0;
   let i = 0;
+  /** @type {Map<string, number>} */
+  const tipos = new Map();
   const id = system.runInterval(() => {
     try {
       const jogadores = world.getAllPlayers();
@@ -216,7 +200,10 @@ function removerEmLotes(fila) {
           if (qtd === 0) continue;
           e.remove();
           if (tipo === "item") itens += qtd;
-          else mobs++;
+          else {
+            mobs++;
+            tipos.set(e.typeId, (tipos.get(e.typeId) ?? 0) + 1);
+          }
         } catch (err) {
           registrarErro("Limpeza (remover)", err);
         }
@@ -226,14 +213,18 @@ function removerEmLotes(fila) {
       registrarErro("Limpeza (lote)", err);
     }
     system.clearRun(id);
-    terminar(itens, mobs);
+    terminar(itens, mobs, resumoMobs(tipos));
   }, 1);
 }
 
-/** @param {number} itens @param {number} mobs */
-function terminar(itens, mobs) {
+/** @param {number} itens @param {number} mobs @param {string} [tipos] os mobs mais removidos, em texto */
+function terminar(itens, mobs, tipos = "") {
+  const agora = Date.now();
   try {
-    salvarMundo(CHAVE_ULTIMA, { t: Date.now(), itens, mobs });
+    salvarMundo(CHAVE_ULTIMA, { t: agora, itens, mobs });
+    salvarMundo(CHAVE_HISTORICO, acrescentarHistorico(lerMundo(CHAVE_HISTORICO), { t: agora, o: origemAtual, i: itens, m: mobs, tp: tipos }));
+    // Fica também no log do servidor (painel da hospedagem), para conferir um horário mesmo sem entrar no jogo.
+    console.warn(`[Vulpus] Limpeza ${origemAtual} às ${formatarHora(agora)} (Brasília): ${itens} itens, ${mobs} mobs${tipos ? ` (${tipos})` : ""}`);
   } catch (e) {
     registrarErro("Limpeza (salvar)", e);
   }
@@ -291,6 +282,7 @@ function avisarChat(texto) {
  */
 function comecar(inicio, cancelavel) {
   andando = true;
+  origemAtual = cancelavel ? "agendada" : "manual";
   let n = inicio;
   const passo = () => {
     try {
@@ -340,10 +332,48 @@ export function limparAgora(modo) {
   if (!c.limpezaItens && !c.limpezaMobs) return "nada";
   if (modo === "imediato") {
     andando = true;
+    origemAtual = "imediata";
     executar();
   } else comecar(TICK_AVISO_10, false);
   return "ok";
 }
+
+// ------------------------------------------------------------------------------------ aviso de morte
+// Itens soltos no chão somem sozinhos 5 minutos depois (regra do jogo, não é a limpeza). Ao renascer, a pessoa recebe onde
+// ficaram os itens, quanto tempo resta e a hora da próxima limpeza de verdade.
+const DESPAWN_MS = 5 * MINUTO;
+/** @type {Map<string, { x: number, y: number, z: number, d: string, t: number }>} */
+const mortes = new Map();
+
+world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
+  try {
+    if (deadEntity.typeId !== "minecraft:player" || !DIMENSOES.includes(deadEntity.dimension.id)) return;
+    if (world.gameRules.keepInventory) return;
+    const l = deadEntity.location;
+    mortes.set(/** @type {import("@minecraft/server").Player} */ (deadEntity).id, { x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z), d: deadEntity.dimension.id, t: Date.now() });
+  } catch (e) {
+    registrarErro("Limpeza (morte)", e);
+  }
+});
+
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  try {
+    const m = mortes.get(player.id);
+    mortes.delete(player.id);
+    if (initialSpawn || !m) return;
+    const resta = Math.round((m.t + DESPAWN_MS - Date.now()) / MINUTO);
+    if (resta <= 0) return;
+    system.runTimeout(() => {
+      try {
+        if (player.isValid) player.sendMessage(PREFIXO + textos.AVISO_MORTE(`${m.x} ${m.y} ${m.z}`, m.d, resta, formatarHora(proximaLimpeza())));
+      } catch (e) {
+        registrarErro("Limpeza (aviso de morte)", e);
+      }
+    }, 40);
+  } catch (e) {
+    registrarErro("Limpeza (renascer)", e);
+  }
+});
 
 // ------------------------------------------------------------------------------------ agenda
 system.runInterval(() => {

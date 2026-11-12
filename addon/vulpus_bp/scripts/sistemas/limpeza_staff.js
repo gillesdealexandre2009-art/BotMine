@@ -8,7 +8,7 @@ import { Lista, perguntar } from "../core/forms.js";
 import { ehStaff } from "../core/permissoes.js";
 import { erro, msg, ok } from "../core/util.js";
 import * as textos from "../textos/limpeza.js";
-import { formatarHora, limparAgora, limpezaAndando, proximaLimpeza, ultimaLimpeza } from "./limpeza.js";
+import { formatarHora, historicoLimpezas, limparAgora, limpezaAndando, proximaLimpeza, ultimaLimpeza } from "./limpeza.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {() => any} Volta */
@@ -50,6 +50,13 @@ export async function menuLimpezaStaff(player, voltar) {
       salvarConfig({ limpezaLigada: !config().limpezaLigada });
       ok(p, textos.ESTADO(config().limpezaLigada));
       await aqui();
+    })
+    .botao(textos.BOTAO_HISTORICO, ICONES.regras, (p) => {
+      const h = historicoLimpezas().slice(0, 20);
+      return new Lista(textos.TITULO_HISTORICO)
+        .texto([...(h.length ? h.map((r) => textos.LINHA_HISTORICO(quando(r.t), textos.ORIGEM[r.o], r.i, r.m, r.tp)) : [textos.SEM_HISTORICO]), "", textos.NOTA_HISTORICO].join("\n"))
+        .voltar(aqui)
+        .abrir(p);
     })
     .botao(textos.BOTAO_AJUSTES, ICONES.ajustes, async (p) => {
       await editarAjustes(p);
