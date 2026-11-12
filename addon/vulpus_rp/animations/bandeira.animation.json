@@ -5,47 +5,137 @@
       "loop": true,
       "bones": {
         "pano1": {
-          "rotation": [0, "math.sin(query.life_time * 300) * 6", 0]
+          "rotation": [
+            "math.sin(query.life_time * 140 - 0) * 1",
+            "math.sin(query.life_time * 300 - 0) * 6 * (0.72 + 0.28 * math.sin(query.life_time * 41))",
+            0
+          ]
         },
         "pano2": {
-          "rotation": [0, "math.sin(query.life_time * 300 - 60) * 9", 0]
+          "rotation": [
+            "math.sin(query.life_time * 140 - 50) * 1.5",
+            "math.sin(query.life_time * 300 - 60) * 9 * (0.72 + 0.28 * math.sin(query.life_time * 41))",
+            0
+          ]
         },
         "pano3": {
-          "rotation": [0, "math.sin(query.life_time * 300 - 120) * 12", 0]
+          "rotation": [
+            "math.sin(query.life_time * 140 - 100) * 2",
+            "math.sin(query.life_time * 300 - 120) * 12 * (0.72 + 0.28 * math.sin(query.life_time * 41))",
+            0
+          ]
         },
         "pano4": {
-          "rotation": [0, "math.sin(query.life_time * 300 - 180) * 14", 0]
+          "rotation": [
+            "math.sin(query.life_time * 140 - 150) * 2.5",
+            "math.sin(query.life_time * 300 - 180) * 14 * (0.72 + 0.28 * math.sin(query.life_time * 41))",
+            0
+          ]
         }
       }
     },
     "animation.vulpus.bandeira.tremular_k": {
       "loop": true,
       "bones": {
-        "pano1": { "rotation": [0, "math.sin(query.life_time * 300) * 1.5", 0] },
-        "pano2": { "rotation": [0, "math.sin(query.life_time * 300 - 60) * 2", 0] },
-        "pano3": { "rotation": [0, "math.sin(query.life_time * 300 - 120) * 2.5", 0] },
-        "pano4": { "rotation": [0, "math.sin(query.life_time * 300 - 180) * 3", 0] }
+        "pano1": {
+          "rotation": [
+            "math.sin(query.life_time * 140 - 0) * 0.8",
+            "math.sin(query.life_time * 300 - 0) * 3 * (0.72 + 0.28 * math.sin(query.life_time * 41))",
+            0
+          ]
+        },
+        "pano2": {
+          "rotation": [
+            "math.sin(query.life_time * 140 - 50) * 1.2",
+            "math.sin(query.life_time * 300 - 60) * 5 * (0.72 + 0.28 * math.sin(query.life_time * 41))",
+            0
+          ]
+        },
+        "pano3": {
+          "rotation": [
+            "math.sin(query.life_time * 140 - 100) * 1.6",
+            "math.sin(query.life_time * 300 - 120) * 6.5 * (0.72 + 0.28 * math.sin(query.life_time * 41))",
+            0
+          ]
+        },
+        "pano4": {
+          "rotation": [
+            "math.sin(query.life_time * 140 - 150) * 2",
+            "math.sin(query.life_time * 300 - 180) * 8 * (0.72 + 0.28 * math.sin(query.life_time * 41))",
+            0
+          ]
+        }
       }
     },
     "animation.vulpus.bandeira.kitsune": {
       "loop": true,
       "bones": {
         "caudas": {
-          "rotation": ["math.sin(query.life_time * 220 - 90) * 6", "math.sin(query.life_time * 300 - 240) * 20", 0]
+          "rotation": [
+            "math.sin(query.life_time * 220 - 90) * 6",
+            "math.sin(query.life_time * 300 - 240) * 20",
+            0
+          ]
         },
         "orelha_e": {
-          "rotation": [0, 0, "math.pow(math.sin(query.life_time * 70), 24) * 14"]
+          "rotation": [
+            0,
+            0,
+            "math.pow(math.sin(query.life_time * 70), 24) * 14"
+          ]
         },
         "orelha_d": {
-          "rotation": [0, 0, "-math.pow(math.sin(query.life_time * 70 + 40), 24) * 14"]
+          "rotation": [
+            0,
+            0,
+            "-math.pow(math.sin(query.life_time * 70 + 40), 24) * 14"
+          ]
         },
         "topo": {
-          "rotation": [0, "query.life_time * 60", 0],
-          "position": [0, "math.sin(query.life_time * 120) * 0.6", 0]
+          "rotation": [
+            0,
+            "query.life_time * 60",
+            0
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time * 120) * 0.6",
+            0
+          ]
         },
         "orbe": {
-          "rotation": [0, "query.life_time * 90", 0],
-          "position": [0, "math.sin(query.life_time * 160) * 1.5", 0]
+          "rotation": [
+            0,
+            "query.life_time * 90",
+            0
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time * 160) * 1.5",
+            0
+          ]
+        },
+        "orbe_corpo": {
+          "scale": "1.0 + 0.14 * math.sin(query.life_time * 230)"
+        }
+      }
+    },
+    "animation.vulpus.bandeira.balanco": {
+      "loop": true,
+      "bones": {
+        "borla_e": {
+          "rotation": [
+            "math.sin(query.life_time * 120) * 7",
+            0,
+            "math.sin(query.life_time * 170 + 30) * 3"
+          ]
+        },
+        "borla_d": {
+          "rotation": [
+            "math.sin(query.life_time * 120 + 110) * 7",
+            0,
+            "math.sin(query.life_time * 170 + 200) * 3"
+          ]
         }
       }
     }

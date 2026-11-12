@@ -4,7 +4,9 @@
     "description": {
       "identifier": "vulpus:bandeira",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity_alphatest",
+        "brilho": "entity_emissive_alpha",
+        "brilho_cheio": "entity_emissive"
       },
       "textures": {
         "c0": "textures/vulpus/entidades/bandeira_6",
@@ -40,14 +42,28 @@
       "animations": {
         "tremular": "animation.vulpus.bandeira.tremular",
         "tremular_k": "animation.vulpus.bandeira.tremular_k",
-        "kitsune": "animation.vulpus.bandeira.kitsune"
+        "kitsune": "animation.vulpus.bandeira.kitsune",
+        "balanco": "animation.vulpus.bandeira.balanco"
       },
       "scripts": {
-        "animate": [{ "tremular": "query.property('vulpus:estilo') == 0" }, { "tremular_k": "query.property('vulpus:estilo') > 0" }, { "kitsune": "query.property('vulpus:estilo') > 0" }]
+        "animate": [
+          "balanco",
+          {
+            "tremular": "query.property('vulpus:estilo') == 0"
+          },
+          {
+            "tremular_k": "query.property('vulpus:estilo') > 0"
+          },
+          {
+            "kitsune": "query.property('vulpus:estilo') > 0"
+          }
+        ]
       },
       "render_controllers": [
         "controller.render.vulpus.bandeira",
-        { "controller.render.vulpus.bandeira_kitsune": "query.property('vulpus:estilo') > 0" }
+        {
+          "controller.render.vulpus.bandeira_kitsune": "query.property('vulpus:estilo') > 0"
+        }
       ]
     }
   }

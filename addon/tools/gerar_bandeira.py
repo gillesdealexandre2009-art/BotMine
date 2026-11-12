@@ -37,6 +37,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True  # sem __pycache__ dentro de tools/
 
 from gerar_texturas import salvar_png  # noqa: E402
+import bandeira_modelo  # noqa: E402  (geometria, animações, entidade-cliente e render controllers)
+from bandeira_modelo import UV  # noqa: E402
 
 ADDON = Path(__file__).resolve().parent.parent
 RP = ADDON / "vulpus_rp"
@@ -136,6 +138,21 @@ def textura(cor: tuple) -> Image.Image:
     pintar_retangulo(img, 40, 4, 4, 4, OURO)
     pintar_retangulo(img, 46, 0, 3, 3, OURO)
     img.putpixel((46, 0), (*OURO_CLARO, 255))
+    # Estandarte (regiões novas, ver bandeira_modelo.py): anéis e pedestal dourados, travessa de madeira, borlas na cor do clã.
+    pintar_retangulo(img, *UV["anel_lado"], 3, 1, OURO)
+    pintar_retangulo(img, *UV["anel_topo"], 3, 3, OURO)
+    img.putpixel((UV["anel_topo"][0] + 1, UV["anel_topo"][1] + 1), (*OURO_ESCURO, 255))
+    pintar_retangulo(img, *UV["travessa"], 2, 2, MADEIRA)
+    img.putpixel((UV["travessa"][0], UV["travessa"][1] + 1), (*MADEIRA_ESCURA, 255))
+    pintar_retangulo(img, *UV["corrente"], 1, 3, OURO_ESCURO)
+    pintar_retangulo(img, *UV["borla"], 2, 3, cor)
+    pintar_retangulo(img, UV["borla"][0], UV["borla"][1] + 2, 2, 1, tom(cor, 0.7))
+    pintar_retangulo(img, *UV["borla_topo"], 2, 2, OURO)
+    pintar_retangulo(img, *UV["ped1_lado"], 6, 1, OURO_ESCURO)
+    pintar_retangulo(img, *UV["ped1_topo"], 6, 6, OURO)
+    pintar_retangulo(img, UV["ped1_topo"][0] + 1, UV["ped1_topo"][1] + 1, 4, 4, OURO_ESCURO)
+    pintar_retangulo(img, *UV["ped2_lado"], 4, 2, OURO_ESCURO)
+    pintar_retangulo(img, *UV["ped2_topo"], 4, 4, OURO)
     return img
 
 
@@ -159,7 +176,8 @@ def icone() -> Image.Image:
 # Mapa em unidades de UV (multiplique por 2 para o pixel):
 #   pano 28x16 em quatro quadros: (0, 0), (0, 16), (0, 32) e (0, 48); borda de cada quadro em (30, 16k);
 #   as caudas extras (só Nove Caudas) 9x16 em (50, 16k), lados transparentes em (60, 16k).
-#   O render controller "kitsune" desenha só o pano e as caudas e troca de quadro com uv_anim (offset 1/4).
+#   O render controller "kitsune" desenha só o pano (com a franja) e as caudas e troca de quadro com uv_anim (offset 1/4).
+#   As regiões do ESTANDARTE (anéis, travessa, borlas, pedestal, franja, lança, orelhas 2x3, rastro) estão em bandeira_modelo.py (UV).
 #   Fixos (render controller normal): mastro (32, 0), topo do mastro (36, 0), pé (40, 0) e (40, 4),
 #   ponta (46, 0), orelhas (36, 10) frente / (37, 10) lado / (38, 10) cima / (38, 11) baixo,
 #   pixel transparente (44, 10), enfeite do topo 7x7 em (36, 16), orbe 2x2 em (36, 26) e (38, 26).
@@ -167,6 +185,12 @@ def icone() -> Image.Image:
 
 PASTA_UI = RP / "textures" / "vulpus" / "ui"
 LADO_K = 128
+# Brilho à noite (material emissivo; ver bandeira_modelo.py). [NV] o jogo lê o alpha como "quanto menos alpha, mais brilho" (0 = recorte);
+# 140 fica acima do corte de 50% do alphatest e deve dar um brilho parcial; a orbe usa material sem recorte e brilha cheia com alpha baixo.
+ALPHA_BRILHO = 140
+ALPHA_BRILHO_CHEIO = 24
+# Estilos de pano escuro em que os pixels mais claros (estrelas, brasas, lua, chamas, olhos, gema) brilham à noite.
+BRILHO_NO_PANO = {"lunar", "espirito", "brasa", "aurora", "estelar", "sombra", "booster"}
 QUADROS = 4
 PW, PH = PANO_L * 2, PANO_A * 2  # pano de um quadro, em pixels
 CW, CH = 18, 32  # caudas extras, em pixels
@@ -1051,6 +1075,62 @@ def textura_kitsune(estilo: tuple) -> Image.Image:
     t.ret(72, 52, 4, 4, forte)
     t.ret(73, 53, 2, 2, claro)
     t.ret(76, 52, 4, 4, claro)
+    # ---- estandarte (regiões novas, em unidades x2; ver bandeira_modelo.py)
+    def r(chave, w, h, cor_):
+        t.ret(UV[chave][0] * 2, UV[chave][1] * 2, w * 2, h * 2, cor_)
+
+    r("anel_lado", 3, 1, anel)
+    r("anel_topo", 3, 3, anel)
+    t.ret(UV["anel_topo"][0] * 2 + 2, UV["anel_topo"][1] * 2 + 2, 2, 2, anel_escuro)
+    r("travessa", 2, 2, cor)
+    t.ret(UV["travessa"][0] * 2, UV["travessa"][1] * 2 + 2, 4, 1, escura)
+    r("corrente", 1, 3, anel_escuro)
+    r("borla", 2, 3, forte)
+    t.ret(UV["borla"][0] * 2, UV["borla"][1] * 2 + 4, 4, 2, misturar(forte, (0, 0, 0), 0.35))
+    t.ret(UV["borla"][0] * 2, UV["borla"][1] * 2, 4, 1, anel)
+    r("borla_topo", 2, 2, anel)
+    r("ped1_lado", 6, 1, anel_escuro)
+    r("ped1_topo", 6, 6, anel)
+    t.ret(UV["ped1_topo"][0] * 2 + 2, UV["ped1_topo"][1] * 2 + 2, 8, 8, escura)
+    r("ped2_lado", 4, 2, anel_escuro)
+    t.ret(UV["ped2_lado"][0] * 2, UV["ped2_lado"][1] * 2, 8, 1, anel)
+    r("ped2_topo", 4, 4, anel)
+    for i in range(14):  # franja: fios alternados
+        t.ret(UV["franja"][0] * 2 + i, UV["franja"][1] * 2, 1, 2, anel if i % 2 == 0 else anel_escuro)
+    claro_anel = misturar(anel, (255, 255, 255), 0.45)
+    r("lanca_base_lado", 3, 1, anel_escuro)
+    r("lanca_base_topo", 3, 3, anel)
+    r("lanca_meio_lado", 2, 1, anel)
+    r("lanca_meio_topo", 2, 2, claro_anel)
+    r("lanca_ponta_lado", 1, 3, claro_anel)
+    t.ret(UV["lanca_ponta_lado"][0] * 2, UV["lanca_ponta_lado"][1] * 2 + 4, 2, 2, anel)
+    r("lanca_ponta_topo", 1, 1, (255, 255, 255))
+    # orelhas 2x3: pelo com a ponta clara em cima e o miolo (dentro) na frente
+    r("orelha_frente", 2, 3, pelo)
+    t.ret(UV["orelha_frente"][0] * 2, UV["orelha_frente"][1] * 2, 4, 1, ponta)
+    t.ret(UV["orelha_frente"][0] * 2 + 1, UV["orelha_frente"][1] * 2 + 2, 2, 3, dentro)
+    r("orelha_lado", 1, 3, pelo)
+    r("orelha_topo", 2, 1, ponta)
+    # hitodama: a orbe e o rastro brilham cheios à noite (material emissivo); o enfeite do topo e o pano, parcialmente
+    r("rastro", 1, 1, claro)
+    for (x0, y0, w, h) in ((72, 52, 8, 4), (UV["rastro"][0] * 2, UV["rastro"][1] * 2, 2, 2)):
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                px = img.getpixel((x, y))
+                if px[3]:
+                    img.putpixel((x, y), (px[0], px[1], px[2], ALPHA_BRILHO_CHEIO))
+    for y in range(32, 46):  # enfeite 7x7 em (36,16) -> px (72,32)..(86,46)
+        for x in range(72, 86):
+            px = img.getpixel((x, y))
+            if px[3]:
+                img.putpixel((x, y), (px[0], px[1], px[2], ALPHA_BRILHO))
+    if _id in BRILHO_NO_PANO:
+        for k in range(QUADROS):
+            for y in range(32 * k, 32 * k + PH):
+                for x in range(PW):
+                    px = img.getpixel((x, y))
+                    if px[3] and (0.299 * px[0] + 0.587 * px[1] + 0.114 * px[2]) / 255 >= 0.88:
+                        img.putpixel((x, y), (px[0], px[1], px[2], ALPHA_BRILHO))
     return img
 
 
@@ -1063,20 +1143,29 @@ def icone_estilo(estilo: tuple) -> Image.Image:
 
 def vista_kitsune(tex: Image.Image, estilo: tuple, quadro: int) -> Image.Image:
     """Bandeira montada de frente (como no jogo, sem o tremular), em pixels da textura 2x."""
-    img = Image.new("RGBA", (92, 130), (0, 0, 0, 0))
-    base_y = 128  # pé
+    img = Image.new("RGBA", (92, 136), (0, 0, 0, 0))
+    base_y = 134  # pé
     x_mastro = 8
     img.alpha_composite(tex.crop((64, 0, 68, 96)), (x_mastro - 2, base_y - 96))
-    img.alpha_composite(tex.crop((80, 0, 88, 4)), (x_mastro - 4, base_y - 4))
+    for ay in (15, 27, 39):  # anéis em relevo
+        img.alpha_composite(tex.crop((UV["anel_lado"][0] * 2, UV["anel_lado"][1] * 2, UV["anel_lado"][0] * 2 + 6, UV["anel_lado"][1] * 2 + 2)), (x_mastro - 3, base_y - 2 * ay - 2))
+    img.alpha_composite(tex.crop((UV["ped1_lado"][0] * 2, UV["ped1_lado"][1] * 2, UV["ped1_lado"][0] * 2 + 12, UV["ped1_lado"][1] * 2 + 2)), (x_mastro - 6, base_y - 2))
+    img.alpha_composite(tex.crop((UV["ped2_lado"][0] * 2, UV["ped2_lado"][1] * 2, UV["ped2_lado"][0] * 2 + 8, UV["ped2_lado"][1] * 2 + 4)), (x_mastro - 4, base_y - 6))
     img.alpha_composite(tex.crop((92, 0, 98, 6)), (x_mastro - 3, base_y - 102))
-    orelha = tex.crop((72, 20, 74, 24))
-    img.alpha_composite(orelha, (x_mastro - 3, base_y - 106))
-    img.alpha_composite(orelha, (x_mastro + 1, base_y - 106))
+    trav = tex.crop((UV["travessa"][0] * 2, UV["travessa"][1] * 2, UV["travessa"][0] * 2 + 4, UV["travessa"][1] * 2 + 4)).resize((68, 4), Image.NEAREST)
+    img.alpha_composite(trav, (x_mastro - 6, base_y - 96))
+    for bx in (x_mastro - 7, x_mastro + 59):  # borlas
+        img.alpha_composite(tex.crop((UV["corrente"][0] * 2, UV["corrente"][1] * 2, UV["corrente"][0] * 2 + 2, UV["corrente"][1] * 2 + 6)), (bx + 1, base_y - 92))
+        img.alpha_composite(tex.crop((UV["borla"][0] * 2, UV["borla"][1] * 2, UV["borla"][0] * 2 + 4, UV["borla"][1] * 2 + 6)), (bx, base_y - 86))
+    orelha = tex.crop((UV["orelha_frente"][0] * 2, UV["orelha_frente"][1] * 2, UV["orelha_frente"][0] * 2 + 4, UV["orelha_frente"][1] * 2 + 6))
+    img.alpha_composite(orelha.rotate(14, expand=True), (x_mastro - 6, base_y - 108))
+    img.alpha_composite(orelha.rotate(-14, expand=True), (x_mastro + 1, base_y - 108))
     img.alpha_composite(tex.crop((72, 32, 86, 46)), (x_mastro - 7, base_y - 126))
-    if estilo[0] in ("espirito", "brasa", "estelar"):
-        img.alpha_composite(tex.crop((72, 52, 76, 56)), (x_mastro + 9, base_y - 104))
+    img.alpha_composite(tex.crop((UV["lanca_ponta_lado"][0] * 2, UV["lanca_ponta_lado"][1] * 2, UV["lanca_ponta_lado"][0] * 2 + 2, UV["lanca_ponta_lado"][1] * 2 + 6)), (x_mastro - 1, base_y - 132))
+    img.alpha_composite(tex.crop((72, 52, 76, 56)), (x_mastro + 9, base_y - 104))
     topo_pano = base_y - 92
     img.alpha_composite(tex.crop((0, 32 * quadro, PW, 32 * quadro + PH)), (x_mastro + 2, topo_pano))
+    img.alpha_composite(tex.crop((UV["franja"][0] * 2, UV["franja"][1] * 2, UV["franja"][0] * 2 + 14, UV["franja"][1] * 2 + 2)).resize((PW, 2), Image.NEAREST), (x_mastro + 2, topo_pano + PH))
     img.alpha_composite(tex.crop((100, 32 * quadro, 100 + CW, 32 * quadro + CH)), (x_mastro + 2 + PW, topo_pano))
     return img
 
@@ -1140,6 +1229,10 @@ def principal() -> int:
         icone_k = PASTA_UI / f"bandeira_{estilo[0]}.png"
         saidas.append((icone_k, salvar_png(icone_estilo(estilo), icone_k, args.forcar)))
     saidas.append((ICONE, salvar_png(icone(), ICONE, args.forcar)))
+    texturas_cliente = {f"c{i}": f"textures/vulpus/entidades/bandeira_{codigo}" for i, (codigo, _) in enumerate(CORES)}
+    texturas_cliente.update({f"k{i + 1}": f"textures/vulpus/entidades/bandeira_k_{e[0]}" for i, e in enumerate(ESTILOS)})
+    for arq in bandeira_modelo.escrever(texturas_cliente, len(CORES), len(ESTILOS)):
+        print(f"  {arq.relative_to(ADDON).as_posix()}: modelo")
     saidas.append((PREVIA, salvar_png(previa(texturas, kitsune), PREVIA, args.forcar)))
     for caminho, resultado in saidas:
         print(f"  {caminho.relative_to(ADDON).as_posix()}: {resultado}")
