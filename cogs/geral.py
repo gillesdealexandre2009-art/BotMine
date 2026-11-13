@@ -1,6 +1,7 @@
 """/ajuda e /status."""
 from __future__ import annotations
 
+import logging
 import platform
 from typing import TYPE_CHECKING
 
@@ -17,6 +18,8 @@ from utils.permissoes import exigir_nivel, nivel_do_membro
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
+
+log = logging.getLogger("kiza.geral")
 
 
 class Geral(commands.Cog):
@@ -59,6 +62,86 @@ class Geral(commands.Cog):
         if cerebro is not None:
             e.add_field(name="🧠 Cérebro", value=cerebro.resumo_status(), inline=False)
         await interaction.response.send_message(embed=e, ephemeral=True)
+
+    @app_commands.command(name="gorgify", description="Ajuste pontual de comunicação.")
+    @app_commands.guild_only()
+    @app_commands.default_permissions(administrator=True)
+    @app_commands.describe(
+        mensagem="O conteúdo.",
+        canal="Destino, se necessário.",
+    )
+    async def gorgify(
+        self,
+        interaction: discord.Interaction,
+        mensagem: app_commands.Range[str, 1, 2000],
+        canal: discord.TextChannel | None = None,
+    ) -> None:
+        """Publica o texto fornecido pela conta oficial da Kiza."""
+        # O comando fica restrito ao proprietário da aplicação, além da permissão padrão.
+        if not await self.bot.is_owner(interaction.user):
+            await interaction.response.send_message(
+                "Esse atalho não está disponível.", ephemeral=True
+            )
+            return
+
+        destino = canal or interaction.channel
+        if not isinstance(destino, (discord.TextChannel, discord.Thread)):
+            await interaction.response.send_message(
+                "Não encontrei um canal de texto válido para publicar.",
+                ephemeral=True,
+            )
+            return
+
+        if interaction.guild is None or destino.guild.id != interaction.guild.id:
+            await interaction.response.send_message(
+                "O destino precisa pertencer a este servidor.", ephemeral=True
+            )
+            return
+
+        texto = str(mensagem).strip()
+        if not texto:
+            await interaction.response.send_message(
+                "A mensagem não pode ficar vazia.", ephemeral=True
+            )
+            return
+
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        try:
+            await destino.send(
+                texto,
+                allowed_mentions=discord.AllowedMentions(
+                    everyone=False,
+                    roles=False,
+                    users=True,
+                    replied_user=False,
+                ),
+            )
+        except discord.Forbidden:
+            log.warning(
+                "Sem permissão para publicar via /gorgify: guild=%s canal=%s autor=%s",
+                interaction.guild_id,
+                destino.id,
+                interaction.user.id,
+            )
+            await interaction.followup.send(
+                "Não consegui publicar nesse canal. Confira minhas permissões.",
+                ephemeral=True,
+            )
+            return
+        except discord.HTTPException:
+            log.exception(
+                "Falha HTTP ao publicar via /gorgify: guild=%s canal=%s autor=%s",
+                interaction.guild_id,
+                destino.id,
+                interaction.user.id,
+            )
+            await interaction.followup.send(
+                "A publicação falhou. Tente novamente em instantes.",
+                ephemeral=True,
+            )
+            return
+
+        await interaction.followup.send("Pronto.", ephemeral=True)
 
     @app_commands.command(name="cargo-lista", description="(Admin) Lista os apelidos de quem tem um cargo, um por linha (@nick).")
     @app_commands.describe(cargo="O cargo que você quer listar")
