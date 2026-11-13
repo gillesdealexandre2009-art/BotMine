@@ -80,7 +80,7 @@ class XP(commands.Cog):
             await self.aplicar_cargo_nivel(membro, nivel_depois)
             premio = await self.premiar_niveis(membro, nivel_antes, nivel_depois)
             if await banco.ajuste(guild.id, "xp_aviso_nivel") == 1:
-                texto = random.choice(textos.XP_NIVEL_UP_FRASES).format(mencao=membro.mention, nivel=nivel_depois)
+                texto = textos.mensagem("XP_NIVEL_UP", mencao=membro.mention, nivel=nivel_depois)
                 texto += self.extras_do_nivel(nivel_antes, nivel_depois, premio)
                 try:
                     await mensagem.channel.send(texto, allowed_mentions=discord.AllowedMentions(users=[membro]))
