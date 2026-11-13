@@ -47,9 +47,9 @@ class Economia(commands.Cog):
             bonus_pct=bonus,
         )
         if resultado is None:
-            await responder(interaction, textos.DAILY_JA)
+            await responder(interaction, textos.mensagem("DAILY_JA"))
             return
-        texto = textos.DAILY_OK.format(
+        texto = textos.mensagem("DAILY_OK",
             valor=formatar_moeda(resultado["valor"]),
             streak=resultado["streak"],
             saldo=formatar_moeda(resultado["saldo"]),
@@ -78,7 +78,7 @@ class Economia(commands.Cog):
         assert interaction.guild_id is not None
         valor = await self.bot.banco.saldo(interaction.guild_id, alvo.id)
         await interaction.response.send_message(
-            textos.SALDO_TEXTO.format(emoji=config.MOEDA_EMOJI, nome=alvo.display_name, saldo=formatar_moeda(valor)),
+            textos.mensagem("SALDO", emoji=config.MOEDA_EMOJI, nome=alvo.display_name, saldo=formatar_moeda(valor)),
             ephemeral=True,
         )
 
@@ -123,20 +123,20 @@ class Economia(commands.Cog):
         guild, autor = interaction.guild, interaction.user
         assert guild is not None
         if membro.bot or membro.id == autor.id:
-            await responder(interaction, textos.PAGAR_INVALIDO)
+            await responder(interaction, textos.mensagem("PAGAR_INVALIDO"))
             return
         maximo = await self.bot.banco.ajuste(guild.id, "pagar_max")
         if valor > maximo:
-            await responder(interaction, textos.PAGAR_LIMITE.format(max=formatar_moeda(maximo)))
+            await responder(interaction, textos.mensagem("PAGAR_LIMITE", max=formatar_moeda(maximo)))
             return
         if not await eh_membro(self.bot, membro):
-            await responder(interaction, textos.PAGAR_DESTINO_NAO_MEMBRO)
+            await responder(interaction, textos.mensagem("PAGAR_DESTINO_NAO_MEMBRO"))
             return
         if await self.bot.banco.transferir(guild.id, autor.id, membro.id, valor) is None:
-            await responder(interaction, textos.PAGAR_SEM_SALDO)
+            await responder(interaction, textos.mensagem("PAGAR_SEM_SALDO"))
             return
         await interaction.response.send_message(
-            textos.PAGAR_OK.format(de=autor.mention, para=membro.mention, valor=formatar_moeda(valor)),
+            textos.mensagem("PAGAR_OK", de=autor.mention, para=membro.mention, valor=formatar_moeda(valor)),
             allowed_mentions=discord.AllowedMentions(users=[membro]),
         )
 
@@ -152,7 +152,7 @@ class Economia(commands.Cog):
         _, saldo = await self.bot.banco.admin_ajustar(interaction.guild_id, membro.id, valor, interaction.user.id)  # type: ignore[arg-type]
         await responder(
             interaction,
-            textos.ECON_ADMIN_DAR.format(valor=formatar_moeda(valor), alvo=membro.mention, saldo=formatar_moeda(saldo)),
+            textos.mensagem("ECON_ADMIN_DAR", valor=formatar_moeda(valor), alvo=membro.mention, saldo=formatar_moeda(saldo)),
         )
 
     @admin.command(name="tirar", description="Tira moedas de alguém (nunca deixa negativo).")
@@ -166,7 +166,8 @@ class Economia(commands.Cog):
         )
         await responder(
             interaction,
-            textos.ECON_ADMIN_TIRAR.format(
+            textos.mensagem(
+                "ECON_ADMIN_TIRAR",
                 valor=formatar_moeda(-aplicado), alvo=membro.mention, saldo=formatar_moeda(saldo)
             ),
         )
