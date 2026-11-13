@@ -2647,3 +2647,369 @@ BOOSTER_PAINEL_CAMPOS = [
     ("🔗 Como receber no jogo", "Ligue a conta do Minecraft com `/minecraft vincular`. O selo e os mimos chegam sozinhos em até 1 minuto, e saem sozinhos se o boost acabar."),
 ]
 BOOSTER_PAINEL_RODAPE = "Booster é diferente de Kitsune: um apoia o servidor no Discord, o outro é o VIP cosmético por PIX. Dá para ter os dois."
+
+
+# ============================================================================ mensagens variáveis da Kiza
+# O catálogo mantém os textos por situação e sorteia no momento de cada envio.
+_BASES_MENSAGENS = {
+    "DROP_PEGO": [
+        "🎉 {mencao} chegou primeiro e levou **{valor}** caudas!",
+        "O drop agora tem dono: {mencao} guardou **{valor}** caudas no bolso.",
+        "Nem deu tempo de piscar! {mencao} capturou **{valor}** caudas.",
+        "A raposa testemunhou a coleta: {mencao} ficou com **{valor}** caudas.",
+        "Missão relâmpago concluída por {mencao}: **{valor}** caudas resgatadas.",
+        "O chão ficou vazio e {mencao} ficou mais rico em **{valor}** caudas.",
+        "Uma mão rápida apareceu na toca: {mencao} pegou **{valor}** caudas.",
+        "O prêmio encontrou seu caminho até {mencao}: **{valor}** caudas.",
+        "{mencao} foi mais veloz que uma raposa descendo a colina e levou **{valor}**.",
+        "Registro da coleta: {mencao} recuperou **{valor}** caudas do drop."
+    ],
+    "DROP_JA_PEGO": [
+        "Esse drop já foi recolhido. A disputa acabou antes de você chegar.",
+        "O prêmio saiu da pista! Outra raposa foi mais rápida desta vez.",
+        "Ops, alguém já garantiu essas caudas. O chão está vazio.",
+        "A janela fechou: o drop já tem um dono registrado.",
+        "Chegou pertinho, mas o prêmio já foi resgatado por outra pessoa.",
+        "A toca foi rápida hoje. Esse pacote já encontrou um bolso.",
+        "Não sobrou nada para recolher; a coleta anterior foi confirmada.",
+        "O botão não está atrasado, você está disputando com gente veloz. 😼",
+        "As caudas já partiram. Fica de olho no próximo sinal!",
+        "A raposa conferiu o registro: alguém já levou esse drop."
+    ],
+    "DROP_EXPIROU": [
+        "O tempo acabou e ninguém veio buscar as caudas. Acho que ouvi meu nome...",
+        "Drop encerrado! As caudas ficaram sem pretendente e voltaram para a toca.",
+        "A espera terminou. Nenhuma raposa apareceu para reivindicar o prêmio.",
+        "O pacote ficou aqui até o fim do prazo. Vou recolher antes que suma.",
+        "Silêncio na disputa: o tempo passou e o drop não recebeu uma coleta.",
+        "Ninguém alcançou o prêmio desta vez. A próxima oportunidade vem depois.",
+        "A contagem zerou; as caudas não foram resgatadas por nenhum membro.",
+        "O drop encerrou sua visita sem encontrar um novo dono.",
+        "A toca dormiu no ponto e o prazo terminou. Recolhendo o pacote!",
+        "Fim de jogo para este drop: ninguém confirmou a coleta a tempo."
+    ],
+    "DAILY_OK": [
+        "🎁 Seu daily chegou: **{valor}** na conta! Sequência de **{streak}** dia(s); saldo atualizado: **{saldo}**.",
+        "A recompensa de hoje foi entregue: **{valor}**. Você mantém **{streak}** dia(s) de sequência e tem **{saldo}**.",
+        "Mais um dia de presença, mais caudas no bolso! **{valor}** recebidos; sequência: **{streak}**; saldo: **{saldo}**.",
+        "A raposa abriu o baú diário para você: **{valor}**. Sua sequência está em **{streak}** e o saldo em **{saldo}**.",
+        "Daily confirmado! Foram adicionados **{valor}**. Você chegou a **{streak}** dia(s) seguidos e soma **{saldo}**.",
+        "Recompensa diária resgatada com sucesso: **{valor}**. Sequência atual: **{streak}**; total guardado: **{saldo}**.",
+        "Seu esforço de aparecer hoje rendeu **{valor}**. A sequência marca **{streak}** dia(s), e seu saldo é **{saldo}**.",
+        "A caixinha de hoje tinha **{valor}** esperando por você. Sequência: **{streak}** dia(s); saldo: **{saldo}**.",
+        "Mais uma visita registrada na toca! Recebeu **{valor}**, completou **{streak}** dia(s) e agora tem **{saldo}**.",
+        "Prontinho: seu prêmio diário de **{valor}** caiu na conta. Você está há **{streak}** dia(s) na sequência e tem **{saldo}**."
+    ],
+    "DAILY_JA": [
+        "Seu daily de hoje já foi retirado do baú. O próximo abre amanhã.",
+        "A recompensa diária já está na sua conta; não dá para abrir o mesmo baú duas vezes.",
+        "Hoje você já passou por aqui para receber. Guarda a empolgação para amanhã!",
+        "A raposa conferiu o livro-caixa: seu resgate de hoje está registrado.",
+        "Esse prêmio já foi coletado. Volta depois da virada do dia para o próximo.",
+        "Sem segundo saque hoje, espertinho. Seu daily já foi entregue!",
+        "A caixinha diária está vazia para sua conta. Amanhã tem outra.",
+        "O sistema marcou seu resgate de hoje como concluído. Nos vemos amanhã!",
+        "Você já pegou a recompensa de hoje. Não adianta sacudir o baú. 😼",
+        "Daily usado! A próxima visita premiada fica para o próximo dia."
+    ],
+    "SALDO": [
+        "{emoji} O saldo de **{nome}** está em **{saldo}**.",
+        "Conferi a carteira de {nome}: encontrei **{saldo}**. {emoji}",
+        "Extrato rápido da toca — {nome}: **{saldo}** {emoji}",
+        "A conta de {nome} registra **{saldo}** neste momento. {emoji}",
+        "Olha o que aparece no seu livro-caixa, {nome}: **{saldo}**. {emoji}",
+        "Consulta concluída: **{saldo}** disponíveis para {nome}. {emoji}",
+        "A raposa fez as contas. {nome} tem **{saldo}** guardadas. {emoji}",
+        "Carteira aberta, números conferidos: {nome} soma **{saldo}**. {emoji}",
+        "Seu cofrinho digital informa **{saldo}**, {nome}. {emoji}",
+        "Registro atual da economia: **{saldo}** na conta de {nome}. {emoji}"
+    ],
+    "PAGAR_OK": [
+        "💸 Transferência concluída: {de} enviou **{valor}** para {para}!",
+        "Caudas em movimento! {de} mandou **{valor}** para {para}.",
+        "A operação foi confirmada: {para} recebeu **{valor}** de {de}.",
+        "O envelope chegou ao destino. {de} transferiu **{valor}** para {para}.",
+        "Pagamento registrado com sucesso — {de} → {para}: **{valor}**.",
+        "A raposa carimbou a transferência: {para} recebeu **{valor}** de {de}.",
+        "Negócio fechado! {de} compartilhou **{valor}** com {para}.",
+        "O saldo mudou de mãos: {de} enviou **{valor}** para {para}.",
+        "Transferência entregue sem tropeços: {para} recebeu **{valor}**.",
+        "Tudo certo na toca: {de} pagou **{valor}** para {para}."
+    ],
+    "PAGAR_SEM_SALDO": [
+        "Sua carteira não tem caudas suficientes para concluir essa transferência.",
+        "O cofrinho não alcança esse valor. Confira o saldo antes de tentar de novo.",
+        "A operação parou por falta de saldo; nenhuma cauda foi transferida.",
+        "Tem mais vontade de pagar do que caudas disponíveis por aí. 😅",
+        "A conta não fecha: seu saldo atual é menor que o valor solicitado.",
+        "Não consegui enviar o pagamento porque faltam caudas na sua carteira.",
+        "O banco da toca recusou a operação: saldo insuficiente.",
+        "Segura essa transferência por enquanto; sua carteira não cobre o total.",
+        "Nenhuma moeda saiu da conta. Primeiro, é preciso ter o valor disponível.",
+        "A raposa conferiu duas vezes: ainda faltam caudas para esse pagamento."
+    ],
+    "PAGAR_INVALIDO": [
+        "Escolha outra pessoa: não consigo processar pagamento para você mesmo ou para bots.",
+        "Esse destinatário não pode receber a transferência. Selecione outro membro.",
+        "A operação precisa de outra pessoa na ponta de recebimento; você ou um bot não valem.",
+        "Esse pagamento não pode seguir com esse alvo. Escolha um membro diferente.",
+        "A raposa barrou essa rota: transfira para outra pessoa, não para si mesmo nem para bots.",
+        "Destino inválido para transferência. Procure uma conta de membro de verdade.",
+        "O caixa da toca não faz pagamentos circulares nem envia para bots. Tente outro alvo.",
+        "Esse destinatário não atende às regras do /pagar. Escolha outra pessoa.",
+        "Não dá para mandar caudas para a própria carteira. Selecione outro membro.",
+        "A transferência foi interrompida porque o destinatário escolhido não é válido."
+    ],
+    "PAGAR_LIMITE": [
+        "O teto por transferência é **{max}**. Divida o pagamento se isso fizer sentido.",
+        "Esse valor ultrapassa o limite permitido: o máximo é **{max}**.",
+        "A operação passou do teto da toca. Você pode enviar até **{max}** por vez.",
+        "Segura a quantia! O limite de cada pagamento está definido em **{max}**.",
+        "O caixa não autoriza uma transferência acima de **{max}**.",
+        "Esse envio excede o máximo por operação, que é **{max}**.",
+        "A raposa precisa respeitar o limite configurado: **{max}** por pagamento.",
+        "Valor acima do permitido. O limite atual para uma transferência é **{max}**.",
+        "A conta não pode movimentar tudo isso de uma vez; o teto é **{max}**.",
+        "O pagamento foi barrado pelo limite de segurança de **{max}**."
+    ],
+    "PAGAR_DESTINO_NAO_MEMBRO": [
+        "Essa pessoa ainda não aceitou as regras e não está liberada como membro da toca.",
+        "O destinatário precisa ser membro verificado do servidor para receber caudas.",
+        "Ainda não posso entregar o pagamento: essa conta não consta como membro ativo.",
+        "Primeiro essa pessoa precisa entrar oficialmente na toca; depois a transferência funciona.",
+        "A conta escolhida ainda não concluiu a verificação do servidor.",
+        "O caixa só transfere para membros liberados. Esse destino ainda não foi verificado.",
+        "Essa pessoa precisa aceitar as regras antes de participar da economia.",
+        "Não encontrei o destinatário entre os membros autorizados a usar a economia.",
+        "A transferência ficou retida: o alvo ainda não é membro verificado.",
+        "Avise a pessoa para concluir a verificação. Depois disso, tente o pagamento novamente."
+    ],
+    "ECON_ADMIN_DAR": [
+        "✅ Crédito administrativo aplicado: **{valor}** para {alvo}. Novo saldo: **{saldo}**.",
+        "Ajuste concluído. {alvo} recebeu **{valor}** e agora tem **{saldo}**.",
+        "Caudas adicionadas à conta de {alvo}: **{valor}**. Saldo atualizado: **{saldo}**.",
+        "O livro-caixa foi atualizado: +**{valor}** para {alvo}; total atual **{saldo}**.",
+        "Operação administrativa registrada. {alvo} agora possui **{saldo}**, após receber **{valor}**.",
+        "Crédito lançado com sucesso para {alvo}: **{valor}**. A carteira soma **{saldo}**.",
+        "A raposa conferiu o ajuste: {alvo} recebeu **{valor}**. Saldo final: **{saldo}**.",
+        "Entrada administrativa confirmada — beneficiário {alvo}, valor **{valor}**, saldo **{saldo}**.",
+        "Tudo certo: acrescentei **{valor}** à conta de {alvo}. O saldo agora é **{saldo}**.",
+        "Movimentação concluída sem erro. {alvo}: +**{valor}**; disponível: **{saldo}**."
+    ],
+    "ECON_ADMIN_TIRAR": [
+        "✅ Débito administrativo aplicado: **{valor}** retirados de {alvo}. Novo saldo: **{saldo}**.",
+        "Ajuste concluído. Foram removidos **{valor}** de {alvo}; saldo atual: **{saldo}**.",
+        "A conta de {alvo} foi atualizada em **{valor}**. Restante: **{saldo}**.",
+        "O livro-caixa registrou a retirada de **{valor}** de {alvo}. Saldo: **{saldo}**.",
+        "Movimentação administrativa concluída para {alvo}: **{valor}** retirados; total **{saldo}**.",
+        "Débito lançado com sucesso. {alvo} ficou com **{saldo}** após a retirada de **{valor}**.",
+        "A raposa confirmou o ajuste: menos **{valor}** para {alvo}. Saldo final: **{saldo}**.",
+        "Retirada registrada. A carteira de {alvo} agora mostra **{saldo}**.",
+        "Operação concluída: **{valor}** saíram da conta de {alvo}; restam **{saldo}**.",
+        "Tudo atualizado no caixa da toca. {alvo}: -**{valor}**; disponível: **{saldo}**."
+    ],
+    "XP_NIVEL_UP": [
+        "🌟 {mencao} alcançou o **nível {nivel}**! A trilha de experiência continua.",
+        "Novo marco na jornada: {mencao} chegou ao **nível {nivel}**. Boa!",
+        "A toca tem alguém evoluindo: {mencao} agora está no **nível {nivel}**!",
+        "{mencao} avançou mais um degrau e conquistou o **nível {nivel}**. ✨",
+        "Pode comemorar: {mencao} desbloqueou o **nível {nivel}**!",
+        "O esforço apareceu no placar. {mencao} subiu para o **nível {nivel}**.",
+        "Alerta de evolução! {mencao} acaba de alcançar o **nível {nivel}**. 🦊",
+        "{mencao} deixou o nível anterior para trás e chegou ao **nível {nivel}**!",
+        "Mais experiência, mais história: {mencao} está no **nível {nivel}** agora.",
+        "Olha só esse progresso: {mencao} acaba de bater o **nível {nivel}**!"
+    ]
+}
+
+_FECHOS_MENSAGENS = {
+    "DROP_PEGO": [
+        "A velocidade hoje estava afiada.",
+        "O próximo drop vai ter concorrência, hein.",
+        "Guarde bem; a toca já está de olho no próximo.",
+        "A sorte passou correndo e deixou um prêmio.",
+        "Até eu fiquei surpresa com essa rapidez.",
+        "Vitória pequena, alegria grande!",
+        "Só não gaste tudo em petiscos de raposa.",
+        "A disputa foi curta, mas o reflexo foi bonito.",
+        "Pode comemorar, essa coleta foi sua.",
+        "A raposa registra e segue patrulhando."
+    ],
+    "DROP_JA_PEGO": [
+        "Na próxima, não desgrude do chat.",
+        "O reflexo da comunidade está em dia.",
+        "Outro drop pode aparecer quando menos esperar.",
+        "A toca não costuma esperar muito.",
+        "Olhos atentos rendem mais que dedos nervosos.",
+        "A raposa não controla a velocidade dos outros.",
+        "Tente de novo quando surgir outro aviso.",
+        "O prêmio já seguiu viagem.",
+        "Fica por perto que a próxima disputa pode ser sua.",
+        "Hoje alguém acordou ligeiro."
+    ],
+    "DROP_EXPIROU": [
+        "Vou deixar o chat respirar até a próxima.",
+        "A próxima rodada pode encontrar alguém mais atento.",
+        "Nem todo tesouro encontra aventureiro.",
+        "A toca continua aberta para a próxima chance.",
+        "Pelo menos ninguém precisou disputar por ele.",
+        "Hora de preparar outro pacote.",
+        "Fica o aviso: quando aparecer, é bom agir.",
+        "A patrulha recolheu tudo em segurança.",
+        "Talvez o próximo tenha mais sorte.",
+        "A aventura segue, mesmo sem vencedor."
+    ],
+    "DAILY_OK": [
+        "Seu cofrinho agradece a visita.",
+        "Consistência também merece recompensa.",
+        "Aparecer na toca vale a pena, né?",
+        "Amanhã tem outra oportunidade.",
+        "Não esqueça de voltar para manter o ritmo.",
+        "Uma raposa organizada aprova esse hábito.",
+        "A economia está de olho no seu progresso.",
+        "Guarde uma parte e aproveite outra.",
+        "A sequência está ficando respeitável.",
+        "O calendário da toca marcou presença."
+    ],
+    "DAILY_JA": [
+        "O relógio da toca precisa virar o dia.",
+        "Deixa um pouco de trabalho para amanhã.",
+        "Eu prometo que o baú não vai fugir.",
+        "A contagem diária já foi encerrada para você.",
+        "Volte quando a data mudar no servidor.",
+        "Não adianta pedir bis para o mesmo prêmio.",
+        "Seu registro está certinho por aqui.",
+        "Até raposa precisa respeitar o calendário.",
+        "O próximo presente tem hora para chegar.",
+        "Pode guardar o clique para amanhã."
+    ],
+    "SALDO": [
+        "A carteira está consultada, sem truques.",
+        "Agora você já sabe o tamanho do cofrinho.",
+        "Número conferido no caixa da toca.",
+        "Sem esconderijo secreto nessa consulta.",
+        "Esse é o retrato do saldo neste instante.",
+        "A raposa devolve os números e sai de fininho.",
+        "Use com sabedoria — ou pelo menos com criatividade.",
+        "O extrato não mente, só não julga.",
+        "Uma consulta rápida, como prometido.",
+        "Pronto, pode voltar aos seus planos."
+    ],
+    "PAGAR_OK": [
+        "A amizade agradece; o extrato também.",
+        "Tudo registrado no livro da economia.",
+        "Confere com a outra pessoa se chegou direitinho.",
+        "A raposa acompanhou o trajeto até o destino.",
+        "Nenhuma cauda ficou pelo caminho.",
+        "Que esse envio resolva alguma coisa boa.",
+        "A operação ficou guardada no histórico.",
+        "A toca confirma a entrega.",
+        "Transferir com cuidado é uma arte.",
+        "Feito! O caixa já pode descansar."
+    ],
+    "PAGAR_SEM_SALDO": [
+        "Uma olhada no /saldo pode ajudar.",
+        "Melhor conferir a carteira antes de insistir.",
+        "Nenhuma movimentação foi realizada.",
+        "A operação continua segura, sem débito parcial.",
+        "Talvez seja hora de buscar algumas caudas.",
+        "O caixa não trabalha com saldo imaginário.",
+        "Seu pagamento ficou apenas no planejamento.",
+        "Quando o saldo permitir, a gente tenta de novo.",
+        "Sem pressão: primeiro abasteça o cofrinho.",
+        "A raposa prefere contas que fecham."
+    ],
+    "PAGAR_INVALIDO": [
+        "A regra existe para evitar transferência sem sentido.",
+        "Nenhuma cauda saiu da sua conta.",
+        "Escolha um destinatário elegível e tente novamente.",
+        "O caixa não abriu uma operação para esse alvo.",
+        "Seu saldo permanece exatamente como estava.",
+        "A validação aconteceu antes de qualquer movimentação.",
+        "A economia da toca precisa de duas contas diferentes.",
+        "Não houve alteração no banco de dados.",
+        "A raposa prefere um destino válido.",
+        "Faça a escolha novamente com calma."
+    ],
+    "PAGAR_LIMITE": [
+        "O valor não foi movimentado.",
+        "O limite evita transferências grandes demais de uma vez.",
+        "Nenhuma cauda saiu da sua conta.",
+        "Uma quantia menor pode ser enviada normalmente.",
+        "A regra vale para todas as contas do servidor.",
+        "A configuração atual do caixa continua ativa.",
+        "A raposa conferiu o teto antes de autorizar.",
+        "O pagamento foi barrado antes de qualquer débito.",
+        "Tente ajustar o valor informado.",
+        "O sistema manteve sua carteira intacta."
+    ],
+    "PAGAR_DESTINO_NAO_MEMBRO": [
+        "Nenhuma movimentação foi feita.",
+        "A verificação protege a economia contra contas não liberadas.",
+        "A conta de origem continua intacta.",
+        "A pessoa pode concluir a entrada pelo canal de verificação.",
+        "Depois da liberação, o pagamento poderá ser tentado novamente.",
+        "Não foi criado nenhum registro de transferência.",
+        "A toca precisa reconhecer o membro antes de abrir a carteira.",
+        "A raposa só entrega caudas para quem faz parte da comunidade.",
+        "O bloqueio aconteceu antes de qualquer alteração no saldo.",
+        "É um passo de segurança, não uma bronca."
+    ],
+    "ECON_ADMIN_DAR": [
+        "A movimentação ficou registrada para auditoria.",
+        "O saldo foi atualizado no banco da economia.",
+        "A conta recebeu o crédito integral.",
+        "A operação administrativa foi concluída.",
+        "O histórico mantém o ajuste identificado.",
+        "Nenhum outro dado da conta foi alterado.",
+        "A raposa conferiu o valor depois do lançamento.",
+        "O novo total já está disponível.",
+        "Ajuste finalizado sem mexer nas demais funcionalidades.",
+        "O caixa confirma o lançamento."
+    ],
+    "ECON_ADMIN_TIRAR": [
+        "A movimentação ficou registrada para auditoria.",
+        "O saldo foi atualizado no banco da economia.",
+        "A retirada respeitou a regra de não deixar saldo negativo.",
+        "A operação administrativa foi concluída.",
+        "O histórico mantém o ajuste identificado.",
+        "Nenhum outro dado da conta foi alterado.",
+        "A raposa conferiu o valor depois do lançamento.",
+        "O novo total já está disponível.",
+        "Ajuste finalizado sem mexer nas demais funcionalidades.",
+        "O caixa confirma a retirada."
+    ],
+    "XP_NIVEL_UP": [
+        "Cada conversa e conquista ajudou a chegar até aqui.",
+        "A próxima etapa já está chamando.",
+        "A evolução não passou despercebida pela raposa.",
+        "Esse progresso merece um momento de comemoração.",
+        "Continue explorando; ainda tem muita coisa pela frente.",
+        "A comunidade ganhou mais uma história para acompanhar.",
+        "Agora quero ver até onde você chega.",
+        "Mais um degrau vencido na jornada.",
+        "Seu esforço está aparecendo no perfil.",
+        "Não pare agora: a toca ainda guarda desafios."
+    ]
+}
+
+MENSAGENS_VARIAVEIS = {
+    chave: list(dict.fromkeys(f"{base} {fecho}" for base in bases_chave for fecho in _FECHOS_MENSAGENS[chave]))
+    for chave, bases_chave in _BASES_MENSAGENS.items()
+}
+_ULTIMA_MENSAGEM_POR_SITUACAO: dict[str, str] = {}
+
+
+def mensagem(chave: str, **valores: object) -> str:
+    """Sorteia uma mensagem contextual em tempo de uso, sem repetição consecutiva por situação."""
+    opcoes = MENSAGENS_VARIAVEIS[chave]
+    ultima = _ULTIMA_MENSAGEM_POR_SITUACAO.get(chave)
+    candidatas = [opcao for opcao in opcoes if opcao != ultima] or opcoes
+    escolhida = random.choice(candidatas)
+    _ULTIMA_MENSAGEM_POR_SITUACAO[chave] = escolhida
+    return escolhida.format_map(valores)
+
+
+def resumo_mensagens_variaveis() -> dict[str, int]:
+    """Quantidade de opções disponíveis em cada situação, para auditoria e testes."""
+    return {chave: len(opcoes) for chave, opcoes in MENSAGENS_VARIAVEIS.items()}
