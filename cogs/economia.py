@@ -1,7 +1,9 @@
 """Economia: /daily /saldo /perfil /pagar e o grupo administrativo /economia-admin."""
 from __future__ import annotations
 
+import asyncio
 import logging
+from io import BytesIO
 from typing import TYPE_CHECKING, Optional
 
 import discord
@@ -10,7 +12,8 @@ from discord.ext import commands
 
 import config
 import textos
-from utils.helpers import embed, formatar_moeda, formatar_numero, hoje_e_ontem, nivel_por_xp, rank_do_nivel, responder
+from utils.cartao_perfil import renderizar_cartao_perfil
+from utils.helpers import formatar_moeda, formatar_numero, hoje_e_ontem, nivel_por_xp, rank_do_nivel, responder
 from utils.permissoes import checar_membro, eh_kitsune, eh_membro, exigir_nivel
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -47,9 +50,9 @@ class Economia(commands.Cog):
             bonus_pct=bonus,
         )
         if resultado is None:
-            await responder(interaction, textos.mensagem("DAILY_JA"))
+            await responder(interaction, textos.DAILY_JA)
             return
-        texto = textos.mensagem("DAILY_OK",
+        texto = textos.DAILY_OK.format(
             valor=formatar_moeda(resultado["valor"]),
             streak=resultado["streak"],
             saldo=formatar_moeda(resultado["saldo"]),
@@ -78,7 +81,7 @@ class Economia(commands.Cog):
         assert interaction.guild_id is not None
         valor = await self.bot.banco.saldo(interaction.guild_id, alvo.id)
         await interaction.response.send_message(
-            textos.mensagem("SALDO", emoji=config.MOEDA_EMOJI, nome=alvo.display_name, saldo=formatar_moeda(valor)),
+            textos.SALDO_TEXTO.format(emoji=config.MOEDA_EMOJI, nome=alvo.display_name, saldo=formatar_moeda(valor)),
             ephemeral=True,
         )
 
@@ -89,28 +92,52 @@ class Economia(commands.Cog):
     async def perfil(self, interaction: discord.Interaction, membro: Optional[discord.Member] = None) -> None:
         alvo = membro or interaction.user
         assert interaction.guild is not None and isinstance(alvo, discord.Member)
+        await interaction.response.defer(thinking=True)
         perfil = await self.bot.banco.obter_perfil(interaction.guild.id, alvo.id)
         nivel, _, _ = nivel_por_xp(perfil["xp"])
-        e = embed(textos.PERFIL_TITULO.format(nome=alvo.display_name))
-        e.set_thumbnail(url=alvo.display_avatar.url)
-        e.add_field(name=f"{config.MOEDA_EMOJI} {config.MOEDA_NOME}", value=formatar_numero(perfil["saldo"]))
-        emoji, rank = rank_do_nivel(nivel)
-        e.description = f"{emoji} **{rank}**"
-        e.add_field(name="🌟 Nível", value=f"{nivel} ({formatar_numero(perfil['xp'])} XP)")
-        e.add_field(name="🔥 Sequência do daily", value=f"{perfil['daily_streak']} dia(s)")
-        if perfil["casado_com"]:
-            e.add_field(name="🤝 Dupla de toca", value=f"<@{perfil['casado_com']}>", inline=False)
+        _, rank = rank_do_nivel(nivel)
+        kitsune = await eh_kitsune(self.bot, alvo)
+        titulo_cartao = f"Kitsune · {rank}" if kitsune else rank
+
         vinculo = await self.bot.banco.mc_vinculo_de_usuario(interaction.guild.id, alvo.id)
-        if vinculo is not None:  # o que vem do Minecraft: duelos (ELO) e abates PvP
-            duelo = await self.bot.banco.duelo_de_jogador(interaction.guild.id, str(vinculo["mc_id"]), str(vinculo["mc_nome"]))
-            if duelo is not None:
-                e.add_field(name="⚔️ Duelos", value=textos.PERFIL_DUELOS.format(div=duelo["divisao"], elo=duelo["elo"], v=duelo["v"], d=duelo["d"]))
+        duelo = None
+        abates = None
+        if vinculo is not None:  # o jogo continua sendo a fonte da verdade dos duelos e dos abates.
+            duelo = await self.bot.banco.duelo_de_jogador(
+                interaction.guild.id, str(vinculo["mc_id"]), str(vinculo["mc_nome"])
+            )
             abates = await self.bot.banco.abates_de(interaction.guild.id, str(vinculo["mc_nome"]))
-            if abates is not None and abates["kills"]:
-                e.add_field(name="🗡️ Kills PvP", value=textos.PERFIL_ABATES.format(k=abates["kills"], m=abates["mortes"]))
-        if await eh_kitsune(self.bot, alvo):
-            e.set_footer(text="🦊 Kitsune")
-        await interaction.response.send_message(embed=e)
+            if abates is not None and not abates["kills"] and not abates["mortes"]:
+                abates = None
+
+        dupla = None
+        if perfil["casado_com"]:
+            parceiro = interaction.guild.get_member(int(perfil["casado_com"]))
+            dupla = parceiro.display_name if parceiro is not None else "Membro da toca"
+
+        try:
+            avatar_bytes = await alvo.display_avatar.with_static_format("png").with_size(512).read()
+        except (discord.HTTPException, OSError, asyncio.TimeoutError):
+            log.warning("Não consegui baixar o avatar de %s para o cartão de perfil", alvo.id)
+            avatar_bytes = None
+
+        png = await asyncio.to_thread(
+            renderizar_cartao_perfil,
+            nome=alvo.display_name,
+            titulo=titulo_cartao,
+            saldo=int(perfil["saldo"]),
+            nivel=nivel,
+            xp_total=int(perfil["xp"]),
+            sequencia=int(perfil["daily_streak"]),
+            duelo=dict(duelo) if duelo is not None else None,
+            dupla=dupla,
+            pvp=dict(abates) if abates is not None else None,
+            avatar_bytes=avatar_bytes,
+        )
+        arquivo = discord.File(BytesIO(png), filename="perfil-kiza.png")
+        cartao = discord.Embed(color=0x8A5CFF)
+        cartao.set_image(url="attachment://perfil-kiza.png")
+        await interaction.followup.send(embed=cartao, file=arquivo)
 
     # ------------------------------------------------------------------ pagar
     @app_commands.command(name="pagar", description="Envie moedas para outra pessoa.")
@@ -123,20 +150,20 @@ class Economia(commands.Cog):
         guild, autor = interaction.guild, interaction.user
         assert guild is not None
         if membro.bot or membro.id == autor.id:
-            await responder(interaction, textos.mensagem("PAGAR_INVALIDO"))
+            await responder(interaction, textos.PAGAR_INVALIDO)
             return
         maximo = await self.bot.banco.ajuste(guild.id, "pagar_max")
         if valor > maximo:
-            await responder(interaction, textos.mensagem("PAGAR_LIMITE", max=formatar_moeda(maximo)))
+            await responder(interaction, textos.PAGAR_LIMITE.format(max=formatar_moeda(maximo)))
             return
         if not await eh_membro(self.bot, membro):
-            await responder(interaction, textos.mensagem("PAGAR_DESTINO_NAO_MEMBRO"))
+            await responder(interaction, textos.PAGAR_DESTINO_NAO_MEMBRO)
             return
         if await self.bot.banco.transferir(guild.id, autor.id, membro.id, valor) is None:
-            await responder(interaction, textos.mensagem("PAGAR_SEM_SALDO"))
+            await responder(interaction, textos.PAGAR_SEM_SALDO)
             return
         await interaction.response.send_message(
-            textos.mensagem("PAGAR_OK", de=autor.mention, para=membro.mention, valor=formatar_moeda(valor)),
+            textos.PAGAR_OK.format(de=autor.mention, para=membro.mention, valor=formatar_moeda(valor)),
             allowed_mentions=discord.AllowedMentions(users=[membro]),
         )
 
@@ -152,7 +179,7 @@ class Economia(commands.Cog):
         _, saldo = await self.bot.banco.admin_ajustar(interaction.guild_id, membro.id, valor, interaction.user.id)  # type: ignore[arg-type]
         await responder(
             interaction,
-            textos.mensagem("ECON_ADMIN_DAR", valor=formatar_moeda(valor), alvo=membro.mention, saldo=formatar_moeda(saldo)),
+            textos.ECON_ADMIN_DAR.format(valor=formatar_moeda(valor), alvo=membro.mention, saldo=formatar_moeda(saldo)),
         )
 
     @admin.command(name="tirar", description="Tira moedas de alguém (nunca deixa negativo).")
@@ -166,8 +193,7 @@ class Economia(commands.Cog):
         )
         await responder(
             interaction,
-            textos.mensagem(
-                "ECON_ADMIN_TIRAR",
+            textos.ECON_ADMIN_TIRAR.format(
                 valor=formatar_moeda(-aplicado), alvo=membro.mention, saldo=formatar_moeda(saldo)
             ),
         )
