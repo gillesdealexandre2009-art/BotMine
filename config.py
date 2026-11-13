@@ -89,7 +89,6 @@ COGS_PADRAO = [
     "casamento",
     "mines",
     "geral",
-    "gorgify",
     "manutencao",
     "vitrine",
     "vida",
