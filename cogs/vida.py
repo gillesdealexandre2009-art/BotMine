@@ -77,11 +77,11 @@ class DropView(BaseView):
             interaction.guild.id, f"drop:{interaction.message.id}", membro.id, self.valor, "drop"
         )
         if saldo is None:
-            await responder(interaction, textos.DROP_JA_PEGO)
+            await responder(interaction, textos.mensagem("DROP_JA_PEGO"))
             return
         self.pego = True
         self.stop()
-        e = embed(self.titulo, textos.DROP_PEGO.format(mencao=membro.mention, valor=formatar_moeda(self.valor)), config.COR_OK)
+        e = embed(self.titulo, textos.mensagem("DROP_PEGO", mencao=membro.mention, valor=formatar_moeda(self.valor)), config.COR_OK)
         try:
             await interaction.response.edit_message(embed=e, view=None)
         except discord.HTTPException:
@@ -91,7 +91,7 @@ class DropView(BaseView):
         if self.pego or self.mensagem is None:
             return
         try:
-            await self.mensagem.edit(embed=embed(self.titulo, textos.DROP_EXPIROU), view=None)
+            await self.mensagem.edit(embed=embed(self.titulo, textos.mensagem("DROP_EXPIROU")), view=None)
         except discord.HTTPException:
             pass
 
