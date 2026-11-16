@@ -451,7 +451,8 @@ AJUDA_CAMPOS = {
     "membro": (
         "🌟 Perfil e XP",
         "`/perfil` `/rank` `/ranking` — veja seu progresso\n`/daily` `/saldo` `/pagar` — suas {moeda}\n"
-        "`/fidelidade` — seu caminho até Helper (bumps, boas-vindas, denúncias e publicações)",
+        "`/fidelidade` — seu caminho até Helper (bumps, boas-vindas, denúncias e publicações)\n"
+        "`/info` — seu tempo de jogo, maior sessão, call e posição nos placares",
     ),
     "diversao": (
         "🎮 Diversão",
@@ -3013,3 +3014,36 @@ def mensagem(chave: str, **valores: object) -> str:
 def resumo_mensagens_variaveis() -> dict[str, int]:
     """Quantidade de opções disponíveis em cada situação, para auditoria e testes."""
     return {chave: len(opcoes) for chave, opcoes in MENSAGENS_VARIAVEIS.items()}
+
+
+# ---------------------------------------------------------------- /info (o que a Kiza sabe de você: tempo de jogo, maior sessão, call e placares)
+DESC_INFO = "Mostra o seu tempo de jogo, a maior sessão, o tempo em call e a sua posição nos placares."
+INFO_TITULO = "ℹ️ Info de {nome}"
+INFO_SO_EQUIPE = "Só a equipe (Helper ou acima) vê a info de outra pessoa. Para ver a sua, use `/info` sem escolher ninguém."
+INFO_SEM_VINCULO = (
+    "A conta do jogo não está ligada ao Discord, então não sei qual nick é {voce}. "
+    "Quem não liga a conta só aparece nos placares pelo nick do jogo (e só se estiver no TOP). "
+    "Para ligar: entre no servidor, pegue o código na tela e use `/minecraft vincular`."
+)
+INFO_SEM_TEMPO = (
+    "Ainda não tenho tempo de jogo de **{nick}**. O servidor avisa a cada minuto quem está online: entre e jogue um pouco "
+    "(se você mudou de nick, a contagem começa de novo no nick novo)."
+)
+INFO_CAMPO_JOGO = "🎮 Minecraft ({nick})"
+INFO_LINHA_TOTAL = "⏱️ Tempo de jogo total: **{valor}**"
+INFO_LINHA_MAIOR = "🏆 Maior sessão seguida: **{valor}**"
+INFO_LINHA_AGORA = "🟢 Jogando agora: sessão de **{valor}** até aqui"
+INFO_LINHA_VISTO = "🕒 Visto jogando por último: {quando}"
+INFO_CAMPO_CALL = "🎙️ Call"
+INFO_LINHA_CALL = "Tempo em call: **{valor}**"
+INFO_CALL_NADA = "Ainda sem tempo em call (vale qualquer sala de voz, menos AFK, com gente e sem estar ensurdecido)."
+INFO_CAMPO_POSICAO = "📊 Posição nos placares"
+INFO_POS_DENTRO = "{nome}: **#{posicao}** de {total} (no TOP {top})"
+INFO_POS_FORA = "{nome}: **#{posicao}** de {total} (para entrar no TOP {top} faltam **{falta}**)"
+INFO_POS_NOMES = {"total": "Tempo de jogo", "maior": "Maior sessão", "call": "Tempo em call"}
+INFO_CAMPO_PLACAR = "👀 Você aparece no placar?"
+INFO_PLACAR_PRIVADO = "Não: seu perfil público está desligado no site e este servidor respeita isso nos placares do Discord. Para voltar, ligue em Minha conta, no site."
+INFO_PLACAR_PRIVADO_SO_SITE = "No Discord sim (se estiver no TOP). O seu perfil público está desligado, então o **site** esconde você."
+INFO_PLACAR_ESCONDIDO = "Só quando entrar no TOP {top} de algum placar."
+INFO_PLACAR_APARECE = "Sim, você está no TOP {top} de pelo menos um placar."
+INFO_RODAPE = "Só você vê esta mensagem. Os placares são atualizados a cada 30 minutos."

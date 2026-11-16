@@ -1,0 +1,126 @@
+"""/info: o que a Kiza sabe de você (tempo de jogo total, maior sessão, tempo em call e posição nos placares).
+
+Existe porque nem todo mundo aparece nos placares do #placares: eles só mostram o TOP 10, o tempo de jogo é guardado pelo nick do Minecraft (quem
+não ligou a conta com /minecraft vincular só aparece pelo nick), e quem desligou o perfil público no site pode ficar escondido. Aqui cada pessoa vê os
+próprios números, a posição de verdade ("#37 de 120") e o motivo de aparecer ou não. A resposta é sempre privada (ephemeral)."""
+from __future__ import annotations
+
+import logging
+from typing import TYPE_CHECKING, Optional
+
+import discord
+from discord import app_commands
+from discord.ext import commands
+
+import config
+import textos
+from cogs.placares import TOP
+from database.placares import LACUNA_SESSAO_S
+from database.util import agora
+from utils.helpers import embed
+from utils.permissoes import nivel_do_membro
+from utils.placares_fmt import formatar_duracao
+
+if TYPE_CHECKING:  # pragma: no cover
+    from main import Kiza
+
+log = logging.getLogger("kiza.info")
+
+
+async def coletar(banco, guild_id: int, user_id: int, agora_s: Optional[int] = None) -> dict:
+    """Junta tudo o que o /info mostra de uma pessoa. Só leitura. `agora_s` existe para os testes."""
+    agora_s = agora() if agora_s is None else agora_s
+    vinculo = await banco.mc_vinculo_de_usuario(guild_id, user_id)
+    dados: dict = {"vinculo": vinculo, "nick": str(vinculo["mc_nome"]) if vinculo is not None else "", "tempo": None, "online": False, "posicoes": {}}
+    if vinculo is not None:
+        tempo = await banco.mc_tempo_de(guild_id, str(vinculo["mc_nome"]))  # (database/site.py: normaliza o nick)
+        dados["tempo"] = tempo
+        if tempo is not None:
+            total, maior, sessao, visto = (int(tempo[k]) for k in ("total_s", "maior_s", "sessao_s", "visto_em"))
+            dados.update(total_s=total, maior_s=maior, sessao_s=sessao, visto_em=visto, online=0 <= agora_s - visto <= LACUNA_SESSAO_S)
+            for chave, coluna, valor in (("total", "total_s", total), ("maior", "maior_s", maior)):
+                if valor > 0:
+                    pos, quantos = await banco.mc_tempo_posicao(guild_id, coluna, valor)
+                    falta = 0
+                    if pos > TOP:
+                        falta = max(0, await banco.mc_tempo_corte(guild_id, coluna, TOP) - valor)
+                    dados["posicoes"][chave] = (pos, quantos, falta)
+    minutos = (await banco.voz_minutos_de(guild_id, [user_id])).get(user_id, 0)
+    dados["voz_min"] = minutos
+    if minutos > 0:
+        pos, quantos = await banco.voz_posicao(guild_id, minutos)
+        falta = max(0, await banco.voz_corte(guild_id, TOP) - minutos) * 60 if pos > TOP else 0
+        dados["posicoes"]["call"] = (pos, quantos, falta)
+    dados["privado"] = user_id in await banco.site_privados(guild_id)
+    dados["respeita"] = bool(await banco.ajuste(guild_id, "placares_respeitar_privacidade"))
+    dados["no_top"] = any(pos <= TOP for pos, _q, _f in dados["posicoes"].values())
+    return dados
+
+
+def montar_embed(nome: str, dados: dict, voce: bool = True) -> discord.Embed:
+    """O embed do /info a partir do que `coletar` devolveu."""
+    e = embed(textos.INFO_TITULO.format(nome=nome))
+    quem = "você" if voce else "essa pessoa"
+    if dados["vinculo"] is None:
+        e.add_field(name=textos.INFO_CAMPO_JOGO.format(nick="?"), value=textos.INFO_SEM_VINCULO.format(voce=quem), inline=False)
+    elif dados["tempo"] is None:
+        e.add_field(name=textos.INFO_CAMPO_JOGO.format(nick=dados["nick"]), value=textos.INFO_SEM_TEMPO.format(nick=dados["nick"]), inline=False)
+    else:
+        linhas = [textos.INFO_LINHA_TOTAL.format(valor=formatar_duracao(dados["total_s"])), textos.INFO_LINHA_MAIOR.format(valor=formatar_duracao(dados["maior_s"]))]
+        if dados["online"]:
+            linhas.append(textos.INFO_LINHA_AGORA.format(valor=formatar_duracao(dados["sessao_s"])))
+        else:
+            linhas.append(textos.INFO_LINHA_VISTO.format(quando=f"<t:{dados['visto_em']}:R>"))
+        e.add_field(name=textos.INFO_CAMPO_JOGO.format(nick=dados["nick"]), value="\n".join(linhas), inline=False)
+    e.add_field(
+        name=textos.INFO_CAMPO_CALL,
+        value=textos.INFO_LINHA_CALL.format(valor=formatar_duracao(dados["voz_min"] * 60)) if dados["voz_min"] > 0 else textos.INFO_CALL_NADA,
+        inline=False,
+    )
+    posicoes = []
+    for chave in ("total", "maior", "call"):
+        if chave not in dados["posicoes"]:
+            continue
+        pos, quantos, falta = dados["posicoes"][chave]
+        nome_pos = textos.INFO_POS_NOMES[chave]
+        if pos <= TOP:
+            posicoes.append(textos.INFO_POS_DENTRO.format(nome=nome_pos, posicao=pos, total=quantos, top=TOP))
+        else:
+            posicoes.append(textos.INFO_POS_FORA.format(nome=nome_pos, posicao=pos, total=quantos, top=TOP, falta=formatar_duracao(falta)))
+    if posicoes:
+        e.add_field(name=textos.INFO_CAMPO_POSICAO, value="\n".join(posicoes), inline=False)
+    if dados["privado"] and dados["respeita"]:
+        aparece = textos.INFO_PLACAR_PRIVADO
+    elif dados["privado"]:
+        aparece = textos.INFO_PLACAR_PRIVADO_SO_SITE
+    elif dados["no_top"]:
+        aparece = textos.INFO_PLACAR_APARECE.format(top=TOP)
+    else:
+        aparece = textos.INFO_PLACAR_ESCONDIDO.format(top=TOP)
+    e.add_field(name=textos.INFO_CAMPO_PLACAR, value=aparece, inline=False)
+    e.set_footer(text=textos.INFO_RODAPE)
+    return e
+
+
+class Info(commands.Cog):
+    def __init__(self, bot: "Kiza") -> None:
+        self.bot = bot
+
+    @app_commands.command(name="info", description=textos.DESC_INFO)
+    @app_commands.describe(membro="Só a equipe pode ver a info de outra pessoa")
+    @app_commands.guild_only()
+    @app_commands.checks.cooldown(1, 5.0)
+    async def info(self, interaction: discord.Interaction, membro: Optional[discord.Member] = None) -> None:
+        alvo = membro or interaction.user
+        if alvo.id != interaction.user.id:
+            nivel = await nivel_do_membro(self.bot, interaction.user) if isinstance(interaction.user, discord.Member) else 0
+            if nivel < config.NIVEL_HELPER:
+                await interaction.response.send_message(textos.INFO_SO_EQUIPE, ephemeral=True)
+                return
+        await interaction.response.defer(ephemeral=True)
+        dados = await coletar(self.bot.banco, interaction.guild_id, alvo.id)
+        await interaction.followup.send(embed=montar_embed(alvo.display_name, dados, voce=alvo.id == interaction.user.id), ephemeral=True)
+
+
+async def setup(bot: "Kiza") -> None:
+    await bot.add_cog(Info(bot))

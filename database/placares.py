@@ -149,3 +149,40 @@ class PlacaresMixin:
             f"SELECT nome_norm, nome, total_s, maior_s FROM mc_tempo WHERE guild_id = ? AND {coluna} > 0 ORDER BY {coluna} DESC, nome_norm LIMIT ?",
             (guild_id, limite),
         )
+
+    # ------------------------------------------------------------------ consultas do /info (só leitura)
+    async def mc_tempo_posicao(self, guild_id: int, coluna: str, valor: int) -> tuple[int, int]:
+        """(posição, total de pessoas no ranking) de quem tem `valor` em `coluna` ('total_s' ou 'maior_s'). Empates dividem a posição."""
+        if coluna not in {"total_s", "maior_s"}:
+            raise ValueError("coluna inválida")
+        linha = await self._um(  # type: ignore[attr-defined]
+            f"SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN {coluna} > ? THEN 1 ELSE 0 END), 0) AS acima FROM mc_tempo WHERE guild_id = ? AND {coluna} > 0",
+            (valor, guild_id),
+        )
+        return int(linha["acima"]) + 1, int(linha["total"])
+
+    async def mc_tempo_corte(self, guild_id: int, coluna: str, posicao: int) -> int:
+        """Valor de quem está na `posicao` (1 = primeiro) do ranking: o que falta bater para entrar no TOP. 0 se ainda não há tanta gente."""
+        if coluna not in {"total_s", "maior_s"}:
+            raise ValueError("coluna inválida")
+        linha = await self._um(  # type: ignore[attr-defined]
+            f"SELECT {coluna} AS valor FROM mc_tempo WHERE guild_id = ? AND {coluna} > 0 ORDER BY {coluna} DESC, nome_norm LIMIT 1 OFFSET ?",
+            (guild_id, max(0, posicao - 1)),
+        )
+        return int(linha["valor"]) if linha is not None else 0
+
+    async def voz_posicao(self, guild_id: int, minutos: int) -> tuple[int, int]:
+        """(posição, total) no ranking de tempo em call."""
+        linha = await self._um(  # type: ignore[attr-defined]
+            "SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN minutos > ? THEN 1 ELSE 0 END), 0) AS acima FROM voz_tempo WHERE guild_id = ? AND minutos > 0",
+            (minutos, guild_id),
+        )
+        return int(linha["acima"]) + 1, int(linha["total"])
+
+    async def voz_corte(self, guild_id: int, posicao: int) -> int:
+        """Minutos de quem está na `posicao` do ranking de call (0 se ainda não há tanta gente)."""
+        linha = await self._um(  # type: ignore[attr-defined]
+            "SELECT minutos FROM voz_tempo WHERE guild_id = ? AND minutos > 0 ORDER BY minutos DESC, user_id LIMIT 1 OFFSET ?",
+            (guild_id, max(0, posicao - 1)),
+        )
+        return int(linha["minutos"]) if linha is not None else 0

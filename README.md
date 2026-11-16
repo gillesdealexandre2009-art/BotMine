@@ -46,7 +46,7 @@ Se os canais e cargos já existem, preencher o `/setup` cargo a cargo é tedioso
 | Nível | Comandos |
 |---|---|
 | Todos | `/ajuda` `/status` |
-| Membro | `/perfil` `/rank` `/ranking` `/fidelidade` `/daily` `/saldo` `/pagar` `/mines jogar` `/casamento …` + painel de cargos e tickets |
+| Membro | `/perfil` `/rank` `/ranking` `/fidelidade` `/info` `/daily` `/saldo` `/pagar` `/mines jogar` `/casamento …` + painel de cargos e tickets |
 | 1 Helper | `/warn` `/avisos` `/caso` |
 | 2 Staff | `/timeout` `/remover-timeout` `/kick` `/limpar` `/remover-aviso` `/fidelidade-ranking`, atender tickets, aprovar denúncias e pedidos de rank, ver logs |
 | 3 Admin | `/ban` `/unban` `/setup` `/configuracao` `/ajustes` `/raid` `/canal-regra` `/economia-admin` `/backup` `/fidelidade-ajustar` `/administracao setup` `/administracao manuais` |

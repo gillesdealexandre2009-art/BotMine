@@ -72,6 +72,7 @@ COGS_PADRAO = [
     "cargos_visual",
     "tickets",
     "logs",
+    "info",
     "moderacao",
     "central_adm",
     "painel_equipe",

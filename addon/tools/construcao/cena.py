@@ -210,6 +210,15 @@ class Cena:
                 else:
                     self.ponto(z + e, y_base + dy, cx + dx, b)
 
+    def escada_reta(self, x: int, y: int, z: int, passos: int, dx: int, dz: int, st: str, enchimento: Bloco | None = None) -> None:
+        """Escada reta subindo de (x, y, z) na direção (dx, dz): um degrau por bloco, com o enchimento por baixo (se dado)."""
+        d = {(1, 0): LESTE, (-1, 0): OESTE, (0, 1): SUL, (0, -1): NORTE}[(dx, dz)]
+        for i in range(passos):
+            self.ponto(x + dx * i, y + i, z + dz * i, escada(st, d))
+            if enchimento is not None:
+                for yy in range(y, y + i):
+                    self.ponto(x + dx * i, yy, z + dz * i, enchimento)
+
     def helice(self, cx: int, cy: int, cz: int, raio: int, altura: int, degrau: Bloco, miolo: Bloco | None = None) -> None:
         """Escada em espiral: um degrau a cada bloco de altura, girando 45 graus."""
         if miolo is not None:
@@ -305,7 +314,7 @@ class Cena:
         sol = {p: b for p, b in self.blocos.items() if not any(k in _norm(b)[0] for k in ignorar)}
         visto: set = set()
         comps: list[list] = []
-        vizinhos = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+        vizinhos = tuple((dx, dy, dz) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1) if (dx, dy, dz) != (0, 0, 0) and abs(dx) + abs(dy) + abs(dz) <= 2)  # face e aresta (escada de telhado encosta na diagonal)
         for ini in sol:
             if ini in visto:
                 continue
