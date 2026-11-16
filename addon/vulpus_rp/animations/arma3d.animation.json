@@ -1,0 +1,221 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.vulpus.arma.sword.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            94.619,
+            -47.666,
+            -1.509
+          ],
+          "position": [
+            1.5,
+            -2,
+            -15.5
+          ],
+          "scale": 1.0
+        }
+      }
+    },
+    "animation.vulpus.arma.sword.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            120,
+            22.033,
+            -33.293
+          ],
+          "position": [
+            -7,
+            -8,
+            -2
+          ],
+          "scale": 1.0
+        }
+      }
+    },
+    "animation.vulpus.arma.axe.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            94.619,
+            -47.666,
+            -1.509
+          ],
+          "position": [
+            1.5,
+            -2,
+            -15.5
+          ],
+          "scale": 1.05
+        }
+      }
+    },
+    "animation.vulpus.arma.axe.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            120,
+            22.033,
+            -33.293
+          ],
+          "position": [
+            -7,
+            -8,
+            -2
+          ],
+          "scale": 1.05
+        }
+      }
+    },
+    "animation.vulpus.arma.pickaxe.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            94.619,
+            -47.666,
+            -1.509
+          ],
+          "position": [
+            1.5,
+            -2,
+            -15.5
+          ],
+          "scale": 1.05
+        }
+      }
+    },
+    "animation.vulpus.arma.pickaxe.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            120,
+            22.033,
+            -33.293
+          ],
+          "position": [
+            -7,
+            -8,
+            -2
+          ],
+          "scale": 1.05
+        }
+      }
+    },
+    "animation.vulpus.arma.shovel.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            94.619,
+            -47.666,
+            -1.509
+          ],
+          "position": [
+            1.5,
+            -2,
+            -15.5
+          ],
+          "scale": 1.05
+        }
+      }
+    },
+    "animation.vulpus.arma.shovel.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            120,
+            22.033,
+            -33.293
+          ],
+          "position": [
+            -7,
+            -8,
+            -2
+          ],
+          "scale": 1.05
+        }
+      }
+    },
+    "animation.vulpus.arma.hoe.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            94.619,
+            -47.666,
+            -1.509
+          ],
+          "position": [
+            1.5,
+            -2,
+            -15.5
+          ],
+          "scale": 1.05
+        }
+      }
+    },
+    "animation.vulpus.arma.hoe.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            120,
+            22.033,
+            -33.293
+          ],
+          "position": [
+            -7,
+            -8,
+            -2
+          ],
+          "scale": 1.05
+        }
+      }
+    },
+    "animation.vulpus.arma.spear.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            94.619,
+            -47.666,
+            -1.509
+          ],
+          "position": [
+            1.5,
+            -2,
+            -15.5
+          ],
+          "scale": 0.82
+        }
+      }
+    },
+    "animation.vulpus.arma.spear.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "pole": {
+          "rotation": [
+            120,
+            22.033,
+            -33.293
+          ],
+          "position": [
+            -7,
+            -8,
+            -2
+          ],
+          "scale": 0.82
+        }
+      }
+    }
+  }
+}

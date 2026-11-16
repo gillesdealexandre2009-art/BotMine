@@ -73,6 +73,90 @@
     },
     "vulpus_mikudayo_boots": {
       "textures": "textures/vulpus/itens/mikudayo_boots"
+    },
+    "vulpus_bocchi_helmet": {
+      "textures": "textures/vulpus/itens/bocchi_helmet"
+    },
+    "vulpus_bocchi_chestplate": {
+      "textures": "textures/vulpus/itens/bocchi_chestplate"
+    },
+    "vulpus_bocchi_leggings": {
+      "textures": "textures/vulpus/itens/bocchi_leggings"
+    },
+    "vulpus_bocchi_boots": {
+      "textures": "textures/vulpus/itens/bocchi_boots"
+    },
+    "vulpus_caudas_sword": {
+      "textures": "textures/vulpus/itens/caudas_sword"
+    },
+    "vulpus_caudas_axe": {
+      "textures": "textures/vulpus/itens/caudas_axe"
+    },
+    "vulpus_caudas_pickaxe": {
+      "textures": "textures/vulpus/itens/caudas_pickaxe"
+    },
+    "vulpus_caudas_shovel": {
+      "textures": "textures/vulpus/itens/caudas_shovel"
+    },
+    "vulpus_caudas_hoe": {
+      "textures": "textures/vulpus/itens/caudas_hoe"
+    },
+    "vulpus_caudas_spear": {
+      "textures": "textures/vulpus/itens/caudas_spear"
+    },
+    "vulpus_cristal_sword": {
+      "textures": "textures/vulpus/itens/cristal_sword"
+    },
+    "vulpus_cristal_axe": {
+      "textures": "textures/vulpus/itens/cristal_axe"
+    },
+    "vulpus_cristal_pickaxe": {
+      "textures": "textures/vulpus/itens/cristal_pickaxe"
+    },
+    "vulpus_cristal_shovel": {
+      "textures": "textures/vulpus/itens/cristal_shovel"
+    },
+    "vulpus_cristal_hoe": {
+      "textures": "textures/vulpus/itens/cristal_hoe"
+    },
+    "vulpus_cristal_spear": {
+      "textures": "textures/vulpus/itens/cristal_spear"
+    },
+    "vulpus_mikudayo_sword": {
+      "textures": "textures/vulpus/itens/mikudayo_sword"
+    },
+    "vulpus_mikudayo_axe": {
+      "textures": "textures/vulpus/itens/mikudayo_axe"
+    },
+    "vulpus_mikudayo_pickaxe": {
+      "textures": "textures/vulpus/itens/mikudayo_pickaxe"
+    },
+    "vulpus_mikudayo_shovel": {
+      "textures": "textures/vulpus/itens/mikudayo_shovel"
+    },
+    "vulpus_mikudayo_hoe": {
+      "textures": "textures/vulpus/itens/mikudayo_hoe"
+    },
+    "vulpus_mikudayo_spear": {
+      "textures": "textures/vulpus/itens/mikudayo_spear"
+    },
+    "vulpus_bocchi_sword": {
+      "textures": "textures/vulpus/itens/bocchi_sword"
+    },
+    "vulpus_bocchi_axe": {
+      "textures": "textures/vulpus/itens/bocchi_axe"
+    },
+    "vulpus_bocchi_pickaxe": {
+      "textures": "textures/vulpus/itens/bocchi_pickaxe"
+    },
+    "vulpus_bocchi_shovel": {
+      "textures": "textures/vulpus/itens/bocchi_shovel"
+    },
+    "vulpus_bocchi_hoe": {
+      "textures": "textures/vulpus/itens/bocchi_hoe"
+    },
+    "vulpus_bocchi_spear": {
+      "textures": "textures/vulpus/itens/bocchi_spear"
     }
   }
 }

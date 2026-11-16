@@ -236,6 +236,16 @@ RAPOSA = [
 ]
 
 
+NOTA = [
+    "...XXX",
+    "...XOX",
+    "...X..",
+    "...X..",
+    ".XXX..",
+    ".XX...",
+]
+
+
 def tile_emblema(t, forma="raposa"):
     """Medalhão 6x6 no CENTRO do bloco (as faces de emblema têm 6x6): fundo de metal escuro e o desenho do tema."""
     im = tile_metal(t["fundo"])
@@ -244,6 +254,11 @@ def tile_emblema(t, forma="raposa"):
             im.putpixel((x, y), t["fundo"][0] + (255,))
     if forma == "raposa":
         for j, ln in enumerate(RAPOSA):
+            for i, ch in enumerate(ln):
+                if ch in "XO":
+                    im.putpixel((5 + i, 5 + j), (t["desenho"] if ch == "X" else t["olho"]) + (255,))
+    elif forma == "nota":  # colcheia (nota musical), 6x6
+        for j, ln in enumerate(NOTA):
             for i, ch in enumerate(ln):
                 if ch in "XO":
                     im.putpixel((5 + i, 5 + j), (t["desenho"] if ch == "X" else t["olho"]) + (255,))

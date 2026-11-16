@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "vulpus:caudas_shovel",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/entity/armas/caudas",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.vulpus.arma_caudas_shovel"
+      },
+      "animations": {
+        "wield_first_person": "animation.vulpus.arma.shovel.primeira_pessoa",
+        "wield_third_person": "animation.vulpus.arma.shovel.terceira_pessoa",
+        "wield": "controller.animation.vulpus.arma.empunhar"
+      },
+      "scripts": {
+        "animate": [
+          "wield"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ]
+    }
+  }
+}

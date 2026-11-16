@@ -4,8 +4,8 @@
 //  - bandeira_booster: a bandeira Booster, com o texto em cima alternando;
 //  - nomes_kitsune: um boneco (suporte de armadura) com o nome e a tag do clã trocando de cor, uma a uma, por todos os temas do Kitsune;
 //  - armaduras_kitsune: um boneco que troca entre as armaduras do selo Kitsune (Kitsune e Nove Caudas);
-//  - armaduras_booster: o mesmo para as armaduras do Booster (Cristal e MikuDayo). Kitsune e Booster são coisas separadas, cada uma com a sua vitrine;
-//  - nomes_booster: o mesmo para o Booster, com as cores animadas do nome e do clã e a mensagem em branco rosado (quartzo).
+//  - armaduras_booster: o mesmo para as armaduras do Booster (Cristal, MikuDayo e Bocchi). Kitsune e Booster são coisas separadas, cada uma com a sua vitrine;
+//  - nomes_booster: o mesmo para o Booster, com as cores animadas do nome, do clã e da mensagem (inclui MikuDayo e Bocchi).
 // Tudo é só enfeite: nada aqui mexe em clã, guerra ou bandeira de verdade (ctf.js ignora as de vitrine).
 import { system, world } from "@minecraft/server";
 import { registrarComando } from "../core/comandos.js";
@@ -42,7 +42,7 @@ export const TIPOS = Object.freeze({
   nomes_kitsune: "Boneco: cores de nome e clã Kitsune",
   nomes_booster: "Boneco: cores de nome e clã Booster",
   armaduras_kitsune: "Boneco: armaduras Kitsune (Kitsune e Nove Caudas)",
-  armaduras_booster: "Boneco: armaduras Booster (Cristal e MikuDayo)",
+  armaduras_booster: "Boneco: armaduras Booster (Cristal, MikuDayo e Bocchi)",
 });
 
 /** @type {Map<string, Entity[]>} tipo → entidades principais (cache, refeito a cada REBUSCA ticks) */
@@ -130,13 +130,14 @@ const CONJUNTOS = Object.freeze({
   armaduras_booster: /** @type {readonly (readonly [string, string, string, string])[]} */ ([
     ["cristal", "Cristal Booster", "§d", "vulpus:cristal_"],
     ["mikudayo", "MikuDayo", "§b", "vulpus:mikudayo_"],
+    ["bocchi", "Bocchi", "§d", "vulpus:bocchi_"],
   ]),
 });
 /** @type {Map<string, string>} id do boneco → conjunto que ele está vestindo */
 const vestindo = new Map();
 
 /**
- * Veste o boneco com as quatro peças de um conjunto (só enfeite). O suporte de armadura NÃO expõe o componente "minecraft:equippable" ao
+ * Veste o boneco com as quatro peças de um conjunto e põe a espada do tema na mão (só enfeite). O suporte de armadura NÃO expõe o componente "minecraft:equippable" ao
  * script (medido no servidor de verdade), então a roupa vai por `replaceitem`, rodado como o próprio boneco.
  * @param {Entity} boneco @param {string} prefixo
  */
@@ -144,6 +145,7 @@ function vestirConjunto(boneco, prefixo) {
   for (const [slot, peca] of [["head", "helmet"], ["chest", "chestplate"], ["legs", "leggings"], ["feet", "boots"]]) {
     boneco.runCommand(`replaceitem entity @s slot.armor.${slot} 0 ${prefixo}${peca} 1`);
   }
+  boneco.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${prefixo}sword 1`); // a espada do mesmo tema (modelo 3D) na mão
 }
 
 /** @param {number} tick @param {number} passo */
@@ -194,12 +196,13 @@ function animar(tipo, e, tick) {
     const t = textoDe(e);
     if (t) escrever(t, `${cor}✦ ${nome} ✦§r\n§7Só visual: o poder é o da Netherite`);
   } else if (tipo === "nomes_booster") {
-    const pares = [["brilhoametista", "claametista"], ["brilhorose", "clarose"]];
-    const [nomeId, claId] = pares[indice(tick, TICKS_NOME) % pares.length];
+    const pares = [["brilhoametista", "claametista", ""], ["brilhorose", "clarose", ""], ["brilhomiku", "clamiku", "msgmiku"], ["brilhobocchi", "clabocchi", "msgbocchi"]];
+    const [nomeId, claId, msgId] = pares[indice(tick, TICKS_NOME) % pares.length];
     const nome = pintar(AMOSTRA_NOME, nomeId, fase) ?? AMOSTRA_NOME;
     const cla = pintar(AMOSTRA_CLA, claId, fase) ?? AMOSTRA_CLA;
+    const frase = msgId ? `${pintar("» Oi, toca! Cheguei!", msgId, fase) ?? "» Oi, toca! Cheguei!"}§r` : "§h» Oi, toca! Cheguei!§r";
     const t = textoDe(e);
-    if (t) escrever(t, `§d✦ §8[${cla}§8] ${nome}§r\n§h» Oi, toca! Cheguei!§r\n§7Booster: nome e clã animados`);
+    if (t) escrever(t, `§d✦ §8[${cla}§8] ${nome}§r\n${frase}\n§7Booster: nome, clã e mensagem animados`);
   }
 }
 

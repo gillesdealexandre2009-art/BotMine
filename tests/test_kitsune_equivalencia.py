@@ -89,9 +89,10 @@ def test_attachables_e_texturas_no_lugar():
     # a armadura (geometria, atlas e attachables) é conferida em tests/test_armaduras.py
     for n in TODOS:
         assert Image.open(RP / "textures" / "vulpus" / "itens" / f"kitsune_{n}.png").size == (16, 16)
-    assert Image.open(RP / "textures" / "entity" / "spear" / "kitsune_spear.png").size == (32, 32)
+    # as ferramentas e a lança têm modelo 3D próprio (tools/gerar_armas3d.py; conferido em tests/test_armas3d.py)
+    assert Image.open(RP / "textures" / "entity" / "armas" / "kitsune.png").size == (128, 128)
     att = json.loads((RP / "attachables" / "kitsune_spear.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"]
-    assert att["identifier"] == "vulpus:kitsune_spear" and att["geometry"]["default"] == "geometry.spear"
+    assert att["identifier"] == "vulpus:kitsune_spear" and att["geometry"]["default"] == "geometry.vulpus.arma_kitsune_spear"
     tex = json.loads((RP / "textures" / "item_texture.json").read_text(encoding="utf-8-sig"))["texture_data"]
     for n in TODOS:
         assert f"vulpus_kitsune_{n}" in tex

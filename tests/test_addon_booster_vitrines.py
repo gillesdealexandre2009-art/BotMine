@@ -10,7 +10,7 @@ BP, RP, CHAT = ADDON / "vulpus_bp", ADDON / "vulpus_rp", ADDON / "vulpus_chat_bp
 def test_temas_booster_iguais_no_jogo_e_no_chat():
     cores = (BP / "scripts/cores.js").read_text(encoding="utf-8")
     chat = (CHAT / "scripts/formato.js").read_text(encoding="utf-8")
-    for tema in ("brilhoametista", "brilhorose", "claametista", "clarose"):
+    for tema in ("brilhoametista", "brilhorose", "claametista", "clarose", "brilhomiku", "brilhobocchi", "clamiku", "clabocchi", "msgmiku", "msgbocchi"):
         assert re.fullmatch(r"[a-z]{1,16}", tema)  # a tag do chat só aceita letras minúsculas (até 16)
         ca = re.search(tema + r': \{ nome: "[^"]+", cores: (\[[^\]]+\]), modo: "onda", grupo: "booster"', cores)
         cb = re.search(tema + r': \{ cores: (\[[^\]]+\]), modo: "onda" \}', chat)
@@ -19,16 +19,19 @@ def test_temas_booster_iguais_no_jogo_e_no_chat():
 
 def test_bandeira_booster_registrada_em_tudo():
     dados = (BP / "scripts/sistemas/cla_dados.js").read_text(encoding="utf-8")
-    assert '"nevasca", "booster", "mikudayo"]' in dados and 'ESTILOS_SO_BOOSTER = Object.freeze(["booster", "mikudayo"])' in dados
+    assert '"nevasca", "booster", "mikudayo", "bocchi"]' in dados and 'ESTILOS_SO_BOOSTER = Object.freeze(["booster", "mikudayo", "bocchi"])' in dados
     assert (RP / "textures/vulpus/entidades/bandeira_k_booster.png").exists() and (RP / "textures/vulpus/ui/bandeira_booster.png").exists()
     assert "bandeira_k_booster" in (RP / "entity/bandeira.entity.json").read_text(encoding="utf-8")
     assert "Texture.k14" in (RP / "render_controllers/bandeira.render_controllers.json").read_text(encoding="utf-8")
     assert (RP / "textures/vulpus/entidades/bandeira_k_mikudayo.png").exists() and (RP / "textures/vulpus/ui/bandeira_mikudayo.png").exists()
     assert "bandeira_k_mikudayo" in (RP / "entity/bandeira.entity.json").read_text(encoding="utf-8")
     ent = json.loads((BP / "entities/bandeira.json").read_text(encoding="utf-8"))["minecraft:entity"]["description"]["properties"]
-    assert ent["vulpus:estilo"]["range"] == [0, 14]
+    assert ent["vulpus:estilo"]["range"] == [0, 15]
     ctf = (BP / "scripts/sistemas/ctf.js").read_text(encoding="utf-8")
-    assert "booster:" in ctf and "mikudayo:" in ctf  # aura de cada bandeira
+    assert "booster:" in ctf and "mikudayo:" in ctf and "bocchi:" in ctf  # aura de cada bandeira
+    assert (RP / "textures/vulpus/entidades/bandeira_k_bocchi.png").exists() and (RP / "textures/vulpus/ui/bandeira_bocchi.png").exists()
+    assert "bandeira_k_bocchi" in (RP / "entity/bandeira.entity.json").read_text(encoding="utf-8")
+    assert "Texture.k15" in (RP / "render_controllers/bandeira.render_controllers.json").read_text(encoding="utf-8")
 
 
 def test_plataformas_e_kits():
@@ -55,3 +58,16 @@ def test_botao_do_painel_lateral_e_o_proprio_toggle():
     grupo = hud["sidebar"]["controls"][0]["grupo_botao"]
     assert "vulpus_painel_estado@vulpus_hud.botao_painel" in grupo["controls"][0]  # o toggle com o nome que o binding lê
     assert grupo["bindings"][0]["source_control_name"] == "vulpus_painel_estado"
+
+
+def test_cor_de_mensagem_em_gradiente_do_booster_miku_e_bocchi():
+    """Os códigos x (MikuDayo) e y (Bocchi) valem só para o Booster, no jogo e no chat, e o chat os troca por um tema (nunca manda § cru)."""
+    chat = (CHAT / "scripts/canal.js").read_text(encoding="utf-8")
+    fmt = (CHAT / "scripts/formato.js").read_text(encoding="utf-8")
+    assert "[0-9a-hxy]" in chat and 'cor[1] === "x"' in chat and 'cor[1] === "y"' in chat
+    assert 'GRADIENTE_MSG = Object.freeze({ x: "msgmiku", y: "msgbocchi" })' in fmt and "pintarTexto(" in fmt
+    extras = (BP / "scripts/sistemas/kitsune_extras.js").read_text(encoding="utf-8")
+    assert 'cor === "x" || cor === "y"' in extras and "rotuloCor" in extras
+    vit = (BP / "scripts/sistemas/vitrines.js").read_text(encoding="utf-8")
+    assert '"brilhomiku", "clamiku", "msgmiku"' in vit and '"brilhobocchi", "clabocchi", "msgbocchi"' in vit
+    assert "/^[0-9a-hxy]$/" in (BP / "scripts/core/db.js").read_text(encoding="utf-8")

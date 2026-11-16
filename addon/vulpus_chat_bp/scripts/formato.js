@@ -96,6 +96,12 @@ const TEMAS_COR = Object.freeze({
   brilhorose: { cores: ["d", "f", "d", "d", "5", "d"], modo: "onda" },
   claametista: { cores: ["5", "d", "5", "9", "5", "d"], modo: "onda" },
   clarose: { cores: ["d", "5", "d", "f", "d", "c"], modo: "onda" },
+  brilhomiku: { cores: ["3", "b", "f", "b", "3", "9"], modo: "onda" },
+  brilhobocchi: { cores: ["d", "f", "d", "b", "d", "e"], modo: "onda" },
+  clamiku: { cores: ["b", "3", "b", "f", "3", "b"], modo: "onda" },
+  clabocchi: { cores: ["d", "e", "d", "b", "f", "d"], modo: "onda" },
+  msgmiku: { cores: ["b", "f", "3", "b", "9", "3", "b", "f"], modo: "onda" },
+  msgbocchi: { cores: ["d", "f", "d", "b", "d", "e", "d", "f"], modo: "onda" },
   inauguracao: { cores: ["f", "b", "3", "9"], modo: "degrade" },
 });
 
@@ -123,6 +129,42 @@ export function pintar(texto, temaId, fase = 0) {
     anterior = cor;
     saida += letra;
   });
+  return saida;
+}
+
+/** Cores de mensagem em gradiente do Booster: o código guardado na tag ("x" = MikuDayo, "y" = Bocchi) vira um tema (nunca vai cru para o chat). */
+export const GRADIENTE_MSG = Object.freeze({ x: "msgmiku", y: "msgbocchi" });
+
+/**
+ * Pinta só as letras do texto com o tema, sem mexer em códigos de cor (§x) nem nos glyphs dos emojis do servidor (área de uso privado).
+ * @param {string} texto @param {string} temaId @param {number} [fase]
+ */
+export function pintarTexto(texto, temaId, fase = 0) {
+  if (!Object.prototype.hasOwnProperty.call(TEMAS_COR, temaId)) return texto;
+  const { cores } = TEMAS_COR[temaId];
+  let saida = "";
+  let anterior = "";
+  let n = 0;
+  const letras = [...texto];
+  for (let i = 0; i < letras.length; i++) {
+    const letra = letras[i];
+    const codigo = letra.codePointAt(0) ?? 0;
+    if (letra === "§" && i + 1 < letras.length) {
+      saida += letra + letras[i + 1];
+      i++;
+      anterior = "";
+      continue;
+    }
+    if (codigo >= 0xe000 && codigo <= 0xf8ff) {
+      saida += letra;
+      continue;
+    }
+    const cor = cores[(((n + Math.floor(fase)) % cores.length) + cores.length) % cores.length];
+    if (letra !== " ") n++;
+    if (cor !== anterior && letra !== " ") saida += `§${cor}`;
+    if (letra !== " ") anterior = cor;
+    saida += letra;
+  }
   return saida;
 }
 
@@ -170,8 +212,9 @@ export function montarLinha(nome, identidade, mensagem, marca = "") {
   const cla = identidade.cla
     ? `§8[${pintar(identidade.cla.tag, identidade.cla.tema, Math.floor(Date.now() / 250)) ?? `§${identidade.cla.cor}${identidade.cla.tag}`}§8] `
     : "";
-  const corMensagem = identidade.msgCor ? `§${identidade.msgCor}` : "§f";
+  const gradienteMsg = /** @type {Record<string, string>} */ (GRADIENTE_MSG)[identidade.msgCor];
+  const corMensagem = identidade.msgCor && !gradienteMsg ? `§${identidade.msgCor}` : "§f";
   const recompensa = identidade.recompensa > 0 ? `§8[${glyph(G.CAVEIRA)}§c${curto(identidade.recompensa)}§8] ` : "";
   // emojis do servidor (:nome:) viram glyph DEPOIS do saneamento: ninguém cola glyph à mão, só os da tabela gerada
-  return `${marca}${selo}${kitsune} ${recompensa}${cla}${nomeFinal}§8 » ${corMensagem}${comEmojis(mensagem, corMensagem)}`;
+  return `${marca}${selo}${kitsune} ${recompensa}${cla}${nomeFinal}§8 » ${corMensagem}${gradienteMsg ? pintarTexto(comEmojis(mensagem, corMensagem), gradienteMsg, Math.floor(Date.now() / 250)) : comEmojis(mensagem, corMensagem)}`;
 }

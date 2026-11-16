@@ -87,7 +87,11 @@ export const NOMES_COR_MSG = Object.freeze({
   3: "Água",
   h: "Quartzo (branco rosado)",
   f: "Branco",
+  x: "MikuDayo (turquesa)",
+  y: "Bocchi (rosa)",
 });
+/** Cores de mensagem do Booster em gradiente: código guardado → tema de cor (cores.js). */
+export const GRADIENTES_MSG = Object.freeze({ x: "msgmiku", y: "msgbocchi" });
 
 // ---------------------------------------------------------------- pet de vitrine (o menu em si fica em textos/pets.js)
 /** @param {string} atual */

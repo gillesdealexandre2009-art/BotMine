@@ -301,6 +301,13 @@ async function menuLook(player, slot, voltar) {
 
 // ---------------------------------------------------------------- cor da mensagem
 
+/** Nome da cor com a própria cor (as de gradiente saem pintadas letra a letra). @param {string} cor */
+function rotuloCor(cor) {
+  const nome = /** @type {any} */ (textos.NOMES_COR_MSG)[cor];
+  const tema = /** @type {Record<string, string>} */ (textos.GRADIENTES_MSG)[cor];
+  return tema ? `${pintar(nome, tema) ?? nome}§r` : `§${cor}${nome}§r`;
+}
+
 /**
  * Cor da mensagem em uso ("" sem selo, sem escolha ou com valor fora das 8 fixas).
  * @param {Player} player
@@ -311,7 +318,7 @@ export function corMensagemDe(player) {
   const cor = dadosJogador(player).extras.msgCor;
   if (booster) {
     if (cor === "") return COR_QUARTZO; // o Booster fala em branco rosado por padrão
-    if (cor === COR_QUARTZO || cor === "f" || CORES_MENSAGEM.includes(cor)) return cor;
+    if (cor === COR_QUARTZO || cor === "f" || cor === "x" || cor === "y" || CORES_MENSAGEM.includes(cor)) return cor;
     return COR_QUARTZO;
   }
   return CORES_MENSAGEM.includes(cor) ? cor : "";
@@ -329,13 +336,13 @@ export function definirCorMensagem(player, cor) {
     erro(player, textos.SO_KITSUNE);
     return false;
   }
-  const valida = cor === "" || CORES_MENSAGEM.includes(cor) || (booster && (cor === COR_QUARTZO || cor === "f"));
+  const valida = cor === "" || CORES_MENSAGEM.includes(cor) || (booster && (cor === COR_QUARTZO || cor === "f" || cor === "x" || cor === "y"));
   if (!valida) return false;
   editarJogador(player, (d) => {
     d.extras.msgCor = cor;
   });
   avisarMudanca(player);
-  msg(player, cor ? textos.COR_MSG_OK(`§${cor}${/** @type {any} */ (textos.NOMES_COR_MSG)[cor]}§r`) : textos.COR_MSG_TIRADA);
+  msg(player, cor ? textos.COR_MSG_OK(rotuloCor(cor)) : textos.COR_MSG_TIRADA);
   return true;
 }
 
@@ -362,6 +369,13 @@ export async function menuCorMensagem(player, voltar) {
       definirCorMensagem(p, "f");
       await aqui();
     });
+    for (const cor of ["x", "y"]) {  // gradientes do Booster: turquesa da Miku e rosa da Bocchi
+      const tema = /** @type {Record<string, string>} */ (textos.GRADIENTES_MSG)[cor];
+      lista.botao(`${rotuloCor(cor)}${cor === atual ? " §a✔" : ""}\n${pintar("Olá, toca! Cheguei!", tema) ?? "Olá, toca!"}`, ICONES.tema, async (p) => {
+        definirCorMensagem(p, cor);
+        await aqui();
+      });
+    }
   } else {
     lista.botao(textos.BOTAO_COR_PADRAO(atual === ""), ICONES.nao, async (p) => {
       definirCorMensagem(p, "");
@@ -383,7 +397,7 @@ export async function menuCorMensagem(player, voltar) {
  */
 export function nomeCorMensagem(player) {
   const cor = corMensagemDe(player);
-  return cor ? `§${cor}${/** @type {any} */ (textos.NOMES_COR_MSG)[cor]}§r` : "";
+  return cor ? rotuloCor(cor) : "";
 }
 
 // ---------------------------------------------------------------- frase de chegada do Booster

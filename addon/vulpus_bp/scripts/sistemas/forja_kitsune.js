@@ -28,7 +28,7 @@ import { lerMundo, salvarMundo } from "../core/db.js";
 import { ehStaff } from "../core/permissoes.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
 import { ICONES, TAG_BOOSTER } from "../config.js";
-import { ARMADURAS, SO_BOOSTER, TEMAS_EXTRAS } from "../textos/forja_temas.js";
+import { PECAS_TEMA, SO_BOOSTER, TEMAS_EXTRAS } from "../textos/forja_temas.js";
 import { ENCANTO } from "../textos/leilao.js";
 import * as textos from "../textos/forja_kitsune.js";
 
@@ -206,7 +206,7 @@ function elegiveis(player) {
     for (const extra of TEMAS_EXTRAS) {
       if (!item || item.amount !== 1 || !item.typeId.startsWith(extra.origem) || (extra.booster && !player.hasTag(TAG_BOOSTER))) continue;
       const peca = item.typeId.slice(extra.origem.length);
-      if (!ARMADURAS.includes(peca)) continue;
+      if (!PECAS_TEMA.includes(peca)) continue;
       const origem = extra.origem.startsWith("minecraft:") ? textos.NOME_NETHERITE(peca) : textos.NOME_KITSUNE(peca);
       saida.push({ slot, id: item.typeId, peca, destino: extra.destino + peca, assinatura: assinaturaDe(item), nomeOrigem: origem, nomeDestino: `${textos.PECAS[/** @type {keyof typeof textos.PECAS} */ (peca)]} ${extra.nome}`, icone: `textures/vulpus/itens/${extra.tema}_${peca}`, booster: extra.booster, lore: extra.lore });
     }

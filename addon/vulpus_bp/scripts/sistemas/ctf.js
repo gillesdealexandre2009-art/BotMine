@@ -874,6 +874,12 @@ const AURAS = {
     emitir(dim, P.CHAMA, roda(c, n * 0.3 + Math.PI, 1.1, 0.4 + ((n + 3) % 6) * 0.4), COR_AURA.prata);
     if (n % 3 === 0) emitir(dim, P.FAISCA, acaso(c, 1.2, 0.3, 2.6));
   },
+  // Brilhos rosa, azul-claro e amarelo (as presilhas dela) girando em volta, com faíscas subindo (a bandeira Bocchi, do Booster).
+  bocchi: (dim, c, n) => {
+    emitir(dim, P.CHAMA, roda(c, n * 0.3, 1.1, 0.4 + (n % 6) * 0.4), COR_AURA.rosa);
+    emitir(dim, P.CHAMA, roda(c, n * 0.3 + Math.PI, 1.1, 0.4 + ((n + 3) % 6) * 0.4), n % 2 ? COR_AURA.azul : COR_AURA.ouro);
+    if (n % 3 === 0) emitir(dim, P.FAISCA, acaso(c, 1.2, 0.3, 2.6));
+  },
   // Brilhos rosa e lilás girando em duas voltas, com faíscas brancas subindo (a bandeira do Booster).
   booster: (dim, c, n) => {
     emitir(dim, P.CHAMA, roda(c, n * 0.35, 1.1, 0.4 + (n % 6) * 0.4), COR_AURA.rosa);

@@ -77,6 +77,20 @@ PALETAS = {
         "hair": tons("1a9aa2", "39c5c8", "6fe3de", "b5f7f3"),
         "emblem": {"fundo": tons("18222a", "222f3a", "33434f", "6c7a85"), "desenho": hx("39c5c8"), "olho": hx("ffffff")},
     },
+    "bocchi": {
+        "lac": tons("2a140c", "4a2616", "6e3a22", "a0623a"),
+        "cloth": tons("e486a8", "f09cba", "f8b0c8", "ffc8da"),
+        "cloth2": tons("0c0c12", "16161e", "22222c", "34343f"),
+        "metal": tons("8a8a98", "b4b4c2", "dcdce8", "ffffff"),
+        "pearl": tons("d8d4d8", "eeeaee", "fbf8fb", "ffffff"),
+        "dark": tons("0a0a0e", "13131a", "1c1c26", "2c2c38"),
+        "accent": tons("c8920a", "f0c020", "ffe050", "fff4a0"),
+        "gem": tons("2a78c0", "4aa8e8", "8ad4ff", "e0f6ff"),
+        "stripe": tons("e8a0bc", "f8c4d8", "ffe0ec", "ffffff"),
+        "fur": tons("e87aa0", "f4a0c0", "ffc2d8", "ffe0ec"),
+        "hair": tons("d0709a", "f08cb4", "ffacc8", "ffd4e4"),
+        "emblem": {"fundo": tons("e486a8", "f09cba", "f8b0c8", "ffc8da"), "desenho": hx("ffffff"), "olho": hx("4aa8e8")},
+    },
 }
 
 
@@ -219,24 +233,32 @@ def cristal():
 # ----------------------------------------------------------------------------- Booster: MikuDayo
 def miku():
     """Fones, tranças de cabelo azul-turquesa, gravata, saia pregueada, meias listradas e botas com cano."""
+    # Cabelo em volume de verdade (calota, franja em degraus, mechas do rosto e nuca), fones de ouvido bem à vista e as duas maria-chiquinhas
+    # presas por laços no alto da cabeça, caindo para trás e para fora em segmentos encadeados (cada um encaixa 0,3 no de cima).
     capacete = [
-        C("head", 0, 31.0, 0, 8.7, 1.3, 8.7, "hair"),                                        # franja de cima
-        C("head", 0, 29.7, -4.5, 8.8, 1.5, 0.6, "hair"),                                     # franja da frente
-        C("head", -2.6, 28.2, -4.5, 1.6, 1.6, 0.5, "hair"),
-        C("head", 2.6, 28.2, -4.5, 1.6, 1.6, 0.5, "hair"),
-        C("head", 0, 28.4, 4.25, 8.9, 4.0, 0.7, "hair"),                                      # nuca
-        C("head", 0, 30.9, 0, 9.4, 0.5, 1.2, "dark"),                                         # arco dos fones
+        C("head", 0, 31.95, 0.1, 8.9, 1.1, 9.0, "hair"),                                      # calota (acima do crânio)
+        C("head", 0, 30.4, -4.5, 8.7, 1.8, 0.6, "hair"),                                      # franja: linha de cima
+        C("head", -2.9, 28.7, -4.58, 2.9, 2.2, 0.55, "hair"),                                 # mechas da franja, em degraus
+        C("head", 0.1, 28.3, -4.62, 3.0, 2.6, 0.55, "hair"),
+        C("head", 2.9, 28.9, -4.56, 2.7, 2.0, 0.55, "hair"),
+        C("head", 0, 28.0, 4.5, 9.0, 4.4, 0.8, "hair"),                                       # nuca
+        C("head", 0, 24.6, 4.62, 7.2, 3.6, 0.55, "hair"),                                     # pontas da nuca
+        C("head", 0, 33.0, -0.1, 6.4, 0.6, 1.2, "dark"),                                      # arco dos fones (topo)
     ]
     capacete += par(
-        C("head", -4.55, 29.0, 0, 0.7, 2.6, 8.7, "hair"),
-        C("head", -5.0, 25.8, 0.4, 1.3, 3.0, 3.0, "dark"),                                    # fone
-        C("head", -5.32, 26.4, 0.4, 0.3, 1.8, 1.8, "gem"),
-        C("head", -5.1, 30.2, 3.2, 1.1, 1.1, 1.1, "accent"),                                  # laço
-        # trança (twin tail): três segmentos que afinam
-        C("head", -6.2, 26.5, 3.7, 2.4, 4.6, 2.4, "hair", rot=(6, 0, 3)),
-        C("head", -6.3, 21.6, 4.4, 2.0, 5.3, 2.0, "hair", rot=(9, 0, 5)),
-        C("head", -6.4, 16.2, 4.5, 1.6, 5.8, 1.6, "hair", rot=(12, 0, 7)),
-        C("head", -6.5, 12.0, 4.9, 1.2, 4.6, 1.2, "stripe", rot=(14, 0, 8)),
+        C("head", -4.6, 28.0, 0.4, 0.75, 3.9, 8.3, "hair"),                                   # lateral, acima da orelha
+        C("head", -4.55, 24.7, -3.1, 0.7, 4.0, 1.5, "hair"),                                  # mecha do rosto
+        C("head", -4.85, 29.3, -0.2, 0.55, 3.8, 1.2, "dark"),                                 # haste do fone (sobe do copo até o arco)
+        C("head", -3.6, 32.7, -0.1, 2.6, 0.55, 1.2, "dark"),                                  # arco, trecho inclinado
+        C("head", -5.2, 25.6, 0.2, 1.4, 3.4, 3.6, "dark"),                                    # copo do fone
+        C("head", -5.95, 26.2, 0.2, 0.3, 2.2, 2.4, "gem"),                                    # luz turquesa do fone
+        C("head", -5.35, 25.2, 0.2, 1.2, 0.5, 3.0, "metal"),                                  # aro do copo
+        C("head", -5.0, 30.9, 2.1, 1.4, 1.6, 1.6, "accent"),                                  # laço da maria-chiquinha
+        # maria-chiquinha: 4 segmentos que afinam e se afastam do corpo (x e z crescem aos poucos)
+        C("head", -5.8, 25.3, 3.1, 2.8, 5.9, 2.8, "hair"),
+        C("head", -6.0, 19.7, 3.9, 2.4, 5.9, 2.4, "hair"),
+        C("head", -6.2, 14.1, 4.5, 2.0, 5.9, 2.0, "hair"),
+        C("head", -6.3, 9.6, 4.9, 1.5, 4.8, 1.5, "stripe"),
     )
     peito = [
         C("body", 0, 12.0, 0, 8.7, 11.9, 4.8, "cloth2"),
@@ -277,13 +299,95 @@ def miku():
     return {"helmet": capacete, "chestplate": peito, "leggings": calcas, "boots": botas}
 
 
+# ----------------------------------------------------------------------------- Booster: Bocchi (sugestão do TrsKev)
+def bocchi():
+    """Hitori Gotoh: cabelo rosa longo com franja, ahoge e presilhas azul e amarela; jaqueta esportiva rosa de listras brancas, alça de guitarra;
+    saia preta pregueada; meias brancas e mocassins marrons. Só o que é da personagem (sem enfeites inventados)."""
+    capacete = [
+        C("head", 0, 31.95, 0.1, 8.9, 1.1, 9.0, "hair"),
+        C("head", 0, 30.4, -4.5, 8.7, 1.8, 0.6, "hair"),
+        C("head", -3.0, 28.9, -4.58, 2.7, 1.9, 0.55, "hair"),
+        C("head", 3.0, 28.9, -4.58, 2.7, 1.9, 0.55, "hair"),
+        C("head", -1.5, 27.4, -4.64, 0.9, 3.2, 0.5, "hair"),
+        C("head", 1.5, 27.4, -4.64, 0.9, 3.2, 0.5, "hair"),
+        C("head", 0, 28.0, 4.5, 9.0, 4.4, 0.8, "hair"),
+        C("head", 0, 19.0, 4.65, 8.8, 9.2, 0.85, "hair"),
+        C("head", -2.2, 14.6, 4.7, 3.4, 4.6, 0.8, "hair"),
+        C("head", 2.4, 15.0, 4.7, 3.2, 4.2, 0.8, "hair"),
+        C("head", 0, 13.4, 4.72, 1.8, 2.2, 0.7, "hair"),
+        C("head", -1.2, 33.0, -0.4, 0.6, 1.3, 0.6, "hair"),
+        C("head", -1.6, 34.2, -0.4, 1.4, 0.6, 0.6, "hair"),
+        C("head", -2.5, 33.6, -0.4, 0.6, 1.2, 0.6, "hair"),
+        C("head", -3.0, 14.5, 5.2, 0.5, 9.5, 0.25, "fur"),                                    # fios claros no cabelo das costas
+        C("head", -1.0, 12.8, 5.2, 0.45, 11.5, 0.25, "fur"),
+        C("head", 1.2, 13.6, 5.2, 0.5, 10.2, 0.25, "fur"),
+        C("head", 3.1, 15.4, 5.2, 0.45, 8.5, 0.25, "fur"),
+        C("head", -3.6, 24.2, -3.1, 1.6, 0.8, 0.6, "hair"),
+        C("head", 3.6, 24.2, -3.1, 1.6, 0.8, 0.6, "hair"),
+        C("head", -3.5, 15.4, -3.0, 1.4, 8.8, 0.4, "hair"),
+        C("head", 3.5, 15.4, -3.0, 1.4, 8.8, 0.4, "hair"),
+        C("head", -3.5, 13.8, -3.0, 0.9, 1.8, 0.4, "hair"),
+        C("head", 3.5, 13.8, -3.0, 0.9, 1.8, 0.4, "hair"),
+    ]
+    capacete += [
+        C("head", -4.95, 29.5, -2.6, 0.6, 1.7, 1.7, "gem", rot=(45, 0, 0)),
+        C("head", -4.95, 27.7, -2.4, 0.6, 1.3, 1.3, "accent", rot=(45, 0, 0)),
+    ]
+    capacete += par(
+        C("head", -4.6, 27.6, 0.4, 0.75, 4.6, 8.3, "hair"),
+        C("head", -4.55, 24.2, -2.9, 0.7, 4.6, 1.6, "hair"),
+    )
+    peito = [
+        C("body", 0, 12.0, 0, 8.7, 11.9, 4.8, "cloth"),
+        C("body", 0, 12.1, 0, 8.95, 1.2, 4.95, "stripe"),
+        C("body", 0, 12.3, -2.7, 0.55, 10.4, 0.3, "metal"),
+        C("body", 0.5, 18.4, -2.82, 0.9, 1.5, 0.25, "pearl"),
+        C("body", 0, 22.5, 0, 8.9, 1.6, 5.0, "cloth"),
+        C("body", 0, 23.95, 0, 9.0, 0.4, 5.1, "pearl"),
+        C("body", 0, 14.0, -2.95, 1.3, 9.4, 0.25, "dark", rot=(0, 0, 32), pivo=(0, 18.5, -2.95)),
+        C("body", 0, 14.0, 2.95, 1.3, 9.4, 0.25, "dark", rot=(0, 0, -32), pivo=(0, 18.5, 2.95)),
+        C("body", 2.3, 19.4, -2.9, 1.7, 1.7, 0.25, "accent", rot=(0, 0, 45)),
+        C("body", 0, 13.6, 0, 9.0, 0.25, 5.0, "pearl"),
+        C("body", -4.45, 13.0, 0, 0.3, 9.4, 1.3, "pearl"),
+        C("body", 4.45, 13.0, 0, 0.3, 9.4, 1.3, "pearl"),
+    ]
+    peito += par(
+        C("rightArm", -6.0, 12.4, 0, 4.35, 11.0, 4.75, "cloth"),
+        C("rightArm", -6.0, 12.15, 0, 4.55, 1.2, 4.95, "stripe"),
+        C("rightArm", -6.0, 14.6, 0, 4.5, 0.25, 4.9, "pearl"),
+        C("rightArm", -8.5, 13.6, 0, 0.3, 9.6, 1.5, "pearl"),
+        C("rightArm", -6.1, 23.45, 0, 1.3, 0.35, 4.9, "pearl"),
+        C("rightArm", -6.2, 22.3, 0, 4.55, 0.9, 5.0, "cloth"),
+    )
+    calcas = [
+        C("body", 0, 8.4, 0, 8.9, 4.2, 5.1, "cloth2"),
+        C("body", 0, 8.35, 0, 9.0, 0.5, 5.2, "dark"),
+        C("body", -2.9, 8.5, -2.7, 1.1, 3.9, 0.25, "dark"),
+        C("body", 0, 8.5, -2.7, 1.1, 3.9, 0.25, "dark"),
+        C("body", 2.9, 8.5, -2.7, 1.1, 3.9, 0.25, "dark"),
+        C("body", -2.9, 8.5, 2.7, 1.1, 3.9, 0.25, "dark"),
+        C("body", 0, 8.5, 2.7, 1.1, 3.9, 0.25, "dark"),
+        C("body", 2.9, 8.5, 2.7, 1.1, 3.9, 0.25, "dark"),
+        C("body", 0, 12.2, 0, 8.9, 0.7, 4.95, "dark"),
+    ]
+    botas = par(
+        C("rightLeg", -1.9, 2.7, 0, 4.45, 3.6, 4.85, "pearl"),
+        C("rightLeg", -1.9, 5.4, 0, 4.75, 1.4, 5.15, "pearl"),
+        C("rightLeg", -1.9, 0.5, -0.1, 4.55, 2.4, 5.35, "lac"),
+        C("rightLeg", -1.9, 0.5, -2.85, 3.7, 1.6, 0.6, "lac"),
+        C("rightLeg", -1.9, 0.0, -0.1, 4.65, 0.55, 5.55, "dark"),
+        C("rightLeg", -1.9, 2.45, -0.6, 4.7, 0.5, 1.4, "dark"),
+    )
+    return {"helmet": capacete, "chestplate": peito, "leggings": calcas, "boots": botas}
+
+
 # ----------------------------------------------------------------------------- longe da pele do jogador
 # A pele do jogador tem uma SEGUNDA camada (jaqueta, mangas, calças e chapéu) 0,25 maior que o corpo (corpo 8,5; membros 4,5; cabeça 8,5).
 # Peça de armadura que fique dentro ou no mesmo plano dessa camada "pisca" (z-fighting) com o personagem. Aqui toda casca é alargada
 # para passar essa camada com folga (>= 0,15 de cada lado), sem inflar a peça: só os cubos que já eram do tamanho de uma casca crescem.
 CENTRO_X = {"rightArm": -6.0, "leftArm": 6.0, "rightLeg": -1.9, "leftLeg": 1.9}
-ALARGAR_MEMBRO = 1.12
-ALARGAR_CORPO = 1.03
+ALARGAR_MEMBRO = 1.04   # era 1.12: os exemplos passam só ~0,05 a 0,1 da camada de pele (mangas 4,5)
+ALARGAR_CORPO = 1.0     # era 1.03: o corpo (8,7) já passa 0,1 de cada lado da camada do tronco (8,5)
 
 
 def longe_da_pele(pecas):
@@ -464,9 +568,38 @@ def sem_brigas(pecas):
     return pecas
 
 
+# Armadura "inchada" (pedido do dono, de novo): as cascas eram 8,96 x 4,8 (tronco), 4,98 x 5,0 (membros) e os detalhes saíam até 6,0 de fundo,
+# bem mais que nos addons de exemplo (tronco 8,67 x 4,6; membros 4,6 x 4,6). Aqui, ANTES do alargamento e da conferência de brigas:
+#   * a casca de tronco e de membros fica com 4,68 de fundo (a camada de pele tem 4,5: sobra 0,09 de cada lado, mais que a TOLERANCIA);
+#   * o que passa da casca em profundidade encolhe pela metade (FATOR_RELEVO);
+#   * os detalhes de frente e de costas do tronco chegam mais perto da casca.
+# As constantes ALARGAR_* acima completam (largura de tronco 8,7 e de membro 4,63).
+FUNDO_CASCA = 4.68
+FATOR_RELEVO = 0.5
+RELEVO_TRONCO = 0.6
+
+
+def afinar_tudo(pecas):
+    for lista in pecas.values():
+        for c in lista:
+            if c["r"] or c["b"] not in ("body", "rightArm", "leftArm", "rightLeg", "leftLeg"):
+                continue
+            ox, oy, oz = c["o"]
+            w, h, d = c["s"]
+            cx, cz = ox + w / 2, oz + d / 2
+            if 4.75 <= d <= 5.05:
+                d = FUNDO_CASCA
+            elif d > 5.05:
+                d = FUNDO_CASCA + (d - 4.9) * FATOR_RELEVO
+            elif c["b"] == "body" and d <= 1.0 and 2.45 <= abs(cz) <= 3.1:
+                cz = (1 if cz > 0 else -1) * (2.3 + (abs(cz) - 2.3) * RELEVO_TRONCO)
+            c["o"], c["s"] = (cx - w / 2, oy, cz - d / 2), (w, h, d)
+    return pecas
+
+
 def acabar(pecas):
-    """Alarga as cascas (longe da pele) e tira toda briga de faces."""
-    return sem_brigas(longe_da_pele(pecas))
+    """Afina cascas e relevos, alarga o mínimo (longe da pele) e tira toda briga de faces."""
+    return sem_brigas(longe_da_pele(afinar_tudo(pecas)))
 
 
 TEMAS = {
@@ -474,4 +607,5 @@ TEMAS = {
     "caudas": {"cubos": lambda: acabar(kitsune(True)), "forma": "raposa"},
     "cristal": {"cubos": lambda: acabar(cristal()), "forma": "gema"},
     "mikudayo": {"cubos": lambda: acabar(miku()), "forma": "gema"},
+    "bocchi": {"cubos": lambda: acabar(bocchi()), "forma": "nota"},
 }

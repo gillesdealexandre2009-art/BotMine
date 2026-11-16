@@ -945,6 +945,8 @@ FONTE = {
     "Y": ["X.X", "X.X", ".X.", ".X.", ".X."], "O": ["XXX", "X.X", "X.X", "X.X", "XXX"], "W": ["X.X", "X.X", "XXX", "XXX", "X.X"],
     "E": ["XXX", "X..", "XX.", "X..", "XXX"], "N": ["XX.", "X.X", "X.X", "X.X", "X.X"], "L": ["X..", "X..", "X..", "X..", "XXX"],
     "X": ["X.X", "X.X", ".X.", "X.X", "X.X"], " ": ["...", "...", "...", "...", "..."],
+    "T": ["XXX", ".X.", ".X.", ".X.", ".X."], "R": ["XX.", "X.X", "XX.", "X.X", "X.X"], "S": ["XXX", "X..", "XXX", "..X", "XXX"],
+    "V": ["X.X", "X.X", "X.X", "X.X", ".X."],
 }
 
 
@@ -1003,6 +1005,148 @@ def pano_mikudayo(k: int) -> Tela:
     return t
 
 
+# ---------------------------------------------------------------- Bocchi (bandeira exclusiva do Booster, sugestão do TrsKev)
+COR_B = {
+    "K": (78, 34, 76), "H": (252, 176, 208), "D": (226, 120, 170), "L": (255, 212, 230), "S": (255, 236, 224), "s": (244, 200, 188),
+    "E": (128, 204, 250), "e": (190, 236, 255), "P": (255, 170, 180), "B": (70, 150, 236), "b": (150, 210, 255), "Y": (255, 208, 50),
+    "J": (238, 116, 156), "j": (194, 82, 118), "W": (255, 255, 255),
+}
+
+
+def _elipse(t: Tela, cx: float, cy: float, rx: float, ry: float, cor: tuple) -> None:
+    for j in range(int(cy - ry - 1), int(cy + ry + 2)):
+        for i in range(int(cx - rx - 1), int(cx + rx + 2)):
+            if ((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2 <= 1:
+                t.por(i, j, cor)
+
+
+def bocchi_sprite() -> Tela:
+    """Hitori Gotoh em busto chibi (26x25): cabelo rosa com franja e as duas mechas entre os olhos, olhos azuis, presilhas azul e amarela
+    do lado esquerdo, ahoge e jaqueta esportiva rosa de zíper branco. Contorno escuro de 1 px calculado no fim."""
+    c = COR_B
+    t = Tela(24, 23)
+    _elipse(t, 12, 10.5, 10.5, 9.5, c["H"])                                  # massa do cabelo
+    t.ret(2, 12, 4, 10, c["H"]); t.ret(18, 12, 4, 10, c["H"])                # mechas compridas dos lados
+    t.ret(3, 13, 1, 9, c["D"]); t.ret(20, 13, 1, 9, c["D"])
+    _elipse(t, 12, 12.5, 7.2, 6.2, c["S"])                                   # rosto
+    for y in range(3, 9):                                                    # franja
+        for x in range(4, 20):
+            if ((x - 12) / 10.4) ** 2 + ((y - 10.5) / 9.4) ** 2 <= 1:
+                t.por(x, y, c["H"])
+    t.ret(5, 9, 4, 2, c["H"]); t.ret(15, 9, 4, 2, c["H"])                    # laterais da franja
+    t.ret(11, 9, 1, 5, c["H"]); t.ret(12, 9, 1, 4, c["H"])                   # as duas mechas entre os olhos
+    t.ret(6, 5, 5, 1, c["L"]); t.ret(13, 4, 4, 1, c["L"])                    # brilho do cabelo
+    t.ret(6, 11, 5, 1, c["K"]); t.ret(13, 11, 5, 1, c["K"])                  # cílios
+    t.ret(7, 12, 3, 3, c["E"]); t.ret(14, 12, 3, 3, c["E"])                  # olhos
+    t.ret(6, 15, 2, 1, c["P"]); t.ret(16, 15, 2, 1, c["P"])                  # bochechas
+    t.ret(11, 16, 2, 1, (200, 100, 120))                                     # boquinha
+    t.ret(2, 5, 3, 3, c["B"]); t.por(2, 5, c["b"]); t.por(3, 5, c["b"])      # presilha azul
+    t.ret(2, 8, 3, 2, c["Y"]); t.por(2, 8, (255, 240, 150))                  # presilha amarela
+    for x, y in ((9, 3), (8, 2), (7, 1), (8, 0), (9, 0), (10, 1)):           # ahoge
+        t.por(x, y, c["H"])
+    t.ret(5, 18, 14, 5, c["J"])                                              # jaqueta (sem listras horizontais)
+    t.ret(11, 18, 2, 5, c["W"])                                              # zíper
+    t.ret(7, 18, 1, 3, c["W"]); t.ret(16, 18, 1, 3, c["W"])                  # listras
+    # contorno
+    base = t.img.copy()
+    saida = Tela(26, 25)
+    saida.img.alpha_composite(base, (1, 1))
+    for y in range(25):
+        for x in range(26):
+            if base.getpixel((x - 1, y - 1))[3] if 0 <= x - 1 < 24 and 0 <= y - 1 < 23 else 0:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x - 1 + dx, y - 1 + dy
+                if 0 <= nx < 24 and 0 <= ny < 23 and base.getpixel((nx, ny))[3]:
+                    saida.por(x, y, c["K"])
+                    break
+    return saida
+
+
+def enfeite_bocchi() -> Tela:
+    """Topo do mastro: a Bocchi (cabeça) em miniatura."""
+    t = Tela(14, 14)
+    sp = bocchi_sprite()
+    t.img.alpha_composite(sp.img.crop((0, 0, 26, 21)).resize((14, 11), Image.BOX), (0, 2))
+    return t
+
+
+GUITARRA = [  # elétrica de corpo sólido: cabeça com cravelhas, braço longo com trastes, dois chifres, escudo branco e captadores
+    "..HHHH..",
+    "..HGGH..",
+    "...NN...",
+    "...ND...",
+    "...NN...",
+    "...ND...",
+    "...NN...",
+    "...ND...",
+    "...NN...",
+    "OO.NN.O.",
+    "OOONNOOO",
+    "OOWWWWOO",
+    "OOWDDWOO",
+    ".OWWWWO.",
+    ".OWDDWOO",
+    "OOWWWWOO",
+    "OOOOOOOO",
+    ".OOOOOO.",
+    "..oooo..",
+]
+COR_G = {"G": (255, 214, 120), "H": (150, 72, 120), "N": (255, 226, 236), "O": (255, 146, 196), "o": (228, 100, 156), "W": (255, 248, 252), "D": (150, 64, 112)}
+
+
+def guitarra(angulo: float) -> Image.Image:
+    """Guitarra elétrica em pixel art (corpo laranja, escudo branco, braço marrom), girada `angulo` graus e com contorno escuro."""
+    g = Tela(8, len(GUITARRA))
+    g.mascara(GUITARRA, 0, 0, COR_G)
+    img = g.img.rotate(angulo, expand=True, resample=Image.NEAREST)
+    saida = Tela(img.width + 2, img.height + 2)
+    saida.img.alpha_composite(img, (1, 1))
+    for y in range(saida.a):
+        for x in range(saida.l):
+            if 1 <= x <= img.width and 1 <= y <= img.height and img.getpixel((x - 1, y - 1))[3]:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x - 1 + dx, y - 1 + dy
+                if 0 <= nx < img.width and 0 <= ny < img.height and img.getpixel((nx, ny))[3]:
+                    saida.por(x, y, (78, 34, 76))
+                    break
+    return saida.img
+
+
+def pano_bocchi(k: int) -> Tela:
+    """Pano rosa com a Bocchi, guitarras que balançam e brilhos que piscam; o nome de quem sugeriu (TrsKev) vai no canto."""
+    t = Tela(PW, PH)
+    for y in range(PH):
+        f = y / (PH - 1)
+        cor = misturar((255, 200, 224), (236, 118, 170), f)
+        t.ret(0, y, PW, 1, cor)
+    t.ret(0, 0, PW, 1, (150, 44, 104)); t.ret(0, PH - 1, PW, 1, (150, 44, 104))
+    t.ret(0, 0, 1, PH, (150, 44, 104)); t.ret(PW - 1, 0, 1, PH, (150, 44, 104))
+    t.ret(1, 1, PW - 2, 1, (255, 232, 244)); t.ret(1, 1, 1, PH - 2, (255, 232, 244))
+    t.ret(1, PH - 2, PW - 2, 1, (200, 80, 138)); t.ret(PW - 2, 1, 1, PH - 2, (200, 80, 138))
+    for i in range(34):  # curva suave (palco): sobe da esquerda para a direita
+        x = 22 + i
+        y = 27 - 0.011 * i * i - 0.2 * i
+        t.por(x, y, (255, 255, 255), 0.5)
+        t.por(x, y + 1, (255, 255, 255), 0.22)
+    sp = bocchi_sprite()
+    t.img.alpha_composite(sp.img, (3, 4 + (1 if k in (1, 2) else 0)))
+    # guitarras elétricas (a Yamaha da Bocchi) que balançam de leve a cada quadro
+    dy = (0, -1, 0, 1)[k % 4]
+    g = guitarra(-40)  # uma guitarra elétrica na diagonal (braço para cima e para a direita), dentro da moldura (borda em x = 54)
+    t.img.alpha_composite(g, (min(32, PW - 3 - g.width), 3 + dy))
+    # brilhos: a cruz cresce e encolhe em quadros alternados
+    for n, (sx, sy) in enumerate(((30, 5), (50, 6), (52, 19), (29, 17))):
+        r = 2 if (k + n) % 2 == 0 else 1
+        t.por(sx, sy, (255, 255, 255))
+        for d in range(1, r + 1):
+            for ox, oy in ((d, 0), (-d, 0), (0, d), (0, -d)):
+                t.por(sx + ox, sy + oy, (255, 255, 255), 0.8 if d == 1 else 0.5)
+    escrever_pixel(t, 30, 24, "TRSKEV", (255, 255, 255), (150, 40, 100))
+    return t
+
+
 # id, nome, pano(quadro), caudas(quadro), enfeite, (mastro, mastro escuro, anel, anel escuro), (orelha, ponta, dentro), orbe
 ESTILOS = [
     ("caudas", "Nove Caudas", pano_caudas, caudas_caudas, enfeite_caudas,
@@ -1033,6 +1177,8 @@ ESTILOS = [
      ((96, 40, 140), (62, 22, 96), (255, 140, 205), (190, 80, 150)), ((255, 160, 214), (96, 34, 128), (255, 238, 250)), ((255, 244, 251), (255, 130, 200))),
     ("mikudayo", "MikuDayo", pano_mikudayo, sem_caudas, enfeite_mikudayo,
      ((38, 176, 190), (20, 110, 130), (255, 255, 255), (150, 225, 235)), ((125, 210, 210), (24, 22, 28), (252, 232, 216)), ((255, 255, 255), (82, 190, 236))),
+    ("bocchi", "Bocchi", pano_bocchi, sem_caudas, enfeite_bocchi,
+     ((236, 120, 170), (176, 66, 118), (255, 255, 255), (255, 190, 218)), ((250, 164, 200), (120, 40, 80), (255, 236, 244)), ((255, 240, 250), (255, 130, 190))),
 ]
 
 

@@ -279,7 +279,7 @@ function extrasLidos(v) {
   return {
     chegada: booleano(v.chegada, base.chegada),
     looks,
-    msgCor: typeof v.msgCor === "string" && /^[0-9a-h]$/.test(v.msgCor) ? v.msgCor : "",
+    msgCor: typeof v.msgCor === "string" && /^[0-9a-hxy]$/.test(v.msgCor) ? v.msgCor : "",
     chegadaTexto: typeof v.chegadaTexto === "string" && [...v.chegadaTexto].length <= 60 && /^[A-Za-zÀ-ÖØ-öø-ÿ0-9 .,!?'’:;()~*+-]*$/.test(v.chegadaTexto.replace(/\{user\}/gi, " ")) ? v.chegadaTexto : "",
   };
 }

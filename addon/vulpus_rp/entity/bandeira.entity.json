@@ -34,7 +34,8 @@
         "k11": "textures/vulpus/entidades/bandeira_k_mare",
         "k12": "textures/vulpus/entidades/bandeira_k_nevasca",
         "k13": "textures/vulpus/entidades/bandeira_k_booster",
-        "k14": "textures/vulpus/entidades/bandeira_k_mikudayo"
+        "k14": "textures/vulpus/entidades/bandeira_k_mikudayo",
+        "k15": "textures/vulpus/entidades/bandeira_k_bocchi"
       },
       "geometry": {
         "default": "geometry.vulpus.bandeira"

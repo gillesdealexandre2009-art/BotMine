@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "vulpus:bocchi_spear",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/entity/armas/bocchi",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.vulpus.arma_bocchi_spear"
+      },
+      "animations": {
+        "wield_first_person": "animation.vulpus.arma.spear.primeira_pessoa",
+        "wield_third_person": "animation.vulpus.arma.spear.terceira_pessoa",
+        "wield": "controller.animation.vulpus.arma.empunhar"
+      },
+      "scripts": {
+        "animate": [
+          "wield"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ]
+    }
+  }
+}

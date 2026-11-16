@@ -21,7 +21,7 @@ import { definirTemaNome, temaNomeDe } from "./kitsune.js";
 const TITULO = "§d✦ Cantinho Booster";
 const CORPO = "§7Obrigada por impulsionar a toca! Aqui ficam os seus mimos, todos só de estilo (nada de vantagem em combate nem na economia).";
 const VITRINE =
-  "§7Quem impulsiona o servidor do Discord ganha, só de estilo e conforto:\n§d✦ §fselo ✦ no chat e mensagem em branco rosado\n§d✦ §f2 cores de nome e 2 de clã, animadas (sem nível)\n§d✦ §fbandeira Booster para o clã\n§d✦ §fMoldura Booster e +2 casas\n§d✦ §fsua própria frase de chegada\n\n§7O canal #seja-um-kitsune explica como impulsionar.";
+  "§7Quem impulsiona o servidor do Discord ganha, só de estilo e conforto:\n§d✦ §fselo ✦ no chat e mensagem em branco rosado\n§d✦ §f4 cores de nome e 4 de clã, animadas (sem nível), com a MikuDayo e a Bocchi\n§d✦ §fbandeira Booster para o clã\n§d✦ §fMoldura Booster e +2 casas\n§d✦ §fsua própria frase de chegada\n\n§7O canal #seja-um-kitsune explica como impulsionar.";
 const SEM_CLA = "§7Entre num clã para usar isso no clã.";
 const SEM_PERMISSAO = "§7Só quem pode editar o clã mexe nisso.";
 
@@ -110,7 +110,7 @@ async function menuBandeira(player, voltar) {
   }
   const aqui = () => menuBandeira(player, voltar);
   const editar = pode(cla, player.id, "editar");
-  const lista = new Lista("Bandeira Booster").texto(`§7Escolha a bandeira do seu clã: a Booster (cristal com coroa) ou a MikuDayo (azul, com a Miku).${editar ? "" : `\n${SEM_PERMISSAO}`}`);
+  const lista = new Lista("Bandeira Booster").texto(`§7Escolha a bandeira do seu clã: a Booster (cristal com coroa), a MikuDayo (azul, com a Miku) ou a Bocchi (rosa, com guitarras).${editar ? "" : `\n${SEM_PERMISSAO}`}`);
   for (const estilo of ESTILOS_SO_BOOSTER) {
     lista.botao(`${ESTILOS_BANDEIRA_INFO[estilo]?.nome ?? estilo}${cla.estiloBandeira === estilo ? " §a✔" : ""}`, `textures/vulpus/ui/bandeira_${estilo}`, async (p) => {
       if (!editar) erro(p, SEM_PERMISSAO);

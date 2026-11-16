@@ -1,0 +1,184 @@
+"""Base das armas 3D cosméticas da VULPUS (espada, machado, picareta, pá, enxada e lança dos temas Kitsune, Nove Caudas, Cristal e MikuDayo).
+
+Aproveita o motor das armaduras (armaduras_motor.py): cubos com tamanho fracionário, UV por face, atlas 128x128 de materiais 16x16 e a mesma
+prévia 3D. Aqui entram só os materiais próprios de arma (lâmina, fio, trama do cabo e brilho) e a geometria de item na mão.
+
+Sistema de coordenadas (o mesmo das armas 3D vanilla do pacote "3D Utilities", para que as animações de empunhar sirvam):
+  * osso `pole`, pivô [0, 24, 0], girado 45° em y; o cabo começa em y = 10 e a ponta da arma sobe em +y;
+  * a lâmina é fina em x (espessura) e larga em z (o gume fica em +z, o dorso em -z);
+  * a mão segura o cabo perto de y = 12 a 15; peças acima de y = 29 passam do alcance normal de uma espada de vanilla (16 px).
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+
+import armaduras_motor as M  # noqa: E402
+import armaduras_temas as T  # noqa: E402
+
+TILE = M.TILE
+NOVOS = ["blade", "edge", "wrap", "glow", "folha", "caule", "verniz"]
+for _m in NOVOS:
+    if _m not in M.MATERIAIS:
+        M.MATERIAIS.append(_m)
+
+
+def _tile(fn):
+    im = Image.new("RGBA", (TILE, TILE))
+    for y in range(TILE):
+        for x in range(TILE):
+            im.putpixel((x, y), fn(x, y) + (255,))
+    return im
+
+
+def tile_lamina(t):
+    """Aço em corte de losango: fio claro no meio e a luz descendo para os lados (lê bem em faces de 2 a 3 px de largura)."""
+    def cor(x, y):
+        d = abs(x - 7.5)
+        c = t[2] if d < 1 else (t[1] if d < 2.2 else t[0])
+        if y % 7 == 0 and d < 1.5:  # reflexo
+            c = t[3]
+        return c
+    return _tile(cor)
+
+
+def tile_fio(t):
+    """Gume: quase branco, com um traço mais escuro de vez em quando."""
+    return _tile(lambda x, y: t[3] if (x + y) % 6 else t[2])
+
+
+def tile_trama(t):
+    """Trama do cabo (tsuka-ito): losangos cruzados."""
+    def cor(x, y):
+        a, b = (x + y) % 4, (x - y) % 4
+        if a == 0 or b == 0:
+            return t[2]
+        return t[0] if (a == 2 or b == 2) else t[1]
+    return _tile(cor)
+
+
+def tile_brilho(t):
+    """Núcleo de energia: centro claro e degradê para fora."""
+    def cor(x, y):
+        d = max(abs(x - 7.5), abs(y - 7.5))
+        return t[3] if d < 3 else (t[2] if d < 5.5 else t[1])
+    return _tile(cor)
+
+
+def tile_folha(t):
+    """Folha de alho-poró: verde com nervuras claras no sentido do comprimento."""
+    def cor(x, y):
+        d = abs(x - 7.5)
+        c = t[2] if d < 1 else (t[1] if d < 4 else t[0])
+        if x % 4 == 0:
+            c = t[1] if d >= 1 else c
+        if y % 9 == 0 and d < 3:
+            c = t[3]
+        return c
+    return _tile(cor)
+
+
+def tile_caule(t):
+    """Caule branco em camadas (faixas) com um toque de verde-claro na ponta."""
+    def cor(x, y):
+        c = t[2] if (y // 3) % 2 == 0 else t[1]
+        if y % 6 == 5:
+            c = t[0]
+        if x % 5 == 2:
+            c = t[3]
+        return c
+    return _tile(cor)
+
+
+def tile_verniz(t):
+    """Verniz de corpo de guitarra: cor viva, faixa de brilho na diagonal e sombra no canto."""
+    def cor(x, y):
+        c = t[2]
+        if 3 <= (x - y) % 16 <= 4:
+            c = t[3]
+        elif (x + y) % 16 > 21:
+            c = t[1]
+        if x == 0 or y == 0 or x == 15 or y == 15:
+            c = t[1]
+        return c
+    return _tile(cor)
+
+
+M.PINTORES.update({"verniz": tile_verniz, "blade": tile_lamina, "edge": tile_fio, "wrap": tile_trama, "glow": tile_brilho, "folha": tile_folha, "caule": tile_caule})
+
+
+def paleta_arma(tema: str) -> dict:
+    """A paleta de armadura do tema mais os tons derivados dos materiais de arma (lâmina, fio, trama, brilho)."""
+    p = dict(T.PALETAS[tema])
+    base = LAMINA.get(tema, {})
+    p["blade"] = base.get("blade", p["metal"])
+    p["edge"] = base.get("edge", p["pearl"])
+    p["wrap"] = base.get("wrap", p["cloth"])
+    p["glow"] = base.get("glow", p["gem"])
+    p["folha"] = base.get("folha", p["cloth"])
+    p["verniz"] = base.get("verniz", p["cloth"])
+    p["caule"] = base.get("caule", p["pearl"])
+    return p
+
+
+# Tons próprios de lâmina e de energia por tema (escuro → claro); o resto vem da paleta da armadura.
+LAMINA = {
+    "kitsune": {"blade": T.tons("4a5058", "8a9096", "c0c6ca", "f2f5f6"), "edge": T.tons("a9aeb3", "cfd3d6", "eef1f2", "ffffff"), "wrap": T.tons("2a0508", "4a0a12", "7a1420", "b83a40"), "glow": T.tons("6e1019", "b83a40", "e86a6a", "ffd0c8")},
+    "caudas": {"blade": T.tons("b89a58", "e8d08a", "fbeab0", "ffffff"), "edge": T.tons("e8d08a", "fbeab0", "fff8d8", "ffffff"), "wrap": T.tons("5c0a14", "8a1422", "b82434", "efeadf"), "glow": T.tons("c08a20", "f0c040", "ffe27a", "ffffff")},
+    "cristal": {"blade": T.tons("43228a", "7a2aa8", "c040d0", "ffe6fa"), "edge": T.tons("c040d0", "ff8be0", "ffe6fa", "ffffff"), "wrap": T.tons("0e0620", "21124a", "43228a", "7a4ad0"), "glow": T.tons("7a2aa8", "c040d0", "ff8be0", "ffffff")},
+    "mikudayo": {"blade": T.tons("0c6a72", "1a9aa2", "6fe3de", "e0fffb"), "edge": T.tons("6fe3de", "b5f7f3", "e0fffb", "ffffff"), "wrap": T.tons("080c10", "0e1418", "18222a", "39c5c8"), "glow": T.tons("0c6a72", "39c5c8", "8cf0ea", "ffffff"), "folha": T.tons("2a7a38", "3fae4c", "6fd070", "b6f0a0"), "caule": T.tons("b8d8a0", "e0f0d0", "f8fff0", "ffffff")},
+    "bocchi": {"verniz": T.tons("f06a98", "ff88b4", "ffb4d0", "ffe6f0"), "blade": T.tons("d870a0", "f4a0c0", "ffd0e0", "ffffff"), "edge": T.tons("f4a0c0", "ffd0e0", "ffffff", "ffffff"), "wrap": T.tons("0a0a0e", "13131a", "2c2c38", "e8e4e8"), "glow": T.tons("2a78c0", "4aa8e8", "8ad4ff", "e0f6ff")},
+}
+
+
+# as paletas de armadura passam a trazer também os tons de arma (assim o mesmo atlas serve para as prévias das duas coisas neste processo)
+for _t in list(T.PALETAS):
+    T.PALETAS[_t] = paleta_arma(_t)
+
+
+def atlas_arma(tema: str) -> Image.Image:
+    return M.atlas(paleta_arma(tema), T.TEMAS[tema]["forma"])
+
+
+# ----------------------------------------------------------------------------- cubos no sistema do osso `pole`
+def K(cx, y, cz, w, h, d, mat, rot=None, pivo=None, faces=None):
+    """Cubo do osso `pole`: centrado em (cx, cz), base em y, tamanho (w=x, h=y, d=z)."""
+    return M.C("pole", cx, y, cz, w, h, d, mat, rot=rot, pivo=pivo, faces=faces)
+
+
+def espelhar_x(cubos):
+    """Cópia dos cubos com x trocado de sinal (o osso é o mesmo)."""
+    saida = []
+    for c in cubos:
+        ox, oy, oz = c["o"]
+        w, h, d = c["s"]
+        r, p = c["r"], c["p"]
+        saida.append({**c, "o": (-(ox + w), oy, oz), "r": (r[0], -r[1], -r[2]) if r else None, "p": (-p[0], p[1], p[2]) if p else None})
+    return saida
+
+
+def geometria_arma(identificador: str, cubos) -> dict:
+    """Geometria 1.12 de item na mão: um osso `pole` (pivô [0,24,0], girado 45° em y) com todos os cubos."""
+    return {
+        "format_version": "1.12.0",
+        "minecraft:geometry": [{
+            "description": {"identifier": identificador, "texture_width": M.LADO, "texture_height": M.LADO,
+                            "visible_bounds_width": 3, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1.25, 0]},
+            "bones": [{"name": "pole", "pivot": [0, 24, 0], "rotation": [0, 45, 0], "cubes": [M.cubo_json(c) for c in cubos]}],
+        }],
+    }
+
+
+# ----------------------------------------------------------------------------- prévia
+def previa(cubos, atlas_img, yaws=(90, 45, 0), largura=210, altura=420, escala=12.0, pitch=0.0) -> Image.Image:
+    """Faixa horizontal com a arma vista de lado (lâmina de frente), em 3/4 e de perfil (só o fio)."""
+    quadros = [M.desenhar(cubos, atlas_img, y, largura=largura, altura=altura, escala=escala, pitch=pitch, com_base=False) for y in yaws]
+    folha = Image.new("RGBA", (largura * len(quadros), altura))
+    for i, q in enumerate(quadros):
+        folha.paste(q, (i * largura, 0))
+    return folha

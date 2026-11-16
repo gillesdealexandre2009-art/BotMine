@@ -45,6 +45,7 @@ NOMES_TEMA = {
     "caudas": ("Nove Caudas", "Nine Tails"),
     "cristal": ("Cristal Booster", "Booster Crystal"),
     "mikudayo": ("MikuDayo", "MikuDayo"),
+    "bocchi": ("Bocchi", "Bocchi"),
 }
 NOMES_PECA = {
     "helmet": ("Capacete", "Helmet"), "chestplate": ("Peitoral", "Chestplate"), "leggings": ("Calças", "Leggings"), "boots": ("Botas", "Boots"),
@@ -54,7 +55,7 @@ def ident(tema: str, peca: str) -> str:
     return f"vulpus:{tema}_{peca}"
 
 
-COR_NOME = {"kitsune": "§c", "caudas": "§6", "cristal": "§d", "mikudayo": "§b"}
+COR_NOME = {"kitsune": "§c", "caudas": "§6", "cristal": "§d", "mikudayo": "§b", "bocchi": "§d"}
 
 
 def nome_loc(tema: str, peca: str, idioma: int) -> str:
@@ -226,6 +227,8 @@ def icone(tema: str, peca: str) -> Image.Image:
         cores.update({"b": p["lac"][2], "h": p["lac"][3], "s": p["lac"][1], "o": p["metal"][0], "a": p["metal"][2], "g": p["cloth"][2]})
     if tema == "mikudayo":
         cores.update({"b": p["lac"][2], "h": p["cloth"][3], "s": p["lac"][0], "a": p["cloth"][2], "g": p["accent"][2], "o": p["dark"][0]})
+    if tema == "bocchi":
+        cores.update({"b": p["cloth"][2], "h": p["cloth"][3], "s": p["cloth"][1], "a": p["pearl"][2], "g": p["accent"][2], "o": p["dark"][0]})
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y, linha in enumerate(ICONE_GRADE[peca]):
         for x, ch in enumerate(linha[:16]):

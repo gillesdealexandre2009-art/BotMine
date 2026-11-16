@@ -11,7 +11,7 @@ VITRINES = (SC / "sistemas" / "vitrines.js").read_text(encoding="utf-8")
 
 def test_forja_tem_o_upgrade_e_as_duas_de_booster():
     assert 'origem: "vulpus:kitsune_", destino: "vulpus:caudas_", booster: false' in TEMAS  # upgrade: de uma peça Kitsune, sem exigir Booster
-    for tema in ("cristal", "mikudayo"):
+    for tema in ("cristal", "mikudayo", "bocchi"):
         assert f'origem: "minecraft:netherite_", destino: "vulpus:{tema}_", booster: true' in TEMAS
     assert re.search(r'ARMADURAS = Object\.freeze\(\["helmet", "chestplate", "leggings", "boots"\]\)', TEMAS)  # só armadura
 
@@ -25,7 +25,7 @@ def test_booster_e_conferido_de_novo_na_confirmacao():
 
 def test_vitrine_de_armaduras_mostra_os_quatro_conjuntos():
     assert 'armaduras_kitsune: "Boneco' in VITRINES and 'armaduras_booster: "Boneco' in VITRINES
-    for prefixo in ("vulpus:kitsune_", "vulpus:caudas_", "vulpus:cristal_", "vulpus:mikudayo_"):
+    for prefixo in ("vulpus:kitsune_", "vulpus:caudas_", "vulpus:cristal_", "vulpus:mikudayo_", "vulpus:bocchi_"):
         assert f'"{prefixo}"' in VITRINES
     assert 'tipo === "armaduras_kitsune" || tipo === "armaduras_booster"' in VITRINES and "vestirConjunto" in VITRINES
     # ninguém tira armadura nem bate nos bonecos das vitrines, em qualquer lugar
