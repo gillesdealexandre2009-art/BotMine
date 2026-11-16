@@ -57,7 +57,7 @@ def nome_loc(tema: str, tipo: str, idioma: int) -> str:
 def geometrias(tema: str) -> dict:
     geos = []
     for tipo in D.TIPOS:
-        g = B.geometria_arma(f"geometry.vulpus.arma_{tema}_{tipo}", D.cubos(tema, tipo), D.GRIP_Y[tipo], espelhar_z=(tipo == "sword"))["minecraft:geometry"][0]
+        g = B.geometria_arma_v2(f"geometry.vulpus.arma_{tema}_{tipo}", D.cubos(tema, tipo), D.GRIP_Y[tipo], tipo == "sword", D.INCLINACAO_3P[tipo])["minecraft:geometry"][0]
         geos.append(g)
     return {"format_version": "1.12.0", "minecraft:geometry": geos}
 
@@ -86,10 +86,10 @@ def animacoes() -> dict:
     anims = {}
     for tipo in D.TIPOS:
         s = D.ESCALA_MAO[tipo]
-        pose = D.POSE_MAO[D.POSE_DO_TIPO[tipo]]
-        for chave, nome in (("3p", "terceira_pessoa"), ("1p", "primeira_pessoa")):
-            rot, pos = pose[chave]
-            anims[f"animation.vulpus.arma.{tipo}.{nome}"] = {"loop": True, "bones": {"root_item": {"rotation": rot, "position": pos, "scale": s}}}
+        rot, pos = D.POSE_MAO[D.POSE_DO_TIPO[tipo]]["1p"]
+        # 3ª pessoa: vale o osso `item_3p` (preso ao braço); 1ª pessoa: vale o `root_item` (osso solto). Cada vista esconde o osso da outra.
+        anims[f"animation.vulpus.arma.{tipo}.terceira_pessoa"] = {"loop": True, "bones": {"item_3p": {"scale": s}, "root_item": {"scale": 0}}}
+        anims[f"animation.vulpus.arma.{tipo}.primeira_pessoa"] = {"loop": True, "bones": {"root_item": {"rotation": rot, "position": pos, "scale": s}, "item_3p": {"scale": 0}}}
     return {"format_version": "1.10.0", "animations": anims}
 
 

@@ -310,6 +310,8 @@ POSE_MAO = {
     "tool": {"3p": ([55, 25, 0], [0.2, 11.0, -1.0]), "1p": ([55, 30, -25], [1.8, 17.0, 2.0])},
     "spear": {"3p": ([45, 0, 0], [0.0, 11.0, 0.0]), "1p": ([75, 20, -20], [0.5, 19.0, 4.0])},
 }
+# inclinação da arma na mão (3ª pessoa), em graus, em relação ao braço abaixado: 90 = horizontal para a frente, 0 = apontando para cima
+INCLINACAO_3P = {"sword": 70, "axe": 68, "pickaxe": 68, "shovel": 68, "hoe": 68, "spear": 62}
 POSE_DO_TIPO = {"sword": "sword", "axe": "tool", "pickaxe": "tool", "shovel": "tool", "hoe": "tool", "spear": "spear"}
 
 

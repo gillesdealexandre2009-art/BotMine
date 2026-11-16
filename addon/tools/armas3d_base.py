@@ -175,6 +175,40 @@ def _recentrar(c, grip_y: float, espelhar_z: bool):
     return {**c, "o": (ox, oy - grip_y, oz), "p": (p[0], p[1] - grip_y, p[2]) if p else None, "r": r}
 
 
+# Onde a mão do jogador segura (no espaço do modelo do jogador, braço abaixado): é o `rightItem` do jogo, em (-6, 15, 1), um pouco abaixo.
+MAO = (-6.0, 14.5, 1.0)
+
+
+def _deslocar(c, dx: float, dy: float, dz: float):
+    ox, oy, oz = c["o"]
+    p = c["p"]
+    return {**c, "o": (ox + dx, oy + dy, oz + dz), "p": (p[0] + dx, p[1] + dy, p[2] + dz) if p else None}
+
+
+def geometria_arma_v2(identificador: str, cubos, grip_y: float, espelhar_z: bool, inclinacao: float) -> dict:
+    """Geometria de arma que SEGUE A MÃO. Um attachable só acompanha o corpo do jogador pelos ossos que têm o mesmo nome dos do jogador (é assim que a
+    armadura gira com os braços): aqui há a cadeia waist > body > rightArm e, pendurado no braço, o osso `item_3p` (pivô na mão, inclinado) com as
+    peças. Na 1ª pessoa não existe esse esqueleto, então o mesmo desenho também está no osso solto `root_item` (empunhadura na origem); a animação
+    de cada vista esconde (escala 0) o osso da outra."""
+    novos = [_recentrar(c, grip_y, espelhar_z) for c in cubos]
+    mx, my, mz = MAO
+    da_mao = [_deslocar(c, mx, my, mz) for c in novos]
+    return {
+        "format_version": "1.12.0",
+        "minecraft:geometry": [{
+            "description": {"identifier": identificador, "texture_width": M.LADO, "texture_height": M.LADO,
+                            "visible_bounds_width": 5, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.0, 0]},
+            "bones": [
+                {"name": "waist", "pivot": [0, 12, 0], "neverRender": True},
+                {"name": "body", "pivot": [0, 24, 0], "parent": "waist"},
+                {"name": "rightArm", "pivot": [-5, 22, 0], "parent": "body"},
+                {"name": "item_3p", "parent": "rightArm", "pivot": [mx, my, mz], "rotation": [inclinacao, 0, 0], "cubes": [M.cubo_json(c) for c in da_mao]},
+                {"name": "root_item", "pivot": [0, 0, 0], "cubes": [M.cubo_json(c) for c in novos]},
+            ],
+        }],
+    }
+
+
 def geometria_arma(identificador: str, cubos, grip_y: float = 0.0, espelhar_z: bool = False) -> dict:
     """Geometria 1.12 de item na mão no padrão do pacote Kuro no Michi: um osso `root_item` com pivô na origem, a empunhadura em (0, 0, 0) e a
     ponta da arma em +y. A animação de empunhar só precisa levar a origem até a mão (posição y ~ 22) e deitar a arma para a frente."""

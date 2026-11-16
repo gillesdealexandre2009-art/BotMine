@@ -28,14 +28,17 @@ def test_item_igual_ao_kitsune_e_tudo_no_lugar(tema, tipo):
     assert att["identifier"] == f"vulpus:{arq(tema, tipo)}"
     geos = {g["description"]["identifier"]: g for g in json.loads((RP / "models/entity" / f"armas3d_{tema}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"]}
     geo = geos[att["geometry"]["default"]]
-    assert geo["description"]["texture_width"] == 128 and geo["bones"][0]["name"] == "root_item" and geo["bones"][0]["pivot"] == [0, 0, 0]
-    assert len(geo["bones"][0]["cubes"]) >= 12  # modelo de verdade, não um desenho plano
+    assert geo["description"]["texture_width"] == 128 and "root_item" in [b["name"] for b in geo["bones"]]
+    ossos = {b["name"]: b for b in geo["bones"]}
+    assert {"waist", "body", "rightArm", "item_3p", "root_item"} <= set(ossos)
+    assert ossos["rightArm"]["parent"] == "body" and ossos["item_3p"]["parent"] == "rightArm"  # segue o braço do jogador (agachar, balançar)
+    assert len(ossos["item_3p"]["cubes"]) == len(ossos["root_item"]["cubes"]) >= 12  # o mesmo modelo nas duas vistas
     assert (RP / "textures/entity/armas" / f"{tema}.png").exists()
     assert (RP / "textures/vulpus/itens" / f"{arq(tema, tipo)}.png").exists()
     anims = json.loads((RP / "animations/arma3d.animation.json").read_text(encoding="utf-8"))["animations"]
     assert att["animations"]["empunhar_primeira_pessoa"] in anims and att["animations"]["empunhar_terceira_pessoa"] in anims
     assert att["scripts"]["animate"] == [{"empunhar_primeira_pessoa": "c.is_first_person"}, {"empunhar_terceira_pessoa": "!c.is_first_person"}]
-    ys = [c["origin"][1] for c in geo["bones"][0]["cubes"]]
+    ys = [c["origin"][1] for c in ossos["root_item"]["cubes"]]
     assert min(ys) < 0 < max(ys)  # a empunhadura está na origem: o modelo passa de um lado e do outro dela
     for idioma in ("pt_BR", "en_US"):
         assert f"item.vulpus:{arq(tema, tipo)}.name=" in (RP / "texts" / f"{idioma}.lang").read_text(encoding="utf-8-sig")
@@ -46,7 +49,7 @@ def test_item_igual_ao_kitsune_e_tudo_no_lugar(tema, tipo):
 @pytest.mark.parametrize("tema", TEMAS)
 def test_geometria_sem_inflate_e_dentro_do_atlas(tema):
     for g in json.loads((RP / "models/entity" / f"armas3d_{tema}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"]:
-        for c in g["bones"][0]["cubes"]:
+        for c in [c for b in g["bones"] for c in b.get("cubes", [])]:
             assert "inflate" not in c
             for uv in c["uv"].values():
                 x, y = uv["uv"]
