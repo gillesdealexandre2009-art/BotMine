@@ -39,7 +39,7 @@ def test_item_igual_ao_kitsune_e_tudo_no_lugar(tema, tipo):
     assert att["animations"]["empunhar_primeira_pessoa"] in anims and att["animations"]["empunhar_terceira_pessoa"] in anims
     assert att["scripts"]["animate"] == [{"empunhar_primeira_pessoa": "c.is_first_person"}, {"empunhar_terceira_pessoa": "!c.is_first_person"}]
     ys = [c["origin"][1] for c in ossos["root_item"]["cubes"]]
-    assert min(ys) < 0 < max(ys)  # a empunhadura está na origem: o modelo passa de um lado e do outro dela
+    assert ossos["root_item"]["pivot"] == [0, 24, 0] and ossos["root_item"]["rotation"] == [0, 45, 0]  # 1ª pessoa: o quadro do 3D Utilities / tridente
     for idioma in ("pt_BR", "en_US"):
         assert f"item.vulpus:{arq(tema, tipo)}.name=" in (RP / "texts" / f"{idioma}.lang").read_text(encoding="utf-8-sig")
     tex = json.loads((RP / "textures/item_texture.json").read_text(encoding="utf-8-sig"))["texture_data"]

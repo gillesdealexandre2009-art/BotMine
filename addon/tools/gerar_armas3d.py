@@ -89,7 +89,7 @@ def animacoes() -> dict:
         rot, pos = D.POSE_MAO[D.POSE_DO_TIPO[tipo]]["1p"]
         # 3ª pessoa: vale o osso `item_3p` (preso ao braço); 1ª pessoa: vale o `root_item` (osso solto). Cada vista esconde o osso da outra.
         anims[f"animation.vulpus.arma.{tipo}.terceira_pessoa"] = {"loop": True, "bones": {"item_3p": {"scale": s}, "root_item": {"scale": 0}}}
-        anims[f"animation.vulpus.arma.{tipo}.primeira_pessoa"] = {"loop": True, "bones": {"root_item": {"rotation": rot, "position": pos, "scale": s}, "item_3p": {"scale": 0}}}
+        anims[f"animation.vulpus.arma.{tipo}.primeira_pessoa"] = {"loop": True, "bones": {"root_item": {"rotation": rot, "position": pos, "scale": D.ESCALA_1P[tipo]}, "item_3p": {"scale": 0}}}
     return {"format_version": "1.10.0", "animations": anims}
 
 

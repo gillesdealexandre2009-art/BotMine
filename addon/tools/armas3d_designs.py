@@ -306,10 +306,12 @@ GRIP_Y = {"sword": 13.4, "axe": 14.5, "pickaxe": 14.5, "shovel": 14.5, "hoe": 14
 # jogador própria, que este servidor não tem; com os valores dele a arma ficava na altura do ombro, na horizontal). Por isso aqui a mão está uns 10
 # abaixo (y ~ 12) e a arma aponta para a frente e para cima, como uma espada de vanilla. 1ª pessoa: valores do Kuro.
 POSE_MAO = {
-    "sword": {"3p": ([50, 0, 0], [0.0, 12.0, -1.5]), "1p": ([60, 45, -45], [2.5, 18.0, 3.0])},
-    "tool": {"3p": ([55, 25, 0], [0.2, 11.0, -1.0]), "1p": ([55, 30, -25], [1.8, 17.0, 2.0])},
-    "spear": {"3p": ([45, 0, 0], [0.0, 11.0, 0.0]), "1p": ([75, 20, -20], [0.5, 19.0, 4.0])},
+    "sword": {"3p": ([50, 0, 0], [0.0, 12.0, -1.5]), "1p": ([120, 22.033, -33.293], [-7.0, -8.0, -2.0])},
+    "tool": {"3p": ([55, 25, 0], [0.2, 11.0, -1.0]), "1p": ([120, 22.033, -33.293], [-7.0, -8.0, -2.0])},
+    "spear": {"3p": ([45, 0, 0], [0.0, 11.0, 0.0]), "1p": ([155, -15, 15], [-4.0, -10.0, -2.0])},
 }
+# escala na 1ª pessoa (a 1ª pessoa usa o quadro do 3D Utilities, calibrado para itens de 16 px com escala 1,25 = 20 px na tela)
+ESCALA_1P = {"sword": 1.05, "axe": 1.1, "pickaxe": 1.1, "shovel": 1.1, "hoe": 1.1, "spear": 0.85}
 # inclinação da arma na mão (3ª pessoa), em graus, em relação ao braço abaixado: 90 = horizontal para a frente, 0 = apontando para cima
 INCLINACAO_3P = {"sword": 70, "axe": 68, "pickaxe": 68, "shovel": 68, "hoe": 68, "spear": 62}
 POSE_DO_TIPO = {"sword": "sword", "axe": "tool", "pickaxe": "tool", "shovel": "tool", "hoe": "tool", "spear": "spear"}

@@ -189,7 +189,7 @@ def geometria_arma_v2(identificador: str, cubos, grip_y: float, espelhar_z: bool
     """Geometria de arma que SEGUE A MÃO. Um attachable só acompanha o corpo do jogador pelos ossos que têm o mesmo nome dos do jogador (é assim que a
     armadura gira com os braços): aqui há a cadeia waist > body > rightArm e, pendurado no braço, o osso `item_3p` (pivô na mão, inclinado) com as
     peças. Na 1ª pessoa não existe esse esqueleto, então o mesmo desenho também está no osso solto `root_item` (empunhadura na origem); a animação
-    de cada vista esconde (escala 0) o osso da outra."""
+    de cada vista esconde (escala 0) o osso da outra."""  # noqa: E501
     novos = [_recentrar(c, grip_y, espelhar_z) for c in cubos]
     mx, my, mz = MAO
     da_mao = [_deslocar(c, mx, my, mz) for c in novos]
@@ -203,7 +203,9 @@ def geometria_arma_v2(identificador: str, cubos, grip_y: float, espelhar_z: bool
                 {"name": "body", "pivot": [0, 24, 0], "parent": "waist"},
                 {"name": "rightArm", "pivot": [-5, 22, 0], "parent": "body"},
                 {"name": "item_3p", "parent": "rightArm", "pivot": [mx, my, mz], "rotation": [inclinacao, 0, 0], "cubes": [M.cubo_json(c) for c in da_mao]},
-                {"name": "root_item", "pivot": [0, 0, 0], "cubes": [M.cubo_json(c) for c in novos]},
+                # 1ª pessoa: o mesmo quadro do pacote 3D Utilities / do tridente do jogo (osso com pivô em y = 24 girado 45°, peças no desenho original);
+                # assim valem os valores de empunhar deles, que são calibrados para o jogo vanilla
+                {"name": "root_item", "pivot": [0, 24, 0], "rotation": [0, 45, 0], "cubes": [M.cubo_json(c) for c in cubos]},
             ],
         }],
     }
