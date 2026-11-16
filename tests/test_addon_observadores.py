@@ -225,3 +225,27 @@ def test_peles_alternam_sem_repetir_e_nomes_sao_ficticios(d):
     assert 0.30 <= n["frac"] <= 0.40 and n["igual"] == 0 and n["semChance"] == "" and n["comChance"] is True
     assert d["personalidades"] == ["curto", "imediato", "parado", "parcial", "recuo_lento"]
     assert d["regiao"][0] == "minecraft:overworld:1,-1" and "observando" in d["regiao"][1]
+
+
+def test_figura_parece_jogador_e_nao_vaza_nome_de_entidade():
+    """O dono viu 'nome comum de entidade' em cima da figura. Para parecer gente: nome SEMPRE visível (um jogador tem),
+    nome sempre sorteado e nenhuma chave crua de tradução sobrando."""
+    import json as js
+    raiz = Path(__file__).resolve().parent.parent / "addon"
+    ent = js.loads((raiz / "vulpus_bp/entities/vulto.json").read_text(encoding="utf-8"))["minecraft:entity"]
+    assert ent["components"]["minecraft:nameable"]["always_show"] is True
+    assert "observadoresNomePct: 100" in (raiz / "vulpus_bp/scripts/config.js").read_text(encoding="utf-8")
+    for idioma in ("pt_BR", "en_US"):
+        linhas = (raiz / f"vulpus_rp/texts/{idioma}.lang").read_text(encoding="utf-8-sig").splitlines()
+        assert "entity.vulpus:vulto.name=" in linhas, f"{idioma}: sem a chave, o jogo mostra 'entity.vulpus:vulto.name' na tela"
+
+
+def test_truques_psicologicos_nao_gastam_sorteio_nem_deixam_tarefa():
+    """O 'entrou no jogo' e o piscar do nome são decididos por hash do id e conferidos pelo cérebro. Se voltarem a usar
+    Math.random ou runTimeout dentro de criarObservador, o mundo de teste muda de caminho e sobram tarefas penduradas."""
+    src = (Path(__file__).resolve().parent.parent / "addon/vulpus_bp/scripts/sistemas/observadores.js").read_text(encoding="utf-8")
+    bloco = src[src.index("export function criarObservador"):src.index("function virarOrfao")]
+    assert "Math.random()" not in bloco.replace("escolherNome(Math.random", "")
+    assert "runTimeout" not in bloco
+    assert "multiplayer.player.joined" in src and "multiplayer.player.left" in src
+    assert "hashDe(ent.id)" in src

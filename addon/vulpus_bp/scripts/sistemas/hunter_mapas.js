@@ -261,6 +261,16 @@ export function lanternasMarcar(p, vaga, ativos) {
   });
 }
 
+/**
+ * Mostra de longe o quanto o computador (aqui, o poste) já foi feito: 0 parado (lanterna de alma), 1 começou (lanterna comum),
+ * 2 quase (lâmpada acesa), 3 pronto (apaga). @param {Pincel} p @param {number} vaga @param {number} i @param {number} etapa
+ */
+export function marcarProgresso(p, vaga, i, etapa) {
+  const q = pontosDaVaga(vaga).postes[i];
+  const bloco = ["minecraft:soul_lantern", "minecraft:lantern", "minecraft:redstone_lamp", "minecraft:air"][Math.max(0, Math.min(3, etapa))];
+  p.set(q.x, q.y + 4, q.z, bloco, bloco.endsWith("lantern") ? { hanging: false } : undefined);
+}
+
 /** Apaga a lanterna de um poste (alguém a pegou). @param {Pincel} p @param {number} vaga @param {number} i */
 export function lanternaPega(p, vaga, i) {
   const q = pontosDaVaga(vaga).postes[i];

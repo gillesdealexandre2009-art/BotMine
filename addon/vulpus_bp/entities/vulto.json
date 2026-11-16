@@ -8,8 +8,24 @@
       "is_spawnable": false,
       "spawn_category": "misc",
       "properties": {
-        "vulpus:pele": { "type": "int", "range": [0, 3], "default": 0, "client_sync": true },
-        "vulpus:movimento": { "type": "int", "range": [0, 3], "default": 0, "client_sync": true }
+        "vulpus:pele": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vulpus:movimento": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
+        }
       }
     },
     "component_groups": {
@@ -19,7 +35,10 @@
     },
     "components": {
       "minecraft:type_family": {
-        "family": ["vulpus_vulto", "inanimate"]
+        "family": [
+          "vulpus_vulto",
+          "inanimate"
+        ]
       },
       "minecraft:collision_box": {
         "width": 0.6,
@@ -42,7 +61,7 @@
       "minecraft:fire_immune": {},
       "minecraft:nameable": {
         "allow_name_tag_renaming": false,
-        "always_show": false
+        "always_show": true
       },
       "minecraft:timer": {
         "time": 900,
@@ -56,7 +75,9 @@
     "events": {
       "vulpus:expirar": {
         "add": {
-          "component_groups": ["vulpus:expirar"]
+          "component_groups": [
+            "vulpus:expirar"
+          ]
         }
       }
     }

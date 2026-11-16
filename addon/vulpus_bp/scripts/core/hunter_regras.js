@@ -104,6 +104,17 @@ export function sortearMonstro(candidatos, rng) {
   return candidatos[candidatos.length - 1].id;
 }
 
+/**
+ * A pessoa está numa zona de fuga? Mapas com várias saídas dão `pts.fugas` (retângulos x1..x2, z1..z2 no mundo); sem isso vale a regra da floresta
+ * (a câmara ao norte do centro: 4 a 11 blocos, até 4 de lado).
+ * @param {{ centro: { x: number, z: number }, fugas?: { x1: number, x2: number, z1: number, z2: number }[] }} pts @param {{ x: number, y: number, z: number }} l
+ */
+export function naZonaDeFuga(pts, l) {
+  if (l.y < CHAO - 1) return false;
+  if (pts.fugas) return pts.fugas.some((z) => l.x >= z.x1 && l.x <= z.x2 && l.z >= z.z1 && l.z <= z.z2);
+  return l.z < pts.centro.z - 4 && Math.abs(l.x - pts.centro.x) <= 4 && l.z > pts.centro.z - 11;
+}
+
 /** Escolhe `n` de `de` postes de lanterna (índices), sem repetir, pela semente. @param {number} n @param {number} de @param {() => number} rng */
 export function sortearPostes(n, de, rng) {
   const idx = Array.from({ length: de }, (_, i) => i);
@@ -130,6 +141,81 @@ export function nivelDeVelocidade({ base, lanternas, capturas, fase }) {
   let n = base + Math.floor(lanternas / 2) + Math.min(2, capturas) * 0.5 + (fase === "tempestade" ? 1 : 0);
   n = Math.floor(n);
   return Math.max(0, Math.min(3, n));
+}
+
+// ---------------------------------------------------- computadores (os objetivos)
+/** Tempo total de um computador, em ticks do laço (o laço anda de 5 em 5). */
+export const HACK_TOTAL = 160; // 8 s sozinho
+/** Quanto o progresso cai por ciclo quando ninguém está no computador (volta devagar: sair não apaga tudo). */
+export const HACK_QUEDA = 1;
+
+/**
+ * Quanto um computador avança neste ciclo com `ajudantes` presas em cima dele. Juntar gente acelera, mas com ganho
+ * decrescente: 1 pessoa 5, 2 pessoas 8, 3 pessoas 10, 4+ 11. Assim cooperar compensa sem acabar a partida em 2 s.
+ * @param {number} ajudantes
+ */
+export function ganhoDeHack(ajudantes) {
+  if (ajudantes <= 0) return 0;
+  return [0, 5, 8, 10, 11][Math.min(4, ajudantes)];
+}
+
+/**
+ * Etapa do painel do computador (o que a gente vê de longe): 0 parado, 1 começou, 2 quase, 3 pronto.
+ * @param {number} feito @param {number} total
+ */
+export function etapaDoPainel(feito, total) {
+  const f = total > 0 ? feito / total : 0;
+  if (f >= 1) return 3;
+  if (f >= 0.6) return 2;
+  if (f > 0) return 1;
+  return 0;
+}
+
+// ---------------------------------------------------- caçada do monstro com IA (modo SOLO)
+/** Raios e tempos da caçada, em blocos e segundos. */
+export const CACA = Object.freeze({
+  faro: 34, // dentro disso o monstro sabe onde a presa está (atravessa parede: é o faro dele)
+  perto: 7, // tão perto que não adianta se agachar
+  longeDemais: 18, // segundos longe do faro antes de ele se reposicionar
+  paradoDemais: 12, // segundos sem sair do lugar (preso na geometria) antes de se reposicionar
+  reposMin: 15, // o reposicionamento cai entre 15 e 28 blocos da presa (nunca em cima dela)
+  reposMax: 28,
+});
+
+/**
+ * A presa se escondeu do monstro com IA? Agachada e longe = o faro perde o rastro; correndo ou muito perto, não adianta.
+ * @param {{ dist: number, agachada: boolean, correndo: boolean }} e
+ */
+export function presaEscondida({ dist, agachada, correndo }) {
+  if (dist <= CACA.perto || correndo) return false;
+  return agachada;
+}
+
+/**
+ * O que o monstro com IA faz agora. "perseguir" = o vanilla cuida; "procurar" = anda à toa; "reposicionar" = o jogo
+ * o leva para perto de novo (a partida não pode virar um passeio sem ninguém atrás).
+ * @param {{ dist: number, segLonge: number, segParado: number }} e
+ * @returns {"perseguir" | "procurar" | "reposicionar"}
+ */
+export function planoDoCacador({ dist, segLonge, segParado }) {
+  if (segParado >= CACA.paradoDemais && dist > CACA.perto) return "reposicionar";
+  if (dist <= CACA.faro) return "perseguir";
+  if (segLonge >= CACA.longeDemais) return "reposicionar";
+  return "procurar";
+}
+
+/**
+ * Para onde reposicionar: o candidato mais longe dentro da faixa [reposMin, reposMax] da presa (atrás dela, se der).
+ * Sem nenhum na faixa, o mais perto que passe do mínimo; sem isso, nada (não se mexe).
+ * @param {Ponto} alvo @param {readonly Ponto[]} candidatos
+ * @returns {Ponto | undefined}
+ */
+export function pontoDeReposicionamento(alvo, candidatos) {
+  const com = candidatos.map((q) => ({ q, d: Math.hypot(q.x - alvo.x, q.z - alvo.z) }));
+  const naFaixa = com.filter((c) => c.d >= CACA.reposMin && c.d <= CACA.reposMax).sort((a, b) => b.d - a.d);
+  if (naFaixa.length) return naFaixa[0].q;
+  const acima = com.filter((c) => c.d >= CACA.reposMin).sort((a, b) => a.d - b.d);
+  return acima.length ? acima[0].q : undefined;
 }
 
 /** Quanto o monstro sente de "pista" de uma presa: a direção geral (8 pontos) e a distância arredondada de 10 em 10. @param {Ponto} de @param {Ponto} para */

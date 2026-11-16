@@ -1,9 +1,9 @@
 // Cenários da Fornalha do Nether no mundo falso. Imprime um JSON com o que aconteceu; o teste Python confere.
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import * as mc from "./mc.mjs";
 
-const AQUI = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+const AQUI = path.dirname(fileURLToPath(import.meta.url)); // fileURLToPath e NÃO .pathname: o pathname vem com %20 e quebra em pasta com espaço no nome
 const ALVO = process.env.FORNALHA_JS ?? pathToFileURL(path.join(AQUI, "..", "..", "addon", "vulpus_bp", "scripts", "sistemas", "fornalha_nether.js")).href; // FORNALHA_JS: outra versão (para provar que os cenários falham no código antigo)
 const ID = "vulpus:fornalha_nether";
 const DIM = "minecraft:overworld";

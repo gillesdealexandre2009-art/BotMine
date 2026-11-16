@@ -30,22 +30,22 @@
     "component_groups": {
       "vulpus:vel_0": {
         "minecraft:movement": {
-          "value": 0.2
+          "value": 0.26
         }
       },
       "vulpus:vel_1": {
         "minecraft:movement": {
-          "value": 0.23
+          "value": 0.29
         }
       },
       "vulpus:vel_2": {
         "minecraft:movement": {
-          "value": 0.26
+          "value": 0.32
         }
       },
       "vulpus:vel_3": {
         "minecraft:movement": {
-          "value": 0.3
+          "value": 0.36
         }
       }
     },
@@ -83,8 +83,8 @@
         }
       },
       "minecraft:follow_range": {
-        "value": 40,
-        "max": 60
+        "value": 64,
+        "max": 64
       },
       "minecraft:attack": {
         "damage": 1
@@ -103,9 +103,10 @@
       },
       "minecraft:behavior.nearest_attackable_target": {
         "priority": 2,
-        "must_see": true,
-        "must_see_forget_duration": 6,
+        "must_see": false,
+        "must_see_forget_duration": 30,
         "reselect_targets": true,
+        "scan_interval": 10,
         "entity_types": [
           {
             "filters": {
@@ -122,7 +123,7 @@
                 }
               ]
             },
-            "max_dist": 40
+            "max_dist": 64
           }
         ]
       },

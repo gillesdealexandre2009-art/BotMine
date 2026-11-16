@@ -2,10 +2,10 @@
 // vigia, teto de saldo, identidade do item, marca (duplicação), falha de gravação, limites do dia, janela de reconexão e trava de formulário.
 // Mundo falso em tests/js_stubs_apostas (o Minecraft é simulado: isto NÃO prova que funciona dentro do jogo). Imprime um JSON.
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import { itemFalso, jogadorFalso, novoSim } from "./sim.mjs";
 
-const AQUI = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+const AQUI = path.dirname(fileURLToPath(import.meta.url)); // fileURLToPath e NÃO .pathname: o pathname vem com %20 e quebra em pasta com espaço no nome
 const URL_APOSTAS = pathToFileURL(path.resolve(AQUI, "../../addon/vulpus_bp/scripts/sistemas/apostas.js")).href;
 let versao = 0;
 const carregar = () => import(`${URL_APOSTAS}?s=${++versao}`);

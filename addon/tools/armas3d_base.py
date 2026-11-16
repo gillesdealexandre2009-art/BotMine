@@ -203,9 +203,10 @@ def geometria_arma_v2(identificador: str, cubos, grip_y: float, espelhar_z: bool
                 {"name": "body", "pivot": [0, 24, 0], "parent": "waist"},
                 {"name": "rightArm", "pivot": [-5, 22, 0], "parent": "body"},
                 {"name": "item_3p", "parent": "rightArm", "pivot": [mx, my, mz], "rotation": [inclinacao, 0, 0], "cubes": [M.cubo_json(c) for c in da_mao]},
-                # 1ª pessoa: o mesmo quadro do pacote 3D Utilities / do tridente do jogo (osso com pivô em y = 24 girado 45°, peças no desenho original);
-                # assim valem os valores de empunhar deles, que são calibrados para o jogo vanilla
-                {"name": "root_item", "pivot": [0, 24, 0], "rotation": [0, 45, 0], "cubes": [M.cubo_json(c) for c in cubos]},
+                # 1ª pessoa: quadro "empunhadura na origem" — pivô em (0,0,0), sem rotação de repouso e as peças recentradas na mão. É o quadro para o
+                # qual os valores de empunhar do pacote Kuro no Michi foram feitos (POSE_MAO["1p"]). Como o pivô É a mão, mudar a escala encolhe a arma
+                # SEM tirar a mão do lugar (antes o pivô ficava em y = 24, no meio da lâmina, e diminuir a arma a fazia subir na tela).
+                {"name": "root_item", "pivot": [0, 0, 0], "cubes": [M.cubo_json(c) for c in novos]},
             ],
         }],
     }

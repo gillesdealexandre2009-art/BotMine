@@ -1,4 +1,4 @@
-pack.name=Vulpus
+﻿pack.name=Vulpus
 pack.description=Visual do Vulpus: menu, scoreboard lateral e glyphs
 item.vulpus:menu.name=§6Menu do Vulpus
 entity.vulpus:bandeira.name=Bandeira do clã
@@ -19,6 +19,7 @@ tile.vulpus:janela_ceu.name=Janela de Céu
 tile.vulpus:pastel_creme_atravessavel.name=Pastel Creme Atravessável
 item.vulpus:varinha_lamento.name=§dVarinha da Administração
 entity.vulpus:assento_decor.name=Assento
+entity.vulpus:vulto.name=
 tile.vulpus:forja_kitsune.name=Forja Kitsune
 tile.vulpus:decor_lanterna_papel.name=Lanterna de Papel
 tile.vulpus:decor_toro_pedra.name=Lanterna de Pedra

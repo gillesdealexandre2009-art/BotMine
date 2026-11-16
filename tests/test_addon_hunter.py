@@ -110,12 +110,14 @@ def test_entidades_do_monstro_e_neblina():
     comp = monstro["components"]
     assert "monster" not in comp["minecraft:type_family"]["family"]  # a limpeza e outros sistemas não o tratam como monstro comum
     alvo = comp["minecraft:behavior.nearest_attackable_target"]
-    assert alvo["must_see"] is True and alvo["must_see_forget_duration"] == 6
+    # dentro da Instalação 7 (tudo parede) must_see=true deixava o monstro cego: quem filtra quem ele persegue é a marca vulpus_presa,
+    # tirada por script quando a presa se esconde (hunter_regras.presaEscondida)
+    assert alvo["must_see"] is False
     assert "vulpus_presa" in json.dumps(alvo)  # só persegue quem é presa (nunca espectador, nunca o monstro-pessoa)
     assert {"vulpus:vel_0", "vulpus:vel_1", "vulpus:vel_2", "vulpus:vel_3"} == set(monstro["component_groups"])
     assert all(f"vulpus:vel_{i}" in monstro["events"] for i in range(4))
     vals = [monstro["component_groups"][f"vulpus:vel_{i}"]["minecraft:movement"]["value"] for i in range(4)]
-    assert vals == sorted(vals) and vals[-1] <= 0.31  # só passa um pouco da corrida de uma pessoa na tempestade
+    assert vals == sorted(vals) and vals[0] >= 0.25 and vals[-1] <= 0.38  # nível 0 alcança quem corre; o topo não é impossível
     assert json.loads((BP / "entities/hunter_sombra.json").read_text(encoding="utf-8"))["minecraft:entity"]["description"]["identifier"] == "vulpus:hunter_sombra"
     for nome in ("hunter_monstro", "hunter_sombra"):
         cli = json.loads((ADDON / f"vulpus_rp/entity/{nome}.entity.json").read_text(encoding="utf-8"))["minecraft:client_entity"]["description"]

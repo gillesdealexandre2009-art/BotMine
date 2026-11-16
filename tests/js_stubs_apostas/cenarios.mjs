@@ -1,9 +1,9 @@
 // Cenários do motor das apostas (sistemas/apostas.js) com o mundo falso desta pasta. Imprime um JSON com o que aconteceu.
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import { itemFalso, jogadorFalso, novoSim } from "./sim.mjs";
 
-const AQUI = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+const AQUI = path.dirname(fileURLToPath(import.meta.url)); // fileURLToPath e NÃO .pathname: o pathname vem com %20 e quebra em pasta com espaço no nome
 const URL_APOSTAS = pathToFileURL(path.resolve(AQUI, "../../addon/vulpus_bp/scripts/sistemas/apostas.js")).href;
 let versao = 0;
 const carregar = () => import(`${URL_APOSTAS}?v=${++versao}`);

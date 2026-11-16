@@ -39,7 +39,9 @@ export const HUD_PRESA = (pegas, total, seg, fase, estado, presos = 0) =>
 export const HUD_MONSTRO = (vivas, total, seg, fase) => `§c${vivas}/${total} presas livres §8| §f${Math.floor(Math.max(0, seg) / 60)}:${String(Math.max(0, seg) % 60).padStart(2, "0")} §8| ${fase === "tempestade" ? "§5§lTEMPESTADE" : "§7caçada"}`;
 export const HUD_PREPARO = (s) => `§7Espalhem-se... o monstro acorda em §f${s} s`;
 export const HUD_PREPARO_MONSTRO = (s) => `§7Você acorda em §f${s} s`;
-export const CANAL = (pct) => `§bPegando a lanterna... §f${"█".repeat(Math.floor(pct / 10))}§8${"█".repeat(10 - Math.floor(pct / 10))}`;
+/** @param {number} pct @param {number} equipe quantas presas estão no mesmo computador */
+export const CANAL = (pct, equipe = 1) =>
+  `§bInvadindo o computador §f${"█".repeat(Math.floor(pct / 10))}§8${"█".repeat(10 - Math.floor(pct / 10))} §f${pct}%` + (equipe > 1 ? ` §a+${equipe} juntos` : "");
 export const LANTERNA_PEGA = (pegas, total) => `${KIZA} §bLanterna pega! §f${pegas}/${total}`;
 export const AVISO_LANTERNA_MONSTRO = (dir) => `§6Uma luz se apagou ao §f${dir}§6.`;
 export const PORTAO_ABRIU = `${KIZA} §a§lO PORTÃO ABRIU!§f Corram para o centro da floresta!`;
@@ -105,3 +107,9 @@ export const RESGATADA = (quem) => `${KIZA} §a${quem}§f te resgatou! Corra!`;
 export const RESGATOU = (nome) => `${KIZA} Você resgatou §a${nome}§f!`;
 /** @param {string} dir */
 export const PING = (dir) => `§6Alguém está mexendo numa lanterna ao §f${dir}§6!`;
+
+// --- caçada do monstro com IA (modo solo)
+export const FARO_PERDEU = "§8Você sumiu do faro dele. §7(agachada e longe)";
+export const FARO_ACHOU = "§cEle sentiu você de novo!";
+/** @param {string} direcao */
+export const CACADOR_VOLTOU = (direcao) => `§4O caçador voltou a rondar §c(${direcao})§4...`;

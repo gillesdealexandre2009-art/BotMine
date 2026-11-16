@@ -310,8 +310,23 @@ POSE_MAO = {
     "tool": {"3p": ([55, 25, 0], [0.2, 11.0, -1.0]), "1p": ([120, 22.033, -33.293], [-7.0, -8.0, -2.0])},
     "spear": {"3p": ([45, 0, 0], [0.0, 11.0, 0.0]), "1p": ([155, -15, 15], [-4.0, -10.0, -2.0])},
 }
-# escala na 1ª pessoa (a 1ª pessoa usa o quadro do 3D Utilities, calibrado para itens de 16 px com escala 1,25 = 20 px na tela)
-ESCALA_1P = {"sword": 1.05, "axe": 1.1, "pickaxe": 1.1, "shovel": 1.1, "hoe": 1.1, "spear": 0.85}
+# TAMANHO NA 1ª PESSOA. Um item de vanilla tem 16 px de lado e já ocupa um bom pedaço da tela; nossas armas têm 20 a 32 px de comprimento,
+# então uma escala perto de 1 cobria metade da tela (foi o que o dono viu). Aqui a escala é CALCULADA: cada arma é reduzida até dar o
+# comprimento-alvo em pixels na tela, um tiquinho acima do vanilla para continuar imponente sem atrapalhar a mira.
+ALVO_1P = {"sword": 17.5, "axe": 17.0, "pickaxe": 16.5, "shovel": 17.0, "hoe": 16.5, "spear": 20.0}
+
+
+def comprimento(tipo: str, tema: str = "kitsune") -> float:
+    """Comprimento do modelo (eixo y do desenho, que é o eixo da arma), em pixels."""
+    ys = [v for c in cubos(tema, tipo) for v in (c["o"][1], c["o"][1] + c["s"][1])]
+    return max(ys) - min(ys)
+
+
+def escala_1p(tipo: str) -> float:
+    return round(ALVO_1P[tipo] / comprimento(tipo), 3)
+
+
+ESCALA_1P = {}  # preenchido no fim do arquivo (depende de CONSTRUTORES e de cubos())
 # inclinação da arma na mão (3ª pessoa), em graus, em relação ao braço abaixado: 90 = horizontal para a frente, 0 = apontando para cima
 INCLINACAO_3P = {"sword": 70, "axe": 68, "pickaxe": 68, "shovel": 68, "hoe": 68, "spear": 62}
 POSE_DO_TIPO = {"sword": "sword", "axe": "tool", "pickaxe": "tool", "shovel": "tool", "hoe": "tool", "spear": "spear"}
@@ -322,3 +337,5 @@ def cubos(tema, tipo):
 
 
 DESIGNS = {(t, p): (lambda t=t, p=p: cubos(t, p)) for t in TEMAS for p in TIPOS}
+
+ESCALA_1P.update({t: escala_1p(t) for t in TIPOS})

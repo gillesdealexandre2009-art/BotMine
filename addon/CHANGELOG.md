@@ -4,6 +4,22 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 16/11/2026: Hunter na Instalação 7
+
+🏭 **Mapa novo do Hunter:** a caçada saiu da floresta e foi para a Instalação 7, um complexo industrial abandonado de nove setores — recepção, átrio com mezanino, laboratório, sala de servidores, controle, criogenia, máquinas, carga e armazém. Cada setor tem cor, mobília e salas próprias, com corredores ligando tudo.
+
+💻 **Computadores de verdade:** o objetivo agora é invadir computadores. A barra é **do computador**, não sua: se você sair no meio, o que já foi feito só volta devagar — e dá para terminar junto com outra pessoa, bem mais rápido. O painel no alto da tela muda de azul para laranja, vermelho e verde, então dá para ver de longe quem está quase pronto.
+
+🚪 **Duas saídas:** quando os computadores acabam, as duas saídas abrem juntas. Fechada, a moldura é vermelha; aberta, fica verde.
+
+👹 **O caçador caça:** ele enxerga pelo complexo e é mais rápido. Em compensação, **agachar longe dele faz você sumir do faro** — a tela avisa quando ele perde e quando acha você de novo. E se ele se perder de vez, volta a rondar os computadores (com aviso sonoro).
+
+⚔️ **Armas Kitsune e de Booster em primeira pessoa:** estavam gigantes, cobrindo metade da tela. Agora têm o tamanho de um item normal, continuam seguindo a mão e acompanham o agachar.
+
+🔧 **Correções:** as portas tinham uma fileira de blocos no chão que obrigava a pular. Quem entrava no Hunter às vezes era devolvido na hora. As duas coisas foram resolvidas.
+
+---
+
 ## 12/11/2026: Limpeza com histórico e aviso de morte
 
 🧹 **Aviso ao morrer:** quando você renascer, o chat mostra onde ficaram seus itens, em quantos minutos eles somem sozinhos e a hora da próxima limpeza. Itens soltos no chão somem sozinhos 5 minutos depois de cair (regra do jogo, não é a limpeza).

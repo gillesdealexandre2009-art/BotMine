@@ -14,13 +14,15 @@ import { ehDono } from "../core/dono.js";
 import { manterTexto } from "../core/flutuante.js";
 import { Lista } from "../core/forms.js";
 import { porId } from "../core/jogadores.js";
-import { DIFICULDADES, LOBBY, PREPARO_MONSTRO, SALAS, centroDaVaga, dicaDeDirecao, DURACAO, faseDoJogo, golpeNaPresa, lanternasNecessarias, nivelDeVelocidade, passoDaContagem, resultado, sortearMonstro, sortearPostes, sorteador, CHAO } from "../core/hunter_regras.js";
+import { CACA, DIFICULDADES, HACK_QUEDA, HACK_TOTAL, etapaDoPainel, ganhoDeHack, LOBBY, PREPARO_MONSTRO, SALAS, centroDaVaga, dicaDeDirecao, DURACAO, faseDoJogo, golpeNaPresa, lanternasNecessarias, nivelDeVelocidade, naZonaDeFuga, passoDaContagem, planoDoCacador, pontoDeReposicionamento, presaEscondida, resultado, sortearMonstro, sortearPostes, sorteador, CHAO } from "../core/hunter_regras.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
 import * as t from "../textos/hunter.js";
-import { abrirEntrada, aprimorarCabines, areaDaVaga, consertarArvore, caixaDaVaga, CABINES, construirFloresta, construirLobby, LOBBY_AREA, LOBBY_ESTRUTURA, LOBBY_ORIGEM, LOBBY_PONTOS, lanternaPega, lanternasMarcar, pontosDaVaga, portao } from "./hunter_mapas.js";
+import { abrirEntrada, aprimorarCabines, consertarArvore, CABINES, construirFloresta, construirLobby, LOBBY_AREA, LOBBY_ESTRUTURA, LOBBY_ORIGEM, LOBBY_PONTOS } from "./hunter_mapas.js";
+import { MAPA, VERSAO_DO_MAPA, areaDaVaga, caixaDaVaga, construirInstalacao, estruturasDaVaga, lanternaPega, lanternasMarcar, marcarProgresso, pontosDaVaga, portao } from "./hunter_mapa_ativo.js";
 import { emMinigame } from "./mg_estado.js";
 import { guardaDe } from "./mg_cofre.js";
+import { construir as construirMinigames, hubPronto } from "./mg_motor.js";
 import { admitir, esperarCarga, ganchos, liberar } from "./mg.js";
 import { PincelMundo } from "./obras_pincel.js";
 
@@ -61,13 +63,16 @@ import { PincelMundo } from "./obras_pincel.js";
  * @property {number} recInvestida
  * @property {number} nivel
  * @property {boolean} soltou
+ * @property {Map<number, number>} prog  progresso de cada computador (do computador, não da pessoa)
+ * @property {Map<number, number>} ajudas  quem já aplicou o ganho neste ciclo
+ * @property {{ longeDesde: number, paradoDesde: number, onde: { x: number, z: number }, avisou: number } | undefined} caca  rastreio do monstro com IA
  */
 /** @typedef {{ restante: number, desde: number, antes: number, partida: Partida | undefined, prontos: Set<string>, areaAberta: boolean, vazioDesde: number, avisou: number }} EstadoSala */
 
 export const DIM_HUNTER = "vulpus:hunter";
 const CHAVE = "vulpus:hunter";
 const LOBBY_VERSAO = 3;
-const FLORESTA_VERSAO = 2; // 2 = floresta densa com teto de copas, cápsulas de resgate e chão em manchas suaves
+const FLORESTA_VERSAO = VERSAO_DO_MAPA; // 2 = floresta densa com teto de copas, cápsulas de resgate e chão em manchas suaves; 101 = instalação (hunter_mapa_ativo.js)
 const PROP_PREF = "vulpus:hunter:pref";
 const PROP_STAT = "vulpus:hunter:stat";
 const TAG_PRESA = "vulpus_presa";
@@ -215,7 +220,12 @@ function aventura(p) {
  */
 export function entrarNoHunter(player) {
   if (!config().hunterLigado) return void msg(player, t.DESLIGADO);
-  if (!montado() || !dimHunter()) return void msg(player, t.NAO_MONTADO);
+  if (!montado() || !dimHunter()) {
+    msg(player, t.NAO_MONTADO);
+    // o dono não pode ficar adivinhando: a troca de mapa marca as arenas como "a refazer" e é um comando só para resolver
+    if (ehDono(player)) msg(player, `§7(dono) mapa §f${MAPA}§7: rode §e/vulpus:hunter atualizar§7 para refazer as arenas, ou §e/vulpus:fix§7 se algo mais estiver faltando.`);
+    return;
+  }
   if (noHunter.has(player.id)) return;
   abrirAreaLobby();
   if (emMinigame(player) || guardaDe(player.id)) return void erro(player, t.OCUPADO);
@@ -407,7 +417,7 @@ function iniciarPartida(s, ids) {
   /** @type {Partida} */
   const partida = {
     sala: s, vaga: s.vaga, estado: "preparo", dificuldade: "normal", inicio: system.currentTick, jog: new Map(), monstroId: "", ia: undefined, sombra: undefined,
-    ativos: [], pegas: new Set(), necessarias: 0, portaoAberto: false, tempestade: false, capturas: 0, recFarejar: 0, recInvestida: 0, nivel: 0, soltou: false,
+    ativos: [], pegas: new Set(), necessarias: 0, portaoAberto: false, tempestade: false, capturas: 0, recFarejar: 0, recInvestida: 0, nivel: 0, soltou: false, caca: undefined, prog: new Map(), ajudas: new Map(),
   };
   if (s.modo === "multi") {
     const cands = jogadores.map((p) => ({ id: p.id, desdeUltimo: stats(p).u, quer: pref(p).quer }));
@@ -426,7 +436,7 @@ function iniciarPartida(s, ids) {
   }
   const presas = [...partida.jog.values()].filter((j) => j.papel === "presa").length;
   partida.necessarias = lanternasNecessarias(s.modo, presas);
-  partida.ativos = sortearPostes(partida.necessarias, 8, rng);
+  partida.ativos = sortearPostes(partida.necessarias, pontosDaVaga(s.vaga).postes.length, rng);
   e.partida = partida;
   e.prontos.clear();
   e.restante = -1;
@@ -593,13 +603,24 @@ function cicloPartida(partida) {
   }
   // 6) lanternas (canal de 3 s), fuga e HUD
   if (partida.estado === "jogando") {
+    partida.ajudas.clear();
     for (const j of partida.jog.values()) if (j.papel === "presa" && (j.estado === "viva" || j.estado === "ferida")) cuidarDaPresa(partida, j, dim, pts, agora);
+    // computador sem ninguém volta devagar (sair não apaga o que já foi feito, mas também não dá para largar e esquecer)
+    for (const [i, v] of [...partida.prog]) {
+      if (partida.ajudas.has(i)) continue;
+      const novo = v - HACK_QUEDA;
+      const etapa = etapaDoPainel(Math.max(0, novo), HACK_TOTAL);
+      if (etapa !== etapaDoPainel(v, HACK_TOTAL)) pintarPainel(partida, dim, i, etapa);
+      if (novo <= 0) partida.prog.delete(i);
+      else partida.prog.set(i, novo);
+    }
   }
   const hudAgora = agora % 20 < 5;
   if (hudAgora) hud(partida, seg, fase);
   ambiente(partida, agora);
-  // 7) a sombra segue o monstro-pessoa; a IA mostra a animação certa
+  // 7) a sombra segue o monstro-pessoa; a IA mostra a animação certa e caça de verdade
   atualizarMonstro(partida);
+  if (partida.estado === "jogando" && agora % 20 < 5) cacarComIA(partida, dim, pts, agora);
   // 8) fim?
   const jogadores = [...partida.jog.values()].filter((j) => j.papel === "presa");
   const escaparam = jogadores.filter((j) => j.estado === "escapou").length;
@@ -651,11 +672,12 @@ function cuidarDaPresa(partida, j, dim, pts, agora) {
   }
   if (j.canal?.preso) j.canal = null;
   // fuga: dentro da câmara com o portão aberto
-  if (partida.portaoAberto && l.z < pts.centro.z - 4 && Math.abs(l.x - pts.centro.x) <= 4 && l.z > pts.centro.z - 11 && l.y >= CHAO - 1) {
+  if (partida.portaoAberto && naZonaDeFuga(pts, l)) {
     escapar(partida, j, p);
     return;
   }
-  // lanterna: parada perto de um poste ativo
+  // computador: parada em cima de um painel ativo. O progresso é DO COMPUTADOR (não da pessoa): várias presas no mesmo
+  // painel aceleram, e quem sai não perde tudo (o painel só volta devagar). É o que torna cooperar melhor que correr sozinho.
   if (partida.portaoAberto) return;
   let alvo = -1;
   for (const i of partida.ativos) {
@@ -667,31 +689,66 @@ function cuidarDaPresa(partida, j, dim, pts, agora) {
     j.canal = null;
     return;
   }
-  if (!j.canal || j.canal.poste !== alvo) j.canal = { poste: alvo, ms: 0 };
-  j.canal.ms += 5; // este laço roda de 5 em 5 ticks
-  if (j.canal.ms % 20 === 0) {
-    // quem mexe numa lanterna faz barulho: o monstro sente a direção (como os computadores do Flee the Facility)
+  const equipe = contarNoPainel(partida, pts, alvo);
+  p.onScreenDisplay.setActionBar(t.CANAL(Math.round(((partida.prog.get(alvo) ?? 0) / HACK_TOTAL) * 100), equipe));
+  if (partida.ajudas.has(alvo)) return; // outra presa já aplicou o ganho deste ciclo neste mesmo painel
+  partida.ajudas.set(alvo, equipe);
+  const antes = partida.prog.get(alvo) ?? 0;
+  const feito = Math.min(HACK_TOTAL, antes + ganhoDeHack(equipe));
+  partida.prog.set(alvo, feito);
+  const etapa = etapaDoPainel(feito, HACK_TOTAL);
+  if (etapa !== etapaDoPainel(antes, HACK_TOTAL)) pintarPainel(partida, dim, alvo, etapa);
+  if (agora % 20 < 5) {
     const mon = partida.monstroId ? jog(partida.monstroId) : undefined;
     if (mon?.isValid) mon.onScreenDisplay.setActionBar(t.PING(dicaDeDirecao(mon.location, pts.postes[alvo]).direcao));
   }
-  p.onScreenDisplay.setActionBar(t.CANAL(Math.min(100, Math.round((j.canal.ms / TICKS_CANAL) * 100))));
-  if (j.canal.ms >= TICKS_CANAL) {
-    j.canal = null;
-    partida.pegas.add(alvo);
+  if (agora % 10 < 5) {
     try {
-      lanternaPega(new PincelMundo(dim), partida.vaga, alvo);
-    } catch (e) {
-      registrarErro("Hunter: pegar lanterna", e);
+      const q = pts.postes[alvo];
+      dim.spawnParticle("minecraft:endrod", { x: q.x + 0.5, y: q.y + 1.9, z: q.z + 0.5 });
+    } catch {
+      // longe demais para a partícula
     }
-    const mostrar = partida.pegas.size;
-    for (const o of partida.jog.values()) {
-      const q = jog(o.id);
-      if (!q || o.estado === "saiu") continue;
-      if (o.papel === "presa") msg(q, t.LANTERNA_PEGA(mostrar, partida.necessarias));
-      tocar(q, "random.levelup", 1.4);
-      if (o.papel === "monstro") q.onScreenDisplay.setActionBar(t.AVISO_LANTERNA_MONSTRO(dicaDeDirecao(q.location, pts.postes[alvo]).direcao));
-    }
-    if (mostrar >= partida.necessarias) abrirPortao(partida, dim);
+  }
+  if (feito < HACK_TOTAL) return;
+  j.canal = null;
+  partida.pegas.add(alvo);
+  partida.prog.delete(alvo);
+  try {
+    lanternaPega(new PincelMundo(dim), partida.vaga, alvo);
+  } catch (e) {
+    registrarErro("Hunter: computador pronto", e);
+  }
+  const mostrar = partida.pegas.size;
+  const ultimo = mostrar >= partida.necessarias;
+  for (const o of partida.jog.values()) {
+    const q = jog(o.id);
+    if (!q || o.estado === "saiu") continue;
+    if (o.papel === "presa") msg(q, t.LANTERNA_PEGA(mostrar, partida.necessarias));
+    tocar(q, ultimo ? "beacon.power_select" : "beacon.activate", 1.2);
+    if (o.papel === "monstro") q.onScreenDisplay.setActionBar(t.AVISO_LANTERNA_MONSTRO(dicaDeDirecao(q.location, pts.postes[alvo]).direcao));
+  }
+  if (ultimo) abrirPortao(partida, dim);
+}
+
+/** Quantas presas vivas estão em cima do computador `i` agora. @param {Partida} partida @param {ReturnType<typeof pontosDaVaga>} pts @param {number} i */
+function contarNoPainel(partida, pts, i) {
+  const q = pts.postes[i];
+  let n = 0;
+  for (const o of presasVivas(partida)) {
+    const r = jog(o.id);
+    if (!r?.isValid) continue;
+    if (Math.hypot(r.location.x - (q.x + 0.5), r.location.z - (q.z + 0.5)) <= ALCANCE_POSTE && Math.abs(r.location.y - (q.y + 1)) <= 3) n++;
+  }
+  return n;
+}
+
+/** Pinta o painel do computador `i` conforme a etapa (0 a 3): dá para ver de longe quem está quase pronto. @param {Partida} partida @param {Dimension} dim @param {number} i @param {number} etapa */
+function pintarPainel(partida, dim, i, etapa) {
+  try {
+    marcarProgresso(new PincelMundo(dim), partida.vaga, i, etapa);
+  } catch (e) {
+    registrarErro("Hunter: painel", e);
   }
 }
 
@@ -808,6 +865,74 @@ function aplicarVelocidade(partida) {
     }
   } catch (e) {
     registrarErro("Hunter: velocidade", e);
+  }
+}
+
+/**
+ * A caçada do monstro com IA (1x por segundo). Faz três coisas:
+ *  1. FARO: só quem está dentro do faro e não escondida leva a marca que a IA persegue (agachar longe = sumir do radar).
+ *  2. REPOSICIONAMENTO: se ninguém fica perto por muito tempo, ou se ele empacou na geometria, o jogo o traz de volta
+ *     para um computador a 15-28 blocos da presa, com um som alto (ninguém é pego de surpresa sem aviso).
+ *  3. Avisa a presa quando ela ganha ou perde o rastro (é assim que se aprende a mecânica, sem tutorial).
+ * @param {Partida} partida @param {Dimension} dim @param {ReturnType<typeof pontosDaVaga>} pts @param {number} agora
+ */
+function cacarComIA(partida, dim, pts, agora) {
+  const ia = partida.ia;
+  if (partida.monstroId || !ia?.isValid) return;
+  try {
+    const vivas = presasVivas(partida).map((j) => ({ j, p: jog(j.id) })).filter((o) => !!o.p && o.p.isValid);
+    if (!vivas.length) return;
+    const lugar = ia.location;
+    let maisPerto = Number.POSITIVE_INFINITY;
+    /** @type {Player | undefined} */
+    let presaPerto;
+    for (const { j, p } of vivas) {
+      const q = /** @type {Player} */ (p);
+      const d = Math.hypot(q.location.x - lugar.x, q.location.z - lugar.z);
+      if (d < maisPerto) {
+        maisPerto = d;
+        presaPerto = q;
+      }
+      const escondida = presaEscondida({ dist: d, agachada: q.isSneaking, correndo: q.isSprinting });
+      const tinha = q.hasTag(TAG_PRESA);
+      if (escondida && tinha) {
+        q.removeTag(TAG_PRESA);
+        tocar(q, "mob.wolf.whine", 0.6);
+        q.onScreenDisplay.setActionBar(t.FARO_PERDEU);
+      } else if (!escondida && !tinha) {
+        q.addTag(TAG_PRESA);
+        if (d <= CACA.faro) {
+          tocar(q, "mob.wolf.growl", 0.8);
+          q.onScreenDisplay.setActionBar(t.FARO_ACHOU);
+        }
+      }
+      void j;
+    }
+    const c = partida.caca ?? (partida.caca = { longeDesde: agora, paradoDesde: agora, onde: { x: lugar.x, z: lugar.z }, avisou: 0 });
+    if (maisPerto <= CACA.faro) c.longeDesde = agora;
+    if (Math.hypot(lugar.x - c.onde.x, lugar.z - c.onde.z) > 3) {
+      c.onde = { x: lugar.x, z: lugar.z };
+      c.paradoDesde = agora;
+    }
+    const plano = planoDoCacador({
+      dist: maisPerto,
+      segLonge: (agora - c.longeDesde) / 20,
+      segParado: (agora - c.paradoDesde) / 20,
+    });
+    if (plano !== "reposicionar" || !presaPerto) return;
+    const destino = pontoDeReposicionamento(presaPerto.location, pts.postes);
+    if (!destino) return;
+    ia.teleport({ x: destino.x + 0.5, y: destino.y + 1, z: destino.z + 0.5 }, { dimension: dim });
+    c.longeDesde = agora;
+    c.paradoDesde = agora;
+    c.onde = { x: destino.x, z: destino.z };
+    for (const { p } of vivas) {
+      const q = /** @type {Player} */ (p);
+      tocar(q, "mob.wither.spawn", 0.45);
+      q.onScreenDisplay.setActionBar(t.CACADOR_VOLTOU(dicaDeDirecao(q.location, destino).direcao));
+    }
+  } catch (e) {
+    registrarErro("Hunter: caçada da IA", e);
   }
 }
 
@@ -1212,7 +1337,7 @@ async function montar(p) {
   if (!dim) return erro(p, `A dimensão do Hunter não existe (${registrada ? "sem erro" : erroRegistro || "registro falhou"}). Reinicie o servidor uma vez.`);
   const etapas = [
     { nome: "lobby", gerador: construirLobby, area: LOBBY_AREA, vaga: -1 },
-    ...SALAS.map((s) => ({ nome: s.nome, gerador: (/** @type {any} */ pincel) => construirFloresta(pincel, s.vaga), area: areaDaVaga(s.vaga), vaga: s.vaga })),
+    ...SALAS.map((s) => ({ nome: s.nome, gerador: (/** @type {any} */ pincel) => (MAPA === "instalacao" ? construirInstalacao(pincel, s.vaga) : construirFloresta(pincel, s.vaga)), area: areaDaVaga(s.vaga), vaga: s.vaga })),
   ];
   const feitos = dados();
   for (let i = 0; i < etapas.length; i++) {
@@ -1255,6 +1380,16 @@ async function montar(p) {
         return erro(p, `Não consegui colocar a estrutura do lobby (${LOBBY_ESTRUTURA}): ${String(e).slice(0, 80)}`);
       }
     }
+    if (et.vaga >= 0 && MAPA === "instalacao") {
+      for (const e of estruturasDaVaga(et.vaga)) {
+        try {
+          world.structureManager.place(e.estrutura, dim, { x: e.x, y: e.y, z: e.z });
+        } catch (err) {
+          registrarErro(`Hunter: colocar ${e.estrutura}`, err);
+          return erro(p, `Não consegui colocar a estrutura ${e.estrutura}: ${String(err).slice(0, 80)}`);
+        }
+      }
+    }
     const d = dados();
     if (et.vaga < 0) d.lobby = true;
     else if (!d.vagas.includes(et.vaga)) d.vagas.push(et.vaga);
@@ -1268,13 +1403,47 @@ async function montar(p) {
   ok(p, t.DONO_PRONTO);
 }
 
+// /vulpus:fix (dono): conserta a entrada no Hunter. Mostra o estado, liga o Hunter e monta o que falta (lobby/vagas do mapa ativo; o que já está pronto é pulado).
+registrarComando({ nome: "fix", descricao: "Dono: conserta a entrada no Hunter (liga e monta o que falta). /vulpus:fix refazer = esquece as vagas e monta de novo", parametros: [{ nome: "acao", tipo: "texto", opcional: true }] }, (p, [acao]) => {
+  if (!ehDono(p)) return erro(p, t.DONO_SO_DONO);
+  if (String(acao ?? "").toLowerCase() === "refazer") {
+    const d0 = dados();
+    salvarMundo(CHAVE, { lobbyV: d0.lobby ? LOBBY_VERSAO : 0, florV: FLORESTA_VERSAO, vagas: [] });
+    msg(p, `§eVagas esquecidas (mapa ${MAPA}). Montando de novo...`);
+  }
+  const d = dados();
+  msg(p, `§7Fix: mapa=${MAPA}, ligado=${config().hunterLigado}, lobby=${d.lobby}, vagas prontas=${d.vagas.join(",") || "nenhuma"} de ${SALAS.map((x) => x.vaga).join(",")}`);
+  if (!config().hunterLigado) {
+    salvarConfig({ hunterLigado: true });
+    msg(p, "§aHunter ligado.");
+  }
+  abrirAreaLobby();
+  if (!hubPronto()) {
+    // sem a sala de cofres dos minigames o guarda-volumes recusa a entrada ("sem cofre livre"): constrói o hub e os cofres primeiro
+    msg(p, "§eFalta o hub e a sala de cofres dos minigames (o guarda-volumes precisa deles). Construindo; quando aparecer \"Construído\", rode /vulpus:fix outra vez.");
+    void construirMinigames(p, true); // termina sozinho (mostra "Construído"); depois rode /vulpus:fix de novo
+    return;
+  }
+  if (montado()) return ok(p, "§aTudo já está montado. Entre pelo Arcade; se ainda voltar, rode /vulpus:hunter status e me mande o texto.");
+  msg(p, "§eMontando o que falta (pode levar alguns minutos)...");
+  void montar(p);
+});
+
 registrarComando(
-  { nome: "hunter", descricao: "The Hunter: menu (dificuldade, ser o monstro, estatísticas). Dono: montar, ligar, desligar, status", parametros: [{ nome: "acao", tipo: "texto", opcional: true }] },
+  { nome: "hunter", descricao: "The Hunter: menu (dificuldade, ser o monstro, estatísticas). Dono: montar, atualizar, ligar, desligar, status", parametros: [{ nome: "acao", tipo: "texto", opcional: true }] },
   (p, [acao]) => {
     const a = String(acao ?? "").toLowerCase();
     if (a === "") return void menuHunter(p);
     if (!ehDono(p)) return erro(p, t.DONO_SO_DONO);
     if (a === "montar") return void montar(p);
+    if (a === "atualizar") {
+      // pega as novidades do mapa: esquece as vagas montadas (o LOBBY fica, que é obra sua) e refaz as arenas com a versão de agora
+      if (salas.values().next().value?.partida) return erro(p, "Tem partida rolando. Espere acabar (ou /vulpus:hunter desligar) e tente de novo.");
+      const d0 = dados();
+      salvarMundo(CHAVE, { lobbyV: d0.lobby ? LOBBY_VERSAO : 0, florV: FLORESTA_VERSAO, vagas: [] });
+      msg(p, `§eAtualizando as ${SALAS.length} arenas para a versão de agora do mapa §7(${MAPA})§e. O lobby não é tocado.`);
+      return void montar(p);
+    }
     if (a === "consertar") {
       const dim = dimHunter();
       if (!dim) return erro(p, "A dimensão do Hunter não existe.");
@@ -1335,6 +1504,6 @@ registrarComando(
       const d = dados();
       return msg(p, `§7Hunter: ligado=${config().hunterLigado}, lobby=${d.lobby}, vagas=${d.vagas.join(",") || "-"}, dentro=${noHunter.size}, dimensão=${registrada ? "ok" : erroRegistro || "?"}`);
     }
-    erro(p, "Uso: /vulpus:hunter [montar | cabines | consertar | entrada | ligar | desligar | status]");
+    erro(p, "Uso: /vulpus:hunter [montar | atualizar | cabines | consertar | entrada | ligar | desligar | status]");
   },
 );

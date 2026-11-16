@@ -1,9 +1,9 @@
 // Loader do Node para testar sistemas/apostas.js SEM o Minecraft: troca os módulos que falam com o jogo pelos stubs desta pasta.
 // O estado do "mundo falso" fica em globalThis.__sim (criado por sim.mjs). Só o motor das apostas e as regras puras são o código de verdade.
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import path from "node:path";
 
-const AQUI = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+const AQUI = path.dirname(fileURLToPath(import.meta.url)); // fileURLToPath e NÃO .pathname: o pathname vem com %20 e quebra em pasta com espaço no nome
 const stub = (nome) => pathToFileURL(path.join(AQUI, nome)).href;
 
 /** Sufixo do caminho do módulo real -> stub. */

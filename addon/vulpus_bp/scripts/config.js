@@ -253,7 +253,7 @@ export const PADROES = {
   observadoresConeOlhar: 9,
   observadoresReacao: 8,
   observadoresVidaMaxSeg: 240,
-  observadoresNomePct: 35,
+  observadoresNomePct: 100,
   musicaLigada: true,
   musicaVolume: 90,
   musicaFadeSeg: 4,

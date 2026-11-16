@@ -87,6 +87,8 @@ const DIST_VISTA = 128;
 const MAX_VISTAS = 12;
 /** Folga extra além do FOV amplo para NÃO nascer na frente de ninguém. */
 const MARGEM_NASCER = 15;
+/** Quantos candidatos chegam aos testes de raio (os caros). Mantém o pico de raios por volta baixo. */
+const MAX_RAIOS_LUGAR = 12;
 /** Distância em que uma figura longe demais para ser distinguida conta como fora de vista. */
 const DIST_INVISIVEL = VISTA_CFG.distInvisivel;
 /** Tempo agachada, sem cobertura e ainda encarada, até correr para longe em campo aberto. */
@@ -189,7 +191,7 @@ const ehCobertura = (b) => !!b && !b.isAir && !b.isLiquid && !PASSAVEL.test(b.ty
  * Altura (y do pé) onde uma figura pode ficar em (x, z), perto de `y0`: chão firme com 2 blocos livres em cima. undefined se não há.
  * @param {Dimension} dim @param {number} x @param {number} z @param {number} y0 @param {number} [acima] @param {number} [abaixo]
  */
-function chaoPerto(dim, x, z, y0, acima = 6, abaixo = 12) {
+function chaoPerto(dim, x, z, y0, acima = 8, abaixo = 14) {
   for (let y = Math.floor(y0) + acima; y >= Math.floor(y0) - abaixo; y--) {
     const chao = blocoEm(dim, x, y - 1, z);
     // copa de árvore não é chão (a figura nunca aparece em cima das folhas)
@@ -493,18 +495,10 @@ function acharLugar(p, opcoes = {}) {
       if (ehCobertura(blocoEm(dim, pos.x + dx, y + 2, pos.z + dz))) cob++;
     }
     const cobertura = Math.min(8, Math.round(cob / 2));
+    // (antes exigia `cobertura < 2`, ou seja 3 dos 24 blocos: em bioma aberto matava os 70 pontos. 2 já dá o canto de parede/árvore
+    // de que a figura precisa para sumir depois — abaixo disso ela fica sem para onde fugir e trava à vista.)
     if (cobertura < 2 && !opcoes.abertoOk) {
       falhas.cobertura++;
-      return undefined;
-    }
-    // tem que dar para ENXERGAR a figura quando o jogador virar a câmera (cabeça ou pés fora de bloqueio total); escondida demais não serve
-    if (!opcoes.abertoOk && obstrucaoCorpo(dim, olho, pos) >= 2) {
-      falhas.oculto++;
-      return undefined;
-    }
-    // ninguém mais pode ver a figura aparecer
-    if (outros.length && algumOutroVeria(outros, pos)) {
-      falhas.outro++;
       return undefined;
     }
     const luz = (() => {
@@ -531,7 +525,10 @@ function acharLugar(p, opcoes = {}) {
     return { c: { pos, cobertura }, nota };
   };
 
-  for (let i = 0; i < 14; i++) {
+  // 14 amostras na primeira leva; se NENHUMA vingar, mais 10 antes de desistir (antes era uma leva só e a próxima chance vinha 1 a 4 min
+  // depois). A segunda leva só roda no caso que antes já falhava, então não muda o comportamento normal.
+  for (let i = 0; i < 24; i++) {
+    if (i === 14 && avaliados.length) break;
     // de lado ou atrás (100° a 165° para cada lado do olhar): quanto mais de lado, mais fácil o jogador perceber ao virar
     const rel = ((100 + Math.random() * 65) * (Math.random() < 0.5 ? -1 : 1) * Math.PI) / 180;
     const d = aleatorio(dMin, dMax);
@@ -542,16 +539,53 @@ function acharLugar(p, opcoes = {}) {
     /** @type {{ c: { pos: Vec, cobertura: number }, nota: number } | undefined} */
     let melhor;
     for (let k = 0; k < 5; k++) {
-      const v = k === 0 ? avaliar(bx, bz) : avaliar(bx + aleatorio(-5, 5), bz + aleatorio(-5, 5));
+      let vx = bx, vz = bz;
+      if (k > 0) {
+        // vizinho com jitter, mas REPROJETADO para a faixa de distância (antes o -5 derrubava o ponto para dentro do mínimo e ele morria calado)
+        vx = bx + aleatorio(-5, 5);
+        vz = bz + aleatorio(-5, 5);
+        const dd = Math.hypot(vx - loc.x, vz - loc.z) || 1;
+        const alvo = Math.min(dMax, Math.max(dMin + 0.5, dd));
+        vx = loc.x + ((vx - loc.x) / dd) * alvo;
+        vz = loc.z + ((vz - loc.z) / dd) * alvo;
+      }
+      const v = avaliar(vx, vz);
       if (v && (!melhor || v.nota > melhor.nota)) melhor = v;
     }
     if (melhor) avaliados.push(melhor);
   }
-  const escolhido = escolherLocal(avaliados, Math.random, 3);
+  // FASE 2 (cara: raios). Só os melhores candidatos da fase 1 passam pelos testes de visibilidade — antes TODOS os ~110 pontos gastavam
+  // 15 raios cada, o que estourava o orçamento por volta e dava pico de lag.
+  avaliados.sort((a, b) => b.nota - a.nota);
+  /** @type {typeof avaliados} */
+  const bons = [];
+  for (const cand of avaliados.slice(0, MAX_RAIOS_LUGAR)) {
+    if (!opcoes.abertoOk && obstrucaoCorpo(dim, olho, cand.c.pos) >= 2) {
+      falhas.oculto++;
+      continue;
+    }
+    if (outros.length && algumOutroVeria(outros, cand.c.pos)) {
+      falhas.outro++;
+      continue;
+    }
+    bons.push(cand);
+    if (bons.length >= 6) break;
+  }
+  const escolhido = escolherLocal(bons, Math.random, 3);
   if (!escolhido) {
-    const maior = Math.max(falhas.cobertura, falhas.oculto, falhas.chao, falhas.chunk, falhas.outro);
-    const motivo = maior === falhas.cobertura ? "sem cobertura (árvores, paredes) por perto" : maior === falhas.oculto ? "os lugares com cobertura ficam totalmente fora da sua vista" : maior === falhas.outro ? "outro jogador por perto veria a figura aparecer" : maior === falhas.chao ? "sem chão livre por perto" : "área descarregada";
-    return { motivo };
+    /** @type {[keyof typeof falhas, string][]} */
+    const nomes = ([
+      ["cobertura", "sem cobertura (árvores, paredes) por perto"],
+      ["oculto", "os lugares com cobertura ficam totalmente fora da sua vista"],
+      ["outro", "outro jogador por perto veria a figura aparecer"],
+      ["chao", "sem chão livre por perto"],
+      ["geral", "os pontos caíram fora da faixa de distância ou perto demais do seu olhar"],
+      ["protegido", "a área em volta é protegida (lobby/zona)"],
+      ["chunk", "área descarregada"],
+    ]);
+    let campeao = nomes[0];
+    for (const n of nomes) if (falhas[n[0]] > falhas[campeao[0]]) campeao = n;
+    return { motivo: `${campeao[1]} §8(${nomes.map((n) => `${n[0]}:${falhas[n[0]]}`).join(" ")})` };
   }
   return { pos: escolhido.pos, motivo: "" };
 }
@@ -560,9 +594,69 @@ function acharLugar(p, opcoes = {}) {
 /** @param {Entity} e */
 function remover(e) {
   try {
-    if (e.isValid) e.remove();
+    if (e.isValid) {
+      const f = fantasmas.get(e.id);
+      if (f?.fingiu) avisoFantasma(f.alvoId, f.nome, false);
+      fantasmas.delete(e.id);
+      e.remove();
+    }
   } catch {
     // já foi
+  }
+}
+
+// ------------------------------------------------------------------------------------ "será que é bug?"
+// A figura já parecia uma pessoa de longe; o que faltava era a dúvida DEPOIS. Estes dois truques fazem a pessoa desconfiar do servidor,
+// não de um monstro: um "entrou no jogo" igualzinho ao do jogo (mesma chave de tradução, então sai no idioma de cada um) e um piscar do
+// nome como se a fonte tivesse corrompido. Quem desligou as pegadinhas em Ajustes nunca chega aqui (motivoInelegivel barra antes).
+/** @type {Map<string, { nome: string, alvoId: string, fingiu: boolean, avisarEm: number, glitchEm: number, voltarEm: number }>} */
+const fantasmas = new Map();
+/** De cada 100 aparições com nome, quantas fingem entrar no jogo. */
+const CHANCE_FINGIR = 45;
+
+/** Número estável de 0 a 99 tirado de um texto (o id da entidade): decide os truques sem gastar sorteio. @param {string} t */
+function hashDe(t) {
+  let h = 0;
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 100003;
+  return h % 100;
+}
+
+/** @param {string} alvoId @param {string} nome @param {boolean} entrou */
+function avisoFantasma(alvoId, nome, entrou) {
+  try {
+    const p = jogadoresValidos().find((q) => q.id === alvoId);
+    if (!p?.isValid) return;
+    // a MESMA chave que o jogo usa para quem entra e sai: sai idêntico ao aviso de verdade, no idioma de quem lê
+    p.sendMessage({ rawtext: [{ translate: entrou ? "multiplayer.player.joined" : "multiplayer.player.left", with: [nome] }] });
+  } catch {
+    // pessoa saiu
+  }
+}
+
+/** Roda os truques da figura (chamado pelo cérebro, 2x por segundo). @param {Obs} o @param {number} agora */
+function efeitosFantasma(o, agora) {
+  if (!o.ent.isValid) return;
+  const f = fantasmas.get(o.ent.id);
+  if (!f) return;
+  if (f.fingiu && f.avisarEm && agora >= f.avisarEm) {
+    f.avisarEm = 0;
+    avisoFantasma(f.alvoId, f.nome, true);
+  }
+  if (f.glitchEm && agora >= f.glitchEm) {
+    f.glitchEm = 0;
+    f.voltarEm = agora + 4;
+    try {
+      if (o.ent.nameTag === f.nome) o.ent.nameTag = `§k${f.nome}`;
+    } catch {
+      // saiu
+    }
+  } else if (f.voltarEm && agora >= f.voltarEm) {
+    f.voltarEm = 0;
+    try {
+      o.ent.nameTag = f.nome;
+    } catch {
+      // saiu
+    }
   }
 }
 
@@ -572,6 +666,7 @@ function ligarLacos() {
   if (cabecaId === undefined) cabecaId = system.runInterval(() => cabeca(), PASSO_CABECA);
 }
 function desligarLacos() {
+  if (ativos.size === 0) fantasmas.clear();
   if (ativos.size > 0) return;
   if (cerebroId !== undefined) system.clearRun(cerebroId);
   if (movedorId !== undefined) system.clearRun(movedorId);
@@ -654,7 +749,14 @@ export function criarObservador(p, opcoes = {}) {
     ent.setProperty("vulpus:pele", peleDe(p.id));
     ent.setProperty("vulpus:movimento", 0);
     const nome = escolherNome(Math.random, config().observadoresNomePct, nomesProibidos());
-    if (nome) ent.nameTag = nome;
+    if (nome) {
+      ent.nameTag = nome;
+      const h = hashDe(ent.id);
+      const fingiu = !opcoes.abertoOk && !opcoes.debugPara && h < CHANCE_FINGIR;
+      // o "entrou no jogo" chega alguns segundos DEPOIS: a pessoa vê a figura e só então lê o aviso (ou o contrário, e vai procurar o nome)
+      const agora = system.currentTick;
+      fantasmas.set(ent.id, { nome, alvoId: p.id, fingiu, avisarEm: agora + 60 + (h % 7) * 20, glitchEm: agora + 220 + (h % 23) * 40, voltarEm: 0 });
+    }
     ent.setRotation({ x: 0, y: yaw });
   } catch (e) {
     registrarErro("Observadores: preparar", e);
@@ -1066,6 +1168,7 @@ function cerebroDe(chave, o, jogadores, porId, cfg, agora) {
     return;
   }
   if (raiosNaVolta >= MAX_RAIOS_POR_VOLTA) return; // orçamento da volta: o resto espera 0,5 s
+  efeitosFantasma(o, agora);
   const pos = o.ent.location;
   const idade = (agora - o.nascTick) / 20;
   const vistas = medirVistas(o, jogadores, pos, cfg.observadoresConeOlhar, true);
