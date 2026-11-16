@@ -302,11 +302,13 @@ CONSTRUTORES = {"sword": espada, "axe": machado, "pickaxe": picareta, "shovel": 
 ESCALA_MAO = {"sword": 1.3, "axe": 1.4, "pickaxe": 1.4, "shovel": 1.4, "hoe": 1.4, "spear": 1.05}
 # altura (y do desenho) onde a mão segura cada arma; vira a origem do modelo (osso root_item)
 GRIP_Y = {"sword": 13.4, "axe": 14.5, "pickaxe": 14.5, "shovel": 14.5, "hoe": 14.5, "spear": 16.0}
-# posição e rotação na mão (3ª e 1ª pessoa), os valores calibrados do pacote Kuro no Michi (espadas, foices e bastão) para este quadro
+# posição e rotação na mão (3ª e 1ª pessoa). Na 3ª pessoa o braço do jogador fica ABAIXADO (o pacote Kuro no Michi levanta o braço com uma animação de
+# jogador própria, que este servidor não tem; com os valores dele a arma ficava na altura do ombro, na horizontal). Por isso aqui a mão está uns 10
+# abaixo (y ~ 12) e a arma aponta para a frente e para cima, como uma espada de vanilla. 1ª pessoa: valores do Kuro.
 POSE_MAO = {
-    "sword": {"3p": ([85, 0, 0], [0.0, 22.0, -1.0]), "1p": ([60, 45, -45], [2.5, 18.0, 3.0])},
-    "tool": {"3p": ([85, 25, 0], [0.2, 21.0, -0.8]), "1p": ([55, 30, -25], [1.8, 17.0, 2.0])},
-    "spear": {"3p": ([75, 0, 0], [0.0, 20.0, 1.0]), "1p": ([75, 20, -20], [0.5, 19.0, 4.0])},
+    "sword": {"3p": ([50, 0, 0], [0.0, 12.0, -1.5]), "1p": ([60, 45, -45], [2.5, 18.0, 3.0])},
+    "tool": {"3p": ([55, 25, 0], [0.2, 11.0, -1.0]), "1p": ([55, 30, -25], [1.8, 17.0, 2.0])},
+    "spear": {"3p": ([45, 0, 0], [0.0, 11.0, 0.0]), "1p": ([75, 20, -20], [0.5, 19.0, 4.0])},
 }
 POSE_DO_TIPO = {"sword": "sword", "axe": "tool", "pickaxe": "tool", "shovel": "tool", "hoe": "tool", "spear": "spear"}
 
