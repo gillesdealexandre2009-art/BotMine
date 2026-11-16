@@ -110,16 +110,16 @@ def espada_alho_poro():
         c.append(K(0, y, 0, 1.35, 0.28, 1.6, "folha"))                          # anéis verde-claros
     c += [K(0, 16.2, 0, 1.6, 1.2, 2.0, "caule"), K(0, 17.2, 0, 1.4, 0.5, 1.8, "folha")]
     # folha central: segmentos que afinam, nervura clara e a ponta curvada para trás
-    seg = [(17.6, 2.8, 2.9), (20.4, 2.8, 2.7), (23.2, 2.7, 2.4), (25.8, 2.3, 1.9)]
+    seg = [(17.6, 3.0, 3.0), (20.6, 3.0, 2.9), (23.6, 3.0, 2.7), (26.6, 3.0, 2.4), (29.6, 2.8, 2.0)]
     for y, h, w in seg:
         c.append(K(0, y, 0, 0.75, h + 0.02, w, "folha"))
         c.append(K(0, y, 0, 0.95, h + 0.02, 0.32, "caule"))
         c.append(K(0, y, w / 2 - 0.15, 0.55, h + 0.02, 0.3, "folha"))
-    c += [K(0, 28.1, -0.1, 0.65, 1.3, 1.5, "folha", rot=(-8, 0, 0), pivo=(0, 28.1, 0)), K(0, 29.3, -0.45, 0.55, 1.1, 0.95, "folha", rot=(-18, 0, 0), pivo=(0, 28.1, 0)),
-          K(0, 30.2, -0.95, 0.4, 0.9, 0.5, "folha", rot=(-30, 0, 0), pivo=(0, 28.1, 0))]
+    c += [K(0, 32.4, -0.1, 0.65, 1.3, 1.5, "folha", rot=(-8, 0, 0), pivo=(0, 32.4, 0)), K(0, 33.6, -0.45, 0.55, 1.1, 0.95, "folha", rot=(-18, 0, 0), pivo=(0, 32.4, 0)),
+          K(0, 34.5, -0.95, 0.4, 0.9, 0.5, "folha", rot=(-30, 0, 0), pivo=(0, 32.4, 0))]
     # folhas de trás, inclinadas para os lados (aparecem em perfil e em 3/4)
-    for rx, rz, alt, w in ((12, 6, 8.4, 2.1), (-12, -6, 7.6, 2.0)):
-        for y, h, ww in ((17.4, 2.8, w), (20.2, 2.8, w * 0.95), (23.0, alt - 5.6, w * 0.8)):
+    for rx, rz, alt, w in ((12, 6, 12.4, 2.1), (-12, -6, 11.6, 2.0)):
+        for y, h, ww in ((17.4, 2.8, w), (20.2, 2.8, w * 0.95), (23.0, 2.8, w * 0.9), (25.8, alt - 8.4, w * 0.8)):
             if h > 0.2:
                 c.append(K(0.5 if rz > 0 else -0.5, y, 0, 0.6, h, ww, "folha", rot=(rx, 0, rz), pivo=(0, 17.4, 0)))
     return c
@@ -152,10 +152,10 @@ def espada(tema):
         c += [K(0, 15.6, 0, 1.2, 0.55, 3.6, "pearl"), K(0, 15.6, 0, 1.0, 2.6, 2.6, "accent", rot=(45, 0, 0), pivo=(0, 16.0, 0)), K(0, 15.9, 0, 0.6, 1.4, 1.4, "gem", rot=(45, 0, 0), pivo=(0, 16.0, 0))]
     c += [K(0, 16.35, 0, 1.4, 0.45, 1.9, "pearl"), K(0, 16.8, 0, 1.2, 0.65, 2.1, E["acento"])]
     if tema == "cristal":
-        c += lamina(E, 17.5, 8.4, 2.1, 1.7, espessura=0.9, segmentos=4, ponta=True, vale=False)
-        c += [K(0, 18.2, 0, 0.35, 8.0, 0.7, "glow"), K(0.5, 20.4, 0.9, 0.6, 1.8, 0.7, "gem", rot=(25, 0, 0)), K(-0.5, 23.2, -0.9, 0.6, 1.6, 0.7, "gem", rot=(-25, 0, 0))]
+        c += lamina(E, 17.5, 13.4, 2.3, 1.8, espessura=0.9, segmentos=6, ponta=True, vale=False)
+        c += [K(0, 18.2, 0, 0.35, 12.8, 0.7, "glow"), K(0.5, 20.4, 1.0, 0.6, 1.9, 0.7, "gem", rot=(25, 0, 0)), K(-0.5, 24.2, -1.0, 0.6, 1.8, 0.7, "gem", rot=(-25, 0, 0)), K(0.5, 28.0, 1.0, 0.6, 1.6, 0.7, "gem", rot=(25, 0, 0))]
     else:
-        c += lamina(E, 17.5, 8.6, 1.95, 1.6, segmentos=4)
+        c += lamina(E, 17.5, 13.6, 2.2, 1.7, segmentos=6)
     return c
 
 
@@ -299,7 +299,16 @@ def lanca(tema):
 # ----------------------------------------------------------------------------- tabela
 CONSTRUTORES = {"sword": espada, "axe": machado, "pickaxe": picareta, "shovel": pa, "hoe": enxada, "spear": lanca}
 # escala do empunhar por tipo (1,0 = tamanho do modelo; a lança é mais longa)
-ESCALA_MAO = {"sword": 1.0, "axe": 1.05, "pickaxe": 1.05, "shovel": 1.05, "hoe": 1.05, "spear": 0.82}
+ESCALA_MAO = {"sword": 1.3, "axe": 1.4, "pickaxe": 1.4, "shovel": 1.4, "hoe": 1.4, "spear": 1.05}
+# altura (y do desenho) onde a mão segura cada arma; vira a origem do modelo (osso root_item)
+GRIP_Y = {"sword": 13.4, "axe": 14.5, "pickaxe": 14.5, "shovel": 14.5, "hoe": 14.5, "spear": 16.0}
+# posição e rotação na mão (3ª e 1ª pessoa), os valores calibrados do pacote Kuro no Michi (espadas, foices e bastão) para este quadro
+POSE_MAO = {
+    "sword": {"3p": ([85, 0, 0], [0.0, 22.0, -1.0]), "1p": ([60, 45, -45], [2.5, 18.0, 3.0])},
+    "tool": {"3p": ([85, 25, 0], [0.2, 21.0, -0.8]), "1p": ([55, 30, -25], [1.8, 17.0, 2.0])},
+    "spear": {"3p": ([75, 0, 0], [0.0, 20.0, 1.0]), "1p": ([75, 20, -20], [0.5, 19.0, 4.0])},
+}
+POSE_DO_TIPO = {"sword": "sword", "axe": "tool", "pickaxe": "tool", "shovel": "tool", "hoe": "tool", "spear": "spear"}
 
 
 def cubos(tema, tipo):

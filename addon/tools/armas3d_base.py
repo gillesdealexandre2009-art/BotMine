@@ -4,7 +4,8 @@ Aproveita o motor das armaduras (armaduras_motor.py): cubos com tamanho fracion�
 prévia 3D. Aqui entram só os materiais próprios de arma (lâmina, fio, trama do cabo e brilho) e a geometria de item na mão.
 
 Sistema de coordenadas (o mesmo das armas 3D vanilla do pacote "3D Utilities", para que as animações de empunhar sirvam):
-  * osso `pole`, pivô [0, 24, 0], girado 45° em y; o cabo começa em y = 10 e a ponta da arma sobe em +y;
+  * os desenhos são feitos neste quadro (cabo a partir de y = 10, ponta em +y); na hora de escrever a geometria a empunhadura é levada para a origem
+    (osso `root_item`, como no pacote Kuro no Michi, ver `geometria_arma`);
   * a lâmina é fina em x (espessura) e larga em z (o gume fica em +z, o dorso em -z);
   * a mão segura o cabo perto de y = 12 a 15; peças acima de y = 29 passam do alcance normal de uma espada de vanilla (16 px).
 """
@@ -162,14 +163,28 @@ def espelhar_x(cubos):
     return saida
 
 
-def geometria_arma(identificador: str, cubos) -> dict:
-    """Geometria 1.12 de item na mão: um osso `pole` (pivô [0,24,0], girado 45° em y) com todos os cubos."""
+def _recentrar(c, grip_y: float, espelhar_z: bool):
+    """Cópia do cubo com a empunhadura (y = grip_y) na origem e, se pedido, espelhada em z (o gume passa de +z para -z)."""
+    ox, oy, oz = c["o"]
+    w, h, d = c["s"]
+    r, p = c["r"], c["p"]
+    if espelhar_z:
+        oz = -(oz + d)
+        r = (-r[0], -r[1], r[2]) if r else None
+        p = (p[0], p[1], -p[2]) if p else None
+    return {**c, "o": (ox, oy - grip_y, oz), "p": (p[0], p[1] - grip_y, p[2]) if p else None, "r": r}
+
+
+def geometria_arma(identificador: str, cubos, grip_y: float = 0.0, espelhar_z: bool = False) -> dict:
+    """Geometria 1.12 de item na mão no padrão do pacote Kuro no Michi: um osso `root_item` com pivô na origem, a empunhadura em (0, 0, 0) e a
+    ponta da arma em +y. A animação de empunhar só precisa levar a origem até a mão (posição y ~ 22) e deitar a arma para a frente."""
+    novos = [_recentrar(c, grip_y, espelhar_z) for c in cubos]
     return {
         "format_version": "1.12.0",
         "minecraft:geometry": [{
             "description": {"identifier": identificador, "texture_width": M.LADO, "texture_height": M.LADO,
-                            "visible_bounds_width": 3, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1.25, 0]},
-            "bones": [{"name": "pole", "pivot": [0, 24, 0], "rotation": [0, 45, 0], "cubes": [M.cubo_json(c) for c in cubos]}],
+                            "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1.0, 0]},
+            "bones": [{"name": "root_item", "pivot": [0, 0, 0], "cubes": [M.cubo_json(c) for c in novos]}],
         }],
     }
 

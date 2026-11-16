@@ -15,13 +15,17 @@
         "default": "geometry.vulpus.arma_kitsune_spear"
       },
       "animations": {
-        "wield_first_person": "animation.vulpus.arma.spear.primeira_pessoa",
-        "wield_third_person": "animation.vulpus.arma.spear.terceira_pessoa",
-        "wield": "controller.animation.vulpus.arma.empunhar"
+        "empunhar_primeira_pessoa": "animation.vulpus.arma.spear.primeira_pessoa",
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.spear.terceira_pessoa"
       },
       "scripts": {
         "animate": [
-          "wield"
+          {
+            "empunhar_primeira_pessoa": "c.is_first_person"
+          },
+          {
+            "empunhar_terceira_pessoa": "!c.is_first_person"
+          }
         ]
       },
       "render_controllers": [

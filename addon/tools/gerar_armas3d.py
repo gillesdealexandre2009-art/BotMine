@@ -57,7 +57,7 @@ def nome_loc(tema: str, tipo: str, idioma: int) -> str:
 def geometrias(tema: str) -> dict:
     geos = []
     for tipo in D.TIPOS:
-        g = B.geometria_arma(f"geometry.vulpus.arma_{tema}_{tipo}", D.cubos(tema, tipo))["minecraft:geometry"][0]
+        g = B.geometria_arma(f"geometry.vulpus.arma_{tema}_{tipo}", D.cubos(tema, tipo), D.GRIP_Y[tipo], espelhar_z=(tipo == "sword"))["minecraft:geometry"][0]
         geos.append(g)
     return {"format_version": "1.12.0", "minecraft:geometry": geos}
 
@@ -71,35 +71,26 @@ def attachable(tema: str, tipo: str) -> dict:
             "textures": {"default": f"textures/entity/armas/{tema}", "enchanted": "textures/misc/enchanted_item_glint"},
             "geometry": {"default": f"geometry.vulpus.arma_{tema}_{tipo}"},
             "animations": {
-                "wield_first_person": f"animation.vulpus.arma.{tipo}.primeira_pessoa",
-                "wield_third_person": f"animation.vulpus.arma.{tipo}.terceira_pessoa",
-                "wield": "controller.animation.vulpus.arma.empunhar",
+                "empunhar_primeira_pessoa": f"animation.vulpus.arma.{tipo}.primeira_pessoa",
+                "empunhar_terceira_pessoa": f"animation.vulpus.arma.{tipo}.terceira_pessoa",
             },
-            "scripts": {"animate": ["wield"]},
+            "scripts": {"animate": [{"empunhar_primeira_pessoa": "c.is_first_person"}, {"empunhar_terceira_pessoa": "!c.is_first_person"}]},
             "render_controllers": ["controller.render.item_default"],
         }},
     }
 
 
-# valores de posição/rotação do osso `pole` na mão, os mesmos do pacote "3D Utilities" (mesmo osso e mesma orientação); só a escala muda,
-# porque os modelos daqui são um pouco maiores que os de vanilla (16 px): a conta é "tamanho de uma espada de vanilla na mão".
+# posição e rotação do osso `root_item` na mão: os valores do pacote Kuro no Michi (empunhadura na origem; a posição leva a origem até a mão e a rotação
+# deita a arma para a frente); a escala vem de D.ESCALA_MAO. As duas animações são escolhidas direto no attachable, sem controlador.
 def animacoes() -> dict:
     anims = {}
     for tipo in D.TIPOS:
         s = D.ESCALA_MAO[tipo]
-        anims[f"animation.vulpus.arma.{tipo}.terceira_pessoa"] = {"loop": True, "bones": {"pole": {"rotation": [94.619, -47.666, -1.509], "position": [1.5, -2, -15.5], "scale": s}}}
-        anims[f"animation.vulpus.arma.{tipo}.primeira_pessoa"] = {"loop": True, "bones": {"pole": {"rotation": [120, 22.033, -33.293], "position": [-7, -8, -2], "scale": s}}}
+        pose = D.POSE_MAO[D.POSE_DO_TIPO[tipo]]
+        for chave, nome in (("3p", "terceira_pessoa"), ("1p", "primeira_pessoa")):
+            rot, pos = pose[chave]
+            anims[f"animation.vulpus.arma.{tipo}.{nome}"] = {"loop": True, "bones": {"root_item": {"rotation": rot, "position": pos, "scale": s}}}
     return {"format_version": "1.10.0", "animations": anims}
-
-
-def controlador() -> dict:
-    return {"format_version": "1.10.0", "animation_controllers": {"controller.animation.vulpus.arma.empunhar": {
-        "initial_state": "primeira_pessoa",
-        "states": {
-            "primeira_pessoa": {"animations": ["wield_first_person"], "transitions": [{"terceira_pessoa": "!c.is_first_person"}]},
-            "terceira_pessoa": {"animations": ["wield_third_person"], "transitions": [{"primeira_pessoa": "c.is_first_person"}]},
-        },
-    }}}
 
 
 def json_item(tema: str, tipo: str) -> dict:
@@ -215,7 +206,11 @@ def escrever_lang() -> None:
 
 def escrever() -> None:
     _json(RP / "animations" / "arma3d.animation.json", animacoes())
-    _json(RP / "animation_controllers" / "arma3d.animation_controllers.json", controlador())
+    velho = RP / "animation_controllers" / "arma3d.animation_controllers.json"  # o controlador antigo não é mais usado
+    if velho.exists():
+        velho.unlink()
+        if not any(velho.parent.iterdir()):
+            velho.parent.rmdir()
     it = RP / "textures" / "item_texture.json"
     raw = it.read_bytes()
     bom = raw.startswith(b"\xef\xbb\xbf")

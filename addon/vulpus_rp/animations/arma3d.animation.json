@@ -4,216 +4,216 @@
     "animation.vulpus.arma.sword.terceira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            94.619,
-            -47.666,
-            -1.509
+            85,
+            0,
+            0
           ],
           "position": [
-            1.5,
-            -2,
-            -15.5
+            0.0,
+            22.0,
+            -1.0
           ],
-          "scale": 1.0
+          "scale": 1.3
         }
       }
     },
     "animation.vulpus.arma.sword.primeira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            120,
-            22.033,
-            -33.293
+            60,
+            45,
+            -45
           ],
           "position": [
-            -7,
-            -8,
-            -2
+            2.5,
+            18.0,
+            3.0
           ],
-          "scale": 1.0
+          "scale": 1.3
         }
       }
     },
     "animation.vulpus.arma.axe.terceira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            94.619,
-            -47.666,
-            -1.509
+            85,
+            25,
+            0
           ],
           "position": [
-            1.5,
-            -2,
-            -15.5
+            0.2,
+            21.0,
+            -0.8
           ],
-          "scale": 1.05
+          "scale": 1.4
         }
       }
     },
     "animation.vulpus.arma.axe.primeira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            120,
-            22.033,
-            -33.293
+            55,
+            30,
+            -25
           ],
           "position": [
-            -7,
-            -8,
-            -2
+            1.8,
+            17.0,
+            2.0
           ],
-          "scale": 1.05
+          "scale": 1.4
         }
       }
     },
     "animation.vulpus.arma.pickaxe.terceira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            94.619,
-            -47.666,
-            -1.509
+            85,
+            25,
+            0
           ],
           "position": [
-            1.5,
-            -2,
-            -15.5
+            0.2,
+            21.0,
+            -0.8
           ],
-          "scale": 1.05
+          "scale": 1.4
         }
       }
     },
     "animation.vulpus.arma.pickaxe.primeira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            120,
-            22.033,
-            -33.293
+            55,
+            30,
+            -25
           ],
           "position": [
-            -7,
-            -8,
-            -2
+            1.8,
+            17.0,
+            2.0
           ],
-          "scale": 1.05
+          "scale": 1.4
         }
       }
     },
     "animation.vulpus.arma.shovel.terceira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            94.619,
-            -47.666,
-            -1.509
+            85,
+            25,
+            0
           ],
           "position": [
-            1.5,
-            -2,
-            -15.5
+            0.2,
+            21.0,
+            -0.8
           ],
-          "scale": 1.05
+          "scale": 1.4
         }
       }
     },
     "animation.vulpus.arma.shovel.primeira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            120,
-            22.033,
-            -33.293
+            55,
+            30,
+            -25
           ],
           "position": [
-            -7,
-            -8,
-            -2
+            1.8,
+            17.0,
+            2.0
           ],
-          "scale": 1.05
+          "scale": 1.4
         }
       }
     },
     "animation.vulpus.arma.hoe.terceira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            94.619,
-            -47.666,
-            -1.509
+            85,
+            25,
+            0
           ],
           "position": [
-            1.5,
-            -2,
-            -15.5
+            0.2,
+            21.0,
+            -0.8
           ],
-          "scale": 1.05
+          "scale": 1.4
         }
       }
     },
     "animation.vulpus.arma.hoe.primeira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            120,
-            22.033,
-            -33.293
+            55,
+            30,
+            -25
           ],
           "position": [
-            -7,
-            -8,
-            -2
+            1.8,
+            17.0,
+            2.0
           ],
-          "scale": 1.05
+          "scale": 1.4
         }
       }
     },
     "animation.vulpus.arma.spear.terceira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            94.619,
-            -47.666,
-            -1.509
+            75,
+            0,
+            0
           ],
           "position": [
-            1.5,
-            -2,
-            -15.5
+            0.0,
+            20.0,
+            1.0
           ],
-          "scale": 0.82
+          "scale": 1.05
         }
       }
     },
     "animation.vulpus.arma.spear.primeira_pessoa": {
       "loop": true,
       "bones": {
-        "pole": {
+        "root_item": {
           "rotation": [
-            120,
-            22.033,
-            -33.293
+            75,
+            20,
+            -20
           ],
           "position": [
-            -7,
-            -8,
-            -2
+            0.5,
+            19.0,
+            4.0
           ],
-          "scale": 0.82
+          "scale": 1.05
         }
       }
     }
