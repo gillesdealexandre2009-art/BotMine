@@ -42,4 +42,5 @@ addon/Sons/
 # prévias de estrutura (texturas baixadas e imagens de teste)
 addon/tools/.cache_blocos/
 addon/tools/construcao/.saida/
-addon/tools/construcao/projetos/*/saida/   # renders e estruturas intermediárias (a estrutura boa é copiada para vulpus_bp/structures)
+# renders e estruturas intermediárias (a estrutura boa é copiada para vulpus_bp/structures)
+addon/tools/construcao/projetos/*/saida/
