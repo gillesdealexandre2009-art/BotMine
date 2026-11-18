@@ -160,17 +160,14 @@ def test_requisitos_leem_os_valores_reais_do_config():
     rodar(corpo)
 
 
-def test_mural_lista_parceiros_ativos_na_mensagem():
+def test_painel_de_parcerias_so_explica_e_republicar_edita():
     async def corpo(b, bot, guild, canais):
-        falso = SimpleNamespace(texto_mural=AsyncMock(return_value="• **Toca do Lobo** · Mega · [entrar](https://discord.gg/x)"))
-        bot.cogs["Parcerias"] = falso
         vit = Vitrine(bot)
         await vit.publicar_parcerias(guild)
         desc = canais[100].sent[0]["embeds"][1].description
-        assert "Toca do Lobo" in desc and "Mega Parceria" in desc
-        falso.texto_mural.return_value = ""
+        assert "Mega Parceria" in desc and "Toca do Lobo" not in desc  # a lista virou post por parceiro
         await vit.publicar_parcerias(guild)
-        assert "Ainda não há parceiros" in canais[100].edicoes[-1]["embeds"][1].description
+        assert len(canais[100].sent) == 1 and canais[100].edicoes  # editou, não duplicou
 
     rodar(corpo)
 

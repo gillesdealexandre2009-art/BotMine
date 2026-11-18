@@ -31,6 +31,7 @@ class FakeCanal:
         self.falhas = list(falhas or [])  # exceções a levantar nos próximos envios
         self.enviados: list[dict[str, Any]] = []
         self.convites = 0
+        self.msgs: dict[int, Any] = {}  # mensagens postadas (para fetch_message, editar e apagar nos testes de vitrine)
 
     def permissions_for(self, _me: Any):
         return SimpleNamespace(view_channel=self.perms, send_messages=self.perms, embed_links=self.perms, create_instant_invite=True)
@@ -39,7 +40,20 @@ class FakeCanal:
         if self.falhas:
             raise self.falhas.pop(0)
         self.enviados.append(kw)
-        return SimpleNamespace(id=next(_msg_ids), channel=self, edit=self._edit)
+        mid = next(_msg_ids)
+        msg = SimpleNamespace(id=mid, channel=self, edit=self._edit, kw=kw)
+
+        async def _apagar(_mid=mid) -> None:
+            self.msgs.pop(_mid, None)
+
+        msg.delete = _apagar
+        self.msgs[mid] = msg
+        return msg
+
+    async def fetch_message(self, mid: int):
+        if mid not in self.msgs:
+            raise http_exc(discord.NotFound, 404)
+        return self.msgs[mid]
 
     async def _edit(self, **kw: Any) -> None:
         self.enviados.append({"edicao": True, **kw})
@@ -74,6 +88,9 @@ class FakeGuild:
 
     def get_channel(self, cid: int):
         return self.canais.get(cid)
+
+    def get_member(self, uid: int):
+        return getattr(self, "membros", {}).get(uid)
 
     @property
     def text_channels(self):

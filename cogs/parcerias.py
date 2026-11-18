@@ -30,6 +30,7 @@ from utils import parcerias as regras
 from utils import servidores
 from utils.helpers import embed, enviar_log, responder, truncar
 from utils.permissoes import exigir_permissao, tem_permissao
+from cogs.parcerias_portal import PortalParcerias
 from utils.views import BaseView
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -173,11 +174,19 @@ class ModalRecusa(discord.ui.Modal, title="Recusar parceria"):
             await cog.executar_recusa(interaction, self.parceria_id, str(self.motivo))  # type: ignore[attr-defined]
 
 
+def _json_cartao(p: Any) -> bool:
+    """True se há um cartão pendente (edição pelo portal) na parceria."""
+    try:
+        return bool(json.loads(p["cartao_pendente"] or "{}"))
+    except (TypeError, ValueError):
+        return False
+
+
 def _agora_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
-class Parcerias(commands.Cog):
+class Parcerias(PortalParcerias, commands.Cog):
     parceria = app_commands.Group(name="parceria", description="Parcerias da VULPUS.", guild_only=True)
     prospectar = app_commands.Group(name="prospectar", description="(Equipe) Funil de prospecção de parceiros.", parent=parceria)
     casa = app_commands.Group(name="casa", description="(Dono) Lista de servidores onde a Kiza age por inteiro.", parent=parceria)
@@ -225,6 +234,10 @@ class Parcerias(commands.Cog):
             return
         if await self.bot.banco.servidor_inserir_se_novo(guild.id, servidores.PENDENTE, guild.name, "guild_join"):
             servidores.definir(guild.id, servidores.PENDENTE)
+        if await self.bot.banco.rascunho_obter(guild.id) is not None or await self.bot.banco.parceria_viva_do_servidor(guild.id) is not None:
+            # quem tem pedido em andamento pelo portal convidou a Kiza de propósito: não é desconhecido, não sai sozinha
+            await self.bot.banco.servidor_definir(guild.id, servidores.PARCEIRO, guild.name, "portal")
+            servidores.definir(guild.id, servidores.PARCEIRO)
         log.info("Entrei no servidor %s como pendente", guild.id)
 
     @commands.Cog.listener()
@@ -596,9 +609,9 @@ class Parcerias(commands.Cog):
             if ocupadas >= a["parceria_mega_max"]:
                 return False, M.MEGA_CHEIA.format(n=ocupadas) + (" (o dono pode ultrapassar com `ignorar_teto`)" if not forcar else "")
         parceiro = self.bot.get_guild(p["guild_id"]) if p["guild_id"] else None
-        if parceiro is None:
-            return False, M.KIZA_FORA
-        if forcar:  # o que o forçar NÃO pula: canal válido com permissão da Kiza e convite válido
+        if parceiro is None and (modalidade == "mega" or p["kiza_presente"] or forcar):
+            return False, M.KIZA_FORA  # na Parceria normal pedida pelo portal a Kiza pode nem ter entrado: nesse caso segue sem ela
+        if forcar and parceiro is not None:  # o que o forçar NÃO pula: canal válido com permissão da Kiza e convite válido
             canal = await self._canal_do_parceiro(p)
             if canal is None or self.faltas_no_canal(parceiro, canal):
                 return False, M.CANAL_INVALIDO
@@ -610,7 +623,7 @@ class Parcerias(commands.Cog):
             modalidade=modalidade, modalidade_pedida=modalidade, aprovado_em=p["aprovado_em"] or quando, aprovado_por=por_id,
             promocao_pendente=0, revisao_proxima=quando + a["parceria_revisao_dias"] * 86400, revisado_em=quando,
             descricao=p["descricao_pendente"] or p["descricao"], descricao_pendente="", convite=p["convite_pendente"] or p["convite"], convite_pendente="",
-            icone=str(parceiro.icon.url) if parceiro.icon else "", motivo="",
+            icone=(str(parceiro.icon.url) if parceiro is not None and parceiro.icon else p["icone"]), motivo="",
         )
         if forcar:
             campos.update(forcada=1, forcada_por=por_id, forcada_em=quando, forcada_motivo=motivo_forca[:200])
@@ -620,16 +633,20 @@ class Parcerias(commands.Cog):
             ok = await banco.parceria_mudar_status(parceria_id, ("em_analise",), "ativa", **campos)
         if not ok:
             return False, M.STATUS_ERRADO.format(status="já decidido")
-        p = await banco.parceria_obter(parceria_id)
+        p = await self.aplicar_cartao(await banco.parceria_obter(parceria_id))
         if modalidade == "mega":
             await self._ativar_mega(casa, parceiro, p, a)
             p = await banco.parceria_obter(parceria_id)
-        await self._mensagens_de_aprovacao(casa, parceiro, p)
+        if parceiro is not None:
+            await self._mensagens_de_aprovacao(casa, parceiro, p)
         await self._marcar_parceiro(p, True)
+        if p["guild_id"]:
+            await banco.phist_add(int(p["guild_id"]), parceria_id, f"A equipe aprovou: {tp.NOME_MODALIDADE[modalidade]}. Seu cartão já está no canal de parcerias.")
+        await self.publicar_post(parceria_id)
         await banco.prospeccao_avancar(parceria_id, ("contatado", "interessado", "em_analise"), "fechado")
         await self.atualizar_mural()
         await self._log("🤝 Parceria aprovada", f"#{parceria_id} **{p['nome']}** ({modalidade}) por <@{por_id}>")
-        if modalidade == "normal" and not p["kiza_presente"]:
+        if modalidade == "normal" and not p["kiza_presente"] and parceiro is not None:
             await self._sair_do_servidor(parceiro.id, "parceria normal sem Kiza presente")
         return True, f"🦊 Parceria #{parceria_id} aprovada ({tp.NOME_MODALIDADE[modalidade]})."
 
@@ -725,6 +742,7 @@ class Parcerias(commands.Cog):
                 pass
         await banco.prospeccao_avancar(parceria_id, ("contatado", "interessado", "em_analise"), "descartado")
         if p["guild_id"]:
+            await banco.phist_add(int(p["guild_id"]), parceria_id, "A equipe recusou o pedido." + (f" Motivo: {motivo}" if motivo else ""))
             await self._sair_do_servidor(p["guild_id"], "parceria recusada")
         await self._log("🤝 Parceria recusada", f"#{parceria_id} **{p['nome']}** por <@{por_id}>")
         return True, f"🦊 Parceria #{parceria_id} recusada."
@@ -738,6 +756,9 @@ class Parcerias(commands.Cog):
             return False, M.STATUS_ERRADO.format(status=STATUS_ROTULO.get(p["status"], p["status"]))
         _v, texto = tp.texto("PARTNERSHIP_PAUSED", rng=self.rng, servidor=p["nome"], motivo=tp.motivo_texto(motivo))
         await self._avisar_parceiro(p, embed=embed("Parceria", texto))
+        await self.remover_post(p)  # pausada não fica anunciada no canal de parcerias
+        if p["guild_id"]:
+            await banco.phist_add(int(p["guild_id"]), parceria_id, "A parceria foi pausada." + (f" Motivo: {motivo.strip()[:150]}" if motivo.strip() else ""))
         await self.atualizar_mural()
         await self._log("🤝 Parceria pausada", f"#{parceria_id} **{p['nome']}** por <@{por_id}>")
         return True, f"🦊 Parceria #{parceria_id} pausada."
@@ -769,6 +790,9 @@ class Parcerias(commands.Cog):
             await banco.destino_retomar(d["id"], quando)
         _v, texto = tp.texto("PARTNERSHIP_RESUMED", rng=self.rng, servidor=p["nome"])
         await self._avisar_parceiro(p, embed=embed("Parceria", texto))
+        await self.publicar_post(parceria_id)  # volta ao canal de parcerias
+        if p["guild_id"]:
+            await banco.phist_add(int(p["guild_id"]), parceria_id, "A parceria foi reativada.")
         await self.atualizar_mural()
         await self._log("🤝 Parceria reativada", f"#{parceria_id} **{p['nome']}** por <@{por_id}>")
         return True, f"🦊 Parceria #{parceria_id} reativada."
@@ -781,6 +805,9 @@ class Parcerias(commands.Cog):
         if not await banco.parceria_mudar_status(parceria_id, ("ativa", "pausada", "em_analise"), "encerrada", motivo=motivo.strip()[:200], encerrado_em=agora()):
             return False, M.STATUS_ERRADO.format(status=STATUS_ROTULO.get(p["status"], p["status"]))
         await banco.destinos_apagar(parceria_id)
+        await self.remover_post(p)
+        if p["guild_id"]:
+            await banco.phist_add(int(p["guild_id"]), parceria_id, "A parceria foi encerrada." + (f" Motivo: {motivo.strip()[:150]}" if motivo.strip() else ""))
         await self._marcar_parceiro(p, False)
         _v, texto = tp.texto("PARTNERSHIP_REMOVED", rng=self.rng, servidor=p["nome"], motivo=tp.motivo_texto(motivo))
         await self._avisar_parceiro(p, embed=embed("Parceria", texto))
@@ -1076,17 +1103,24 @@ class Parcerias(commands.Cog):
         p = await banco.parceria_obter(parceria_id)
         if p is None:
             return False, M.SEM_PARCERIA
-        if not (p["descricao_pendente"] or p["convite_pendente"]):
+        if not (p["descricao_pendente"] or p["convite_pendente"] or _json_cartao(p)):
             return False, "🦊 Não há edição pendente (alguém já decidiu)."
         if aprovar:
             await banco.parceria_atualizar(
                 parceria_id, descricao=p["descricao_pendente"] or p["descricao"], convite=p["convite_pendente"] or p["convite"],
                 descricao_pendente="", convite_pendente="",
             )
+            novo = await self.aplicar_cartao(await banco.parceria_obter(parceria_id))
+            if novo["status"] == "ativa":
+                await self.publicar_post(parceria_id)  # edita o post no lugar; renovar é outro botão
+            if p["guild_id"]:
+                await banco.phist_add(int(p["guild_id"]), parceria_id, "A equipe aprovou a sua edição.")
             await self.atualizar_mural()
             await self._log("🤝 Edição de parceiro aprovada", f"#{parceria_id} **{p['nome']}** por <@{por_id}>")
             return True, "🦊 Edição aprovada e publicada."
-        await banco.parceria_atualizar(parceria_id, descricao_pendente="", convite_pendente="")
+        await banco.parceria_atualizar(parceria_id, descricao_pendente="", convite_pendente="", cartao_pendente="{}")
+        if p["guild_id"]:
+            await banco.phist_add(int(p["guild_id"]), parceria_id, "A equipe não aprovou a edição. Continua valendo o que estava antes.")
         await self._avisar_parceiro(p, embed=embed("Parceria", "A equipe da VULPUS não aprovou a mudança pedida. Continua valendo o que estava antes."))
         return True, "🦊 Edição recusada."
 
@@ -1592,7 +1626,7 @@ class Parcerias(commands.Cog):
     async def manutencao(self) -> None:
         for nome, fn in (
             ("pendentes", self.sair_de_pendentes), ("expiracao", self.expirar_codigos), ("revisao", self.rodada_revisao),
-            ("relatorio", self.rodada_relatorios), ("lembretes", self.rodada_lembretes),
+            ("relatorio", self.rodada_relatorios), ("lembretes", self.rodada_lembretes), ("posts", self.renovar_posts_vencidos),
         ):
             try:
                 await fn()

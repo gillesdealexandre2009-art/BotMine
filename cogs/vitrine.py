@@ -231,11 +231,9 @@ class Vitrine(commands.Cog):
 
     # ------------------------------------------------------------------ painéis de parceria (textos em textos_parcerias.py, sem IA)
     async def publicar_parcerias(self, guild: discord.Guild) -> tuple[bool, str]:
-        """Mural dos parceiros ativos + explicação curta de Normal e Mega. Republicar edita a mensagem."""
-        cog = self.bot.get_cog("Parcerias")
-        lista = await cog.texto_mural() if cog is not None else ""  # type: ignore[attr-defined]
+        """Painel de abertura do canal: o que é Normal e Mega. Cada parceiro ativo tem o PRÓPRIO post logo abaixo (cogs/parcerias_portal.py,
+        com renovação), então aqui não há mais lista. Republicar edita esta mensagem."""
         desc = textos_parcerias.renderizar("PAINEL_PARCERIAS_DESC")
-        desc += "\n\n" + (lista or textos_parcerias.renderizar("MURAL_VAZIO"))
         e = embed(textos_parcerias.renderizar("PAINEL_PARCERIAS_TITULO"), desc[:4000])
         return await self._publicar(guild, "parcerias", e, extras=("parcerias_modalidades",))
 
