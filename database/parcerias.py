@@ -16,7 +16,7 @@ _CAMPOS_PARCERIA = frozenset({
     "guild_id", "nome", "icone", "responsavel_id", "vinculado_por_id", "modalidade", "modalidade_pedida", "status", "promocao_pendente",
     "descricao", "descricao_pendente", "convite", "convite_pendente", "convite_vulpus_codigo", "canal_parceiro_id", "canal_vulpus_id",
     "kiza_presente", "pontuacao", "resumo", "membros_base", "ticket_id", "aprovacao_canal_id", "aprovacao_msg_id", "motivo", "nota",
-    "vinculado_em", "aprovado_em", "aprovado_por", "encerrado_em", "revisao_proxima", "revisado_em",
+    "vinculado_em", "aprovado_em", "aprovado_por", "forcada", "forcada_por", "forcada_em", "forcada_motivo", "encerrado_em", "revisao_proxima", "revisado_em",
 })
 STATUS_PROSPECCAO = ("contatado", "interessado", "em_analise", "fechado", "descartado")
 

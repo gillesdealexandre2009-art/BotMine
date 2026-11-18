@@ -1365,6 +1365,10 @@ CREATE TABLE parcerias (
     vinculado_em          INTEGER NOT NULL DEFAULT 0,
     aprovado_em           INTEGER NOT NULL DEFAULT 0,
     aprovado_por          INTEGER NOT NULL DEFAULT 0,
+    forcada               INTEGER NOT NULL DEFAULT 0,
+    forcada_por           INTEGER NOT NULL DEFAULT 0,
+    forcada_em            INTEGER NOT NULL DEFAULT 0,
+    forcada_motivo        TEXT    NOT NULL DEFAULT '',
     encerrado_em          INTEGER NOT NULL DEFAULT 0,
     revisao_proxima       INTEGER NOT NULL DEFAULT 0,
     revisado_em           INTEGER NOT NULL DEFAULT 0

@@ -192,7 +192,7 @@ PERMISSOES: dict[str, tuple[int, str]] = {
     "settings.manage": (config.NIVEL_ADMIN, "Alterar configurações do servidor"),
 }
 # Quais delas já são EXIGIDAS por algum comando hoje (as demais existem no catálogo, mas ainda não guardam nenhum comando).
-PERMISSOES_APLICADAS = frozenset({"punishment.exile", "punishment.suspend", "logs.view", "transparency.create", "transparency.publish", "security.manage", "settings.manage"})
+PERMISSOES_APLICADAS = frozenset({"punishment.exile", "punishment.suspend", "logs.view", "transparency.create", "transparency.publish", "security.manage", "settings.manage", "partnerships.manage"})
 
 
 async def tem_permissao(bot: "Kiza", membro: discord.Member, permissao: str) -> bool:

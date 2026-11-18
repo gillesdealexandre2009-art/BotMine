@@ -71,6 +71,11 @@ class M:
     KIZA_FORA = "🦊 Eu não estou mais no servidor do parceiro. Ele precisa me convidar e vincular de novo."
     SEM_EQUIPE_CANAL = "🦊 Configure o canal **Parcerias da equipe** em /setup para os pedidos chegarem à equipe."
     SO_DONO = "🦊 Só o dono do servidor (ou do bot) mexe na lista de servidores da casa."
+    REQUISITOS = "🦊 O servidor não atinge os requisitos: {lista}. Só o dono da VULPUS pode forçar a aprovação (`/parceria forcar`)."
+    VETOS_FORCAR = "🦊 Nem o dono pode forçar com vetos declarados (idioma ou conteúdo). Peça ao parceiro para refazer o vínculo corrigido."
+    CONVITE_INVALIDO_FORCAR = "🦊 O convite do parceiro não está válido (ou é de outro servidor). Ele precisa de um convite permanente deste servidor, via `/parceria editar`."
+    SO_DONO_FORCAR = "🦊 Só o dono do servidor da VULPUS pode forçar uma parceria."
+    FORCAR_SEM_VINCULO = "🦊 O servidor precisa estar vinculado por código (status em análise) antes. Gere o código e peça para ele usar `/parceria vincular`."
 
 
 # ------------------------------------------------------------------ views
@@ -350,6 +355,10 @@ class Parcerias(commands.Cog):
             e.add_field(name="Promoção", value="pedido de Mega Parceria aguardando aprovação", inline=False)
         if p["aprovado_em"]:
             e.add_field(name="Parceira desde", value=regras.data_curta(p["aprovado_em"]), inline=True)
+        if detalhado and p["forcada"]:
+            e.add_field(name="🔶 Forçada", value=f"pelo dono em {regras.data_curta(p['forcada_em'])}: {truncar(p['forcada_motivo'], 150)}", inline=False)
+        if detalhado and p["status"] == "em_analise" and self.requisitos_faltando(p):
+            e.add_field(name="Requisitos não atingidos", value=truncar("; ".join(self.requisitos_faltando(p)), 400) + "\nSó o dono pode forçar (/parceria forcar).", inline=False)
         if p["motivo"]:
             e.add_field(name="Motivo", value=truncar(p["motivo"], 200), inline=False)
         if detalhado:
@@ -538,8 +547,15 @@ class Parcerias(commands.Cog):
             log.warning("Não consegui atualizar a mensagem de aprovação", exc_info=True)
 
     # ================================================================== aprovar, recusar, pausar, encerrar (núcleo, testável)
-    async def aprovar(self, parceria_id: int, por_id: int) -> tuple[bool, str]:
-        """A decisão é SEMPRE de uma pessoa (quem chama já foi checado). Cobre: pedido solicitado (gera código), em análise e promoção."""
+    @staticmethod
+    def requisitos_faltando(p: Any) -> list[str]:
+        """Requisitos DUROS que o servidor não atinge (membros, idade, equipe ativa), segundo o checklist guardado no vínculo."""
+        resumo = json.loads(p["resumo"] or "{}")
+        return [f"{i['rotulo']} ({i['detalhe']})" if i.get("detalhe") else i["rotulo"] for i in resumo.get("itens", []) if i["chave"] in ("membros", "idade", "equipe") and not i["ok"]]
+
+    async def aprovar(self, parceria_id: int, por_id: int, forcar: bool = False, ignorar_teto: bool = False, motivo_forca: str = "") -> tuple[bool, str]:
+        """A decisão é SEMPRE de uma pessoa (quem chama já foi checado). Cobre: pedido solicitado (gera código), em análise e promoção.
+        `forcar` (só o dono, via /parceria forcar) pula os requisitos de tamanho; vetos, vínculo, duplicidade, canal e convite continuam valendo."""
         banco = self.bot.banco
         p = await banco.parceria_obter(parceria_id)
         casa = self.guild_casa()
@@ -570,13 +586,25 @@ class Parcerias(commands.Cog):
         if p["status"] != "em_analise" and not promocao:
             return False, M.STATUS_ERRADO.format(status=STATUS_ROTULO.get(p["status"], p["status"]))
         modalidade = p["modalidade_pedida"]
-        if modalidade == "mega":
+        faltam = self.requisitos_faltando(p)
+        if faltam and not forcar:
+            return False, M.REQUISITOS.format(lista="; ".join(faltam))
+        if forcar and json.loads(p["resumo"] or "{}").get("vetos"):
+            return False, M.VETOS_FORCAR
+        if modalidade == "mega" and not (forcar and ignorar_teto):
             ocupadas = await banco.parcerias_mega_ativas()
             if ocupadas >= a["parceria_mega_max"]:
-                return False, M.MEGA_CHEIA.format(n=ocupadas)
+                return False, M.MEGA_CHEIA.format(n=ocupadas) + (" (o dono pode ultrapassar com `ignorar_teto`)" if not forcar else "")
         parceiro = self.bot.get_guild(p["guild_id"]) if p["guild_id"] else None
         if parceiro is None:
             return False, M.KIZA_FORA
+        if forcar:  # o que o forçar NÃO pula: canal válido com permissão da Kiza e convite válido
+            canal = await self._canal_do_parceiro(p)
+            if canal is None or self.faltas_no_canal(parceiro, canal):
+                return False, M.CANAL_INVALIDO
+            _u, valido, _perm, outro = await self._checar_convite(p["convite_pendente"] or p["convite"], parceiro.id)
+            if not valido or outro:
+                return False, M.CONVITE_INVALIDO_FORCAR
         quando = agora()
         campos = dict(
             modalidade=modalidade, modalidade_pedida=modalidade, aprovado_em=p["aprovado_em"] or quando, aprovado_por=por_id,
@@ -584,6 +612,8 @@ class Parcerias(commands.Cog):
             descricao=p["descricao_pendente"] or p["descricao"], descricao_pendente="", convite=p["convite_pendente"] or p["convite"], convite_pendente="",
             icone=str(parceiro.icon.url) if parceiro.icon else "", motivo="",
         )
+        if forcar:
+            campos.update(forcada=1, forcada_por=por_id, forcada_em=quando, forcada_motivo=motivo_forca[:200])
         if promocao:
             ok = await banco.parceria_mudar_status(parceria_id, ("ativa",), "ativa", onde="promocao_pendente = 1", **campos)
         else:
@@ -1090,7 +1120,7 @@ class Parcerias(commands.Cog):
             await responder(interaction, "🦊 Nenhuma parceria com esse filtro.")
             return
         texto = "\n".join(
-            f"`#{p['id']}` **{truncar(p['nome'], 40)}** · {tp.NOME_MODALIDADE[p['modalidade_pedida']]} · {STATUS_ROTULO.get(p['status'], p['status'])}" for p in linhas
+            f"`#{p['id']}` **{truncar(p['nome'], 40)}** · {tp.NOME_MODALIDADE[p['modalidade_pedida']]} · {STATUS_ROTULO.get(p['status'], p['status'])}" + (" · 🔶 forçada" if p["forcada"] else "") for p in linhas
         )
         await responder(interaction, embed=embed("Parcerias", truncar(texto, 3900)))
 
@@ -1115,6 +1145,46 @@ class Parcerias(commands.Cog):
         await interaction.response.defer(ephemeral=True)
         _ok, texto = await self.aprovar(parceria_id, interaction.user.id)
         await responder(interaction, texto)
+
+    @parceria.command(name="forcar", description="(Só o dono) Aprova uma parceria ignorando os requisitos de tamanho. Fica registrado.")
+    @app_commands.describe(
+        parceria_id="Número do pedido (o servidor já precisa ter vinculado com o código)", motivo="Por que está forçando (fica no registro)",
+        modalidade="Modalidade a aprovar", ignorar_teto="Também ultrapassar o limite de Mega Parcerias ativas",
+    )
+    @app_commands.choices(modalidade=[app_commands.Choice(name="Mega Parceria", value="mega"), app_commands.Choice(name="Parceria", value="normal")])
+    async def cmd_forcar(
+        self, interaction: discord.Interaction, parceria_id: int, motivo: app_commands.Range[str, 3, 200], modalidade: str = "mega", ignorar_teto: bool = False
+    ) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        # só o DONO do servidor da VULPUS, por id: nem partnerships.manage nem administrador comum valem
+        if not servidores.servidor_permitido(guild.id) or guild.owner_id != interaction.user.id:
+            await self.bot.banco.auditar(
+                guild.id, ator_tipo="discord", ator_id=interaction.user.id, ator_nome=str(interaction.user), acao="parceria_forcar_negado",
+                alvo_tipo="parceria", alvo_id=str(parceria_id), resultado="negado", motivo="não é o dono",
+            )
+            await responder(interaction, M.SO_DONO_FORCAR)
+            return
+        await interaction.response.defer(ephemeral=True)
+        p = await self.bot.banco.parceria_obter(parceria_id)
+        if p is None:
+            await responder(interaction, M.SEM_PARCERIA)
+            return
+        if p["status"] != "em_analise":
+            await responder(interaction, M.FORCAR_SEM_VINCULO if p["status"] in ("aguardando_vinculo", "solicitada") else M.STATUS_ERRADO.format(status=STATUS_ROTULO.get(p["status"], p["status"])))
+            return
+        await self.bot.banco.parceria_atualizar(parceria_id, modalidade_pedida=modalidade)
+        ok, texto = await self.aprovar(parceria_id, interaction.user.id, forcar=True, ignorar_teto=ignorar_teto, motivo_forca=motivo)
+        if not ok:
+            await self.bot.banco.parceria_atualizar(parceria_id, modalidade_pedida=p["modalidade_pedida"])  # nada mudou: volta como estava
+        await self.bot.banco.auditar(
+            guild.id, ator_tipo="discord", ator_id=interaction.user.id, ator_nome=str(interaction.user), acao="parceria_forcada" if ok else "parceria_forcar_barrado",
+            alvo_tipo="parceria", alvo_id=str(parceria_id), alvo_nome=p["nome"], depois=f"{modalidade}{' (teto ignorado)' if ignorar_teto else ''}",
+            motivo=motivo, resultado="ok" if ok else "falha",
+        )
+        if ok:
+            await self._log("🤝 Parceria FORÇADA pelo dono", f"#{parceria_id} **{p['nome']}** ({modalidade}) por {interaction.user.mention}. Motivo: {motivo}")
+        await responder(interaction, texto + ("\n(marcada como forçada: o selo aparece só na listagem da equipe)" if ok else ""))
 
     @parceria.command(name="recusar", description="(Equipe) Recusa um pedido de parceria.")
     @exigir_permissao(PERMISSAO)
@@ -1546,7 +1616,11 @@ class Parcerias(commands.Cog):
                     problemas.append("a Kiza não está mais no servidor")
             else:
                 if p["membros_base"] and g.member_count is not None and g.member_count < p["membros_base"] * (100 - a["parceria_queda_pct"]) / 100:
-                    problemas.append(f"os membros caíram de {p['membros_base']} para {g.member_count}")
+                    queda = f"os membros caíram de {p['membros_base']} para {g.member_count}"
+                    if p["forcada"]:  # forçada pelo dono: a revisão avisa, mas não pausa por tamanho
+                        await self._avisar_equipe(f"Revisão da parceria forçada #{p['id']} (**{p['nome']}**): {queda}. Não pausei porque ela foi forçada pelo dono.")
+                    else:
+                        problemas.append(queda)
                 if p["convite"]:
                     _url, valido, permanente, outro = await self._checar_convite(p["convite"], g.id)
                     if not valido or outro:
