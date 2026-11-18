@@ -524,7 +524,9 @@ def test_servidor_pendente_sai_sozinho_sem_fazer_nada():
     async def corpo(cen):
         await cen.banco.servidor_definir(PARC2, "pendente", "Vila Neon")
         servidores.definir(PARC2, "pendente")
-        agora_ts = hoje_as(15)
+        from database.util import agora as agora_real  # o servidor entrou "agora" (relógio real): o prazo se conta a partir daí, não de uma hora fixa do dia
+
+        agora_ts = agora_real()
         assert await cen.cog.sair_de_pendentes(agora_ts) == []  # ainda não passou o prazo (acabou de entrar)
         saiu = await cen.cog.sair_de_pendentes(agora_ts + 7 * 3600)
         assert saiu == [PARC2] and cen.p2.saiu and not cen.canal_p2.enviados and await cen.banco.servidor_tipo(PARC2) is None
