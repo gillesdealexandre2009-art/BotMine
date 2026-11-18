@@ -129,10 +129,23 @@ async def adotar_atuais(bot: Any, explicitos: Iterable[int] = ()) -> list[int]:
     (entrou com o bot desligado). Devolve os ids que ficaram pendentes agora."""
     banco = bot.banco
     todas = list(getattr(bot, "todas_guilds", bot.guilds))
-    await banco.semear_casa([(g.id, g.name) for g in todas], explicitos)
+    candidatas = [g for g in todas if _tem_canal_conhecido(g)] or todas  # só a casa de verdade; sem pista, adota todas (não quebra a produção)
+    await banco.semear_casa([(g.id, g.name) for g in candidatas], explicitos)
     novos: list[int] = []
     for g in todas:
         if await banco.servidor_inserir_se_novo(g.id, PENDENTE, g.name, "ready"):
             novos.append(g.id)
     carregar(await banco.servidores_tipos())
     return novos
+
+
+def _tem_canal_conhecido(guild: Any) -> bool:
+    """True se o servidor contém algum canal de id fixo do config (CANAL_*_ID, CANAIS_PADRAO_ID): é a casa da VULPUS."""
+    import config
+
+    ids = {v for k, v in vars(config).items() if k.startswith("CANAL_") and k.endswith("_ID") and isinstance(v, int) and v > 0}
+    ids |= {v for v in getattr(config, "CANAIS_PADRAO_ID", {}).values() if isinstance(v, int)}
+    try:
+        return any(guild.get_channel(i) is not None for i in ids)
+    except Exception:
+        return False

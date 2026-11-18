@@ -320,3 +320,24 @@ def test_comandos_do_dono_ajustam_a_lista():
         assert "VULPUS" in it.textos
 
     rodar(corpo)
+
+
+def test_seed_adota_so_o_servidor_que_tem_canal_conhecido():
+    import config
+
+    class GuildComCanais(FakeGuild):
+        def __init__(self, gid, nome, canais):
+            super().__init__(gid, nome)
+            self._canais = canais
+
+        def get_channel(self, cid):
+            return object() if cid in self._canais else None
+
+    async def corpo(b):
+        bot = FakeBot(b)
+        bot._guilds = {CASA: GuildComCanais(CASA, "VULPUS", {config.CANAL_SEJA_KITSUNE_ID}), PARC1: GuildComCanais(PARC1, "Sonhe", set())}
+        await servidores.adotar_atuais(bot, [])
+        assert servidores.servidor_permitido(CASA)
+        assert servidores.tipo_do_servidor(PARC1) == "pendente"  # o outro servidor não vira casa por estar com o bot
+
+    rodar(corpo)
