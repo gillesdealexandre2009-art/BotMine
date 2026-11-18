@@ -294,6 +294,7 @@ CARGOS_BASE = {
     "exilado": "Exilado (cargo-tag de quem está em exílio do Minecraft; criado sozinho se não houver)",
     "apoiador": "Apoiador (quem já doou por PIX; a Kiza dá sozinha)",
     "novato": "Novato (dado a quem entra e tirado sozinho depois de alguns dias)",
+    "parceiro": "Parceiro (quem responde por uma parceria ativa; a Kiza dá ao aprovar e tira ao encerrar; criado sozinho se não houver)",
 }
 GRUPOS_CARGOS = {
     "cores": {"titulo": "🎨 Cores", "placeholder": "🎨 Escolha a cor do seu nome"},

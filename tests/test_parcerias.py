@@ -792,3 +792,38 @@ def test_nenhuma_chamada_de_ia_no_sistema_de_parcerias():
         for proibido in ("cerebro", "anthropic", "Cerebro"):
             linhas = [l for l in fonte.splitlines() if proibido in l and not l.lstrip().startswith(("#", '"""')) and "NÃO usa IA" not in l and "nada de cogs/cerebro" not in l]
             assert not [l for l in linhas if "import" in l or "get_cog" in l or "messages.create" in l], (modulo.__name__, linhas)
+
+
+def test_cargo_de_parceiro_dado_ao_aprovar_e_tirado_ao_encerrar():
+    from types import SimpleNamespace
+
+    class Cargo:
+        def __init__(self):
+            self.id = 777
+
+    class MembroRoles:
+        def __init__(self):
+            self.roles = []
+
+        async def add_roles(self, cargo, reason=None):
+            self.roles.append(cargo)
+
+        async def remove_roles(self, cargo, reason=None):
+            self.roles.remove(cargo)
+
+    async def corpo(cen):
+        cargo, membro = Cargo(), MembroRoles()
+        casa = cen.cog.guild_casa()
+        casa.get_member = lambda uid: membro if uid == 4242 else None
+        casa.get_role = lambda rid: cargo if rid == 777 else None
+        await cen.banco.set_config(casa.id, "cargo_parceiro", "777")
+        p = {"id": 1, "responsavel_id": 4242}
+        await cen.cog._marcar_parceiro(p, True)
+        assert membro.roles == [cargo]
+        await cen.cog._marcar_parceiro(p, True)  # idempotente
+        assert membro.roles == [cargo]
+        await cen.cog._marcar_parceiro(p, False)  # sem outra parceria ativa dele: tira
+        assert membro.roles == []
+        await cen.cog._marcar_parceiro({"id": 2, "responsavel_id": 999}, True)  # fora do servidor: ignora sem erro
+
+    rodar(corpo)

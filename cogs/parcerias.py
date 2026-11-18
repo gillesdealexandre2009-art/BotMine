@@ -625,12 +625,46 @@ class Parcerias(commands.Cog):
             await self._ativar_mega(casa, parceiro, p, a)
             p = await banco.parceria_obter(parceria_id)
         await self._mensagens_de_aprovacao(casa, parceiro, p)
+        await self._marcar_parceiro(p, True)
         await banco.prospeccao_avancar(parceria_id, ("contatado", "interessado", "em_analise"), "fechado")
         await self.atualizar_mural()
         await self._log("🤝 Parceria aprovada", f"#{parceria_id} **{p['nome']}** ({modalidade}) por <@{por_id}>")
         if modalidade == "normal" and not p["kiza_presente"]:
             await self._sair_do_servidor(parceiro.id, "parceria normal sem Kiza presente")
         return True, f"🦊 Parceria #{parceria_id} aprovada ({tp.NOME_MODALIDADE[modalidade]})."
+
+    async def _cargo_parceiro(self, casa: discord.Guild, criar: bool = True) -> Optional[discord.Role]:
+        """O cargo "Parceiro" da casa: o do /setup (`cargo_parceiro`) ou, se não houver, criado na primeira vez (sem permissões, laranja)."""
+        rid = await self.bot.banco.get_config_int(casa.id, "cargo_parceiro")
+        cargo = casa.get_role(rid) if rid else None
+        if cargo is None and criar:
+            cargo = await casa.create_role(name="🤝 Parceiro", colour=discord.Colour(0xE5731C), hoist=True, mentionable=False, reason="Kiza: cargo de parceiro")
+            await self.bot.banco.set_config(casa.id, "cargo_parceiro", str(cargo.id))
+        return cargo
+
+    async def _marcar_parceiro(self, p: Any, pôr: bool) -> None:
+        """Dá o cargo a quem responde pela parceria (se estiver na VULPUS) ou tira quando não resta nenhuma parceria viva dele. Nunca derruba o fluxo."""
+        casa = self.guild_casa()
+        uid = int(p["responsavel_id"] or 0)
+        if casa is None or not uid:
+            return
+        try:
+            membro = casa.get_member(uid)
+            if membro is None:
+                return
+            if not pôr:
+                if any(int(o["responsavel_id"] or 0) == uid for o in await self.bot.banco.parcerias_ativas() if o["id"] != p["id"]):
+                    return  # ainda tem outra parceria ativa
+            cargo = await self._cargo_parceiro(casa, criar=pôr)
+            if cargo is None:
+                return
+            if pôr and cargo not in membro.roles:
+                await membro.add_roles(cargo, reason="Parceria aprovada")
+            elif not pôr and cargo in membro.roles:
+                await membro.remove_roles(cargo, reason="Parceria encerrada")
+        except Exception:  # discord.HTTPException ou qualquer outra: o cargo é um extra, nunca derruba a aprovação
+            log.warning("Não consegui ajustar o cargo de parceiro de %s", uid, exc_info=True)
+            await self._log("🤝 Cargo de parceiro", f"Não consegui {'dar' if pôr else 'tirar'} o cargo de <@{uid}> (confira Gerenciar Cargos e a posição do cargo da Kiza).")
 
     async def _mensagens_de_aprovacao(self, casa: discord.Guild, parceiro: discord.Guild, p: Any) -> None:
         canal = await self._canal_do_parceiro(p)
@@ -747,6 +781,7 @@ class Parcerias(commands.Cog):
         if not await banco.parceria_mudar_status(parceria_id, ("ativa", "pausada", "em_analise"), "encerrada", motivo=motivo.strip()[:200], encerrado_em=agora()):
             return False, M.STATUS_ERRADO.format(status=STATUS_ROTULO.get(p["status"], p["status"]))
         await banco.destinos_apagar(parceria_id)
+        await self._marcar_parceiro(p, False)
         _v, texto = tp.texto("PARTNERSHIP_REMOVED", rng=self.rng, servidor=p["nome"], motivo=tp.motivo_texto(motivo))
         await self._avisar_parceiro(p, embed=embed("Parceria", texto))
         if p["guild_id"]:
