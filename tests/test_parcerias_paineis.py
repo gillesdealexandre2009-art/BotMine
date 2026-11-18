@@ -135,11 +135,16 @@ def test_sem_canal_configurado_e_sem_arquivo_de_imagem():
     rodar(corpo2)
 
 
+def _texto_completo(e):
+    """Descrição + valor de cada campo do embed (o painel de requisitos é organizado em campos)."""
+    return " ".join([e.description or ""] + [f.value for f in e.fields])
+
+
 def test_requisitos_leem_os_valores_reais_do_config():
     async def corpo(b, bot, guild, canais):
         vit = Vitrine(bot)
         await vit.publicar_requisitos(guild)
-        desc = canais[102].sent[0]["embeds"][1].description
+        desc = _texto_completo(canais[102].sent[0]["embeds"][1])
         a = {k: v[0] for k, v in config.AJUSTES.items()}
         for k in ("normal_membros", "normal_dias", "mega_membros", "mega_dias", "mega_max"):
             assert str(a[f"parceria_{k}"]) in desc
@@ -148,7 +153,7 @@ def test_requisitos_leem_os_valores_reais_do_config():
         assert "conteúdo adulto" in desc and "golpe" in desc
         await b.definir_ajuste(G, "parceria_mega_membros", 321)  # a equipe mudou o requisito: o painel segue
         await vit.publicar_requisitos(guild)
-        assert "321" in canais[102].edicoes[-1]["embeds"][1].description
+        assert "321" in _texto_completo(canais[102].edicoes[-1]["embeds"][1])
         # o texto-fonte não tem número fixo: vem tudo de variável
         assert "{mega_membros}" in tp.CATALOGO["PAINEL_REQUISITOS_DESC"][0] and "{normal_dias}" in tp.CATALOGO["PAINEL_REQUISITOS_DESC"][0]
 

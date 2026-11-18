@@ -163,16 +163,47 @@ CATALOGO: dict[str, list[str]] = {
     "PAINEL_REQUISITOS_TITULO": ["📋 Requisitos para parceria"],
     "PAINEL_REQUISITOS_DESC": [
         "**Parceria**: pelo menos **{normal_membros}** membros e **{normal_dias}** dias de servidor.\n"
-        "**Mega Parceria**: pelo menos **{mega_membros}** membros, **{mega_dias}** dias de servidor e equipe ativa (limite de **{mega_max}** Mega Parcerias ao mesmo tempo).\n"
-        "Nas duas: convite permanente.\n\n"
-        "**Vetos** (não fechamos parceria com): conteúdo adulto, golpe, discurso de ódio, raid, ou servidor que não seja em português (Brasil).\n\n"
-        "**Como funciona**\n"
-        "1. Abra o pedido no painel **Pedir parceria**.\n"
-        "2. A equipe analisa e gera um código de uso único.\n"
-        "3. Convide a Kiza e use o código com `/parceria vincular`.\n"
-        "4. Uma pessoa da equipe aprova.\n"
-        "5. Tudo ativo.\n\n"
-        "A pontuação do checklist ajuda a decidir, mas nunca decide sozinha.",
+        "**Mega Parceria**: pelo menos **{mega_membros}** membros, **{mega_dias}** dias de servidor e equipe ativa (só **{mega_max}** Mega Parcerias ao mesmo tempo).\n"
+        "Nas duas: convite permanente e conteúdo em português (Brasil)."
+    ],
+    "PAINEL_REQUISITOS_INTRO": [
+        "Parceria boa é troca justa entre comunidades. Aqui está o que você ganha, o que a gente pede, o que fica de fora e como o processo anda. "
+        "A pontuação do checklist ajuda, mas **quem decide é uma pessoa da equipe**, nunca a Kiza.",
+    ],
+    "PAINEL_REQUISITOS_GANHA_NORMAL": [
+        "• Seu servidor registrado como parceiro da VULPUS\n"
+        "• Mensagem oficial de apresentação da VULPUS, pronta para a sua equipe divulgar\n"
+        "• Cada comunidade divulga a outra por conta própria\n"
+        "• A Kiza pode ficar no seu servidor, se vocês quiserem (sem divulgação recorrente)"
+    ],
+    "PAINEL_REQUISITOS_GANHA_MEGA": [
+        "• Tudo da Parceria\n"
+        "• A Kiza divulga o seu servidor na VULPUS, de vez em quando, e a VULPUS no seu\n"
+        "• Página do seu servidor no nosso site\n"
+        "• Convite próprio da VULPUS e resumo mensal de quantas pessoas entraram pela parceria\n"
+        "• Seu servidor no mural de parceiros e cargo de Parceiro para quem responde por ele"
+    ],
+    "PAINEL_REQUISITOS_VETOS": [
+        "Não fechamos parceria com servidor de **conteúdo adulto**, **golpe**, **discurso de ódio**, **raid**, ou que **não seja em português (Brasil)**."
+    ],
+    "PAINEL_REQUISITOS_ESPERAMOS": [
+        "• Manter o convite permanente funcionando\n"
+        "• Na Mega, deixar a Kiza divulgar só no canal que vocês escolheram\n"
+        "• Avisar a equipe se o servidor mudar de rumo, de nome ou de dono\n"
+        "• A cada 30 dias a Kiza confere se está tudo certo (convite válido, servidor ativo)"
+    ],
+    "PAINEL_REQUISITOS_PASSOS": [
+        "**1.** Peça a parceria pelo painel **Pedir parceria**.\n"
+        "**2.** A equipe analisa os requisitos.\n"
+        "**3.** Você convida a Kiza para o seu servidor e confirma que responde por ele.\n"
+        "**4.** Uma pessoa da equipe aprova.\n"
+        "**5.** Tudo ativo."
+    ],
+    "PAINEL_REQUISITOS_DUVIDAS": [
+        "• **Posso sair ou pausar?** Sim, quando quiser.\n"
+        "• **A Kiza manda mensagem privada para alguém?** Não, nunca por conta própria.\n"
+        "• **A Kiza usa IA para cuidar da parceria?** Não: são mensagens prontas e regras fixas.\n"
+        "• **E se eu quiser virar Mega depois?** Pede a promoção e passa pela mesma análise."
     ],
     "PEDIDO_RECEBIDO": [
         "Pedido enviado! A equipe da VULPUS vai olhar e, se der certo, você recebe o código para vincular. Pode demorar um pouquinho, tudo bem?",

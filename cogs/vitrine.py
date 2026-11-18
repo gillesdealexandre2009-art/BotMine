@@ -247,7 +247,15 @@ class Vitrine(commands.Cog):
 
     async def publicar_requisitos(self, guild: discord.Guild) -> tuple[bool, str]:
         a = {k: await self.bot.banco.ajuste(guild.id, f"parceria_{k}") for k in ("normal_membros", "normal_dias", "mega_membros", "mega_dias", "mega_max")}
-        e = embed(textos_parcerias.renderizar("PAINEL_REQUISITOS_TITULO"), textos_parcerias.renderizar("PAINEL_REQUISITOS_DESC", **a))
+        r = textos_parcerias.renderizar
+        e = embed(r("PAINEL_REQUISITOS_TITULO"), r("PAINEL_REQUISITOS_INTRO"))
+        e.add_field(name="🤝 Parceria: o que você ganha", value=r("PAINEL_REQUISITOS_GANHA_NORMAL"), inline=False)
+        e.add_field(name="⭐ Mega Parceria: o que você ganha", value=r("PAINEL_REQUISITOS_GANHA_MEGA"), inline=False)
+        e.add_field(name="📋 O que a gente pede", value=r("PAINEL_REQUISITOS_DESC", **a), inline=False)
+        e.add_field(name="🚫 O que fica de fora", value=r("PAINEL_REQUISITOS_VETOS"), inline=False)
+        e.add_field(name="🔁 O que esperamos de você", value=r("PAINEL_REQUISITOS_ESPERAMOS"), inline=False)
+        e.add_field(name="🧭 Como funciona", value=r("PAINEL_REQUISITOS_PASSOS"), inline=False)
+        e.add_field(name="❓ Dúvidas rápidas", value=r("PAINEL_REQUISITOS_DUVIDAS"), inline=False)
         return await self._publicar(guild, "requisitos", e, extras=("requisitos_tabela",))
 
     async def publicar_duvidas(self, guild: discord.Guild) -> tuple[bool, str]:
