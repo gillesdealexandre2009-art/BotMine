@@ -26,16 +26,14 @@ class Parceiros:
 
     async def _montar(self) -> dict[str, Any]:
         linhas = await self.bot.banco.parcerias_publicas()
-        return {
-            "parceiros": [
-                {
-                    "nome": r["nome"], "descricao": r["descricao"], "convite": r["convite"], "icone": r["icone"] or None,
-                    "desde": data_iso(int(r["aprovado_em"])), "modalidade": "mega",
-                }
-                for r in linhas
-            ],
-            "atualizado_em": int(time.time()),
-        }
+        lista = []
+        for r in linhas:
+            pagina = await self.bot.banco.pagina_do_parceiro(int(r["guild_id"])) if r["guild_id"] else None
+            lista.append({
+                "nome": r["nome"], "descricao": r["descricao"], "convite": r["convite"], "icone": r["icone"] or None,
+                "desde": data_iso(int(r["aprovado_em"])), "modalidade": "mega", "pagina": pagina["slug"] if pagina else None,
+            })
+        return {"parceiros": lista, "atualizado_em": int(time.time())}
 
     def _resposta(self, dados: Any, status: int = 200) -> web.Response:
         cab = {"Cache-Control": "public, max-age=60" if status == 200 else "no-store", "X-Content-Type-Options": "nosniff", **self.painel.cors()}

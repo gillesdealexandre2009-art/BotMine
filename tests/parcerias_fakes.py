@@ -28,6 +28,7 @@ def http_exc(cls, status: int, texto: str = "x"):
 class FakeCanal:
     def __init__(self, cid: int, guild: "FakeGuild", perms: bool = True, falhas: Optional[list] = None) -> None:
         self.id, self.guild, self.perms = cid, guild, perms
+        self.name = f"canal-{cid}"
         self.falhas = list(falhas or [])  # exceções a levantar nos próximos envios
         self.enviados: list[dict[str, Any]] = []
         self.convites = 0

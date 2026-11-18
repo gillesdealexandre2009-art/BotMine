@@ -220,7 +220,7 @@ class ParceriasMixin:
     async def parcerias_publicas(self):
         """Só mega ATIVAS (pausada e encerrada não aparecem), com descrição e convite já aprovados."""
         return await self._todos(  # type: ignore[attr-defined]
-            "SELECT nome, descricao, convite, icone, aprovado_em FROM parcerias "
+            "SELECT guild_id, nome, descricao, convite, icone, aprovado_em FROM parcerias "
             "WHERE modalidade = 'mega' AND status = 'ativa' AND descricao <> '' AND convite <> '' ORDER BY aprovado_em, id"
         )
 

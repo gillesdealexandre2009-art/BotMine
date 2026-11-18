@@ -183,7 +183,7 @@ class Painel:
     def cors() -> dict[str, str]:
         return {
             "Access-Control-Allow-Origin": origem_site(), "Access-Control-Allow-Headers": "Authorization, Content-Type",
-            "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Max-Age": "600", "Vary": "Origin",
+            "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Max-Age": "600", "Vary": "Origin",
         }
 
     def json(self, dados: Any, status: int = 200) -> web.Response:
@@ -341,4 +341,12 @@ def registrar(app: web.Application, bot: "Kiza") -> Painel:
     from site_api import parceiros
 
     p.parceiros = parceiros.registrar(app, bot, p)
+
+    from site_api import portal
+
+    p.portal = portal.registrar(app, bot, p)
+
+    from site_api import paginas
+
+    p.paginas = paginas.registrar(app, bot, p)
     return p

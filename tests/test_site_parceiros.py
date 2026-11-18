@@ -13,7 +13,7 @@ import site_api
 from database import Banco
 
 G = 1
-CAMPOS_PUBLICOS = {"nome", "descricao", "convite", "icone", "desde", "modalidade"}
+CAMPOS_PUBLICOS = {"nome", "descricao", "convite", "icone", "desde", "modalidade", "pagina"}
 
 
 async def inserir(b, nome, modalidade, status, descricao="Descrição aprovada", convite="https://discord.gg/abc", icone="https://cdn.discordapp.com/icons/1/a.png", aprovado=1767225600, guild=None, **extra):

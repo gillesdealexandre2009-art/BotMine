@@ -117,6 +117,7 @@ COGS_PADRAO = [
     "divulgacao",
     "saudade",
     "parcerias",
+    "paginas",
 ]
 _desativados = {c.strip() for c in os.getenv("COGS_DESATIVADOS", "").split(",") if c.strip()}
 COGS = [c for c in COGS_PADRAO if c not in _desativados]
