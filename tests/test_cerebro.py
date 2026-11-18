@@ -22,3 +22,11 @@ def _msg(texto, autor="Fulano"):
     from types import SimpleNamespace
 
     return SimpleNamespace(clean_content=texto, author=SimpleNamespace(display_name=autor))
+
+
+def test_pensamento_que_vaza_e_removido():
+    from cogs.cerebro import RE_PENSAMENTO, RE_TAG_SOLTA
+
+    bruto = "<thinking>Preciso me descrever sem cringe.</thinking>kiza misuchi, mascote da toca\nsei tudo de minecraft"
+    assert RE_TAG_SOLTA.sub("", RE_PENSAMENTO.sub("", bruto)).strip() == "kiza misuchi, mascote da toca\nsei tudo de minecraft"
+    assert RE_TAG_SOLTA.sub("", RE_PENSAMENTO.sub("", "oi </thinking>tudo bem")).strip() == "oi tudo bem"

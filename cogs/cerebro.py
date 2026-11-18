@@ -182,6 +182,8 @@ Responda só com a(s) fala(s) da Kiza (e a linha #lembrar, se houver). Sem aspas
 PERSONA = PERSONA.replace("{APARENCIA}", APARENCIA).replace("{SERVIDOR}", SERVIDOR_MC).replace("{FAQ}", humor.FAQ_SERVIDOR)
 
 RE_ACAO = re.compile(r"(?<!\*)\*[^*\n]{1,60}\*(?!\*)")  # *abana a cauda*
+RE_PENSAMENTO = re.compile(r"<(thinking|think|reasoning)>.*?</\1>\s*", re.IGNORECASE | re.DOTALL)  # pensamento que vaza como texto
+RE_TAG_SOLTA = re.compile(r"</?(thinking|think|reasoning)>", re.IGNORECASE)
 RE_CRINGE = re.compile(r"\b(uwu|owo|nya+|rawr)\b", re.IGNORECASE)
 RE_RAPOSINHA = re.compile(r",?\s*\braposinha\b", re.IGNORECASE)
 
@@ -405,7 +407,8 @@ class Cerebro(commands.Cog):
         if resposta.stop_reason == "refusal":
             log.info("Resposta recusada pelo classificador (%s)", getattr(resposta.stop_details, "category", None))
             return None
-        texto = "".join(b.text for b in resposta.content if b.type == "text").strip()
+        texto = "".join(b.text for b in resposta.content if b.type == "text")
+        texto = RE_TAG_SOLTA.sub("", RE_PENSAMENTO.sub("", texto)).strip()
         if resposta.stop_reason == "max_tokens":
             log.warning("Resposta cortada por max_tokens (%s)", max_tokens)
         if texto:
