@@ -655,12 +655,12 @@ LORE_CAPITULOS = [
         "🌸 VII. A hóspede das pétalas",
         "Numa noite de vento, uma folha rosa entrou na toca e não quis mais sair. Era **Hanami**, uma kodama pequenininha que "
         "vivia numa cerejeira velha, até a árvore ficar quieta demais para ela. Hanami não fala: **tilinta**, como um sininho de vento. "
-        "Kiza fingiu que nem ligava, mas arrumou um cantinho perto do bonsai e emprestou a própria cauda de pelúcia para ela dormir. "
+        "Kiza fingiu que nem ligava, mas arrumou um cantinho perto do bonsai e emprestou a própria pelúcia para ela dormir. "
         "Desde então, onde Hanami cochila, nascem pétalas, e quem constrói por perto jura que a obra ganha um pouco mais de alma. "
         "Dizem que ela só acorda de vez quando a toca estiver cheia de gente. Kiza garante que não perdeu o sono por causa disso. 🌙",
     ),
 ]
-LORE_RODAPE = "Capítulo novo: 30/10/2026. Eles aparecem conforme a toca cresce."
+LORE_RODAPE = "Capítulo novo: 18/11/2026. Eles aparecem conforme a toca cresce."
 
 COMANDOS_TITULO = "🤖 O que a Kiza sabe fazer"
 COMANDOS_DESC = "Todos os comandos começam com `/`. Use aqui mesmo, que é o lugar deles. 😼"
