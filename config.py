@@ -64,6 +64,10 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 # Se definido, os comandos são sincronizados só nesse servidor (aparecem na hora; útil em testes).
 DEV_GUILD_ID = _inteiro("DEV_GUILD_ID", 0) or None
 
+# Servidores da CASA (a VULPUS), separados por vírgula. Só neles a Kiza age como bot completo (loops, listeners, comandos, IA); em servidor
+# parceiro ela só cuida de parceria. Vazio = na primeira execução depois da atualização ela adota como casa todos os servidores em que já está.
+SERVIDORES_CASA = tuple(int(x) for x in os.getenv("SERVIDORES_CASA", "").replace(" ", "").split(",") if x.isdigit())
+
 # --------------------------------------------------------------------------- cogs por flag
 COGS_PADRAO = [
     "configuracao",
@@ -112,6 +116,7 @@ COGS_PADRAO = [
     "incidentes",
     "divulgacao",
     "saudade",
+    "parcerias",
 ]
 _desativados = {c.strip() for c in os.getenv("COGS_DESATIVADOS", "").split(",") if c.strip()}
 COGS = [c for c in COGS_PADRAO if c not in _desativados]
@@ -217,6 +222,11 @@ CANAIS_CONFIG = {
     "honeypot": "Honeypot (canal-isca: quem escrever é expulso; a equipe é imune)",
     "transparencia": "Transparência (decisões e explicações da equipe)",
     "negociacoes": "Negociações (fórum de anúncios de venda, compra e troca)",
+    "parcerias": "Parcerias (mural das comunidades parceiras)",
+    "pedir_parceria": "Pedir parceria (botão que abre o pedido)",
+    "requisitos": "Requisitos para parceria",
+    "parcerias_divulgacao": "Divulgação de parcerias (onde a Kiza divulga os parceiros das Mega Parcerias)",
+    "parcerias_equipe": "Parcerias da equipe (privado: pedidos para aprovar, avisos e relatórios)",
 }
 MAX_OPCOES_MENU = 25  # limite do Discord por menu de seleção: o /setup divide os canais em blocos deste tamanho
 
@@ -240,6 +250,9 @@ CANAIS_POR_NOME = {
     "doacoes": "doac",
     "enquetes": "enquetes",
     "pings": "pings",
+    "parcerias": "parceria",
+    "pedir_parceria": "pedir",
+    "requisitos": "requisit",
 }
 # Canais de função que o dono já tem no servidor e que valem quando o /setup não definiu nada e nenhum nome bate.
 # lore: o canal da história da Kiza.
@@ -469,6 +482,21 @@ AJUSTES = {
     "div_max_pendentes": (3, 1, 20, "Divulgação: pedidos em análise ao mesmo tempo, por pessoa"),
     "div_max_por_dia": (3, 1, 20, "Divulgação: envios por pessoa a cada 24 h"),
     "div_horas_conferir": (6, 1, 168, "Divulgação: de quantas em quantas horas a Kiza consulta as visualizações (onde há consulta oficial)"),
+    # Parcerias (sistema próprio, sem IA). Normal: registro + mensagem de apresentação. Mega: divulgação recíproca ocasional e página no site.
+    "parceria_normal_membros": (50, 1, 100000, "Parceria Normal: membros mínimos do servidor parceiro"),
+    "parceria_normal_dias": (14, 0, 3650, "Parceria Normal: idade mínima do servidor parceiro (dias)"),
+    "parceria_mega_membros": (150, 1, 100000, "Mega Parceria: membros mínimos do servidor parceiro"),
+    "parceria_mega_dias": (60, 0, 3650, "Mega Parceria: idade mínima do servidor parceiro (dias)"),
+    "parceria_mega_max": (20, 1, 200, "Mega Parceria: máximo de parcerias mega ativas ao mesmo tempo"),
+    "parceria_codigo_horas": (72, 1, 720, "Parceria: validade do código de vínculo (horas)"),
+    "parceria_pendente_horas": (6, 1, 168, "Parceria: horas até a Kiza sair sozinha de um servidor que entrou sem código"),
+    "parceria_intervalo_min_h": (48, 1, 720, "Divulgação de parceria: horas mínimas entre dois envios na mesma direção"),
+    "parceria_intervalo_max_h": (72, 1, 720, "Divulgação de parceria: horas máximas entre dois envios na mesma direção"),
+    "parceria_hora_ini": (12, 0, 23, "Divulgação de parceria: hora em que a janela de envio abre"),
+    "parceria_hora_fim": (22, 1, 24, "Divulgação de parceria: hora em que a janela de envio fecha"),
+    "parceria_teto_dia": (6, 1, 100, "Divulgação de parceria: máximo de envios por dia, somando todas as parcerias"),
+    "parceria_revisao_dias": (30, 7, 365, "Parceria: de quantos em quantos dias a Kiza revisa convite, servidor e membros"),
+    "parceria_queda_pct": (50, 5, 95, "Parceria: queda de membros (%) que pausa a parceria na revisão"),
     "div_max_mb": (25, 1, 500, "Divulgação: tamanho máximo do vídeo enviado (MB; o limite do servidor do Discord também vale)"),
 }
 # Ajustes que têm painel próprio no /setup (> Ajustes)

@@ -1307,3 +1307,149 @@ CREATE TABLE saudade_ciclo (
 );
 """,
 ))
+
+# 41: Lista de servidores permitidos. Só 'casa' recebe o bot inteiro (loops, listeners, comandos, IA); 'parceiro' e 'pendente' só o que é de parceria.
+MIGRACOES.append((
+    41,
+    """
+CREATE TABLE servidores (
+    guild_id    INTEGER PRIMARY KEY,
+    tipo        TEXT    NOT NULL CHECK (tipo IN ('casa', 'parceiro', 'pendente')),
+    nome        TEXT    NOT NULL DEFAULT '',
+    origem      TEXT    NOT NULL DEFAULT '',
+    criado_em   INTEGER NOT NULL,
+    atualizado_em INTEGER NOT NULL
+);
+CREATE TABLE parcerias_estado (
+    chave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+);
+""",
+))
+
+# 42: Sistema de parcerias (normal e mega): pedidos, códigos de vínculo (só o hash), destinos de divulgação com agendamento persistente,
+# histórico de envios, prospecção e relatório mensal de convites (só contagens).
+MIGRACOES.append((
+    42,
+    """
+CREATE TABLE parcerias (
+    id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id              INTEGER,
+    nome                  TEXT    NOT NULL,
+    icone                 TEXT    NOT NULL DEFAULT '',
+    responsavel_id        INTEGER NOT NULL DEFAULT 0,
+    vinculado_por_id      INTEGER NOT NULL DEFAULT 0,
+    modalidade            TEXT    NOT NULL DEFAULT 'normal' CHECK (modalidade IN ('normal', 'mega')),
+    modalidade_pedida     TEXT    NOT NULL DEFAULT 'normal' CHECK (modalidade_pedida IN ('normal', 'mega')),
+    status                TEXT    NOT NULL DEFAULT 'aguardando_vinculo'
+                          CHECK (status IN ('solicitada', 'aguardando_vinculo', 'em_analise', 'ativa', 'pausada', 'recusada', 'encerrada', 'expirada')),
+    promocao_pendente     INTEGER NOT NULL DEFAULT 0,
+    descricao             TEXT    NOT NULL DEFAULT '',
+    descricao_pendente    TEXT    NOT NULL DEFAULT '',
+    convite               TEXT    NOT NULL DEFAULT '',
+    convite_pendente      TEXT    NOT NULL DEFAULT '',
+    convite_vulpus_codigo TEXT    NOT NULL DEFAULT '',
+    canal_parceiro_id     INTEGER NOT NULL DEFAULT 0,
+    canal_vulpus_id       INTEGER NOT NULL DEFAULT 0,
+    kiza_presente         INTEGER NOT NULL DEFAULT 1,
+    pontuacao             INTEGER NOT NULL DEFAULT 0,
+    resumo                TEXT    NOT NULL DEFAULT '{}',
+    membros_base          INTEGER NOT NULL DEFAULT 0,
+    ticket_id             INTEGER NOT NULL DEFAULT 0,
+    aprovacao_canal_id    INTEGER NOT NULL DEFAULT 0,
+    aprovacao_msg_id      INTEGER NOT NULL DEFAULT 0,
+    motivo                TEXT    NOT NULL DEFAULT '',
+    nota                  TEXT    NOT NULL DEFAULT '',
+    criado_por            INTEGER NOT NULL DEFAULT 0,
+    criado_em             INTEGER NOT NULL,
+    vinculado_em          INTEGER NOT NULL DEFAULT 0,
+    aprovado_em           INTEGER NOT NULL DEFAULT 0,
+    aprovado_por          INTEGER NOT NULL DEFAULT 0,
+    encerrado_em          INTEGER NOT NULL DEFAULT 0,
+    revisao_proxima       INTEGER NOT NULL DEFAULT 0,
+    revisado_em           INTEGER NOT NULL DEFAULT 0
+);
+-- um servidor não pode ter dois pedidos/parcerias vivos ao mesmo tempo (a trava é do banco, não só do código)
+CREATE UNIQUE INDEX uq_parceria_guild_viva ON parcerias (guild_id)
+    WHERE guild_id IS NOT NULL AND status IN ('em_analise', 'ativa', 'pausada');
+CREATE INDEX idx_parcerias_status ON parcerias (status, modalidade);
+
+CREATE TABLE parceria_codigos (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    parceria_id INTEGER NOT NULL REFERENCES parcerias (id),
+    hash        TEXT    NOT NULL UNIQUE,
+    criado_por  INTEGER NOT NULL DEFAULT 0,
+    criado_em   INTEGER NOT NULL,
+    expira_em   INTEGER NOT NULL,
+    usado_em    INTEGER NOT NULL DEFAULT 0,
+    usado_por   INTEGER NOT NULL DEFAULT 0,
+    usado_guild INTEGER NOT NULL DEFAULT 0,
+    revogado    INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE parceria_destinos (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    parceria_id       INTEGER NOT NULL REFERENCES parcerias (id),
+    direcao           TEXT    NOT NULL CHECK (direcao IN ('vulpus_no_parceiro', 'parceiro_na_vulpus')),
+    guild_id          INTEGER NOT NULL DEFAULT 0,
+    canal_id          INTEGER NOT NULL DEFAULT 0,
+    proximo_em        INTEGER NOT NULL DEFAULT 0,
+    ultimo_envio      INTEGER NOT NULL DEFAULT 0,
+    claim_token       TEXT    NOT NULL DEFAULT '',
+    claim_ate         INTEGER NOT NULL DEFAULT 0,
+    pausado           INTEGER NOT NULL DEFAULT 0,
+    pausa_motivo      TEXT    NOT NULL DEFAULT '',
+    erro_ultimo       TEXT    NOT NULL DEFAULT '',
+    erro_em           INTEGER NOT NULL DEFAULT 0,
+    ultimos_templates TEXT    NOT NULL DEFAULT '[]',
+    UNIQUE (parceria_id, direcao)
+);
+CREATE INDEX idx_parceria_destinos_proximo ON parceria_destinos (proximo_em);
+
+CREATE TABLE parceria_envios (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    parceria_id INTEGER NOT NULL,
+    direcao     TEXT    NOT NULL,
+    guild_id    INTEGER NOT NULL DEFAULT 0,
+    canal_id    INTEGER NOT NULL DEFAULT 0,
+    template    TEXT    NOT NULL DEFAULT '',
+    resultado   TEXT    NOT NULL,
+    erro        TEXT    NOT NULL DEFAULT '',
+    criado_em   INTEGER NOT NULL
+);
+CREATE INDEX idx_parceria_envios_parceria ON parceria_envios (parceria_id, id DESC);
+CREATE INDEX idx_parceria_envios_dia ON parceria_envios (resultado, criado_em);
+
+CREATE TABLE parceria_prospeccao (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome                TEXT    NOT NULL,
+    contato_por         TEXT    NOT NULL DEFAULT '',
+    canal_contato       TEXT    NOT NULL DEFAULT '',
+    status              TEXT    NOT NULL DEFAULT 'contatado'
+                        CHECK (status IN ('contatado', 'interessado', 'em_analise', 'fechado', 'descartado')),
+    nota                TEXT    NOT NULL DEFAULT '',
+    lembrete_em         INTEGER NOT NULL DEFAULT 0,
+    lembrete_enviado_em INTEGER NOT NULL DEFAULT 0,
+    parceria_id         INTEGER NOT NULL DEFAULT 0,
+    criado_por          INTEGER NOT NULL DEFAULT 0,
+    criado_em           INTEGER NOT NULL,
+    atualizado_em       INTEGER NOT NULL
+);
+
+-- só contagens: quantas pessoas entraram pelo convite rastreado de cada mega parceria, por mês ('AAAA-MM')
+CREATE TABLE parceria_entradas (
+    parceria_id INTEGER NOT NULL,
+    mes         TEXT    NOT NULL,
+    entradas    INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (parceria_id, mes)
+);
+CREATE TABLE parceria_relatorios (
+    parceria_id         INTEGER NOT NULL,
+    mes                 TEXT    NOT NULL,
+    entradas            INTEGER NOT NULL DEFAULT 0,
+    equipe_enviado_em   INTEGER NOT NULL DEFAULT 0,
+    parceiro_enviado_em INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (parceria_id, mes)
+);
+""",
+))

@@ -15,15 +15,28 @@ from discord.ext import commands
 import config
 import textos
 import textos_divulgacao
+import textos_parcerias
 from database import Banco
+from utils import servidores
 from utils.helpers import registrar_erro, responder
 from utils.permissoes import NaoConfigurado, NaoEMembro, SemPermissao, SoAprovador
 
 log = logging.getLogger("kiza")
 
 
+class ServidorNaoPermitido(app_commands.CheckFailure):
+    """Comando usado num servidor onde a Kiza não age (fora da casa, só os comandos de parceria valem)."""
+
+
 class KizaTree(app_commands.CommandTree):
     """Árvore de comandos com tratamento global de erros, na voz da Kiza."""
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        # Fora da casa, só /parceria vincular e os comandos de parceria que cabem a um parceiro. O resto nem executa.
+        nome = interaction.command.qualified_name if interaction.command else ""
+        if not servidores.comando_permitido(interaction.guild_id, nome):
+            raise ServidorNaoPermitido()
+        return True
 
     async def on_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
         original = getattr(error, "original", error)
@@ -33,6 +46,8 @@ class KizaTree(app_commands.CommandTree):
             texto = textos.NAO_E_MEMBRO
         elif isinstance(error, NaoConfigurado):
             texto = textos.NAO_CONFIGURADO
+        elif isinstance(error, ServidorNaoPermitido):
+            texto = textos_parcerias.SERVIDOR_NAO_PERMITIDO
         elif isinstance(error, SoAprovador):
             texto = textos_divulgacao.SO_APROVADOR
         elif isinstance(error, app_commands.CommandOnCooldown):
@@ -70,8 +85,24 @@ class Kiza(commands.Bot):
         self.banco = Banco(config.DATABASE_PATH)
         self.iniciou_em = discord.utils.utcnow()
 
+    @property
+    def guilds(self) -> list[discord.Guild]:  # type: ignore[override]
+        """SÓ os servidores permitidos (a casa): é por aqui que passam todos os loops dos cogs. Para ver todos use `todas_guilds`."""
+        return [g for g in self._connection.guilds if servidores.servidor_permitido(g.id)]
+
+    @property
+    def todas_guilds(self) -> list[discord.Guild]:
+        return list(self._connection.guilds)
+
+    def dispatch(self, event_name: str, /, *args, **kwargs) -> None:  # type: ignore[override]
+        """Evento de servidor que não é da casa não chega a nenhum listener (XP, automod, IA, logs...). Só entrada/saída do bot passam."""
+        if not servidores.evento_permitido(event_name, args):
+            return
+        super().dispatch(event_name, *args, **kwargs)
+
     async def setup_hook(self) -> None:
         await self.banco.conectar()
+        await servidores.carregar_do_banco(self.banco, config.SERVIDORES_CASA)
         reembolsos = await self.banco.reembolsar_jogos_pendentes()
         if reembolsos:
             log.info("Devolvi %d aposta(s) de jogos interrompidos por reinício", len(reembolsos))
@@ -114,7 +145,7 @@ class Kiza(commands.Bot):
         log.error("Erro em comando de prefixo", exc_info=erro)
 
     async def on_ready(self) -> None:
-        log.info("Kiza online como %s em %d servidor(es)", self.user, len(self.guilds))
+        log.info("Kiza online como %s em %d servidor(es) (%d da casa)", self.user, len(self.todas_guilds), len(self.guilds))
 
     async def close(self) -> None:
         await super().close()
