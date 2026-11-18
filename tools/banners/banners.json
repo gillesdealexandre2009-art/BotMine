@@ -1051,5 +1051,39 @@
   "alto": true,
   "longo": true,
   "html": "<div class=\"ip\"><div class=\"linha\"><span class=\"rotulo\">IP</span><span class=\"valor\">plus-01.bedhosting.com.br</span></div><div class=\"linha\"><span class=\"rotulo\">PORTA</span><span class=\"valor\">27151</span></div><div class=\"linha\"><span class=\"rotulo\">ALT</span><span class=\"valor pequeno\">vulpus.bedrock.net.br</span></div></div>"
+ },
+ "parcerias": {
+  "titulo": "Parcerias",
+  "sub": "comunidades amigas da toca",
+  "retrato": "parcerias",
+  "cena": "mercado",
+  "lado": "dir",
+  "fundo": "madeira",
+  "tipo": "madeira",
+  "rot": -2,
+  "detalhe": "presente"
+ },
+ "pedir_parceria": {
+  "titulo": "Pedir<br>parceria",
+  "sub": "é só apertar o botão",
+  "retrato": "pedir_parceria",
+  "cena": "ponte",
+  "lado": "esq",
+  "fundo": "azul",
+  "tipo": "polaroid",
+  "rot": 2,
+  "detalhe": "lampiao",
+  "longo": true
+ },
+ "requisitos": {
+  "titulo": "Requisitos",
+  "sub": "o que a equipe confere",
+  "retrato": "requisitos",
+  "cena": "lago",
+  "lado": "esq",
+  "fundo": "noite",
+  "tipo": "madeira",
+  "rot": -2,
+  "detalhe": "pergaminho"
  }
 }

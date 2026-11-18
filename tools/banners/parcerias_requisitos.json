@@ -1,0 +1,5 @@
+{
+ "teto_mega": 20,
+ "normal": {"membros": 50, "dias": 14},
+ "mega": {"membros": 150, "dias": 60}
+}
