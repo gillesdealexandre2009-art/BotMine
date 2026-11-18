@@ -42,6 +42,8 @@ MODULOS: dict[str, tuple[str, ...]] = {
     "clas": ("cla", "clas", "territorio", "alianca", "guerra", "bandeira", "banco do", "lider"),
     "site": ("site", "pagina", "link", "painel", "login", "ranking", "rankings", "mural", "colecao", "conta", "perfil", "talento",
              "habilidades"),
+    "parcerias": ("parceri", "parceir", "mega", "portal", "divulga", "pagina personal", "pagina propria", "minha pagina", "renovar",
+                  "pedir parceria", "seja parceiro", "requisito", "cargo parceiro"),
 }
 # pergunta sem assunto claro: leva o básico do jogo e da economia (a ordem no prompt segue ORDEM)
 PADRAO = ("economia_caudas", "minecraft_geral")

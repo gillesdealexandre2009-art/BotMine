@@ -200,3 +200,10 @@ O antigo canal de publicações (`CANAL_DIVULGACAO_ID`, padrão 1555798080798851
 - **"Falha ao carregar o cog":** veja o log; o resto do bot continua de pé.
 - **Kiza não dá cargos:** `/configuracao` mostra quais estão acima do cargo dela.
 - **Bot não conecta / erro de intents:** ative as duas intents privilegiadas (seção 1).
+
+## Parcerias, Portal do parceiro e páginas personalizadas (v1.30)
+- **Portal do parceiro** (site, `/parceiros/portal/`): login Discord, assistente em 5 etapas com rascunho salvo, upload de imagem (validada com Pillow), checagem ao vivo, envio e painel. API em `site_api/portal.py`; lógica em `cogs/parcerias_portal.py`; contrato em `docs/API_PARCERIAS.md`.
+- **Um post por parceiro** no canal `parcerias` (embed + convite solto), renovado a cada 30 dias e por botão (1x por semana).
+- **Páginas personalizadas** de parceiros e Kitsunes (`site_api/paginas.py`, `cogs/paginas.py` para moderar, `utils/portal.py` para as regras): blocos e temas fixos, sem HTML livre.
+- `/infolastupdate` (equipe) explica o que mudou e como usar; os textos ficam em `textos_novidades.py`.
+- Banco: migrações 41 a 43. Testes: `tests/test_portal_*.py`, `tests/test_novidades.py`, `tests/test_parcerias*.py`.

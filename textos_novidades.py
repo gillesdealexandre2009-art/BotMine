@@ -1,0 +1,124 @@
+"""Textos do /infolastupdate: o que mudou na última atualização e COMO USAR cada novidade. Escrito para o dono e a equipe (não para os membros).
+
+Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualização: troque VERSAO_INFO e reescreva as seções (ou acrescente uma).
+"""
+from __future__ import annotations
+
+VERSAO_INFO = "1.30.0"
+SITE = "https://site-production-f47b.up.railway.app"
+
+# (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
+SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
+        "Resumo do que entrou desde a mudança da Kiza para o corpo novo:\n\n"
+        "**Parcerias, do começo ao fim**\n"
+        f"• **Portal do parceiro no site** ({SITE}/parceiros/portal/): o parceiro entra com o Discord, preenche o pedido em etapas (o rascunho fica salvo), escolhe imagens, convida a Kiza e acompanha a resposta. Acabou o vai e vem de comandos em outro servidor.\n"
+        "• **Um post por parceiro** no canal `parcerias`, com o texto e a imagem que o parceiro escreveu e o convite solto embaixo (o Discord desenha o cartão do servidor). **Renova** sozinho a cada 30 dias e o parceiro renova também pelo portal (1x por semana).\n"
+        "• **Páginas personalizadas** para parceiros e para Kitsunes, com temas e blocos (sem HTML livre). Endereço: `/p/?u=nome`.\n"
+        "• **Cargo 🤝 Parceiro**, funil de prospecção, relatório mensal de convites, `/parceria forcar` só para o dono.\n\n"
+        "**Visual e Kiza**\n"
+        "• `/perfil`, `/rank`, `/ranking`, `/info` e `/fidelidade` agora saem como **imagem** no estilo da Vulpus.\n"
+        "• **90 banners** novos (5 por assunto) e infográficos de parceria.\n"
+        "• A Kiza **conhece o servidor** (regras, canais, comandos, clãs, Kitsune, Minecraft e site) e tem o corpo da Hayase Nagatoro.\n\n"
+        "Use o menu abaixo para ver **como usar** cada parte e **o que configurar**.",
+    ),
+    (
+        "configurar", "O que configurar", "Passo a passo para deixar tudo funcionando", "🛠️ O que configurar (nesta ordem)",
+        "**No Discord (VULPUS)**\n"
+        "1. `/setup` → **Canais**: defina `parcerias`, `pedir_parceria`, `requisitos`, `parcerias_divulgacao` e `parcerias_equipe` (este último **privado**, só da equipe: é onde chegam os pedidos com os botões Aprovar e Recusar).\n"
+        "2. `/setup` → **Publicar painéis**: publique **Parcerias**, **Pedir parceria** e **Requisitos**. Republicar **edita** a mensagem, não duplica.\n"
+        "3. `/parceria convite-vulpus <link>`: o convite permanente da VULPUS que vai na apresentação da Parceria Normal. Sem isso a Kiza cria um sozinha (precisa da permissão **Criar Convite**).\n"
+        "4. Permissões da Kiza na VULPUS: **Gerenciar Cargos** (cargo Parceiro; o cargo dela precisa ficar **acima** dele), **Criar Convite**, **Gerenciar Servidor** (rastreio de convites) e **Gerenciar Apelidos** (apelido `☕ | Kiza`).\n"
+        "5. `/setup` → **Cargos**: opcional, escolha um cargo seu como **Parceiro**; senão ela cria o `🤝 Parceiro`.\n\n"
+        "**No Railway (bot)**\n"
+        "• O deploy sai sozinho a cada envio ao Git e instala `numpy` e `boto3`. Sem ação sua.\n"
+        "• Opcionais: `SERVIDORES_CASA` (ids dos servidores que são a casa), `PAGINA_DOMINIOS_BLOQUEADOS` (domínios extras barrados nas páginas, separados por vírgula) e `PARCERIAS_TEXTOS` (para trocar mensagens prontas).\n"
+        "• Login do site: o portal pede também a lista de servidores de quem entra (escopo `guilds`). Nada a mudar no Developer Portal além do que já existe (o redirect `/painel/callback`).\n\n"
+        "**Imagens:** `python tools/banners/gerar_parcerias.py` refaz os infográficos se você mudar os requisitos (edite `tools/banners/parcerias_requisitos.json`).",
+    ),
+    (
+        "portal", "Portal do parceiro", "Como o parceiro pede e acompanha", "🤝 Portal do parceiro (site)",
+        f"**Para o parceiro** ({SITE}/parceiros/portal/)\n"
+        "1. Entra com o Discord (só pedimos nome, foto e a lista dos servidores que ele gerencia).\n"
+        "2. Escolhe o servidor (precisa da permissão **Gerenciar Servidor**).\n"
+        "3. Cinco etapas: servidor e tipo → apresentação (resumo, texto, cor, banner e logo) → convidar a Kiza (e canal, na Mega) → revisão com checklist e prévia do post → enviar.\n"
+        "4. Tudo salva sozinho. Pode sair e voltar de onde parou.\n\n"
+        "**Para a equipe**\n"
+        "• O pedido chega no canal `parcerias_equipe` com pontuação, texto e imagem, e os botões **Aprovar** e **Recusar**.\n"
+        "• Aprovação comum exige os requisitos de tamanho (membros, idade, equipe ativa na Mega). Se o servidor for pequeno e você quiser aprovar mesmo assim: `/parceria forcar <número>` (só o dono do servidor).\n"
+        "• O parceiro vê a decisão e o recado no portal, no histórico.\n"
+        "• **Mega** exige a Kiza no servidor dele; **Parceria Normal** não (a Kiza só fica se ele quiser).\n\n"
+        "**Edições depois de aprovada:** o parceiro muda texto, resumo, cor ou imagens pelo portal e a mudança chega para você aprovar (botões **Aprovar/Recusar edição**). Até lá continua valendo o que está no ar.\n\n"
+        "**Prospecção** (você ir atrás de alguém): `/parceria prospectar adicionar` para anotar o contato; quando ele topar, `/parceria convidar` gera o código e uma mensagem pronta para copiar. A Kiza **nunca** manda mensagem privada por conta própria.",
+    ),
+    (
+        "vitrine", "Posts e renovação", "O canal #parcerias e o botão renovar", "📌 Posts por parceiro e renovação",
+        "• Cada parceria **ativa** (Normal ou Mega) ganha o próprio post no canal `parcerias`: um embed com o título, o texto do parceiro, a cor, o banner e o logo, e o **convite solto** embaixo, para o Discord desenhar o cartão do servidor.\n"
+        "• **Renovar** apaga o post antigo e posta de novo, atualizado, no fim do canal. Acontece **sozinho a cada 30 dias** (junto da revisão automática) e o parceiro pode renovar quando quiser pelo portal, **1 vez por semana**.\n"
+        "• **Pausar** tira o post do canal; **reativar** coloca de volta; **encerrar** apaga.\n"
+        "• Se o canal sumir ou a Kiza perder permissão, ela avisa a equipe uma vez e para de postar até corrigir.\n"
+        "• O painel de abertura (o que é Normal e Mega) continua como primeira mensagem do canal; o mural único antigo foi substituído pelos posts.\n"
+        "• Menções em massa (`@everyone`, `@here`) e de pessoas no texto do parceiro são removidas, e a Kiza nunca menciona ninguém nesses posts.\n\n"
+        "**Divulgação recíproca (só Mega)** continua separada: a Kiza divulga os dois servidores de vez em quando (janela 12h–22h, 48 a 72 h entre envios, 6 textos por lado). As mensagens aleatórias de conversa da Kiza (`vida`) não contam como divulgação.",
+    ),
+    (
+        "paginas", "Páginas personalizadas", "Parceiros e Kitsunes: como funciona e como moderar", "📄 Páginas personalizadas",
+        f"**Quem pode:** parceiros com parceria ativa ou pausada e **Kitsunes**. Editor: {SITE}/pagina/editar/ (o menu mostra qual página a pessoa pode ter).\n\n"
+        "**O que dá para montar:** tema (madeira, pergaminho, noite, floresta, brasa, neve), fonte (Alegreya, Fredoka, Nunito, Silkscreen), cor, imagem de fundo da galeria da casa, título, bio e até 12 blocos: texto, links (até 20, ícones prontos), citação, galeria, separador, **cartão do servidor** (parceiros) e **cartão do Minecraft** (Kitsunes, só se o perfil é público). **Nada de HTML, CSS ou JavaScript livre.**\n\n"
+        "**Endereço:** `/p/?u=nome` no site. O link `BOT/p/nome` serve a prévia bonita quando colado no Discord.\n\n"
+        "**Moderação:** Kitsune publica **na hora** e a moderação é depois; parceiro vai para **aprovação** da equipe.\n"
+        "• `/pagina pendentes`, `/pagina ver <endereço>`, `/pagina aprovar`, `/pagina recusar <endereço> <motivo>`\n"
+        "• `/pagina denuncias [endereço]`, `/pagina derrubar <endereço> <motivo>` (a pessoa não consegue republicar) e `/pagina restaurar`\n"
+        "• Links: só `https`; encurtadores e domínios de golpe são barrados (e você estende a lista com `PAGINA_DOMINIOS_BLOQUEADOS`).\n"
+        "• Quem entra na página vê o botão **Denunciar**. A equipe é avisada na 1ª, 3ª, 5ª e 10ª denúncia.\n"
+        "• É um benefício **cosmético** do programa Kitsune (nada que dê vantagem no jogo).",
+    ),
+    (
+        "paineis", "Painéis em imagem", "/perfil, /rank, /ranking, /info, /fidelidade", "🖼️ Painéis em imagem",
+        "Os comandos abaixo agora respondem com uma imagem de madeira e pergaminho, feita na hora com os dados reais:\n"
+        "• `/perfil`: Caudas, nível com barra de XP, XP total, sequência e a seção **Na toca** (duelos, dupla e PvP).\n"
+        "• `/rank`: nível, XP, posição, próximo rank e bônus.\n"
+        "• `/ranking`: os 10 primeiros, com medalhas.\n"
+        "• `/info`: tempo de jogo, maior sessão, call e posição nos placares (só você vê).\n"
+        "• `/fidelidade`: cada requisito com barra de progresso e o que falta para Helper.\n\n"
+        "Se a imagem falhar por qualquer motivo, o comando responde com o embed de antes: nada some. O código fica em `utils/painel.py` (peças) e `utils/icones.py` (ícones desenhados em código).",
+    ),
+    (
+        "banners", "Banners", "90 banners e como refazer", "🎨 Banners do Discord",
+        "• **90 banners** (5 por assunto) em `assets/banners/`: boas-vindas, bump, novidades, comandos, cores, dúvidas, regras, tickets, verificação, IP, Kitsune, lore e mais. A Kiza **sorteia** entre as variações de cada assunto.\n"
+        "• Parcerias: banners `parcerias`, `pedir_parceria`, `requisitos` e os infográficos `parcerias_modalidades`, `parcerias_passos`, `requisitos_tabela` (usados pelos painéis do `/setup`).\n"
+        "• As artes da Nagatoro vêm da `NAGATORO_REFERENCE_LIBRARY` e os **créditos** de cada imagem estão em `tools/banners/CREDITOS.md` e na página `/creditos/` do site.\n"
+        "• Refazer: `node tools/banners/gerar_banners.mjs [nome]` (texto e imagens em `tools/banners/banners.json`); `python tools/banners/definir_banners.py` redistribui as imagens.",
+    ),
+    (
+        "kiza", "A Kiza", "Corpo novo, conhecimento e apelido", "🦊 A Kiza",
+        "• **Corpo novo:** a Kiza ganhou a forma da Hayase Nagatoro para socializar melhor, tem consciência disso e continua a mesma, com as mesmas lembranças.\n"
+        "• **Conhece o servidor:** a base fica em `kiza/conhecimento/` (12 arquivos, cada um com as fontes no topo e uma seção \"não documentado\"). Regras, canais, comandos e FAQ **sempre** entram na conversa; economia, Kitsune, Minecraft, clãs e site entram **por assunto**. Quando não sabe, ela diz e manda abrir ticket.\n"
+        "• **Aprender mais:** edite o `.md` do assunto e faça deploy. Não existe treino: ela lê esses arquivos.\n"
+        "• O vazamento do `<thinking>` no chat foi corrigido.\n"
+        "• **Apelido:** `☕ | Kiza`, aplicado quando o bot sobe (precisa de **Gerenciar Apelidos**).\n"
+        "• **Cargo Parceiro:** dado ao responsável quando a parceria é aprovada e tirado ao encerrar.",
+    ),
+    (
+        "comandos", "Comandos novos", "Lista rápida do que existe agora", "⌨️ Comandos novos ou mudados",
+        "**`/parceria` (equipe, permissão `partnerships.manage`)**\n"
+        "`listar [modalidade] [status]` · `ver <n>` · `aprovar <n>` · `forcar <n> <motivo>` (só o dono) · `recusar <n> [motivo]` · `modalidade <n>` · `pausar` · `reativar` · `encerrar` · `historico` · `erros` · `convite-vulpus <link>` · `kit <tipo>` · `prospectar adicionar|listar|status` · `convidar <contato>` · `casa listar|adicionar|remover` (servidores onde a Kiza age por inteiro)\n\n"
+        "**`/parceria` (parceiro, no servidor dele)** continua existindo como plano B: `vincular`, `canal`, `editar`, `status`, `pausar-kiza`, `sair`. O caminho principal agora é o **portal**.\n\n"
+        "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
+        "**`/infolastupdate`:** este guia. Para a próxima atualização é só reescrever `textos_novidades.py`.\n\n"
+        "**Mudaram de formato (imagem):** `/perfil`, `/rank`, `/ranking`, `/info`, `/fidelidade`.",
+    ),
+    (
+        "teste", "Roteiro de teste", "Testar a parceria com o servidor Sonhe", "🧪 Testar com o servidor Sonhe",
+        f"1. Configure o que está em **O que configurar** e publique os 3 painéis.\n"
+        f"2. Abra {SITE}/parceiros/portal/ **com a conta que gerencia o Sonhe**, escolha o Sonhe e preencha as 5 etapas (use a Parceria Normal para começar; Mega exige a Kiza lá).\n"
+        "3. Na etapa 3, convide a Kiza pelo botão: a página percebe sozinha quando ela entra.\n"
+        "4. Envie. O pedido chega em `parcerias_equipe`. O Sonhe é pequeno e vai ser barrado pelos requisitos: use `/parceria forcar <n> <motivo>` como dono.\n"
+        "5. Confira: o post no canal `parcerias` (com o convite embaixo), o cargo 🤝 Parceiro na conta que pediu, o status **ativa** no portal e (se Mega) o Sonhe em `/parceiros/`.\n"
+        "6. No portal: edite o texto (vai para sua aprovação), clique em **Renovar** (o post é reposto), **Pausar** (o post some) e **Reativar**.\n"
+        "7. Monte uma página em `/pagina/editar/`, envie para aprovação e aprove com `/pagina aprovar`.\n"
+        "8. Para encerrar o teste: **Sair da parceria** no portal (a Kiza deixa o Sonhe e o post some).\n\n"
+        "Se algo der erro, `/parceria erros <n>` e o canal de logs gerais mostram o que aconteceu.",
+    ),
+]

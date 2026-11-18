@@ -15,6 +15,7 @@
 - Minecraft Bedrock, Brasil: celular, console e Windows.
 
 ## Páginas (rotas) e o que fazem
+- **/parceiros/**: as Mega Parcerias ativas. **/seja-parceiro/**: como fazer parceria. **/parceiros/portal/**: Portal do parceiro (pedido em etapas, rascunho salvo). **/pagina/editar/**: editor de página personalizada (parceiros e Kitsunes). **/p/?u=nome**: página personalizada pública. Detalhes em PARCERIAS.
 - Início (/): apresentação, endereço com Copiar, "agora na toca", top de Nível e Duelos, vitrine, 4 passos para entrar, mural resumido.
 - Home / Meu painel (/home/): "Bem-vindo à toca. Tudo do servidor num lugar só": cartões para Talentos, Comunidade, Rankings, Mural, Minha conta, Como entrar.
 - Entrar (/entrar/): abre o Minecraft já com o servidor principal (IP + porta). Se nada abrir: Jogar, Servidores, Adicionar servidor. Lembra que na primeira vez a tela fica preta com um código: /minecraft vincular no Discord.

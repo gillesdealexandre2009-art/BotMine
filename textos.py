@@ -789,6 +789,17 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.30.0",
+        "Portal do parceiro, posts por parceiro e páginas personalizadas",
+        [
+            "🌐 **Portal do parceiro no site:** quem quer fazer parceria entra com o Discord, escolhe o servidor e preenche tudo em etapas (texto, imagens, convite, a Kiza). O rascunho fica salvo e a resposta da equipe aparece lá mesmo",
+            "📌 **Um post por parceiro** no canal de parcerias, com o texto e a imagem que o parceiro escreveu. Ele se **renova** sozinho a cada 30 dias, e o parceiro também pode renovar pelo portal",
+            "📄 **Páginas personalizadas** para parceiros e para Kitsunes: temas, fontes, links e blocos, com endereço próprio para compartilhar. A equipe modera (aprovar, derrubar, denúncias)",
+            "🛠️ **Para a equipe:** `/infolastupdate` explica tudo o que mudou e como usar, e `/pagina` modera as páginas. O painel de **Requisitos** do canal ficou mais completo: o que o parceiro ganha, o que pedimos, o que fica de fora e como funciona",
+            "🤝 Quem responde por uma parceria ativa ganha o cargo **🤝 Parceiro**. Um servidor só vira parceiro depois de uma pessoa da equipe aprovar: a Kiza nunca decide sozinha",
+        ],
+    ),
+    (
         "1.29.0",
         "Kiza com corpo novo, painéis redesenhados e parcerias",
         [
