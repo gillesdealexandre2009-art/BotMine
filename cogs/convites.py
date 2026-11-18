@@ -103,10 +103,19 @@ class Convites(commands.Cog):
         if depois is None:
             return
         self._usos[guild.id] = depois
-        if membro.bot or antes is None or not await self.ligado(guild.id):
+        if membro.bot or antes is None:
             return
         codigo = achar_convite(antes, depois)
         if codigo is None:
+            return
+        parcerias = self.bot.get_cog("Parcerias")
+        if parcerias is not None:  # convite de Mega Parceria: só conta a entrada (relatório mensal), nada pessoal
+            try:
+                if await parcerias.entrada_pelo_convite(codigo):  # type: ignore[attr-defined]
+                    return
+            except Exception:
+                log.exception("Falha ao contar a entrada pelo convite da parceria")
+        if not await self.ligado(guild.id):
             return
         convidante = await self.bot.banco.convite_dono(guild.id, codigo)
         if convidante is None or convidante == membro.id:

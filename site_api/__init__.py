@@ -306,4 +306,7 @@ def registrar(app: web.Application, bot: "Kiza") -> Painel:
     from site_api import talentos
 
     p.talentos = talentos.registrar(app, bot, p)
+    from site_api import parceiros
+
+    p.parceiros = parceiros.registrar(app, bot, p)
     return p

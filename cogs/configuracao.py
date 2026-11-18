@@ -61,6 +61,9 @@ PUBLICADORES = {
     "placares": ("Placares", "publicar_placares", "Placares"),
     "mural_kitsune": ("KitsuneExtras", "publicar_mural", "Mural dos Kitsunes"),
     "feedback": ("Feedback", "publicar_painel", "Feedback"),
+    "parcerias": ("Vitrine", "publicar_parcerias", "Parcerias (mural)"),
+    "pedir_parceria": ("Vitrine", "publicar_pedir_parceria", "Pedir parceria"),
+    "requisitos": ("Vitrine", "publicar_requisitos", "Requisitos de parceria"),
 }
 
 
@@ -831,6 +834,9 @@ class SecaoPublicar(SecaoBase):
             ("placares", "Placares", "🏆"),
             ("mural_kitsune", "Mural Kitsune", "🦊"),
             ("feedback", "Feedback", "💬"),
+            ("parcerias", "Parcerias", "🤝"),
+            ("pedir_parceria", "Pedir parceria", "📨"),
+            ("requisitos", "Requisitos", "📋"),
         ]
         for i, (chave, rotulo, emoji) in enumerate(vitrine):
             self.add_item(BotaoPublicar([chave], rotulo, emoji, discord.ButtonStyle.secondary, row=1 + i // 5))
@@ -842,7 +848,8 @@ class SecaoPublicar(SecaoBase):
             "📤 Publicar painéis",
             "Cada botão posta (ou **atualiza**, se já existir) a mensagem no canal configurado.\n\n"
             "📜 **Regras** → canal de regras\n🔑 **Verificação** → canal de verificação\n"
-            "🎭 **Painel de cargos** → canal do painel de cargos\n🎫 **Tickets** → canal de tickets",
+            "🎭 **Painel de cargos** → canal do painel de cargos\n🎫 **Tickets** → canal de tickets\n"
+            "🤝 **Parcerias** → mural dos parceiros\n📨 **Pedir parceria** → botão que abre o pedido\n📋 **Requisitos** → requisitos para parceria",
         )
 
 

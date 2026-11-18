@@ -16,7 +16,8 @@ from discord.ext import commands, tasks
 
 import config
 import textos
-from utils.helpers import canal_da_funcao, com_banner, embed, formatar_moeda, marcar_ping, publicar_ou_editar, publicar_ou_editar_forum
+import textos_parcerias
+from utils.helpers import arquivo_banner, canal_da_funcao, com_banner, embed, formatar_moeda, marcar_ping, publicar_ou_editar, publicar_ou_editar_forum
 from utils.permissoes import exigir_nivel
 from utils.pix import reais
 
@@ -160,12 +161,20 @@ class Vitrine(commands.Cog):
         titulo_post: str = "",
         aceita_forum: bool = False,
         view: Optional[discord.ui.View] = None,
+        extras: tuple[str, ...] = (),
     ) -> tuple[bool, str]:
         tipos = TEXTO_OU_FORUM if aceita_forum else (discord.TextChannel,)
         canal: Union[discord.TextChannel, discord.ForumChannel, None] = await canal_da_funcao(self.bot, guild, chave, tipos)
         if canal is None:
             return False, textos.SETUP_SEM_CANAL
         embeds, arquivos = com_banner(chave, [e])
+        for nome in extras:  # imagens extras (embeds só com imagem) depois do texto; sem o arquivo, publica sem elas
+            extra = arquivo_banner(nome)
+            if extra is not None:
+                img = discord.Embed(color=e.color)
+                img.set_image(url=f"attachment://{extra.filename}")
+                embeds.append(img)
+                arquivos.append(extra)
         try:
             if isinstance(canal, discord.ForumChannel):
                 post = await publicar_ou_editar_forum(
@@ -219,6 +228,27 @@ class Vitrine(commands.Cog):
         v = await self._mencoes(guild)
         e = self._montar(textos.COMANDOS_TITULO, textos.COMANDOS_DESC, textos.COMANDOS_CAMPOS, textos.COMANDOS_RODAPE, v)
         return await self._publicar(guild, "comandos", e)
+
+    # ------------------------------------------------------------------ painéis de parceria (textos em textos_parcerias.py, sem IA)
+    async def publicar_parcerias(self, guild: discord.Guild) -> tuple[bool, str]:
+        """Mural dos parceiros ativos + explicação curta de Normal e Mega. Republicar edita a mensagem."""
+        cog = self.bot.get_cog("Parcerias")
+        lista = await cog.texto_mural() if cog is not None else ""  # type: ignore[attr-defined]
+        desc = textos_parcerias.renderizar("PAINEL_PARCERIAS_DESC")
+        desc += "\n\n" + (lista or textos_parcerias.renderizar("MURAL_VAZIO"))
+        e = embed(textos_parcerias.renderizar("PAINEL_PARCERIAS_TITULO"), desc[:4000])
+        return await self._publicar(guild, "parcerias", e, extras=("parcerias_modalidades",))
+
+    async def publicar_pedir_parceria(self, guild: discord.Guild) -> tuple[bool, str]:
+        cog = self.bot.get_cog("Parcerias")
+        view = cog.view_pedir() if cog is not None else None  # type: ignore[attr-defined]
+        e = embed(textos_parcerias.renderizar("PAINEL_PEDIR_TITULO"), textos_parcerias.renderizar("PAINEL_PEDIR_DESC"))
+        return await self._publicar(guild, "pedir_parceria", e, view=view, extras=("parcerias_passos",))
+
+    async def publicar_requisitos(self, guild: discord.Guild) -> tuple[bool, str]:
+        a = {k: await self.bot.banco.ajuste(guild.id, f"parceria_{k}") for k in ("normal_membros", "normal_dias", "mega_membros", "mega_dias", "mega_max")}
+        e = embed(textos_parcerias.renderizar("PAINEL_REQUISITOS_TITULO"), textos_parcerias.renderizar("PAINEL_REQUISITOS_DESC", **a))
+        return await self._publicar(guild, "requisitos", e, extras=("requisitos_tabela",))
 
     async def publicar_duvidas(self, guild: discord.Guild) -> tuple[bool, str]:
         v = await self._mencoes(guild)
