@@ -5,7 +5,9 @@ não ligou a conta com /minecraft vincular só aparece pelo nick), e quem deslig
 próprios números, a posição de verdade ("#37 de 120") e o motivo de aparecer ou não. A resposta é sempre privada (ephemeral)."""
 from __future__ import annotations
 
+import asyncio
 import logging
+from io import BytesIO
 from typing import TYPE_CHECKING, Optional
 
 import discord
@@ -18,6 +20,7 @@ from cogs.placares import TOP
 from database.placares import LACUNA_SESSAO_S
 from database.util import agora
 from utils.helpers import embed
+from utils import painel
 from utils.permissoes import nivel_do_membro
 from utils.placares_fmt import formatar_duracao
 
@@ -102,6 +105,53 @@ def montar_embed(nome: str, dados: dict, voce: bool = True) -> discord.Embed:
     return e
 
 
+def montar_imagem(nome: str, dados: dict, voce: bool, avatar: Optional[bytes]) -> bytes:
+    """O painel de imagem do /info (utils/painel.py) a partir do que `coletar` devolveu."""
+    quem = "você" if voce else "essa pessoa"
+    total = maior = agora = visto = nick = sem_jogo = None
+    if dados["vinculo"] is None:
+        sem_jogo = textos.INFO_SEM_VINCULO.format(voce=quem)
+    elif dados["tempo"] is None:
+        nick = dados["nick"]
+        sem_jogo = textos.INFO_SEM_TEMPO.format(nick=dados["nick"])
+    else:
+        nick = dados["nick"]
+        total, maior = formatar_duracao(dados["total_s"]), formatar_duracao(dados["maior_s"])
+        if dados["online"]:
+            agora = formatar_duracao(dados["sessao_s"])
+        else:
+            visto = tempo_relativo(dados["visto_em"])
+    posicoes = []
+    for chave in ("total", "maior", "call"):
+        if chave not in dados["posicoes"]:
+            continue
+        pos, quantos, falta = dados["posicoes"][chave]
+        nota = f"no TOP {TOP}" if pos <= TOP else f"faltam {formatar_duracao(falta)} para o TOP {TOP}"
+        posicoes.append((textos.INFO_POS_NOMES[chave], pos, quantos, nota))
+    if dados["privado"] and dados["respeita"]:
+        placar = textos.INFO_PLACAR_PRIVADO
+    elif dados["privado"]:
+        placar = textos.INFO_PLACAR_PRIVADO_SO_SITE
+    elif dados["no_top"]:
+        placar = textos.INFO_PLACAR_APARECE.format(top=TOP)
+    else:
+        placar = textos.INFO_PLACAR_ESCONDIDO.format(top=TOP)
+    call = formatar_duracao(dados["voz_min"] * 60) if dados["voz_min"] > 0 else None
+    return painel.info(nome=nome, nick=nick, total=total, maior=maior, agora=agora, visto=visto, call=call, posicoes=posicoes, placar=placar, sem_jogo=sem_jogo, avatar_bytes=avatar)
+
+
+def tempo_relativo(ts: int) -> str:
+    """'há 3 h' a partir de um timestamp em segundos (a imagem não renderiza <t:..:R> do Discord)."""
+    seg = max(0, int(agora()) - int(ts))
+    if seg < 90:
+        return "agora há pouco"
+    if seg < 5400:
+        return f"há {seg // 60} min"
+    if seg < 172800:
+        return f"há {seg // 3600} h"
+    return f"há {seg // 86400} dias"
+
+
 class Info(commands.Cog):
     def __init__(self, bot: "Kiza") -> None:
         self.bot = bot
@@ -119,7 +169,15 @@ class Info(commands.Cog):
                 return
         await interaction.response.defer(ephemeral=True)
         dados = await coletar(self.bot.banco, interaction.guild_id, alvo.id)
-        await interaction.followup.send(embed=montar_embed(alvo.display_name, dados, voce=alvo.id == interaction.user.id), ephemeral=True)
+        voce = alvo.id == interaction.user.id
+        try:
+            avatar = await painel.avatar_de(alvo)
+            png = await asyncio.to_thread(montar_imagem, alvo.display_name, dados, voce, avatar)
+        except Exception:  # a imagem é o jeito bonito; se falhar, o embed de sempre responde
+            log.exception("Falha ao desenhar o painel do /info")
+            await interaction.followup.send(embed=montar_embed(alvo.display_name, dados, voce=voce), ephemeral=True)
+            return
+        await interaction.followup.send(content=textos.INFO_RODAPE, file=discord.File(BytesIO(png), filename="info-kiza.png"), ephemeral=True)
 
 
 async def setup(bot: "Kiza") -> None:

@@ -155,6 +155,7 @@ MC_CONTADOR_LIMITE = 2
 MC_STATUS_VALIDADE = 180
 
 # --------------------------------------------------------------------------- identidade visual
+NICK_KIZA = "☕ | Kiza"  # apelido da Kiza nos servidores; o on_ready corrige se alguém mudar
 COR_PRINCIPAL = 0xF28C38  # laranja-raposa
 COR_OK = 0x7BC96F
 COR_ERRO = 0xE5534B

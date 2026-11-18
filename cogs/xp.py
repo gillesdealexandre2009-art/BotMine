@@ -1,7 +1,9 @@
 """XP por mensagem, níveis com cargos, /rank e /ranking."""
 from __future__ import annotations
 
+import asyncio
 import logging
+from io import BytesIO
 import random
 import time
 from typing import TYPE_CHECKING, Optional
@@ -23,6 +25,7 @@ from utils.helpers import (
     rank_do_nivel,
 )
 from utils.permissoes import checar_membro, eh_kitsune, eh_membro
+from utils import painel
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
@@ -153,6 +156,23 @@ class XP(commands.Cog):
         perfil = await self.bot.banco.obter_perfil(interaction.guild_id, alvo.id)
         nivel, dentro, necessario = nivel_por_xp(perfil["xp"])
         pos = await self.bot.banco.posicao(interaction.guild_id, alvo.id, "xp")
+        seguinte = proximo_rank(nivel)
+        bonus_img = None
+        if alvo.id == interaction.user.id and isinstance(alvo, discord.Member):
+            pct = await self.bonus_xp_pct(alvo)
+            if pct:
+                bonus_img = f"{(100 + pct) / 100:g}x".replace(".", ",")
+        try:
+            kit = await eh_kitsune(self.bot, alvo) if isinstance(alvo, discord.Member) else False
+            png = await asyncio.to_thread(
+                painel.rank, nome=alvo.display_name, rank_nome=rank_do_nivel(nivel)[1], nivel=nivel, xp_total=int(perfil["xp"]), xp_nivel=(dentro, necessario),
+                posicao=pos if pos and perfil["xp"] > 0 else None, proximo=f"{seguinte[2]} no nível {seguinte[0]}" if seguinte else None, bonus=bonus_img,
+                kitsune=kit, avatar_bytes=await painel.avatar_de(alvo),
+            )
+            await interaction.response.send_message(file=discord.File(BytesIO(png), filename="rank-kiza.png"))
+            return
+        except Exception:  # a imagem é o jeito bonito; se falhar, o embed de sempre responde
+            log.exception("Falha ao desenhar o painel do /rank")
         e = embed(textos.RANK_TITULO.format(nome=alvo.display_name))
         e.set_thumbnail(url=alvo.display_avatar.url)
         emoji, rank = rank_do_nivel(nivel)

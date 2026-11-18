@@ -9,7 +9,9 @@ O tíquete "Solicitar rank" mostra o quadro do autor e dá à staff os botões p
 """
 from __future__ import annotations
 
+import asyncio
 import logging
+from io import BytesIO
 import re
 import time
 from datetime import datetime, timedelta
@@ -34,6 +36,7 @@ from utils.helpers import (
 )
 from utils.permissoes import checar_membro, eh_membro, exigir_nivel, nivel_do_membro, tipo_de_header
 from utils.views import BaseView
+from utils import painel
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
@@ -269,6 +272,25 @@ class Fidelidade(commands.Cog):
         e.set_footer(text=textos.FIDELIDADE_RODAPE)
         return e
 
+    async def imagem_quadro(self, membro: discord.Member) -> bytes:
+        """O mesmo quadro do embed, desenhado como painel (utils/painel.py)."""
+        valores, metas = await self.valores(membro.guild, membro.id), await self.metas(membro.guild.id)
+        itens = []
+        for chave, (_, rotulo, _) in itens_fidelidade():
+            atual, meta = valores.get(chave, 0), metas[chave]
+            frac = 1.0 if meta <= 0 else min(1.0, atual / meta)
+            itens.append((rotulo, formatar_valor(chave, atual), formatar_valor(chave, meta), frac, atual >= meta))
+        falta = faltando(valores, metas)
+        if await self.eh_equipe(membro):
+            situacao = textos.FIDELIDADE_JA_EQUIPE
+        elif not falta:
+            situacao = textos.FIDELIDADE_PRONTO
+        else:
+            situacao = textos.FIDELIDADE_FALTA.format(itens=self.texto_falta(falta, metas))
+        pronto = not falta or await self.eh_equipe(membro)
+        avatar = await painel.avatar_de(membro)
+        return await asyncio.to_thread(painel.fidelidade, nome=membro.display_name, itens=itens, situacao=situacao, pronto=pronto, avatar_bytes=avatar)
+
     # ------------------------------------------------------------------ comandos
     @app_commands.command(name="fidelidade", description="Seu caminho até Helper: bumps, boas-vindas, denúncias e publicações.")
     @app_commands.guild_only()
@@ -279,7 +301,13 @@ class Fidelidade(commands.Cog):
         if not isinstance(alvo, discord.Member) or alvo.bot:
             await responder(interaction, textos.FIDELIDADE_AJUSTE_BOT)
             return
-        await interaction.response.send_message(embed=await self.quadro(alvo))
+        await interaction.response.defer()
+        try:
+            png = await self.imagem_quadro(alvo)
+            await interaction.followup.send(file=discord.File(BytesIO(png), filename="fidelidade-kiza.png"))
+        except Exception:  # a imagem é o jeito bonito; se falhar, o quadro em embed de sempre responde
+            log.exception("Falha ao desenhar o painel da /fidelidade")
+            await interaction.followup.send(embed=await self.quadro(alvo))
         staff = interaction.user
         if isinstance(staff, discord.Member) and await nivel_do_membro(self.bot, staff) >= config.NIVEL_STAFF:
             await interaction.followup.send(embed=await self.detalhe(alvo), ephemeral=True)

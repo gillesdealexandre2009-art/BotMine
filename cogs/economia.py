@@ -94,7 +94,7 @@ class Economia(commands.Cog):
         assert interaction.guild is not None and isinstance(alvo, discord.Member)
         await interaction.response.defer(thinking=True)
         perfil = await self.bot.banco.obter_perfil(interaction.guild.id, alvo.id)
-        nivel, _, _ = nivel_por_xp(perfil["xp"])
+        nivel, dentro, necessario = nivel_por_xp(perfil["xp"])
         _, rank = rank_do_nivel(nivel)
         kitsune = await eh_kitsune(self.bot, alvo)
         titulo_cartao = f"Kitsune · {rank}" if kitsune else rank
@@ -133,9 +133,12 @@ class Economia(commands.Cog):
             dupla=dupla,
             pvp=dict(abates) if abates is not None else None,
             avatar_bytes=avatar_bytes,
+            kitsune=kitsune,
+            xp_nivel=(dentro, necessario),
+            moeda=config.MOEDA_NOME,
         )
         arquivo = discord.File(BytesIO(png), filename="perfil-kiza.png")
-        cartao = discord.Embed(color=0x8A5CFF)
+        cartao = discord.Embed(color=config.COR_PRINCIPAL)
         cartao.set_image(url="attachment://perfil-kiza.png")
         await interaction.followup.send(embed=cartao, file=arquivo)
 

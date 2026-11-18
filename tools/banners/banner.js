@@ -6,7 +6,7 @@ const raiz = document.getElementById("b");
 raiz.classList.add(`lado-${cfg.lado || "esq"}`, `fundo-${cfg.fundo || "madeira"}`, `tipo-${cfg.tipo || "madeira"}`);
 document.getElementById("quadro").style.setProperty("--rot", `${cfg.rot ?? -2}deg`);
 const det = document.getElementById("detalhe");
-if ((cfg.tipo || "madeira") === "madeira") det.src = `/SiteMine/img/vulpus/${cfg.detalhe || "lantern_emblem"}.webp`;
+if ((cfg.tipo || "madeira") === "madeira") det.src = `/BotVulpus/assets/painel/icones/${cfg.detalhe || "lampiao"}.png`;
 else det.removeAttribute("src");
 if (cfg.pos) document.getElementById("cena").style.backgroundPosition = cfg.pos;
 if (cfg.alto) document.getElementById("b").classList.add("alto");
