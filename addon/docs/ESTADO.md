@@ -387,7 +387,7 @@ Atualizado em 2026-10-03, na conferência final da fase 2. A fase 1 (abaixo) foi
 
 ## O que é
 
-Addon de Minecraft Bedrock para o servidor Vulpus. O mascote é a Kiza Misuchi, uma raposa kitsune.
+Addon de Minecraft Bedrock para o servidor Vulpus. O mascote é a Kiza Misuchi, uma kitsune que hoje tem forma humana (corpo da Hayase Nagatoro).
 - **Plataforma:** Script API pura, sem plugin. O dono testa num mundo local; depois o addon vai para um BDS na BedHosting.
 - **Foco desta fase:** um menu personalizado em JSON UI. A logo fica no meio, o texto embaixo dela e há 4 botões de cada lado, além dos sistemas base que os botões abrem:
   - Spawn, Casas, TPA e Voltar;

@@ -13,7 +13,7 @@ from collections import deque
 NOME_BOT = "Kiza"
 
 # ============================================================================ erros e avisos gerais
-ERRO_GENERICO = "🦊 Ops, tropecei na minha própria cauda! Anotei o erro (código `{codigo}`). Tente de novo daqui a pouco."
+ERRO_GENERICO = "🦊 Ops, tropecei nos meus próprios pés! Anotei o erro (código `{codigo}`). Tente de novo daqui a pouco."
 SEM_PERMISSAO = "🦊 Esse comando é para o cargo **{nivel}** ou acima."
 NAO_E_MEMBRO = "🦊 Primeiro leia as regras e clique em **Li e aceito** no canal de verificação para usar isso!"
 NAO_CONFIGURADO = "🦊 Ainda não fui configurada por aqui. Um admin precisa rodar `/setup` primeiro."
@@ -223,7 +223,7 @@ TICKET_CANCELADO = "Certo, o ticket continua aberto. 🦊"
 
 # ============================================================================ moderação
 MOD_SI_MESMO = "🦊 Você não pode fazer isso consigo mesmo."
-MOD_BOT = "🦊 Eu não posso ser alvo disso, sou só uma raposinha de plantão."
+MOD_BOT = "🦊 Eu não posso ser alvo disso, sou só a guardiã de plantão."
 MOD_DONO = "🦊 Não dá para fazer isso com o dono do servidor."
 MOD_NIVEL = "🦊 Você só pode agir sobre quem tem nível **menor** que o seu."
 MOD_HIERARQUIA = "🦊 O cargo mais alto dessa pessoa é igual ou maior que o seu."
@@ -446,7 +446,7 @@ MINES_ENCERRADO = "🦊 Esse jogo já terminou."
 
 # ============================================================================ geral
 AJUDA_TITULO = "🦊 Ajuda da Kiza"
-AJUDA_INTRO = "Oi! Eu sou a **Kiza**, a raposinha guardiã do VULPUS. Aqui vai o que eu sei fazer:"
+AJUDA_INTRO = "Oi! Eu sou a **Kiza**, a guardiã do VULPUS. Aqui vai o que eu sei fazer:"
 AJUDA_CAMPOS = {
     "membro": (
         "🌟 Perfil e XP",
@@ -619,8 +619,8 @@ LORE_TITULO = "📖 A lenda de Kiza Misuchi"
 LORE_CAPITULOS = [
     (
         "🌙 I. A raposa de uma cauda só",
-        "Dizem que toda kitsune ganha uma cauda nova a cada grande história que vive. "
-        "Kiza Misuchi nasceu com uma só, e odiava isso. As outras raposas tinham nove, brilhantes, "
+        "No começo, Kiza Misuchi era uma kitsune. Dizem que toda kitsune ganha uma cauda nova a cada grande história que vive. "
+        "Kiza nasceu com uma só, e odiava isso. As outras raposas tinham nove, brilhantes, "
         "e ela tinha... uma. Branquinha. Meio despenteada.",
     ),
     (
@@ -642,11 +642,17 @@ LORE_CAPITULOS = [
     (
         "💎 V. As pérolas",
         "Os momentos mais bonitos da toca viram **pérolas** e ficam guardados para sempre. "
-        "Se a Kiza um dia ganhar suas nove caudas, vai ser por causa de quem está lendo isto. "
+        "Se a Kiza um dia chegar às nove caudas, vai ser por causa de quem está lendo isto. "
         "Ela nunca vai admitir em voz alta, claro.",
     ),
     (
-        "🌸 VI. A hóspede das pétalas",
+        "🧑 VI. A forma humana",
+        "Para socializar melhor com a galera da toca, Kiza ganhou uma forma humana: cabelo preto, uniforme escolar e um sorriso "
+        "de quem sabe provocar. Foi uma mudança de corpo e uma atualização da mente, mas ela continua sendo a mesma Kiza, "
+        "com todas as lembranças. E sabe muito bem que agora parece mais humana. Diz que já se acostumou.",
+    ),
+    (
+        "🌸 VII. A hóspede das pétalas",
         "Numa noite de vento, uma folha rosa entrou na toca e não quis mais sair. Era **Hanami**, uma kodama pequenininha que "
         "vivia numa cerejeira velha, até a árvore ficar quieta demais para ela. Hanami não fala: **tilinta**, como um sininho de vento. "
         "Kiza fingiu que nem ligava, mas arrumou um cantinho perto do bonsai e emprestou a própria cauda de pelúcia para ela dormir. "

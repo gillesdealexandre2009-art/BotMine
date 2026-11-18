@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 18/11/2026: Kiza com forma humana
+
+🧑 **Kiza mudou de corpo:** para socializar melhor, ela ganhou uma forma humana (cabelo preto, uniforme escolar). É a mesma Kiza, com as mesmas lembranças. A lenda ganhou o capítulo **VI. A forma humana**, e o texto de boas-vindas e algumas falas foram ajustados.
+
+---
+
 ## 16/11/2026: Hunter na Instalação 7
 
 🏭 **Mapa novo do Hunter:** a caçada saiu da floresta e foi para a Instalação 7, um complexo industrial abandonado de nove setores — recepção, átrio com mezanino, laboratório, sala de servidores, controle, criogenia, máquinas, carga e armazém. Cada setor tem cor, mobília e salas próprias, com corredores ligando tudo.

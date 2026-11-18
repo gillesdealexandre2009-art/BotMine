@@ -666,7 +666,7 @@ export const ALVO_BLOQUEADO = (alvo, motivo) => `§8[${alvo.tag}] ${alvo.nome}: 
 export const CONFIRMA_DECLARAR = (alvo, cfg) =>
   `§7Declarar guerra a ${TAG(alvo)} ${nomePintado(alvo)}§7?\n\n§7Começa em ${cfg.guerraAvisoMin} min e dura ${cfg.duracaoGuerraHoras}h. ` +
   `§7Sai ${caudas(cfg.custoGuerra)} §7do banco agora. Todo mundo fica sabendo.`;
-export const GUERRA_SI_MESMO = "Guerra contra o próprio clã? Nem a Kiza briga com a própria cauda.";
+export const GUERRA_SI_MESMO = "Guerra contra o próprio clã? Nem a Kiza briga consigo mesma.";
 export const GUERRA_ALIADO = "são aliados";
 export const GUERRA_JA_EM_GUERRA = "seu clã já tem uma guerra";
 /** @param {string} tag */

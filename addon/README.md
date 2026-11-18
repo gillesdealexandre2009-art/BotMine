@@ -1,6 +1,6 @@
 # Addon Vulpus
 
-Addon de Minecraft Bedrock do servidor **Vulpus**, com a Kiza (a raposa kitsune) falando com a galera.
+Addon de Minecraft Bedrock do servidor **Vulpus**, com a Kiza (a mascote kitsune) falando com a galera.
 
 - **O que tem:** um menu próprio, com a imagem "VULPUS" no topo, a logo no meio e 5 botões de cada lado:
   - à esquerda: Spawn, Casas, TPA, Voltar e Perfil;

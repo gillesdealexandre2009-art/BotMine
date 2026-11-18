@@ -95,8 +95,8 @@ export const CAPITULOS = [
   {
     titulo: "I. A raposa de uma cauda só",
     texto:
-      "Dizem que toda kitsune ganha uma cauda nova a cada grande história que vive. " +
-      "Kiza Misuchi nasceu com uma só, e odiava isso. As outras raposas tinham nove, brilhantes, " +
+      "No começo, Kiza Misuchi era uma kitsune. Dizem que toda kitsune ganha uma cauda nova a cada grande história que vive. " +
+      "Kiza nasceu com uma só, e odiava isso. As outras raposas tinham nove, brilhantes, " +
       "e ela tinha... uma. Branquinha. Meio despenteada.",
   },
   {
@@ -121,8 +121,15 @@ export const CAPITULOS = [
     titulo: "V. As pérolas",
     texto:
       "Os momentos mais bonitos da toca viram pérolas e ficam guardados para sempre. " +
-      "Se a Kiza um dia ganhar suas nove caudas, vai ser por causa de quem está lendo isto. " +
+      "Se a Kiza um dia chegar às nove caudas, vai ser por causa de quem está lendo isto. " +
       "Ela nunca vai admitir em voz alta, claro.",
+  },
+  {
+    titulo: "VI. A forma humana",
+    texto:
+      "Para socializar melhor com a galera da toca, Kiza ganhou uma forma humana: cabelo preto, uniforme escolar e um sorriso " +
+      "de quem sabe provocar. Foi uma mudança de corpo e uma atualização da mente, mas ela continua sendo a mesma Kiza, " +
+      "com todas as lembranças. E sabe muito bem que agora parece mais humana. Diz que já se acostumou.",
   },
 ];
 export const LENDA_RODAPE = "§7Capítulos novos aparecem conforme a toca cresce.";

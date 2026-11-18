@@ -4,7 +4,7 @@
 
 export const PREFIXO = "§6Kiza §8» §r";
 
-export const ERRO_INTERNO = "Ops, tropecei na minha própria cauda! Tenta de novo daqui a pouco.";
+export const ERRO_INTERNO = "Ops, tropecei nos meus próprios pés! Tenta de novo daqui a pouco.";
 export const SO_STAFF = "Esse truque é só da staff.";
 export const SO_JOGADOR = "Esse comando só funciona com alguém dentro do jogo.";
 export const JOGADOR_OFFLINE = "Não achei essa pessoa online. Confere o nome?";

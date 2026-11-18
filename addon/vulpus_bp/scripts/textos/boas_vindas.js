@@ -7,7 +7,7 @@ export const TITULO_PRIMEIRA = "§6Vulpus";
 export const SUBTITULO_PRIMEIRA = (nome) => `§fQue bom te ver na toca, §e${nome}§f!`;
 /** @param {string} nome */
 export const CHAT_PRIMEIRA = (nome) =>
-  `${glyph(G.TITULO)}\nOi, §e${nome}§r! Eu sou a Kiza, a raposa que cuida desta toca. ` +
+  `${glyph(G.TITULO)}\nOi, §e${nome}§r! Eu sou a Kiza, quem cuida desta toca. ` +
   "Use o §6Menu do Vulpus§r no seu inventário (ou §e/vulpus:menu§r) para ver tudo o que dá para fazer.";
 /** @param {string} nome */
 export const BARRA_RETORNO = (nome) => `§6Que bom te ver de novo, §e${nome}§6!`;

@@ -141,7 +141,7 @@ def test_lore_usa_o_canal_padrao_quando_nada_foi_configurado():
 
     rodar(c)
     assert config.CANAIS_PADRAO_ID["lore"] == 1555290916829401221
-    assert "Hanami" in textos.LORE_CAPITULOS[-1][1] and len(textos.LORE_CAPITULOS) == 6
+    assert "Hanami" in textos.LORE_CAPITULOS[-1][1] and len(textos.LORE_CAPITULOS) == 7
 
 
 # ------------------------------------------------------------------ marcação só por cargo de ping
