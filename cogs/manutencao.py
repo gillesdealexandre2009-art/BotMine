@@ -1,6 +1,7 @@
 """Manutenção: backup diário automático do banco (com retenção) e /backup manual."""
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import time
@@ -14,6 +15,7 @@ from discord.ext import commands, tasks
 
 import config
 import textos
+from utils import backup_s3
 from utils.helpers import TZ, embed, enviar_log, responder
 from utils.permissoes import exigir_nivel
 
@@ -65,6 +67,16 @@ class Manutencao(commands.Cog):
             )
             log.info("Cópia do backup no Discord (%s): %s", guild.name, "ok" if enviado else "sem canal de logs")
 
+    async def _copiar_para_o_bucket(self, caminho: Path) -> None:
+        """Cópia FORA do volume, no Bucket S3 (utils/backup_s3.py). Inerte sem as variáveis; falhar aqui só vai para o log."""
+        if backup_s3.configuracao() is None:
+            return
+        try:
+            chave = await asyncio.to_thread(backup_s3.enviar, caminho)
+            log.info("Cópia do backup no Bucket: %s", chave)
+        except Exception:
+            log.exception("Falha ao copiar o backup para o Bucket (o backup local está salvo)")
+
     @tasks.loop(hours=24)
     async def backup_diario(self) -> None:
         try:
@@ -73,6 +85,7 @@ class Manutencao(commands.Cog):
                 return  # reinícios frequentes não enchem a pasta
             nome = await self.fazer_backup()
             log.info("Backup diário criado: %s", nome)
+            await self._copiar_para_o_bucket(Path(config.BACKUP_DIR) / nome)
             if ENVIAR_BACKUP:
                 await self._copiar_para_o_discord(Path(config.BACKUP_DIR) / nome)
         except Exception:
@@ -139,6 +152,7 @@ class Manutencao(commands.Cog):
         await interaction.response.defer(ephemeral=True)
         try:
             nome = await self.fazer_backup()
+            await self._copiar_para_o_bucket(Path(config.BACKUP_DIR) / nome)
         except Exception:
             log.exception("Falha no backup manual")
             await responder(interaction, textos.BACKUP_FALHOU)

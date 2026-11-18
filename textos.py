@@ -789,6 +789,18 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.29.0",
+        "Kiza com corpo novo, painéis redesenhados e parcerias",
+        [
+            "🧑 **A Kiza mudou de corpo:** para socializar melhor, ganhou uma forma humana (a da Hayase Nagatoro). É a mesma Kiza, com as mesmas lembranças, e ela sabe que mudou. A lenda ganhou o capítulo **VI. A forma humana**",
+            "🖼️ **Painéis em imagem, no estilo da Vulpus:** `/perfil`, `/rank`, `/ranking`, `/info` e `/fidelidade` agora saem como imagem de madeira e pergaminho, com ícones novos. Se algo falhar, ela responde como antes",
+            "🎨 **Banners novos:** 90 banners de Discord, cinco por assunto, com artes da Nagatoro e cenas do nosso Minecraft. Os créditos de cada imagem estão em /creditos no site",
+            "📚 **A Kiza conhece o servidor de verdade:** regras, canais, comandos, clãs, Kitsune, o jogo e o site. Pode perguntar detalhe, ela responde com o canal e o comando certos, e diz quando não sabe",
+            "🤝 **Parcerias:** novos canais para **pedir parceria**, ver os **requisitos** e conhecer as comunidades parceiras. Existem a Parceria Normal e a **Mega Parceria**, com divulgação recíproca, convite próprio e página no site (`/parceiros`). Toda aprovação é feita por uma pessoa da equipe",
+            "☕ O apelido da Kiza agora é **☕ | Kiza**",
+        ],
+    ),
+    (
         "1.28.0",
         "Equipe em cinco áreas, triagem de alertas e logs separados",
         [
