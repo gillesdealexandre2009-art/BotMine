@@ -5,7 +5,6 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from utils import painel
 
 LARGURA = 1672
 ALTURA = 941
@@ -28,6 +27,8 @@ def renderizar_cartao_perfil(
     moeda: str = "Caudas",
 ) -> bytes:
     """PNG 1672x941 do perfil a partir dos dados já consultados pelo cog."""
+    from utils import painel  # import aqui: sem numpy só o /perfil falha, o cog de economia carrega
+
     return painel.perfil(
         nome=nome, titulo=titulo, saldo=saldo, nivel=nivel, xp_total=xp_total, sequencia=sequencia, duelo=duelo, dupla=dupla, pvp=pvp,
         avatar_bytes=avatar_bytes, kitsune=kitsune, xp_nivel=xp_nivel, moeda=moeda,

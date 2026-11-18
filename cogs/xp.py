@@ -25,7 +25,10 @@ from utils.helpers import (
     rank_do_nivel,
 )
 from utils.permissoes import checar_membro, eh_kitsune, eh_membro
-from utils import painel
+try:  # o painel de imagem precisa de numpy; sem ele os comandos continuam e respondem com o embed
+    from utils import painel
+except ImportError:  # pragma: no cover
+    painel = None
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza

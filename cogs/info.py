@@ -20,7 +20,10 @@ from cogs.placares import TOP
 from database.placares import LACUNA_SESSAO_S
 from database.util import agora
 from utils.helpers import embed
-from utils import painel
+try:  # o painel de imagem precisa de numpy; sem ele os comandos continuam e respondem com o embed
+    from utils import painel
+except ImportError:  # pragma: no cover
+    painel = None
 from utils.permissoes import nivel_do_membro
 from utils.placares_fmt import formatar_duracao
 

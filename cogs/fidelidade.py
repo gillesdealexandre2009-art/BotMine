@@ -36,7 +36,10 @@ from utils.helpers import (
 )
 from utils.permissoes import checar_membro, eh_membro, exigir_nivel, nivel_do_membro, tipo_de_header
 from utils.views import BaseView
-from utils import painel
+try:  # o painel de imagem precisa de numpy; sem ele os comandos continuam e respondem com o embed
+    from utils import painel
+except ImportError:  # pragma: no cover
+    painel = None
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
