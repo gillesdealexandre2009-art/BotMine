@@ -1457,3 +1457,88 @@ CREATE TABLE parceria_relatorios (
 );
 """,
 ))
+
+# 43: Portal do parceiro no site (rascunho salvo, imagens, servidores que a pessoa gerencia), post por parceiro no canal de parcerias
+# (cartão aprovado + pendente, id da mensagem para renovar) e páginas personalizadas (parceiro e Kitsune) com denúncias.
+MIGRACOES.append((
+    43,
+    """
+-- servidores que a pessoa gerencia (vindos do OAuth `guilds` a cada login do portal): só id, nome, ícone e se gerencia
+CREATE TABLE parceria_user_guilds (
+    user_id       INTEGER NOT NULL,
+    guild_id      INTEGER NOT NULL,
+    nome          TEXT    NOT NULL DEFAULT '',
+    icone         TEXT    NOT NULL DEFAULT '',
+    gerencia      INTEGER NOT NULL DEFAULT 0,
+    atualizado_em INTEGER NOT NULL,
+    PRIMARY KEY (user_id, guild_id)
+);
+
+-- rascunho do assistente (um por servidor); `dados` é um JSON validado no servidor
+CREATE TABLE parceria_rascunhos (
+    guild_id      INTEGER PRIMARY KEY,
+    user_id       INTEGER NOT NULL,
+    dados         TEXT    NOT NULL DEFAULT '{}',
+    etapa         INTEGER NOT NULL DEFAULT 1,
+    criado_em     INTEGER NOT NULL,
+    atualizado_em INTEGER NOT NULL
+);
+
+-- imagens enviadas pelo site (banner e logo); só viram públicas depois de aprovadas
+CREATE TABLE parceria_imagens (
+    id         TEXT    PRIMARY KEY,
+    guild_id   INTEGER NOT NULL,
+    user_id    INTEGER NOT NULL,
+    tipo       TEXT    NOT NULL CHECK (tipo IN ('banner', 'logo')),
+    mime       TEXT    NOT NULL,
+    dados      BLOB    NOT NULL,
+    aprovada   INTEGER NOT NULL DEFAULT 0,
+    criada_em  INTEGER NOT NULL
+);
+CREATE INDEX ix_parceria_imagens_guild ON parceria_imagens (guild_id);
+
+-- mensagens da equipe e marcos que o parceiro vê no portal
+CREATE TABLE parceria_historico (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id    INTEGER NOT NULL,
+    parceria_id INTEGER NOT NULL DEFAULT 0,
+    texto       TEXT    NOT NULL,
+    quando      INTEGER NOT NULL
+);
+CREATE INDEX ix_parceria_historico_guild ON parceria_historico (guild_id, quando);
+
+-- cartão público (aprovado) e edição aguardando aprovação; post no canal de parcerias (para renovar sem duplicar)
+ALTER TABLE parcerias ADD COLUMN cartao           TEXT    NOT NULL DEFAULT '{}';
+ALTER TABLE parcerias ADD COLUMN cartao_pendente  TEXT    NOT NULL DEFAULT '{}';
+ALTER TABLE parcerias ADD COLUMN post_canal_id    INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE parcerias ADD COLUMN post_msg_id      INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE parcerias ADD COLUMN postado_em       INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE parcerias ADD COLUMN renovado_em      INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE parcerias ADD COLUMN origem           TEXT    NOT NULL DEFAULT 'discord';
+
+-- páginas personalizadas (um motor só): `dados` = tema, fonte, cor, fundo, título, bio e blocos (JSON validado)
+CREATE TABLE paginas (
+    slug          TEXT    PRIMARY KEY,
+    tipo          TEXT    NOT NULL CHECK (tipo IN ('parceiro', 'kitsune')),
+    user_id       INTEGER NOT NULL,
+    guild_id      INTEGER NOT NULL DEFAULT 0,
+    status        TEXT    NOT NULL DEFAULT 'rascunho' CHECK (status IN ('rascunho', 'pendente', 'publicada', 'derrubada')),
+    dados         TEXT    NOT NULL DEFAULT '{}',
+    motivo        TEXT    NOT NULL DEFAULT '',
+    criado_em     INTEGER NOT NULL,
+    atualizado_em INTEGER NOT NULL,
+    publicada_em  INTEGER NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX uq_paginas_dono ON paginas (tipo, user_id, guild_id);
+
+CREATE TABLE pagina_denuncias (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug       TEXT    NOT NULL,
+    motivo     TEXT    NOT NULL DEFAULT '',
+    ip_hash    TEXT    NOT NULL DEFAULT '',
+    criada_em  INTEGER NOT NULL,
+    resolvida  INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX ix_pagina_denuncias_slug ON pagina_denuncias (slug, resolvida);
+""",
+))

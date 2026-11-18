@@ -40,6 +40,8 @@ VALIDADE_S = 7 * 86400
 DISCORD_API = "https://discord.com/api/v10"
 NOMES_NIVEL = {0: "Membro", 1: "Helper", 2: "Staff", 3: "Admin"}
 _NONCE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
+# o que uma sessão de VISITANTE (entrou pelo portal do parceiro sem ser membro da VULPUS) pode chamar
+ROTAS_DE_VISITANTE = ("/painel/api/parceiros/", "/painel/api/pagina/", "/painel/api/sair")
 
 
 def url_painel() -> str:
@@ -73,6 +75,24 @@ class Limitador:
         if len(self._marcas) > 5000:
             self._marcas = {k: v for k, v in self._marcas.items() if v and agora - v[-1] < self.janela}
         return True
+
+
+MANAGE_GUILD = 0x20
+ADMINISTRATOR = 0x8
+
+
+def servidores_gerenciados(guilds: list[dict[str, Any]]) -> list[tuple[int, str, str, bool]]:
+    """(id, nome, ícone, gerencia) a partir de /users/@me/guilds. Gerencia = dono, Administrador ou Gerenciar Servidor."""
+    saida: list[tuple[int, str, str, bool]] = []
+    for g in guilds[:200]:
+        try:
+            gid = int(g["id"])
+            perms = int(g.get("permissions") or 0)
+        except (KeyError, TypeError, ValueError):
+            continue
+        icone = f"https://cdn.discordapp.com/icons/{gid}/{g['icon']}.png?size=128" if g.get("icon") else ""
+        saida.append((gid, str(g.get("name") or "")[:100], icone, bool(g.get("owner")) or bool(perms & (MANAGE_GUILD | ADMINISTRATOR))))
+    return saida
 
 
 def avatar_url(usuario: dict[str, Any]) -> str:
@@ -177,6 +197,8 @@ class Painel:
     async def sessao(self, request: web.Request) -> Optional[Any]:
         t = self.token(request)
         s = await self.bot.banco.sessao_obter(t)
+        if s is not None and s["csrf"] == "visitante" and not request.path.startswith(ROTAS_DE_VISITANTE):
+            return None  # quem entrou só pelo portal (não é membro da VULPUS) vê apenas o portal e as páginas, nunca o resto da API
         if s is not None:
             await self.bot.banco.sessao_tocar(t)
         return s
@@ -197,40 +219,45 @@ class Painel:
         numero = request.query.get("n", "")
         if not _NONCE.match(numero):
             raise web.HTTPFound(f"{url_site()}/conta/?erro=login")
+        portal = request.query.get("portal") == "1"  # login do Portal do parceiro: pede também a lista de servidores e aceita quem não é membro
         estado = secrets.token_urlsafe(24)
         agora = time.monotonic()
         self._estados = {k: v for k, v in self._estados.items() if v[0] > agora}
-        self._estados[estado] = (agora + 600, numero)
+        self._estados[estado] = (agora + 600, numero, portal)
         url = "https://discord.com/oauth2/authorize?" + urlencode(
-            {"client_id": cliente, "response_type": "code", "redirect_uri": f"{url_painel()}/painel/callback", "scope": "identify", "state": estado, "prompt": "none"}
+            {"client_id": cliente, "response_type": "code", "redirect_uri": f"{url_painel()}/painel/callback", "scope": "identify guilds" if portal else "identify", "state": estado, "prompt": "none"}
         )
         raise web.HTTPFound(url)
 
     async def callback(self, request: web.Request) -> web.StreamResponse:
         estado = request.query.get("state", "")
         codigo = request.query.get("code", "")
-        valido, numero = self._estados.pop(estado, (0.0, ""))
+        valido, numero, portal = self._estados.pop(estado, (0.0, "", False))
+        base = f"{url_site()}/parceiros/portal/" if portal else f"{url_site()}/conta/"
         if not estado or not codigo or valido < time.monotonic():
-            raise web.HTTPFound(f"{url_site()}/conta/?erro=login")
+            raise web.HTTPFound(f"{base}?erro=login")
         guild = self.guild()
         if guild is None:
-            raise web.HTTPFound(f"{url_site()}/conta/?erro=servidor")
+            raise web.HTTPFound(f"{base}?erro=servidor")
         try:
-            usuario = await self._trocar_codigo(codigo)
+            usuario = await self._trocar_codigo(codigo, guilds=portal)
         except Exception:
             log.warning("Login do painel falhou na troca do código", exc_info=True)
-            raise web.HTTPFound(f"{url_site()}/conta/?erro=discord")
+            raise web.HTTPFound(f"{base}?erro=discord")
         uid = int(usuario["id"])
-        if guild.get_member(uid) is None:
+        membro = guild.get_member(uid) is not None
+        if not membro and not portal:
             raise web.HTTPFound(f"{url_site()}/conta/?erro=nao_membro")
         token = secrets.token_urlsafe(32)
         nome = str(usuario.get("global_name") or usuario.get("username") or uid)
-        await self.bot.banco.sessao_criar(token, guild.id, uid, nome, avatar_url(usuario), "-", VALIDADE_S)
+        if portal:
+            await self.bot.banco.ug_salvar(uid, servidores_gerenciados(usuario.get("_guilds") or []))
+        await self.bot.banco.sessao_criar(token, guild.id, uid, nome, avatar_url(usuario), "-" if membro else "visitante", VALIDADE_S)
         await self.bot.banco.auditar(guild.id, ator_tipo="discord", ator_id=uid, ator_nome=nome, acao="painel_login", alvo_tipo="site", depois=self.ip(request)[:20])
         # fragmento (#): não vai a servidor nenhum nem ao Referer; o site confere o número e tira da barra na hora
-        raise web.HTTPFound(f"{url_site()}/conta/#" + urlencode({"sessao": token, "n": numero}))
+        raise web.HTTPFound(f"{base}#" + urlencode({"sessao": token, "n": numero}))
 
-    async def _trocar_codigo(self, codigo: str) -> dict[str, Any]:
+    async def _trocar_codigo(self, codigo: str, guilds: bool = False) -> dict[str, Any]:
         cliente = os.getenv("DISCORD_CLIENT_ID") or str(self.bot.application_id or "")
         dados = {
             "grant_type": "authorization_code", "code": codigo, "redirect_uri": f"{url_painel()}/painel/callback",
@@ -243,7 +270,12 @@ class Painel:
                 acesso = (await r.json())["access_token"]
             async with s.get(f"{DISCORD_API}/users/@me", headers={"Authorization": f"Bearer {acesso}"}) as r:
                 r.raise_for_status()
-                return await r.json()
+                usuario = await r.json()
+            if guilds:  # só no login do portal; o token do Discord continua sendo usado uma vez e descartado
+                async with s.get(f"{DISCORD_API}/users/@me/guilds", headers={"Authorization": f"Bearer {acesso}"}) as r:
+                    r.raise_for_status()
+                    usuario["_guilds"] = await r.json()
+            return usuario
 
     # ------------------------------------------------------------------ API
     async def eu(self, request: web.Request) -> web.Response:
