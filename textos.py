@@ -789,6 +789,17 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.31.0",
+        "Páginas pessoais completas: layouts, música, widgets, medalhas e mais",
+        [
+            "🎨 **Páginas pessoais de outro nível:** 5 layouts (Clássico, Moderno com abas, Minimalista, Elegante e Portfólio), fundo em cor, gradiente, imagem, GIF ou vídeo, avatar, banner, fonte própria, cores, vidro/transparência, bordas animadas, efeitos (neve, brasas, estrelas…), cursor, animações e portão \"clique para entrar\". Monte em **/minhapagina**",
+            "📁 **Gerenciador de mídia** (imagens, GIFs, vídeos, áudios, fontes e cursores, com pastas, trocar e apagar), **player de música**, **digitação** na bio e **links sociais** (20 redes, copiar texto, ordem, ícone próprio, cliques contados)",
+            "🧩 **Widgets com dados reais:** relógio, clima, GitHub, Roblox, YouTube, servidor do Discord, status/Spotify, Minecraft, projetos, habilidades e mais, em duas abas",
+            "🏅 **Medalhas e selos verificados:** quem tem o cargo ganha a medalha na página. A equipe cria medalhas novas em **/setup → Configurar nova medalha**",
+            "🔎 **Explorar**, favoritos, **modelos da comunidade** (aplicar só o visual, sem apagar nada seu), **mural de recados** moderado, **análises** (visitas, cliques, origem, dispositivos), endereços extras, **QR code** e prévia de compartilhamento com SEO",
+        ],
+    ),
+    (
         "1.30.0",
         "Portal do parceiro, posts por parceiro e páginas personalizadas",
         [

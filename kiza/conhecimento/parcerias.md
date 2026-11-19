@@ -34,6 +34,7 @@
 - Parceiros (parceria ativa) e **Kitsunes** podem ter uma **página própria** no site, com endereço para compartilhar (**/p/?u=nome**). Montam em **/pagina/editar/**. O jeito mais rápido de achar: o comando **/minhapagina** no Discord (devolve o link) ou o link **Minha página** no site (Minha conta, Meu painel, página Kitsune e rodapé). A equipe também pode ter página pessoal.
 - Dá para escolher tema (madeira, pergaminho, noite, floresta, brasa, neve), fonte (Alegreya, Fredoka, Nunito, Silkscreen), cor, imagem de fundo da galeria da VULPUS, título, bio e até 12 blocos: texto, links (até 20, só https), citação, galeria, separador, cartão do servidor (parceiros) e cartão do Minecraft (Kitsunes, só se o perfil for público). **Não aceita HTML nem código.**
 - Página de **Kitsune** vai ao ar **na hora**; a de **parceiro** passa pela **aprovação da equipe**. A equipe pode derrubar páginas que quebrem as regras e quem visita pode **denunciar**.
+- **Páginas v2 (v1.31.0):** 5 layouts, fundo com imagem/GIF/vídeo, avatar, banner, fonte própria, música, digitação, links sociais, widgets reais (clima, GitHub, Roblox, YouTube, servidor do Discord, status), selos e **medalhas** (cargos configurados pela equipe), modelos da comunidade, **Explorar** (/explorar/), mural de recados, análises (visitas, cliques, origem; sem países), endereços extras, QR code e SEO.
 - É um benefício cosmético do programa Kitsune (não dá vantagem no jogo).
 
 ## Para a equipe (resumo; detalhes no /infolastupdate)

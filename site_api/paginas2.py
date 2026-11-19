@@ -712,7 +712,11 @@ class PaginasV2:
         linha = await self._linha_publica(request.query.get("slug", ""))
         if linha is None:
             return self._erro(404, "nao_achei", "Página não encontrada.")
-        return self.painel.json({"favorito": linha["slug"] in await self.bot.banco.favoritos_da_pessoa(int(s["user_id"]))})
+        uid = int(s["user_id"])
+        casa = self.painel.guild()
+        membro = casa.get_member(uid) if casa else None
+        equipe = membro is not None and await nivel_do_membro(self.bot, membro) >= config.NIVEL_HELPER
+        return self.painel.json({"favorito": linha["slug"] in await self.bot.banco.favoritos_da_pessoa(uid), "propria": uid == int(linha["user_id"]), "pode_moderar": uid == int(linha["user_id"]) or equipe})
 
     # ------------------------------------------------------------------ mural
     def _mural_saida(self, r: Any) -> dict[str, Any]:

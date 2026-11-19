@@ -265,16 +265,21 @@ class PaginasV3:
             "fundos": [{"id": f["id"], "rotulo": f["rotulo"], "url": f"{url_site()}/{f['arquivo']}"} for f in FUNDOS],
             "limites": {"links": V.MAX_LINKS, "widgets": V.MAX_WIDGETS, "faixas": V.MAX_FAIXAS, "textos_digitacao": V.MAX_TEXTOS_DIGITACAO, "aliases": 3, "modelos": MAX_MODELOS_POR_PESSOA},
             "midia": {"tipos": list(M.TIPOS), "limites": M.LIMITE_BYTES, "max_arquivos": M.MAX_ARQUIVOS_POR_PESSOA, "max_bytes": M.LIMITE_TOTAL_POR_PESSOA},
-            "selos_catalogo": [B.descrever(i) for i in B.ORDEM], "fontes": list(V.FONTES_V2), "podem_enviar_midia": await self.v2._pode_enviar_midia(s),
+            "v2_padrao": V.padrao(), "selos_catalogo": [B.descrever(i) for i in B.ORDEM], "fontes": list(V.FONTES_V2), "podem_enviar_midia": await self.v2._pode_enviar_midia(s),
         })
 
     async def selos_meus(self, request: web.Request) -> web.Response:
         s, erro = await self.p._entrada(request)
         if erro:
             return erro
-        linha, erro = await self.v2._linha_do_dono(request, s)
+        tipo, gid, erro = self.p._parametros(request)
         if erro:
             return erro
+        pode, motivo = await self.p._pode(s, tipo, gid)
+        if not pode:
+            return self._erro(403, "sem_permissao", motivo)
+        # a página pode ainda nem existir (primeira visita ao editor): os selos vêm da pessoa e do servidor, não da página
+        linha = await self.bot.banco.pagina_da_pessoa(tipo, int(s["user_id"]), gid) or {"user_id": int(s["user_id"]), "tipo": tipo, "guild_id": gid}
         concedidos = await self.bot.banco.badges_da_pessoa(int(s["user_id"]))
         tem = await self.v2.selos_automaticos(linha)
         return self.painel.json({"selos": B.montar(tem, concedidos, []) + await self.v2.medalhas(linha), "como_ganhar": [{**B.descrever(i), "automatico": B.CATALOGO[i][4]} for i in B.ORDEM]})

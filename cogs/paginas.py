@@ -14,6 +14,7 @@ from discord import app_commands
 from discord.ext import commands
 
 import config
+from utils import badges as B
 from utils.helpers import embed, responder, truncar
 from utils.permissoes import exigir_permissao
 
@@ -35,8 +36,43 @@ def _dados(linha: Any) -> dict[str, Any]:
 class PaginasEquipe(commands.Cog):
     pagina = app_commands.Group(name="pagina", description="(Equipe) Páginas personalizadas de parceiros e Kitsunes.", guild_only=True)
 
+    selo = app_commands.Group(name="selo", description="(Equipe) Selos oficiais das páginas pessoais.", guild_only=True)
+
     def __init__(self, bot: "Kiza") -> None:
         self.bot = bot
+
+    @selo.command(name="conceder", description="Dá um selo oficial (evento, campeão, fundação…) a uma pessoa. Ele aparece na página dela.")
+    @app_commands.describe(pessoa="Quem recebe", selo="Qual selo", motivo="Por quê (fica no registro)")
+    @app_commands.choices(selo=[app_commands.Choice(name=f"{B.CATALOGO[k][1]} {B.CATALOGO[k][0]}", value=k) for k in B.CONCEDIVEIS])
+    @exigir_permissao(PERMISSAO)
+    async def selo_conceder(self, interaction: discord.Interaction, pessoa: discord.Member, selo: app_commands.Choice[str], motivo: app_commands.Range[str, 3, 120]) -> None:
+        if selo.value not in B.CONCEDIVEIS:
+            await responder(interaction, "🦊 Esse selo é automático (vem do cargo ou do tempo de casa).")
+            return
+        novo = await self.bot.banco.badge_conceder(pessoa.id, selo.value, motivo, interaction.user.id)
+        if not novo:
+            await responder(interaction, f"🦊 {pessoa.mention} já tem esse selo.")
+            return
+        await self._log("🏅 Selo concedido", f"**{selo.name}** para <@{pessoa.id}> por <@{interaction.user.id}>: {truncar(motivo, 120)}")
+        await responder(interaction, f"🦊 {pessoa.mention} ganhou **{selo.name}**. Aparece na página dela (se ela tiver uma).")
+
+    @selo.command(name="remover", description="Tira um selo oficial concedido antes.")
+    @app_commands.describe(pessoa="De quem", selo="Qual selo")
+    @app_commands.choices(selo=[app_commands.Choice(name=f"{B.CATALOGO[k][1]} {B.CATALOGO[k][0]}", value=k) for k in B.CONCEDIVEIS])
+    @exigir_permissao(PERMISSAO)
+    async def selo_remover(self, interaction: discord.Interaction, pessoa: discord.Member, selo: app_commands.Choice[str]) -> None:
+        ok = await self.bot.banco.badge_remover(pessoa.id, selo.value)
+        if ok:
+            await self._log("🏅 Selo removido", f"**{selo.name}** de <@{pessoa.id}> por <@{interaction.user.id}>")
+        await responder(interaction, f"🦊 Selo **{selo.name}** removido de {pessoa.mention}." if ok else "🦊 Essa pessoa não tem esse selo.")
+
+    @selo.command(name="ver", description="Mostra os selos concedidos pela equipe a uma pessoa.")
+    @app_commands.describe(pessoa="Quem")
+    @exigir_permissao(PERMISSAO)
+    async def selo_ver(self, interaction: discord.Interaction, pessoa: discord.Member) -> None:
+        lista = await self.bot.banco.badges_da_pessoa(pessoa.id)
+        texto = ", ".join(f"{B.CATALOGO[b][1]} {B.CATALOGO[b][0]}" for b in lista if b in B.CATALOGO) or "nenhum"
+        await responder(interaction, f"🦊 Selos concedidos a {pessoa.mention}: {texto}. (Cargo, tempo de casa e medalhas são automáticos; medalhas novas ficam em /setup.)")
 
     def _api(self) -> Optional[Any]:
         ponte = self.bot.get_cog("Ponte")  # é a ponte que abre a porta HTTP e guarda o painel do site

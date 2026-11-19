@@ -4,11 +4,33 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.30.0"
+VERSAO_INFO = "1.31.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "paginas2", "Páginas pessoais v2", "Layouts, mídia, música, widgets, modelos", "🎨 Páginas pessoais: a grande atualização",
+        f"**Onde:** `/minhapagina` ou {SITE}/pagina/editar/. O editor tem 10 abas e uma pré-visualização fiel (celular, tablet, computador; desfazer e refazer).\n\n"
+        "• **Layout e visual:** 5 layouts, fundo (cor, gradiente, galeria, imagem, GIF, vídeo), avatar, banner, fonte (inclusive a sua), cores, cartão de vidro, bordas animadas, efeitos, cursor, animações e portão \"clique para entrar\".\n"
+        "• **Mídia:** envie imagens, GIFs, vídeos, áudios, fontes e cursores (pastas, trocar arquivo, apagar). Tudo é conferido pelo conteúdo do arquivo; imagens são regravadas. Limites: 60 MB e 80 arquivos por pessoa.\n"
+        "• **Música:** faixas com título, artista e capa; volume, autoplay (depois do clique), aleatório; links externos (YouTube, Spotify…) viram botão \"ouvir em\". Música enviada exige confirmar que você tem o direito de usar.\n"
+        "• **Links:** 20 redes, copiar texto, estilo, ícone próprio, esconder, arrastar para ordenar. **Widgets:** relógio, clima, GitHub, Roblox, YouTube, servidor do Discord, status (via Lanyard), Minecraft, projetos, habilidades, visitas, em 2 abas.\n"
+        "• **Selos:** verificados (cargo, tempo de casa, equipe, medalhas) + até 3 próprios (sem o visto).\n"
+        "• **Modelos:** crie a partir da sua página (só o visual vai), publique, favorite, aplique só as partes que quiser com prévia. **Explorar:** `/explorar/` no site.\n"
+        "• **Análises:** visitas, únicas, cliques por link, origem e dispositivos, comparando com o período anterior. Sem IP guardado. **Países não aparecem** (o servidor não recebe localização).\n"
+        "• **Endereços:** até 3 extras, trocar o principal (o antigo continua valendo), QR code, SEO e imagem de compartilhamento gerada no servidor.\n"
+        "• **Mural de recados:** visitantes logados deixam recados (sem links); a dona da página e a equipe apagam.",
+    ),
+    (
+        "medalhas", "Medalhas por cargo", "Como criar e gerenciar medalhas", "🏅 Medalhas (cargo vira selo na página)",
+        "**Criar:** `/setup` → **🏅 Configurar nova medalha** → escolha o cargo → informe nome, emoji e descrição.\n"
+        "**Mudar:** escolha o mesmo cargo de novo. **Remover:** menu \"Remover uma medalha\".\n"
+        "Quem **tem** o cargo ganha a medalha verificada na página (perdeu o cargo, perdeu a medalha). A pessoa só escolhe se quer mostrar.\n\n"
+        "**Selos oficiais da equipe** (fundação, destaque, evento, campeão, contribuidor, construtor, apoiador): `/selo conceder`, `/selo remover`, `/selo ver`.\n\n"
+        "Já vêm cadastradas: 💀 Anjo Caído, Halloween 2026, OS 100, Medalha de Guerra, Builder, Beta Tester, Sugestor e Heian.\n\n"
+        "**Outros opcionais (Railway):** `LASTFM_API_KEY` liga o widget do Last.fm; `GITHUB_TOKEN` aumenta o limite do widget do GitHub; `MIDIA_DIR` muda a pasta das mídias (padrão: ao lado do banco, no volume).",
+    ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
         "Resumo do que entrou desde a mudança da Kiza para o corpo novo:\n\n"
