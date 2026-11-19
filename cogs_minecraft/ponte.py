@@ -298,12 +298,13 @@ class VincularModal(discord.ui.Modal):
 
 def rota_publica_do_site(metodo: str, caminho: str) -> bool:
     """Rotas do SITE que não levam o token do Minecraft (cada uma só lê dados públicos ou valida o que recebe):
-    GET /site/parceiros, GET /site/pagina/<slug>, POST /site/pagina/<slug>/denunciar, GET /p/<slug> e o OPTIONS (preflight) de /site/*."""
+    GET /site/parceiros, /site/pagina/<slug>[/mural|/qr.svg|/og.png|/widget/<id>], /site/midia/<id>, /site/explorar, /site/paginas-sitemap.xml, /p/<slug>;
+    POST /site/pagina/<slug>/(denunciar|visita|clique); e o OPTIONS (preflight) de /site/*."""
     if metodo == "OPTIONS" and caminho.startswith("/site/"):
         return True
-    if metodo == "GET" and (caminho == "/site/parceiros" or caminho.startswith("/site/pagina/") or caminho.startswith("/p/")):
+    if metodo == "GET" and (caminho in ("/site/parceiros", "/site/explorar", "/site/paginas-sitemap.xml") or caminho.startswith(("/site/pagina/", "/site/midia/", "/p/"))):
         return True
-    return metodo == "POST" and caminho.startswith("/site/pagina/") and caminho.endswith("/denunciar")
+    return metodo == "POST" and caminho.startswith("/site/pagina/") and caminho.endswith(("/denunciar", "/visita", "/clique"))
 
 
 class Ponte(commands.Cog):

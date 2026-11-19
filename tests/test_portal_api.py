@@ -360,7 +360,7 @@ def test_denuncia_og_escapa_html_e_limites():
         await c.post("/painel/api/pagina/publicar", json={"tipo": "kitsune"}, headers=h)
         og = await c.get("/p/xss-teste")
         texto = await og.text()
-        assert og.status == 200 and "<script" not in texto and "<img" not in texto and "&lt;script&gt;" in texto  # nada vira tag, só texto escapado
+        assert og.status == 200 and "<script>alert" not in texto and "<img" not in texto and texto.count("<script") == 1  # só o JSON-LD do servidor, com "<" escapado and "&lt;script&gt;" in texto  # nada vira tag, só texto escapado
         assert (await c.get("/p/nao-existe")).status == 404
         r = await c.post("/site/pagina/xss-teste/denunciar", json={"motivo": "ok"})
         assert r.status == 400  # motivo curto demais

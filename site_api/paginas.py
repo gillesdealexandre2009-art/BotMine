@@ -16,7 +16,8 @@ import discord
 from aiohttp import web
 
 import config
-from site_api import Limitador, origem_site, url_site
+from site_api import Limitador, origem_site, url_painel, url_site
+from utils import pagina_v2 as V
 from utils import portal as P
 from utils.permissoes import eh_kitsune, nivel_do_membro
 
@@ -104,10 +105,10 @@ class Paginas:
 
     def _saida(self, linha: Optional[Any], pode: bool, motivo: str, tipo: str) -> dict[str, Any]:
         if linha is None:
-            return {"slug": None, "tipo": tipo, "status": "nenhuma", "motivo": None, "pagina": None, "publicada": False, "pode_editar": pode, "motivo_bloqueio": motivo or None}
+            return {"slug": None, "tipo": tipo, "status": "nenhuma", "motivo": None, "pagina": None, "publicada": False, "pode_editar": pode, "motivo_bloqueio": motivo or None, "publico": False}
         d = _json(linha["dados"])
         return {"slug": linha["slug"], "tipo": tipo, "status": linha["status"], "motivo": linha["motivo"] or None, "pagina": d.get("rascunho") or d.get("publicado"),
-                "publicada": d.get("publicado") is not None, "pode_editar": pode, "motivo_bloqueio": motivo or None}
+                "publicada": d.get("publicado") is not None, "pode_editar": pode, "motivo_bloqueio": motivo or None, "publico": bool(linha["publico"])}
 
     # ------------------------------------------------------------------ editor
     async def minha_ler(self, request: web.Request) -> web.Response:
@@ -147,10 +148,21 @@ class Paginas:
         erros: dict[str, str] = {}
         if not ok_slug:
             erros["slug"] = slug
-        elif not await banco.pagina_slug_livre(slug, (tipo, uid, gid)):
+        elif not await banco.pagina_slug_livre(slug, (tipo, uid, gid)) or await self._alias_de_outra(slug, tipo, uid, gid):
             erros["slug"] = "Esse endereço já está em uso."
         dados, erros_pagina = P.validar_pagina(corpo.get("pagina"), tipo, dominios_extras())
         erros.update(erros_pagina)
+        existente = await banco.pagina_da_pessoa(tipo, uid, gid)
+        antigo = _json(existente["dados"]) if existente else {}
+        bruto = corpo.get("pagina") if isinstance(corpo.get("pagina"), dict) else {}
+        if "v2" in bruto:  # editor novo: valida tudo do v2 (mídia só da própria pessoa, links https no domínio da rede, listas fechadas)
+            v2, erros_v2 = V.validar(bruto["v2"], await self.v2._mapa_midias(uid), dominios_extras())
+            erros.update({f"v2.{k}": m for k, m in erros_v2.items()})
+            if v2["visual"]["fundo"]["galeria"] not in {f["id"] for f in FUNDOS}:
+                v2["visual"]["fundo"]["galeria"] = None
+            dados["v2"] = v2
+        elif (antigo.get("rascunho") or {}).get("v2"):  # editor antigo (sem v2) não apaga o que já foi montado
+            dados["v2"] = antigo["rascunho"]["v2"]
         # imagens do cartão/galeria só podem ser da lista fechada
         ids_fundo = {f["id"] for f in FUNDOS}
         if dados.get("fundo") and dados["fundo"] not in ids_fundo:
@@ -160,8 +172,6 @@ class Paginas:
                 b["itens"] = [i for i in b["itens"] if i in ids_fundo]
         if erros:
             return self.painel.json({"erro": "invalido", "mensagem": "Corrija os campos marcados.", "erros": erros}, 400)
-        existente = await banco.pagina_da_pessoa(tipo, uid, gid)
-        antigo = _json(existente["dados"]) if existente else {}
         resultado = await banco.pagina_salvar(slug, tipo, uid, gid, {"rascunho": dados, "publicado": antigo.get("publicado")})
         if resultado in ("slug_ocupado",):
             return self._erro(409, "slug_ocupado", "Esse endereço já está em uso.", erros={"slug": "Esse endereço já está em uso."})
@@ -169,6 +179,14 @@ class Paginas:
             return self._erro(409, "slug_travado", "Uma página que já está no ar não pode mudar de endereço (os links quebrariam). Despublique ou peça à equipe.", erros={"slug": "Endereço travado enquanto a página está no ar."})
         linha = await banco.pagina_da_pessoa(tipo, uid, gid)
         return self.painel.json(self._saida(linha, True, "", tipo))
+
+    async def _alias_de_outra(self, slug: str, tipo: str, uid: int, gid: int) -> bool:
+        """O endereço é alias de OUTRA página? (alias da própria página não conta)"""
+        real = await self.bot.banco.alias_resolver(slug)
+        if real is None:
+            return False
+        dona = await self.bot.banco.pagina_da_pessoa(tipo, uid, gid)
+        return dona is None or dona["slug"] != real
 
     async def slug_livre(self, request: web.Request) -> web.Response:
         s, erro = await self._entrada(request)
@@ -181,7 +199,7 @@ class Paginas:
         if not ok:
             return self.painel.json({"livre": False, "motivo": valor, "sugestao": None})
         banco = self.bot.banco
-        livre = await banco.pagina_slug_livre(valor, (tipo, int(s["user_id"]), gid))
+        livre = await banco.pagina_slug_livre(valor, (tipo, int(s["user_id"]), gid)) and not await self._alias_de_outra(valor, tipo, int(s["user_id"]), gid)
         ocupados = {r["slug"] for r in await banco._todos("SELECT slug FROM paginas")}  # type: ignore[attr-defined]
         return self.painel.json({"livre": livre, "motivo": None if livre else "Esse endereço já está em uso.", "sugestao": None if livre else P.sugerir_slug(valor, ocupados)})
 
@@ -282,6 +300,10 @@ class Paginas:
                     continue
                 b = {"tipo": "cartao_minecraft", **mc}
             base["blocos"].append(b)
+        if d.get("v2") and getattr(self, "v2", None) is not None:
+            base["v2"] = await self.v2.publico(d["v2"], linha)
+            gal = d["v2"].get("visual", {}).get("fundo", {}).get("galeria")
+            base["v2"]["fundo_galeria_url"] = galeria.get(gal) if gal else None
         return base
 
     async def _cartao_minecraft(self, uid: int) -> Optional[dict[str, Any]]:
@@ -304,8 +326,7 @@ class Paginas:
     async def pagina_publica(self, request: web.Request) -> web.Response:
         if not self.limite_publico.permitir(self.painel.ip(request)):
             return self._erro(429, "muitos_pedidos", "Muitos pedidos seguidos.")
-        ok, slug = P.slug_valido(request.match_info.get("slug", ""))
-        linha = await self.bot.banco.pagina_publica(slug) if ok else None
+        linha = await self.v2._linha_publica(request.match_info.get("slug", ""))
         if linha is None:
             return self._erro(404, "nao_achei", "Página não encontrada.")
         resp = self.painel.json(await self._publica(linha))
@@ -339,38 +360,65 @@ class Paginas:
                     pass
         return self.painel.json({"ok": True, "mensagem": "Obrigada. A equipe vai olhar."})
 
-    # ------------------------------------------------------------------ /p/<slug>: HTML com OG para o link colado no Discord
+    # ------------------------------------------------------------------ /p/<slug>: HTML gerado no servidor (SEO + prévia de link no Discord/WhatsApp/etc.)
     async def pagina_og(self, request: web.Request) -> web.Response:
         if not self.limite_publico.permitir(self.painel.ip(request)):
             return web.Response(status=429, text="Muitos pedidos.")
         ok, slug = P.slug_valido(request.match_info.get("slug", ""))
-        linha = await self.bot.banco.pagina_publica(slug) if ok else None
+        linha = await self.v2._linha_publica(slug) if ok else None
         destino = f"{url_site()}/p/?u={slug}" if ok else f"{url_site()}/p/"
         if linha is None:
             return web.Response(status=404, text=_html_og("Página não encontrada", "Essa página não existe ou não está no ar.", "", destino, noindex=True), content_type="text/html")
         d = _json(linha["dados"]).get("publicado") or {}
-        titulo = d.get("titulo") or slug
-        descricao = d.get("bio") or "Página na VULPUS."
-        imagem = next((f"{url_site()}/{f['arquivo']}" for f in FUNDOS if f["id"] == d.get("fundo")), f"{url_site()}/img/og.jpg")
-        return web.Response(text=_html_og(titulo, descricao, imagem, destino), content_type="text/html", headers={"Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff"})
+        v2 = d.get("v2") or {}
+        seo = v2.get("seo") or {}
+        slug = linha["slug"]
+        destino = f"{url_site()}/p/?u={slug}"
+        titulo = seo.get("titulo") or d.get("titulo") or slug
+        descricao = seo.get("descricao") or d.get("bio") or "Página na VULPUS."
+        if seo.get("imagem"):
+            imagem = self.v2.url_midia(seo["imagem"])
+        elif v2:
+            imagem = f"{url_painel()}/site/pagina/{slug}/og.png"
+        else:
+            imagem = next((f"{url_site()}/{f['arquivo']}" for f in FUNDOS if f["id"] == d.get("fundo")), f"{url_site()}/img/og.jpg")
+        e = lambda v: html.escape(str(v), quote=True)  # noqa: E731
+        extra = f'<link rel="canonical" href="{e(url_painel() + "/p/" + slug)}">'
+        if seo.get("favicon"):
+            extra += f'<link rel="icon" href="{e(self.v2.url_midia(seo["favicon"]))}">'
+        if seo.get("cor_tema"):
+            extra += f'<meta name="theme-color" content="{e(seo["cor_tema"])}">'
+        extra += f'<meta property="og:url" content="{e(url_painel() + "/p/" + slug)}"><meta name="twitter:title" content="{e(titulo)}"><meta name="twitter:description" content="{e(descricao[:200])}">'
+        extra += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ProfilePage", "name": titulo, "description": descricao[:200], "url": destino}, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+        links = "".join(f'<li><a href="{e(l["url"])}" rel="nofollow noopener">{e(l["titulo"])}</a></li>' for l in v2.get("links", []) if l.get("url") and not l.get("oculto"))
+        corpo = f'<h1>{e(titulo)}</h1><p>{e(d.get("bio") or "")}</p>' + (f"<ul>{links}</ul>" if links else "")
+        robots = "index,follow" if seo.get("indexavel") else "noindex"
+        return web.Response(text=_html_og(titulo, descricao, imagem, destino, robots=robots, extra_head=extra, corpo=corpo), content_type="text/html",
+                            headers={"Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff"})
 
 
-def _html_og(titulo: str, descricao: str, imagem: str, destino: str, noindex: bool = False) -> str:
+def _html_og(titulo: str, descricao: str, imagem: str, destino: str, noindex: bool = False, robots: str = "", extra_head: str = "", corpo: str = "") -> str:
     e = lambda v: html.escape(str(v), quote=True)  # noqa: E731
-    robots = '<meta name="robots" content="noindex">' if noindex else ""
+    robots = robots or ("noindex" if noindex else "")
+    meta_robots = f'<meta name="robots" content="{e(robots)}">' if robots else ""
     return (
-        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
-        f"<title>{e(titulo)} · VULPUS</title>{robots}"
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        f'<title>{e(titulo)} · VULPUS</title><meta name="description" content="{e(descricao[:200])}">{meta_robots}'
         f'<meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(descricao[:200])}">'
-        f'<meta property="og:type" content="website"><meta property="og:site_name" content="VULPUS">'
-        + (f'<meta property="og:image" content="{e(imagem)}"><meta name="twitter:card" content="summary_large_image">' if imagem else "")
+        '<meta property="og:type" content="website"><meta property="og:site_name" content="VULPUS">'
+        + (f'<meta property="og:image" content="{e(imagem)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{e(imagem)}">' if imagem else "")
+        + extra_head
         + f'<meta http-equiv="refresh" content="0;url={e(destino)}"></head>'
-        f'<body style="font-family:sans-serif"><p>Abrindo <a href="{e(destino)}">{e(titulo)}</a>…</p></body></html>'
+        + (f'<body style="font-family:sans-serif">{corpo}<p><a href="{e(destino)}">Abrir a página</a></p></body></html>' if corpo else f'<body style="font-family:sans-serif"><p>Abrindo <a href="{e(destino)}">{e(titulo)}</a>…</p></body></html>')
     )
 
 
 def registrar(app: web.Application, bot: "Kiza", painel: "Painel") -> Paginas:
     p = Paginas(bot, painel)
+    from site_api import paginas2, paginas3
+
+    p.v2 = paginas2.registrar(app, p)
+    p.v3 = paginas3.registrar(app, p, p.v2)
     app.add_routes(
         [
             web.get("/painel/api/pagina/minha", p.minha_ler),

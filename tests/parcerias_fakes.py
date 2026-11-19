@@ -93,6 +93,9 @@ class FakeGuild:
     def get_member(self, uid: int):
         return getattr(self, "membros", {}).get(uid)
 
+    def get_role(self, rid: int):
+        return getattr(self, "cargos", {}).get(rid)
+
     @property
     def text_channels(self):
         return list(self.canais.values())

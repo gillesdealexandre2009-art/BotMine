@@ -59,6 +59,7 @@ DIVULGACAO_APROVADORES = tuple(int(x) for x in os.getenv("DIVULGACAO_APROVADORES
 # Chave da API do YouTube Data (opcional): liga a consulta automática de visualizações de Shorts. TikTok e Instagram são verificação manual.
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
 BACKUP_DIR = os.getenv("BACKUP_DIR", str(Path(DATABASE_PATH).resolve().parent / "backups"))
+MIDIA_DIR = os.getenv("MIDIA_DIR", str(Path(DATABASE_PATH).resolve().parent / "midias"))  # arquivos enviados para as páginas (imagens, vídeos, áudios, fontes), no volume
 BACKUP_RETENCAO = _inteiro("BACKUP_RETENCAO", 7)
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 # Se definido, os comandos são sincronizados só nesse servidor (aparecem na hora; útil em testes).

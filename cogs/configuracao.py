@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import TYPE_CHECKING, Optional
+import re
+from typing import TYPE_CHECKING, Any, Optional
 
 import discord
 from discord import app_commands
@@ -42,6 +43,7 @@ SECOES = {
     "apelidos": (textos.NICK_SETUP_TITULO, textos.NICK_SETUP_SECAO_DESC),
     "seguranca": (textos.SEG_SETUP_TITULO, textos.SEG_SETUP_SECAO_DESC),
     "permissoes": ("🔐 Permissões da administração", "Quem pode exilar, suspender, banir e ver a auditoria (só o Dono)"),
+    "medalhas": ("🏅 Configurar nova medalha", "Escolha um cargo: quem tem vira medalha nas páginas pessoais"),
 }
 
 # o que publicar: chave -> (nome do cog, método, rótulo)
@@ -865,6 +867,76 @@ class BotaoPublicar(discord.ui.Button):
         await interaction.followup.send("\n".join(resultados), ephemeral=True)
 
 
+# ---------------------------------------------------------------- medalhas (cargo -> selo verificado nas páginas pessoais)
+class ModalMedalha(discord.ui.Modal):
+    def __init__(self, view: "SecaoMedalhas", cargo: discord.Role, atual: Optional[Any]) -> None:
+        super().__init__(title="Nova medalha"[:45])
+        self.secao, self.cargo = view, cargo
+        limpo = (atual["rotulo"] if atual else re.sub(r"^[^\w]+", "", cargo.name).strip()) or cargo.name
+        self.nome = discord.ui.TextInput(label="Nome da medalha", default=limpo[:40], max_length=40)
+        self.emoji = discord.ui.TextInput(label="Emoji", default=(atual["emoji"] if atual else "🎖️"), max_length=8, required=False)
+        self.desc = discord.ui.TextInput(label="Descrição (aparece ao passar o mouse)", default=(atual["descricao"] if atual else ""), max_length=140, required=False, style=discord.TextStyle.paragraph)
+        for c in (self.nome, self.emoji, self.desc):
+            self.add_item(c)
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        await self.secao.cog.bot.banco.medalha_salvar(self.secao.guild.id, self.cargo.id, self.nome.value.strip(), self.emoji.value.strip(), self.desc.value.strip())
+        try:
+            await interaction.response.edit_message(embed=await self.secao.construir_embed(), view=self.secao)
+        except discord.HTTPException:
+            await interaction.response.send_message("Medalha salva.", ephemeral=True)
+
+
+class SelecaoCargoMedalha(discord.ui.RoleSelect):
+    def __init__(self) -> None:
+        super().__init__(placeholder="Escolha o cargo que vira medalha", min_values=1, max_values=1, row=1)
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        v: SecaoMedalhas = self.view  # type: ignore[assignment]
+        cargo = self.values[0]
+        if cargo.is_default() or cargo.managed:
+            await interaction.response.send_message("Esse cargo não pode ser medalha (@everyone ou cargo de bot/integração).", ephemeral=True)
+            return
+        atual = next((m for m in await v.cog.bot.banco.medalhas_listar(v.guild.id) if int(m["role_id"]) == cargo.id), None)
+        await interaction.response.send_modal(ModalMedalha(v, cargo, atual))
+
+
+class SelecaoRemoverMedalha(discord.ui.Select):
+    def __init__(self, medalhas: list[Any]) -> None:
+        super().__init__(placeholder="Remover uma medalha", min_values=1, max_values=1, row=2,
+                         options=[discord.SelectOption(label=str(m["rotulo"])[:100], value=str(m["role_id"]), emoji=str(m["emoji"]) or None) for m in medalhas[:25]]
+                         or [discord.SelectOption(label="(nenhuma medalha)", value="0")], disabled=not medalhas)
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        v: SecaoMedalhas = self.view  # type: ignore[assignment]
+        await v.cog.bot.banco.medalha_remover(v.guild.id, int(self.values[0]))
+        await v.recarregar(interaction)
+
+
+class SecaoMedalhas(SecaoBase):
+    def __init__(self, cog: "Configuracao", dono_id: int, guild: discord.Guild, medalhas: Optional[list[Any]] = None) -> None:
+        super().__init__(cog, dono_id, guild)
+        self._medalhas = medalhas or []
+        self.add_item(SelecaoCargoMedalha())
+        self.add_item(SelecaoRemoverMedalha(self._medalhas))
+        self.add_item(BotaoVoltar())
+
+    async def recarregar(self, interaction: discord.Interaction) -> None:
+        nova = SecaoMedalhas(self.cog, self.dono_id, self.guild, list(await self.cog.bot.banco.medalhas_listar(self.guild.id)))
+        await interaction.response.edit_message(embed=await nova.construir_embed(), view=nova)
+
+    async def construir_embed(self) -> discord.Embed:
+        medalhas = list(await self.cog.bot.banco.medalhas_listar(self.guild.id))
+        self._medalhas = medalhas
+        linhas = []
+        for m in medalhas:
+            r = self.guild.get_role(int(m["role_id"]))
+            linhas.append(f"{m['emoji']} **{m['rotulo']}** → {r.mention if r else '⚠️ cargo apagado'}")
+        e = embed("🏅 Medalhas das páginas", "Quem **tem o cargo** ganha a medalha (verificada) na página pessoal; se perder o cargo, perde a medalha. A própria pessoa só escolhe se quer mostrar.\n\n"
+                  + ("\n".join(linhas) or "*nenhuma medalha ainda*"))
+        e.set_footer(text="Para criar uma nova: escolha o cargo no primeiro menu. Para mudar nome/emoji: escolha o mesmo cargo de novo.")
+        return e
+
 # ---------------------------------------------------------------- hub
 class SelecaoSecao(discord.ui.Select):
     def __init__(self) -> None:
@@ -905,6 +977,7 @@ SECAO_CLASSES = {
     "apelidos": SecaoApelidos,
     "seguranca": SecaoSeguranca,
     "permissoes": SecaoPermissoes,
+    "medalhas": SecaoMedalhas,
 }
 
 

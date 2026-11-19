@@ -44,3 +44,6 @@ addon/tools/.cache_blocos/
 addon/tools/construcao/.saida/
 # renders e estruturas intermediárias (a estrutura boa é copiada para vulpus_bp/structures)
 addon/tools/construcao/projetos/*/saida/
+
+# biblioteca de referência (pasta grande, não versionar)
+NAGATORO_REFERENCE_LIBRARY/

@@ -1542,3 +1542,89 @@ CREATE TABLE pagina_denuncias (
 CREATE INDEX ix_pagina_denuncias_slug ON pagina_denuncias (slug, resolvida);
 """,
 ))
+
+# 44: Páginas v2 (plataforma de perfis): mídia dos usuários (arquivos no volume), analytics (só contagens, sem IP), aliases, modelos
+# (templates), favoritos, mural de visitas e badges concedidos pela equipe.
+MIGRACOES.append((
+    44,
+    """
+CREATE TABLE midias (
+    id        TEXT    PRIMARY KEY,
+    user_id   INTEGER NOT NULL,
+    tipo      TEXT    NOT NULL CHECK (tipo IN ('imagem', 'gif', 'video', 'audio', 'fonte', 'cursor')),
+    mime      TEXT    NOT NULL,
+    nome      TEXT    NOT NULL DEFAULT '',
+    pasta     TEXT    NOT NULL DEFAULT '',
+    tamanho   INTEGER NOT NULL DEFAULT 0,
+    largura   INTEGER NOT NULL DEFAULT 0,
+    altura    INTEGER NOT NULL DEFAULT 0,
+    arquivo   TEXT    NOT NULL,
+    criada_em INTEGER NOT NULL
+);
+CREATE INDEX ix_midias_user ON midias (user_id, tipo);
+
+-- analytics: só contagens por dia. Nada de IP guardado: o "visitante único do dia" é um hash que some depois de 2 dias.
+CREATE TABLE pagina_dia (slug TEXT NOT NULL, dia TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, unicos INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (slug, dia));
+CREATE TABLE pagina_unicos (slug TEXT NOT NULL, dia TEXT NOT NULL, hash TEXT NOT NULL, PRIMARY KEY (slug, dia, hash));
+CREATE TABLE pagina_cliques (slug TEXT NOT NULL, dia TEXT NOT NULL, link TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (slug, dia, link));
+CREATE TABLE pagina_refs (slug TEXT NOT NULL, dia TEXT NOT NULL, host TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (slug, dia, host));
+CREATE TABLE pagina_disp (slug TEXT NOT NULL, dia TEXT NOT NULL, disp TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (slug, dia, disp));
+
+CREATE TABLE pagina_aliases (alias TEXT PRIMARY KEY, slug TEXT NOT NULL, criado_em INTEGER NOT NULL);
+CREATE INDEX ix_pagina_aliases_slug ON pagina_aliases (slug);
+
+CREATE TABLE pagina_templates (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id       INTEGER NOT NULL,
+    nome          TEXT    NOT NULL,
+    descricao     TEXT    NOT NULL DEFAULT '',
+    tags          TEXT    NOT NULL DEFAULT '[]',
+    visibilidade  TEXT    NOT NULL DEFAULT 'privado' CHECK (visibilidade IN ('publico', 'nao_listado', 'privado')),
+    dados         TEXT    NOT NULL DEFAULT '{}',
+    imagem        TEXT    NOT NULL DEFAULT '',
+    usos          INTEGER NOT NULL DEFAULT 0,
+    criado_em     INTEGER NOT NULL,
+    atualizado_em INTEGER NOT NULL
+);
+CREATE TABLE pagina_template_fav (user_id INTEGER NOT NULL, template_id INTEGER NOT NULL, PRIMARY KEY (user_id, template_id));
+CREATE TABLE pagina_favoritos (user_id INTEGER NOT NULL, slug TEXT NOT NULL, criado_em INTEGER NOT NULL, PRIMARY KEY (user_id, slug));
+
+CREATE TABLE pagina_mural (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug       TEXT    NOT NULL,
+    autor_id   INTEGER NOT NULL,
+    autor_nome TEXT    NOT NULL DEFAULT '',
+    texto      TEXT    NOT NULL,
+    criado_em  INTEGER NOT NULL,
+    oculto     INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX ix_pagina_mural_slug ON pagina_mural (slug, oculto, id DESC);
+
+CREATE TABLE badges_concedidos (
+    user_id INTEGER NOT NULL,
+    badge   TEXT    NOT NULL,
+    motivo  TEXT    NOT NULL DEFAULT '',
+    por     INTEGER NOT NULL DEFAULT 0,
+    em      INTEGER NOT NULL,
+    PRIMARY KEY (user_id, badge)
+);
+
+ALTER TABLE paginas ADD COLUMN publico INTEGER NOT NULL DEFAULT 0;
+""",
+))
+
+MIGRACOES.append((
+    45,
+    """
+-- medalhas = cargos do Discord que viram selo verificado na página (a equipe escolhe o cargo no /setup)
+CREATE TABLE medalhas_cargo (
+    guild_id  INTEGER NOT NULL,
+    role_id   INTEGER NOT NULL,
+    rotulo    TEXT    NOT NULL,
+    emoji     TEXT    NOT NULL DEFAULT '🎖️',
+    descricao TEXT    NOT NULL DEFAULT '',
+    criado_em INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, role_id)
+);
+""",
+))
