@@ -64,7 +64,8 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "paginas", "Páginas personalizadas", "Parceiros e Kitsunes: como funciona e como moderar", "📄 Páginas personalizadas",
-        f"**Quem pode:** parceiros com parceria ativa ou pausada e **Kitsunes**. Editor: {SITE}/pagina/editar/ (o menu mostra qual página a pessoa pode ter).\n\n"
+        f"**Como chegar (para você e para os Kitsunes):** use **`/minhapagina`** no Discord (devolve o link e diz se a sua página já está no ar), ou no site entre em **Minha conta → Minha página**, em **Meu painel**, na página **Kitsune** ou no rodapé (\"Minha página\"). Link direto: {SITE}/pagina/editar/ (o menu mostra qual página a pessoa pode ter).\n\n"
+        "**Quem pode:** **Kitsunes**, a **equipe** (Helper ou acima) e parceiros com parceria ativa ou pausada (a página do servidor, pelo Portal do parceiro).\n\n"
         "**O que dá para montar:** tema (madeira, pergaminho, noite, floresta, brasa, neve), fonte (Alegreya, Fredoka, Nunito, Silkscreen), cor, imagem de fundo da galeria da casa, título, bio e até 12 blocos: texto, links (até 20, ícones prontos), citação, galeria, separador, **cartão do servidor** (parceiros) e **cartão do Minecraft** (Kitsunes, só se o perfil é público). **Nada de HTML, CSS ou JavaScript livre.**\n\n"
         "**Endereço:** `/p/?u=nome` no site. O link `BOT/p/nome` serve a prévia bonita quando colado no Discord.\n\n"
         "**Moderação:** Kitsune publica **na hora** e a moderação é depois; parceiro vai para **aprovação** da equipe.\n"
@@ -106,6 +107,7 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "`listar [modalidade] [status]` · `ver <n>` · `aprovar <n>` · `forcar <n> <motivo>` (só o dono) · `recusar <n> [motivo]` · `modalidade <n>` · `pausar` · `reativar` · `encerrar` · `historico` · `erros` · `convite-vulpus <link>` · `kit <tipo>` · `prospectar adicionar|listar|status` · `convidar <contato>` · `casa listar|adicionar|remover` (servidores onde a Kiza age por inteiro)\n\n"
         "**`/parceria` (parceiro, no servidor dele)** continua existindo como plano B: `vincular`, `canal`, `editar`, `status`, `pausar-kiza`, `sair`. O caminho principal agora é o **portal**.\n\n"
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
+        "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
         "**`/infolastupdate`:** este guia. Para a próxima atualização é só reescrever `textos_novidades.py`.\n\n"
         "**Mudaram de formato (imagem):** `/perfil`, `/rank`, `/ranking`, `/info`, `/fidelidade`.",
     ),

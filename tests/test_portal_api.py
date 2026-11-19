@@ -401,3 +401,28 @@ def test_comandos_da_equipe_para_paginas():
         assert (await cen.banco.pagina_publica("loja-do-ze")) is not None
 
     rodar(corpo)
+
+
+def test_minhapagina_comando_e_equipe_tambem_pode_ter_pagina():
+    from cogs.paginas import PaginasEquipe
+    from parcerias_fakes import FakeInteracao
+
+    async def corpo(cen, c):
+        await cen.banco.set_config(CASA, "cargo_kitsune", "555")
+        cog = PaginasEquipe(cen.bot)
+        sem = FakeMembro(ZE, cen.casa)
+        it = FakeInteracao(cen.bot, cen.casa, sem)
+        await cog.minhapagina.callback(cog, it)
+        assert "benefício do programa" in it.textos and "/parceiros/portal/" in it.textos  # sem Kitsune: explica e indica o portal
+        kit = FakeMembro(ZE + 1, cen.casa)
+        kit.roles = [SimpleNamespace(id=555)]
+        it2 = FakeInteracao(cen.bot, cen.casa, kit)
+        await cog.minhapagina.callback(cog, it2)
+        assert "/pagina/editar/?tipo=kitsune" in it2.textos and "no ar" not in it2.textos
+        await cen.banco.pagina_salvar("kit-ze", "kitsune", ZE + 1, 0, {"rascunho": {"titulo": "x", "blocos": []}, "publicado": None})
+        await cen.banco.pagina_mudar_status("kit-ze", ("rascunho",), "publicada", publicar=True)
+        it3 = FakeInteracao(cen.bot, cen.casa, kit)
+        await cog.minhapagina.callback(cog, it3)
+        assert "/p/?u=kit-ze" in it3.textos
+
+    rodar(corpo)

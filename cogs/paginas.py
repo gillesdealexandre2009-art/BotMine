@@ -67,6 +67,28 @@ class PaginasEquipe(commands.Cog):
             e.add_field(name="Motivo", value=truncar(linha["motivo"], 200), inline=False)
         return e
 
+    @app_commands.command(name="minhapagina", description="O link para montar a sua página pessoal na Vulpus (Kitsunes e equipe) e o da sua página no ar.")
+    @app_commands.guild_only()
+    @app_commands.checks.cooldown(1, 10.0)
+    async def minhapagina(self, interaction: discord.Interaction) -> None:
+        from utils.permissoes import eh_kitsune, nivel_do_membro
+
+        membro = interaction.user
+        site = (getattr(config, "MC_SITE_URL", "") or "").rstrip("/")
+        pode = hasattr(membro, "roles") and (await eh_kitsune(self.bot, membro) or await nivel_do_membro(self.bot, membro) >= config.NIVEL_HELPER)
+        if not pode:
+            await responder(interaction, "🦊 A página pessoal é um benefício do programa **Kitsune** (e da equipe). Quem tem parceria ativa monta a página do servidor pelo **Portal do parceiro**: " + site + "/parceiros/portal/")
+            return
+        linha = await self.bot.banco.pagina_da_pessoa("kitsune", membro.id, 0)
+        texto = f"🦊 Monte a sua página aqui: {site}/pagina/editar/?tipo=kitsune\nLá você escolhe tema, fonte, cores, links e o cartão do Minecraft; salva sozinho e publica quando quiser."
+        if linha is not None and linha["status"] == "publicada":
+            texto += f"\n\nA sua página está no ar: {site}/p/?u={linha['slug']}"
+        elif linha is not None and linha["status"] == "derrubada":
+            texto += "\n\nA equipe tirou a sua página do ar. Se foi engano, fale com a equipe."
+        elif linha is not None:
+            texto += "\n\nVocê tem um rascunho salvo: é só continuar de onde parou."
+        await responder(interaction, texto)
+
     @pagina.command(name="ver", description="Mostra o conteúdo de uma página (rascunho, pendente ou no ar).")
     @app_commands.describe(slug="O endereço da página (ex.: toca-do-lobo)")
     @exigir_permissao(PERMISSAO)

@@ -18,7 +18,7 @@ from aiohttp import web
 import config
 from site_api import Limitador, origem_site, url_site
 from utils import portal as P
-from utils.permissoes import eh_kitsune
+from utils.permissoes import eh_kitsune, nivel_do_membro
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
@@ -79,8 +79,8 @@ class Paginas:
             membro = casa.get_member(int(s["user_id"])) if casa else None
             if membro is None:
                 return False, "As páginas de Kitsune são para quem está na VULPUS e tem o cargo Kitsune."
-            if not await eh_kitsune(self.bot, membro):
-                return False, "A página personalizada é um benefício do programa Kitsune."
+            if not await eh_kitsune(self.bot, membro) and await nivel_do_membro(self.bot, membro) < config.NIVEL_HELPER:
+                return False, "A página personalizada é um benefício do programa Kitsune (e da equipe)."
             return True, ""
         if not await banco.ug_gerencia(int(s["user_id"]), guild_id):
             return False, "Você precisa ter a permissão Gerenciar Servidor nesse servidor."

@@ -31,7 +31,7 @@
 - A Kiza só divulga no **canal que o parceiro escolheu** e nunca manda mensagem privada fria para ninguém. Se o canal sumir ou ela perder a permissão, ela para e avisa a equipe.
 
 ## Páginas personalizadas
-- Parceiros (parceria ativa) e **Kitsunes** podem ter uma **página própria** no site, com endereço para compartilhar (**/p/?u=nome**). Montam em **/pagina/editar/**.
+- Parceiros (parceria ativa) e **Kitsunes** podem ter uma **página própria** no site, com endereço para compartilhar (**/p/?u=nome**). Montam em **/pagina/editar/**. O jeito mais rápido de achar: o comando **/minhapagina** no Discord (devolve o link) ou o link **Minha página** no site (Minha conta, Meu painel, página Kitsune e rodapé). A equipe também pode ter página pessoal.
 - Dá para escolher tema (madeira, pergaminho, noite, floresta, brasa, neve), fonte (Alegreya, Fredoka, Nunito, Silkscreen), cor, imagem de fundo da galeria da VULPUS, título, bio e até 12 blocos: texto, links (até 20, só https), citação, galeria, separador, cartão do servidor (parceiros) e cartão do Minecraft (Kitsunes, só se o perfil for público). **Não aceita HTML nem código.**
 - Página de **Kitsune** vai ao ar **na hora**; a de **parceiro** passa pela **aprovação da equipe**. A equipe pode derrubar páginas que quebrem as regras e quem visita pode **denunciar**.
 - É um benefício cosmético do programa Kitsune (não dá vantagem no jogo).
