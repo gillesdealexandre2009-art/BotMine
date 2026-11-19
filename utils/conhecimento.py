@@ -47,6 +47,7 @@ MODULOS: dict[str, tuple[str, ...]] = {
 }
 # pergunta sem assunto claro: leva o básico do jogo e da economia (a ordem no prompt segue ORDEM)
 PADRAO = ("economia_caudas", "minecraft_geral")
+MAX_MODULOS = 3  # no máximo 3 módulos por pergunta (tokens e cache sob controle)
 ORDEM = tuple(MODULOS)  # ordem fixa dos módulos no prompt (estabilidade do cache)
 
 _RE_COMENTARIO = re.compile(r"<!--.*?-->\s*", re.DOTALL)
@@ -98,7 +99,10 @@ def modulos_para(texto: str) -> list[str]:
         k = k.strip()
         return (f" {k} " if len(k) <= 3 else f" {k}") in t  # palavra curta: exata; longa: início de palavra
 
-    achados = [m for m in ORDEM if any(casa(k) for k in MODULOS[m])]
+    pontos = {m: sum(1 for k in MODULOS[m] if casa(k)) for m in ORDEM}
+    achados = [m for m in ORDEM if pontos[m]]
+    if len(achados) > MAX_MODULOS:  # pergunta que toca em tudo não leva tudo: fica com os assuntos mais citados (cada módulo custa token)
+        achados = sorted(achados, key=lambda m: (-pontos[m], ORDEM.index(m)))[:MAX_MODULOS]
     if not achados and "?" in texto:
         achados = list(PADRAO)
     return [m for m in ORDEM if m in achados]
