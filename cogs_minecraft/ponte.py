@@ -296,6 +296,16 @@ class VincularModal(discord.ui.Modal):
         await self.ponte.responder_vinculo(interaction, str(self.codigo.value))
 
 
+def rota_publica_do_site(metodo: str, caminho: str) -> bool:
+    """Rotas do SITE que não levam o token do Minecraft (cada uma só lê dados públicos ou valida o que recebe):
+    GET /site/parceiros, GET /site/pagina/<slug>, POST /site/pagina/<slug>/denunciar, GET /p/<slug> e o OPTIONS (preflight) de /site/*."""
+    if metodo == "OPTIONS" and caminho.startswith("/site/"):
+        return True
+    if metodo == "GET" and (caminho == "/site/parceiros" or caminho.startswith("/site/pagina/") or caminho.startswith("/p/")):
+        return True
+    return metodo == "POST" and caminho.startswith("/site/pagina/") and caminho.endswith("/denunciar")
+
+
 class Ponte(commands.Cog):
     grupo = app_commands.Group(name="minecraft", description="Ligue sua conta do Discord à do Minecraft.", guild_only=True)
 
@@ -499,6 +509,8 @@ class Ponte(commands.Cog):
         if request.path == "/site/resumo" and request.method == "GET":  # o site público lê sem token: só leitura, só dados públicos
             return await handler(request)
         if request.path == "/painel" or request.path.startswith("/painel/"):  # painel do site: cada rota confere a sessão do login com Discord
+            return await handler(request)
+        if rota_publica_do_site(request.method, request.path):  # parceiros, páginas personalizadas e o /p/<slug> do Discord: públicos por natureza
             return await handler(request)
         enviado = request.headers.get("Authorization", "")
         esperado = f"Bearer {self.token}"

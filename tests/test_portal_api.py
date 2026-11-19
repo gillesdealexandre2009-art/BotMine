@@ -426,3 +426,38 @@ def test_minhapagina_comando_e_equipe_tambem_pode_ter_pagina():
         assert "/p/?u=kit-ze" in it3.textos
 
     rodar(corpo)
+
+
+def test_ponte_deixa_passar_so_as_rotas_publicas_do_site_sem_token():
+    """Regressão: as rotas públicas novas davam 401 em produção porque o middleware da ponte pede o token do Minecraft em tudo que não é listado."""
+    import asyncio as _a
+    import tempfile as _t
+
+    from cogs_minecraft.ponte import Ponte, rota_publica_do_site
+
+    for metodo, caminho, esperado in (
+        ("GET", "/site/parceiros", True), ("GET", "/site/pagina/ana", True), ("POST", "/site/pagina/ana/denunciar", True), ("GET", "/p/ana", True),
+        ("OPTIONS", "/site/pagina/ana/denunciar", True), ("POST", "/site/pagina/ana", False), ("POST", "/site/parceiros", False), ("GET", "/mc/chat", False),
+        ("POST", "/mc/sync", False), ("GET", "/site/outra", False), ("DELETE", "/site/pagina/ana", False),
+    ):
+        assert rota_publica_do_site(metodo, caminho) is esperado, (metodo, caminho)
+
+    async def corpo():
+        with _t.TemporaryDirectory() as d:
+            b = Banco(os.path.join(d, "t.db"))
+            await b.conectar()
+            bot = FakeBot(b)
+            bot.cogs["Parcerias"] = None
+            cliente = TestClient(TestServer(Ponte(bot).criar_app()))  # type: ignore[arg-type]
+            await cliente.start_server()
+            try:
+                assert (await cliente.get("/site/parceiros")).status == 200  # sem Authorization: antes dava 401
+                assert (await cliente.get("/site/pagina/nao-existe")).status == 404
+                assert (await cliente.get("/p/nao-existe")).status == 404
+                assert (await cliente.post("/site/pagina/nao-existe/denunciar", json={"motivo": "teste teste"})).status == 404
+                assert (await cliente.get("/mc/chat")).status == 401  # o resto continua exigindo o token
+            finally:
+                await cliente.close()
+                await b.fechar()
+
+    _a.run(corpo())
