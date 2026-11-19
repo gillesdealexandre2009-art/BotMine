@@ -789,6 +789,13 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.31.1",
+        "Molduras de avatar nas páginas pessoais",
+        [
+            "🖼️ **4 molduras para o avatar** em **/minhapagina → Visual → Moldura do avatar**: **Aurora** (anel de cores girando com brilho), **Pérolas e brilhos**, **Laço e renda** (coquette, com corações) e **Órbita de estrelas**. Elas usam as cores do seu tema e funcionam em modelos também",
+        ],
+    ),
+    (
         "1.31.0",
         "Páginas pessoais completas: layouts, música, widgets, medalhas e mais",
         [

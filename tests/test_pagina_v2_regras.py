@@ -129,3 +129,11 @@ def test_midias_usadas_e_sem_midias():
 def test_resultado_serializa_em_json_puro():
     v, _ = val({"links": [{"url": "https://github.com/a"}], "widgets": [{"tipo": "visitas"}]})
     assert json.loads(json.dumps(v)) == v
+
+
+def test_moldura_do_avatar():
+    for m in ("aurora", "perolas", "coquette", "orbita"):
+        v, e = val({"visual": {"avatar": {"midia": A, "moldura": m}}})
+        assert not e and v["visual"]["avatar"]["moldura"] == m
+    v, _ = val({"visual": {"avatar": {"moldura": "<script>"}}})
+    assert v["visual"]["avatar"]["moldura"] == "nenhuma"

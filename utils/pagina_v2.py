@@ -15,6 +15,7 @@ LAYOUTS = ("classico", "moderno", "minimalista", "elegante", "portfolio")
 FONTES_V2 = ("alegreya", "fredoka", "nunito", "silkscreen", "serifa", "mono", "sistema", "personalizada")
 FUNDO_TIPOS = ("cor", "gradiente", "galeria", "imagem", "video")
 FORMAS_AVATAR = ("circulo", "quadrado", "arredondado")
+MOLDURAS_AVATAR = ("nenhuma", "aurora", "perolas", "coquette", "orbita")
 BORDAS = ("solida", "tracejada", "pontilhada", "animada", "brilho")
 EFEITOS_FUNDO = ("nenhum", "neve", "brasas", "estrelas", "chuva", "vaga-lumes")
 EFEITOS_NOME = ("nenhum", "brilho", "glitch", "arco-iris", "pulsar")
@@ -164,7 +165,7 @@ def _visual(v: Any, midias: dict[str, str], erros: dict[str, str]) -> dict[str, 
                   "galeria": f.get("galeria") if isinstance(f.get("galeria"), str) and re.match(r"^[a-z0-9-]{1,30}$", f.get("galeria")) else None, "midia": fundo_midia,
                   "brilho": _num(f.get("brilho"), 20, 150, 100), "desfoque": _num(f.get("desfoque"), 0, 20, 0), "escurecer": _num(f.get("escurecer"), 0, 90, 35),
                   "video_mudo": True, "video_volume": _num(f.get("video_volume"), 0, 100, 0)},
-        "avatar": {"midia": _midia(av.get("midia"), midias, ("imagem", "gif")), "forma": _lista(av.get("forma"), FORMAS_AVATAR, "circulo"), "tamanho": _num(av.get("tamanho"), 64, 200, 112),
+        "avatar": {"midia": _midia(av.get("midia"), midias, ("imagem", "gif")), "forma": _lista(av.get("forma"), FORMAS_AVATAR, "circulo"), "moldura": _lista(av.get("moldura"), MOLDURAS_AVATAR, "nenhuma"), "tamanho": _num(av.get("tamanho"), 64, 200, 112),
                    "borda": _bool(av.get("borda"), True)},
         "banner": {"midia": _midia(ba.get("midia"), midias, ("imagem", "gif")), "altura": _num(ba.get("altura"), 80, 320, 160)},
         "fonte": {"familia": familia, "midia": fonte_midia, "tamanho": _num(fo.get("tamanho"), 13, 22, 16), "espaco": _num(fo.get("espaco"), -1, 6, 0, inteiro=False)},

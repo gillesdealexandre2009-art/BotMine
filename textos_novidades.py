@@ -4,7 +4,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.31.0"
+VERSAO_INFO = "1.31.1"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -12,6 +12,7 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     (
         "paginas2", "Páginas pessoais v2", "Layouts, mídia, música, widgets, modelos", "🎨 Páginas pessoais: a grande atualização",
         f"**Onde:** `/minhapagina` ou {SITE}/pagina/editar/. O editor tem 10 abas e uma pré-visualização fiel (celular, tablet, computador; desfazer e refazer).\n\n"
+        "• **Molduras do avatar (1.31.1):** Aurora, Pérolas, Laço e renda, Órbita (Visual → Moldura do avatar). Pérolas, Laço e Órbita usam sempre o círculo.\n"
         "• **Layout e visual:** 5 layouts, fundo (cor, gradiente, galeria, imagem, GIF, vídeo), avatar, banner, fonte (inclusive a sua), cores, cartão de vidro, bordas animadas, efeitos, cursor, animações e portão \"clique para entrar\".\n"
         "• **Mídia:** envie imagens, GIFs, vídeos, áudios, fontes e cursores (pastas, trocar arquivo, apagar). Tudo é conferido pelo conteúdo do arquivo; imagens são regravadas. Limites: 60 MB e 80 arquivos por pessoa.\n"
         "• **Música:** faixas com título, artista e capa; volume, autoplay (depois do clique), aleatório; links externos (YouTube, Spotify…) viram botão \"ouvir em\". Música enviada exige confirmar que você tem o direito de usar.\n"

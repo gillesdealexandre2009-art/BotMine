@@ -89,7 +89,7 @@ def aplicar(rascunho: dict[str, Any], modelo: dict[str, Any], partes: Iterable[s
             e["cursor"] = "padrao"
         visual["efeitos"] = e
     if "avatar" in partes:
-        visual["avatar"] = {**visual.get("avatar", {}), **{k: mv.get("avatar", {}).get(k) for k in ("forma", "tamanho", "borda") if k in mv.get("avatar", {})}}
+        visual["avatar"] = {**visual.get("avatar", {}), **{k: mv.get("avatar", {}).get(k) for k in ("forma", "moldura", "tamanho", "borda") if k in mv.get("avatar", {})}}
     if "banner" in partes and "altura" in mv.get("banner", {}):
         visual["banner"] = {**visual.get("banner", {}), "altura": mv["banner"]["altura"]}
     if "links" in partes:
