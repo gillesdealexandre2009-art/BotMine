@@ -796,7 +796,7 @@ CHANGELOG = [
             "📁 **Gerenciador de mídia** (imagens, GIFs, vídeos, áudios, fontes e cursores, com pastas, trocar e apagar), **player de música**, **digitação** na bio e **links sociais** (20 redes, copiar texto, ordem, ícone próprio, cliques contados)",
             "🧩 **Widgets com dados reais:** relógio, clima, GitHub, Roblox, YouTube, servidor do Discord, status/Spotify, Minecraft, projetos, habilidades e mais, em duas abas",
             "🏅 **Medalhas e selos verificados:** quem tem o cargo ganha a medalha na página. A equipe cria medalhas novas em **/setup → Configurar nova medalha**",
-            "🔎 **Explorar**, favoritos, **modelos da comunidade** (aplicar só o visual, sem apagar nada seu), **mural de recados** moderado, **análises** (visitas, cliques, origem, dispositivos), endereços extras, **QR code** e prévia de compartilhamento com SEO",
+            "🔎 **Explorar**, favoritos, **10 modelos prontos da VULPUS** e modelos da comunidade (aplicar só o visual, sem apagar nada seu), **mural de recados** moderado, **análises** (visitas, cliques, origem, dispositivos), endereços extras, **QR code** e prévia de compartilhamento com SEO",
         ],
     ),
     (

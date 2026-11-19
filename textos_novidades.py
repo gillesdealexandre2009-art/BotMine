@@ -17,7 +17,7 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "• **Música:** faixas com título, artista e capa; volume, autoplay (depois do clique), aleatório; links externos (YouTube, Spotify…) viram botão \"ouvir em\". Música enviada exige confirmar que você tem o direito de usar.\n"
         "• **Links:** 20 redes, copiar texto, estilo, ícone próprio, esconder, arrastar para ordenar. **Widgets:** relógio, clima, GitHub, Roblox, YouTube, servidor do Discord, status (via Lanyard), Minecraft, projetos, habilidades, visitas, em 2 abas.\n"
         "• **Selos:** verificados (cargo, tempo de casa, equipe, medalhas) + até 3 próprios (sem o visto).\n"
-        "• **Modelos:** crie a partir da sua página (só o visual vai), publique, favorite, aplique só as partes que quiser com prévia. **Explorar:** `/explorar/` no site.\n"
+        "• **Modelos:** **10 prontos da VULPUS** para quem não quer montar do zero (Toca, Noite estrelada, Neon arcade, Sakura…), mais os da comunidade: crie a partir da sua página (só o visual vai), publique, favorite, aplique só as partes que quiser com prévia. **Explorar:** `/explorar/` no site.\n"
         "• **Análises:** visitas, únicas, cliques por link, origem e dispositivos, comparando com o período anterior. Sem IP guardado. **Países não aparecem** (o servidor não recebe localização).\n"
         "• **Endereços:** até 3 extras, trocar o principal (o antigo continua valendo), QR code, SEO e imagem de compartilhamento gerada no servidor.\n"
         "• **Mural de recados:** visitantes logados deixam recados (sem links); a dona da página e a equipe apagam.",

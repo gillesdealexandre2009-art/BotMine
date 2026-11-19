@@ -368,7 +368,7 @@ def test_modelos_publicar_aplicar_so_o_visual_sem_apagar_nada():
         assert av not in txt and "Segredo" not in txt and "meu texto" not in txt  # modelo = só forma: nada de mídia, link nem texto pessoal
         assert (await c.post("/painel/api/pagina/modelos", json={"tipo": "kitsune", "nome": "x"}, headers=ha)).status == 400
         # B vê na vitrine, favorita e aplica só as partes escolhidas
-        lista = await (await c.get("/painel/api/pagina/modelos?q=neve", headers=hb)).json()
+        lista = await (await c.get("/painel/api/pagina/modelos?q=Neve%20rosa", headers=hb)).json()
         assert [x["nome"] for x in lista["modelos"]] == ["Neve rosa"]
         assert (await (await c.post(f"/painel/api/pagina/modelos/{m['id']}/favoritar", headers=hb)).json())["favorito"] is True
         assert [x["id"] for x in (await (await c.get("/painel/api/pagina/modelos?escopo=favoritos", headers=hb)).json())["modelos"]] == [m["id"]]
@@ -390,12 +390,12 @@ def test_modelos_publicar_aplicar_so_o_visual_sem_apagar_nada():
         # permissões: privado só do dono; editar/apagar só do dono
         priv = await (await c.post("/painel/api/pagina/modelos", json={"tipo": "kitsune", "nome": "Segredo", "visibilidade": "privado"}, headers=ha)).json()
         assert (await c.get(f"/painel/api/pagina/modelos/{priv['id']}", headers=hb)).status == 404
-        assert [x["nome"] for x in (await (await c.get("/painel/api/pagina/modelos", headers=hb)).json())["modelos"]] == ["Neve rosa"]
+        assert [x["nome"] for x in (await (await c.get("/painel/api/pagina/modelos", headers=hb)).json())["modelos"] if x["autor"] != "VULPUS"] == ["Neve rosa"]
         assert (await c.put(f"/painel/api/pagina/modelos/{m['id']}", json={"nome": "roubo"}, headers=hb)).status == 403
         assert (await c.delete(f"/painel/api/pagina/modelos/{m['id']}", headers=hb)).status == 403
         r = await c.put(f"/painel/api/pagina/modelos/{m['id']}", json={"nome": "Neve rosa 2", "visibilidade": "nao_listado"}, headers=ha)
         assert (await r.json())["visibilidade"] == "nao_listado"
-        assert (await (await c.get("/painel/api/pagina/modelos", headers=hb)).json())["modelos"] == []  # não listado some da vitrine, mas abre pelo link
+        assert [x for x in (await (await c.get("/painel/api/pagina/modelos", headers=hb)).json())["modelos"] if x["autor"] != "VULPUS"] == []  # não listado some da vitrine, mas abre pelo link
         assert (await c.get(f"/painel/api/pagina/modelos/{m['id']}", headers=hb)).status == 200
         assert (await c.delete(f"/painel/api/pagina/modelos/{m['id']}", headers=ha)).status == 200
 
@@ -432,3 +432,61 @@ def test_secao_medalhas_do_setup():
         assert "Anjo Caído" in emb.description and "Heian" in emb.description
 
     rodar(corpo)
+
+
+def test_widget_previa_do_editor_usa_a_configuracao_ainda_nao_publicada():
+    async def corpo(cen, c):
+        _, h = await kitsune(cen)
+        chamadas = []
+
+        async def falso(url, params=None, headers=None, metodo="GET", json_corpo=None, texto=False):
+            chamadas.append(url)
+            if "geocoding" in url:
+                return {"results": [{"name": "Natal", "country": "Brasil", "latitude": -5.8, "longitude": -35.2}]}
+            return {"current": {"temperature_2m": 31, "weather_code": 0, "wind_speed_10m": 9, "is_day": 1}}
+
+        cen.painel.paginas.v3._http = falso
+        base = {"tipo": "kitsune", "widget": "clima"}
+        assert (await c.post("/painel/api/pagina/widget-previa", json={**base, "config": {"cidade": "Natal"}})).status == 401
+        r = await (await c.post("/painel/api/pagina/widget-previa", json={**base, "config": {"cidade": "Natal"}}, headers=h)).json()
+        assert r["ok"] and r["dados"]["cidade"] == "Natal" and r["dados"]["temperatura"] == 31  # sem página salva nem publicada
+        r = await (await c.post("/painel/api/pagina/widget-previa", json={**base, "config": {"cidade": ""}}, headers=h)).json()
+        assert r["ok"] is False and r["motivo"] == "config" and "cidade" in r["mensagem"].lower()
+        assert (await c.post("/painel/api/pagina/widget-previa", json={**base, "widget": "relogio", "config": {}}, headers=h)).status == 400  # estático não busca
+        sem = await sessao(cen, uid=OUTRO, guilds=())
+        assert (await c.post("/painel/api/pagina/widget-previa", json={**base, "config": {"cidade": "Natal"}}, headers=sem)).status == 403
+        n = len(chamadas)
+        await c.post("/painel/api/pagina/widget-previa", json={**base, "config": {"cidade": "Natal"}}, headers=h)
+        assert len(chamadas) == n  # cache
+
+    rodar(corpo)
+
+
+def test_modelos_prontos_da_vulpus_aparecem_validos_e_ninguem_edita():
+    from utils import modelos_oficiais as MO
+
+    async def corpo(cen, c):
+        _, h = await kitsune(cen)
+        lista = (await (await c.get("/painel/api/pagina/modelos", headers=h)).json())["modelos"]
+        assert len(lista) == 10 and all(m["autor"] == "VULPUS" and not m["meu"] for m in lista)
+        assert {m["dados"]["v2"]["layout"] for m in lista} == {"classico", "moderno", "elegante", "portfolio", "minimalista"}
+        again = (await (await c.get("/painel/api/pagina/modelos", headers=h)).json())["modelos"]
+        assert len(again) == 10  # não duplica
+        mid = lista[0]["id"]
+        assert (await c.put(f"/painel/api/pagina/modelos/{mid}", json={"nome": "roubo"}, headers=h)).status == 403
+        assert (await c.delete(f"/painel/api/pagina/modelos/{mid}", headers=h)).status == 403
+        await salvar(c, h, "ze-raposa", {"links": [{"url": "https://github.com/ze", "titulo": "Meu"}]}, {"titulo": "Meu título"}, publicar=False)
+        r = await (await c.post(f"/painel/api/pagina/modelos/{mid}/aplicar", json={"tipo": "kitsune", "partes": ["layout", "cores", "fundo", "efeitos", "tema", "fonte"]}, headers=h)).json()
+        assert r["pagina"]["titulo"] == "Meu título" and r["pagina"]["v2"]["links"][0]["titulo"] == "Meu"
+        assert r["pagina"]["v2"]["visual"]["cores"]["destaque"] == lista[0]["dados"]["v2"]["visual"]["cores"]["destaque"]
+
+    rodar(corpo)
+    for _, _, _, v1, v2 in MO.OFICIAIS:  # nenhum modelo pronto perde configuração ao passar pelo validador
+        assert V_ok(v2)
+
+
+def V_ok(parcial):
+    from utils import pagina_v2 as V
+
+    v, erros = V.validar(parcial, {}, frozenset())
+    return not erros and v["layout"] == parcial["layout"]

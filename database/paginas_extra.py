@@ -325,3 +325,12 @@ class PaginasExtraMixin:
     async def medalha_remover(self, guild_id: int, role_id: int) -> bool:
         await self._medalhas_semear(guild_id)
         return await self._exec("DELETE FROM medalhas_cargo WHERE guild_id = ? AND role_id = ?", (guild_id, role_id)) == 1  # type: ignore[attr-defined]
+
+    async def templates_oficiais_semear(self, modelos: list[dict[str, Any]]) -> None:
+        """Modelos prontos da VULPUS (user_id 0): entram uma vez e são atualizados se o texto do código mudar."""
+        for m in modelos:
+            ex = await self._um("SELECT id FROM pagina_templates WHERE user_id = 0 AND nome = ?", (m["nome"],))  # type: ignore[attr-defined]
+            if ex is None:
+                await self.template_criar(0, m["nome"], m["descricao"], m["tags"], "publico", m["dados"])
+            else:
+                await self.template_atualizar(int(ex["id"]), 0, descricao=m["descricao"], tags=m["tags"], dados=m["dados"])

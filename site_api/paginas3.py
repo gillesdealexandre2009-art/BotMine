@@ -22,6 +22,7 @@ from site_api import Limitador, url_painel, url_site
 from utils import badges as B
 from utils import midia as M
 from utils import modelos as MD
+from utils import modelos_oficiais as MO
 from utils import pagina_v2 as V
 from utils import portal as P
 
@@ -64,6 +65,7 @@ class PaginasV3:
         self.p, self.v2, self.bot, self.painel = base, v2, base.bot, base.painel
         self.limite_widget = Limitador(90, 60)
         self._cache: dict[str, tuple[float, Any]] = {}
+        self._oficiais_ok = False
 
     def _erro(self, status: int, erro: str, msg: str, **extra: Any) -> web.Response:
         return self.p._erro(status, erro, msg, **extra)
@@ -226,16 +228,8 @@ class PaginasV3:
             return {"total": e["total_geral"], "ultimos_7_dias": e["atual"]["views"]}
         raise Indisponivel("estatico", "Esse widget não busca dados.")
 
-    async def widget(self, request: web.Request) -> web.Response:
-        if not self.limite_widget.permitir(self.painel.ip(request)):
-            return self._erro(429, "muitos_pedidos", "Muitos pedidos seguidos.")
-        linha = await self.v2._linha_publica(request.match_info.get("slug", ""))
-        if linha is None:
-            return self._erro(404, "nao_achei", "Página não encontrada.")
-        v2 = (json.loads(linha["dados"] or "{}").get("publicado") or {}).get("v2") or {}
-        w = next((x for x in v2.get("widgets", []) if x["id"] == request.match_info.get("wid")), None)
-        if w is None or w["tipo"] in ESTATICOS:
-            return self._erro(404, "nao_achei", "Widget não encontrado.")
+    async def _resolver(self, w: dict[str, Any], linha: Any) -> dict[str, Any]:
+        """Dados do widget com cache; falha de fora vira {ok: False, ...} (nunca dado inventado)."""
         chave = f"{w['tipo']}:{json.dumps(w['config'], sort_keys=True)}" + (f":{linha['user_id']}" if w["tipo"] in ("discord_presenca", "minecraft") else (f":{linha['slug']}" if w["tipo"] == "visitas" else ""))
         ttl = TTL.get(w["tipo"], 300)
         dados = self._guardado(chave, ttl)
@@ -248,6 +242,48 @@ class PaginasV3:
                 log.warning("Widget %s falhou", w["tipo"], exc_info=True)
                 dados = {"ok": False, "motivo": "indisponivel", "mensagem": "Serviço indisponível no momento."}
             self._guardar(chave, ttl if dados["ok"] else 60, dados)
+        return dados
+
+    async def widget_previa(self, request: web.Request) -> web.Response:
+        """Pré-visualização do editor: busca os dados reais do widget com a configuração que a pessoa está digitando (ainda não publicada)."""
+        s, erro = await self.p._entrada(request)
+        if erro:
+            return erro
+        if not self.limite_widget.permitir(f"p{s['user_id']}"):
+            return self._erro(429, "muitos_pedidos", "Muitos pedidos seguidos.")
+        corpo, erro = await self.v2._corpo(request)
+        if erro:
+            return erro
+        tipo, gid, erro = self.p._parametros(request, corpo)
+        if erro:
+            return erro
+        pode, motivo = await self.p._pode(s, tipo, gid)
+        if not pode:
+            return self._erro(403, "sem_permissao", motivo)
+        wt = str(corpo.get("widget", ""))
+        if wt not in V.TIPOS_WIDGET or wt in ESTATICOS:
+            return self._erro(400, "widget_invalido", "Esse widget não busca dados.")
+        from site_api.paginas import dominios_extras
+
+        erros: dict[str, str] = {}
+        cfg = V._config_widget(wt, corpo.get("config"), erros, "w", dominios_extras())
+        if cfg is None:
+            return self.painel.json({"ok": False, "motivo": "config", "mensagem": next(iter(erros.values()), "Complete a configuração do widget.")})
+        linha = await self.bot.banco.pagina_da_pessoa(tipo, int(s["user_id"]), gid) or {"user_id": int(s["user_id"]), "tipo": tipo, "guild_id": gid, "slug": ""}
+        return self.painel.json(await self._resolver({"tipo": wt, "config": cfg}, linha))
+
+    async def widget(self, request: web.Request) -> web.Response:
+        if not self.limite_widget.permitir(self.painel.ip(request)):
+            return self._erro(429, "muitos_pedidos", "Muitos pedidos seguidos.")
+        linha = await self.v2._linha_publica(request.match_info.get("slug", ""))
+        if linha is None:
+            return self._erro(404, "nao_achei", "Página não encontrada.")
+        v2 = (json.loads(linha["dados"] or "{}").get("publicado") or {}).get("v2") or {}
+        w = next((x for x in v2.get("widgets", []) if x["id"] == request.match_info.get("wid")), None)
+        if w is None or w["tipo"] in ESTATICOS:
+            return self._erro(404, "nao_achei", "Widget não encontrado.")
+        ttl = TTL.get(w["tipo"], 300)
+        dados = await self._resolver(w, linha)
         resp = self.painel.json({"id": w["id"], "tipo": w["tipo"], **dados})
         resp.headers["Cache-Control"] = f"public, max-age={min(ttl, 120)}"
         return resp
@@ -286,6 +322,8 @@ class PaginasV3:
 
     # ------------------------------------------------------------------ modelos
     def _autor(self, uid: int) -> str:
+        if uid == 0:
+            return "VULPUS"
         casa = self.painel.guild()
         m = casa.get_member(uid) if casa else None
         return (getattr(m, "display_name", None) or "Alguém da VULPUS")[:30] if m else "Alguém da VULPUS"
@@ -321,6 +359,9 @@ class PaginasV3:
         except ValueError:
             pag = 0
         banco = self.bot.banco
+        if not self._oficiais_ok:
+            await banco.templates_oficiais_semear(MO.montar())
+            self._oficiais_ok = True
         linhas = await banco.templates_listar(q, tag[0] if tag else "", ordem if ordem in ("novos", "usos", "favoritos", "aleatorio") else "novos", uid, escopo == "meus", escopo == "favoritos", 13, pag * 12)
         favs = await banco.template_favoritos_ids(uid)
         return self.painel.json({"modelos": [self._saida_modelo(t, favs, uid) for t in linhas[:12]], "tem_mais": len(linhas) > 12, "pagina": pag})
@@ -463,6 +504,7 @@ def registrar(app: web.Application, base: "Paginas", v2: "PaginasV2") -> Paginas
     v = PaginasV3(base, v2)
     app.add_routes([
         web.get("/site/pagina/{slug}/widget/{wid}", v.widget),
+        web.post("/painel/api/pagina/widget-previa", v.widget_previa),
         web.get("/painel/api/pagina/recursos", v.recursos),
         web.get("/painel/api/pagina/selos", v.selos_meus),
         web.get("/painel/api/pagina/modelos", v.modelos_listar),
