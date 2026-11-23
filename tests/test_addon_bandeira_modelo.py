@@ -51,12 +51,12 @@ def test_animacoes_materiais_e_render_controllers():
     cli = json.loads((RP / "entity/bandeira.entity.json").read_text(encoding="utf-8"))["minecraft:client_entity"]["description"]
     assert cli["materials"] == {"default": "entity_alphatest", "brilho": "entity_emissive_alpha", "brilho_cheio": "entity_emissive"}
     assert "balanco" in cli["scripts"]["animate"]
-    assert len(cli["textures"]) == 12 + 15
+    assert len(cli["textures"]) == 12 + 16
     for caminho in cli["textures"].values():
         assert (RP / (caminho + ".png")).exists(), caminho
     rc = json.loads((RP / "render_controllers/bandeira.render_controllers.json").read_text(encoding="utf-8"))["render_controllers"]
     normal, kitsune = rc["controller.render.vulpus.bandeira"], rc["controller.render.vulpus.bandeira_kitsune"]
-    assert len(normal["arrays"]["textures"]["Array.panos"]) == 27 and len(kitsune["arrays"]["textures"]["Array.estilos"]) == 15
+    assert len(normal["arrays"]["textures"]["Array.panos"]) == 28 and len(kitsune["arrays"]["textures"]["Array.estilos"]) == 16
     assert {"orbe_corpo": "Material.brilho_cheio"} in normal["materials"] and kitsune["materials"] == [{"*": "Material.brilho"}]
     vis = {k: v for d in normal["part_visibility"] for k, v in d.items()}
     assert vis["lanca"] == "query.property('vulpus:estilo') > 0" and vis["orbe"] == "query.property('vulpus:estilo') > 0"  # lança e hitodama só nas Kitsune

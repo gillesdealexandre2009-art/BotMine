@@ -880,6 +880,12 @@ const AURAS = {
     emitir(dim, P.CHAMA, roda(c, n * 0.3 + Math.PI, 1.1, 0.4 + ((n + 3) % 6) * 0.4), n % 2 ? COR_AURA.azul : COR_AURA.ouro);
     if (n % 3 === 0) emitir(dim, P.FAISCA, acaso(c, 1.2, 0.3, 2.6));
   },
+  // Brilhos dourados e azuis girando em volta, com faíscas subindo (a bandeira Cavaleiros KNT, do Booster).
+  knt: (dim, c, n) => {
+    emitir(dim, P.CHAMA, roda(c, n * 0.3, 1.1, 0.4 + (n % 6) * 0.4), COR_AURA.ouro);
+    emitir(dim, P.CHAMA, roda(c, n * 0.3 + Math.PI, 1.1, 0.4 + ((n + 3) % 6) * 0.4), COR_AURA.azul);
+    if (n % 3 === 0) emitir(dim, P.FAISCA, acaso(c, 1.2, 0.3, 2.6));
+  },
   // Brilhos rosa e lilás girando em duas voltas, com faíscas brancas subindo (a bandeira do Booster).
   booster: (dim, c, n) => {
     emitir(dim, P.CHAMA, roda(c, n * 0.35, 1.1, 0.4 + (n % 6) * 0.4), COR_AURA.rosa);

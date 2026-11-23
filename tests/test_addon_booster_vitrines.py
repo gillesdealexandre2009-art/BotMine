@@ -19,14 +19,14 @@ def test_temas_booster_iguais_no_jogo_e_no_chat():
 
 def test_bandeira_booster_registrada_em_tudo():
     dados = (BP / "scripts/sistemas/cla_dados.js").read_text(encoding="utf-8")
-    assert '"nevasca", "booster", "mikudayo", "bocchi"]' in dados and 'ESTILOS_SO_BOOSTER = Object.freeze(["booster", "mikudayo", "bocchi"])' in dados
+    assert '"nevasca", "booster", "mikudayo", "bocchi", "knt"]' in dados and 'ESTILOS_SO_BOOSTER = Object.freeze(["booster", "mikudayo", "bocchi", "knt"])' in dados
     assert (RP / "textures/vulpus/entidades/bandeira_k_booster.png").exists() and (RP / "textures/vulpus/ui/bandeira_booster.png").exists()
     assert "bandeira_k_booster" in (RP / "entity/bandeira.entity.json").read_text(encoding="utf-8")
     assert "Texture.k14" in (RP / "render_controllers/bandeira.render_controllers.json").read_text(encoding="utf-8")
     assert (RP / "textures/vulpus/entidades/bandeira_k_mikudayo.png").exists() and (RP / "textures/vulpus/ui/bandeira_mikudayo.png").exists()
     assert "bandeira_k_mikudayo" in (RP / "entity/bandeira.entity.json").read_text(encoding="utf-8")
     ent = json.loads((BP / "entities/bandeira.json").read_text(encoding="utf-8"))["minecraft:entity"]["description"]["properties"]
-    assert ent["vulpus:estilo"]["range"] == [0, 15]
+    assert ent["vulpus:estilo"]["range"] == [0, 16]
     ctf = (BP / "scripts/sistemas/ctf.js").read_text(encoding="utf-8")
     assert "booster:" in ctf and "mikudayo:" in ctf and "bocchi:" in ctf  # aura de cada bandeira
     assert (RP / "textures/vulpus/entidades/bandeira_k_bocchi.png").exists() and (RP / "textures/vulpus/ui/bandeira_bocchi.png").exists()

@@ -459,6 +459,7 @@ export const ESTILOS_BANDEIRA_INFO = {
   booster: { nome: "Booster ✦", desc: "cristal com coroa e um anel de luz orbitando sobre um pano violeta, com estrelas ✦ brilhando (só quem impulsiona o servidor)" },
   mikudayo: { nome: "MikuDayo", desc: "a Hatsune Miku em pixel art sobre um pano azul, com notas musicais e o nome de Wendlx (só quem impulsiona o servidor)" },
   bocchi: { nome: "Bocchi", desc: "a Bocchi em pixel art sobre um pano rosa, com guitarras e o nome de TrsKev (só quem impulsiona o servidor)" },
+  knt: { nome: "Cavaleiros KNT", desc: "escudo dourado com um sol sobre um pano azul-marinho, o brasão dos Cavaleiros KNT (só quem impulsiona o servidor)" },
 };
 /** @param {string} estilo */
 const NOME_ESTILO = (estilo) => ESTILOS_BANDEIRA_INFO[estilo]?.nome ?? "Padrão";
@@ -486,7 +487,7 @@ export const BOTAO_ESTILO_ITEM = (estilo, atual) => `${NOME_ESTILO(estilo)}${atu
 /** @param {string} estilo */
 export const ESTILO_TRANCADO = (estilo) => `§8✖ ${NOME_ESTILO(estilo)}: ${ESTILOS_BANDEIRA_INFO[estilo]?.desc ?? ""}`;
 export const ESTILO_SO_KITSUNE = "Estilos de bandeira são mimo do selo Kitsune (só visual).";
-export const ESTILO_SO_BOOSTER = "As bandeiras Booster, MikuDayo e Bocchi são só de quem impulsiona o servidor do Discord.";
+export const ESTILO_SO_BOOSTER = "As bandeiras Booster, MikuDayo, Bocchi e Cavaleiros KNT são só de quem impulsiona o servidor do Discord.";
 /** @param {string} estilo */
 export const ESTILO_OK = (estilo) => (estilo ? `Bandeira com o estilo §f${NOME_ESTILO(estilo)}§r!` : "Bandeira de volta para a padrão, na cor do clã.");
 /** @param {string} nome @param {Cla} cla */

@@ -131,6 +131,7 @@ const CONJUNTOS = Object.freeze({
     ["cristal", "Cristal Booster", "§d", "vulpus:cristal_"],
     ["mikudayo", "MikuDayo", "§b", "vulpus:mikudayo_"],
     ["bocchi", "Bocchi", "§d", "vulpus:bocchi_"],
+    ["cavaleiro", "Cavaleiro KNT", "§6", "vulpus:cavaleiro_"],
   ]),
 });
 /** @type {Map<string, string>} id do boneco → conjunto que ele está vestindo */
@@ -196,7 +197,7 @@ function animar(tipo, e, tick) {
     const t = textoDe(e);
     if (t) escrever(t, `${cor}✦ ${nome} ✦§r\n§7Só visual: o poder é o da Netherite`);
   } else if (tipo === "nomes_booster") {
-    const pares = [["brilhoametista", "claametista", ""], ["brilhorose", "clarose", ""], ["brilhomiku", "clamiku", "msgmiku"], ["brilhobocchi", "clabocchi", "msgbocchi"]];
+    const pares = [["brilhoametista", "claametista", ""], ["brilhorose", "clarose", ""], ["brilhomiku", "clamiku", "msgmiku"], ["brilhobocchi", "clabocchi", "msgbocchi"], ["brilhoknt", "claknt", ""]];
     const [nomeId, claId, msgId] = pares[indice(tick, TICKS_NOME) % pares.length];
     const nome = pintar(AMOSTRA_NOME, nomeId, fase) ?? AMOSTRA_NOME;
     const cla = pintar(AMOSTRA_CLA, claId, fase) ?? AMOSTRA_CLA;

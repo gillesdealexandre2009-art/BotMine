@@ -98,8 +98,10 @@ export const TEMAS_COR = Object.freeze({
   clarose: { nome: "Clã Rosé", cores: ["d", "5", "d", "f", "d", "c"], modo: "onda", grupo: "booster", familia: "especial" },
   brilhomiku: { nome: "Brilho MikuDayo", cores: ["3", "b", "f", "b", "3", "9"], modo: "onda", grupo: "booster", familia: "especial" },
   brilhobocchi: { nome: "Brilho Bocchi", cores: ["d", "f", "d", "b", "d", "e"], modo: "onda", grupo: "booster", familia: "especial" },
+  brilhoknt: { nome: "Brilho KNT", cores: ["6", "e", "6", "9", "6", "f"], modo: "onda", grupo: "booster", familia: "especial" },
   clamiku: { nome: "Clã MikuDayo", cores: ["b", "3", "b", "f", "3", "b"], modo: "onda", grupo: "booster", familia: "especial" },
   clabocchi: { nome: "Clã Bocchi", cores: ["d", "e", "d", "b", "f", "d"], modo: "onda", grupo: "booster", familia: "especial" },
+  claknt: { nome: "Clã KNT", cores: ["6", "e", "9", "6", "f", "e"], modo: "onda", grupo: "booster", familia: "especial" },
   // pinceladas da cor da MENSAGEM do Booster (turquesa da Miku e rosa da Bocchi); só o chat usa, por isso ficam fora das listas
   msgmiku: { nome: "Mensagem MikuDayo", cores: ["b", "f", "3", "b", "9", "3", "b", "f"], modo: "onda", grupo: "booster", oculto: true },
   msgbocchi: { nome: "Mensagem Bocchi", cores: ["d", "f", "d", "b", "d", "e", "d", "f"], modo: "onda", grupo: "booster", oculto: true },
