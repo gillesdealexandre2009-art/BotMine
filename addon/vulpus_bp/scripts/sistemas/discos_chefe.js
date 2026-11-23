@@ -1,0 +1,105 @@
+// @ts-check
+// Discos dos guardiões da masmorra: entrega por pessoa depois de um abate de verdade (masm_jogo.js chama `entregarDiscoDoGuardiao`),
+// registro por pessoa (nada de disco repetido), entrega segura (inventário cheio vira "pendente") e a tela /vulpus:discos.
+import { ItemStack, system, world } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
+import { registrarComando } from "../core/comandos.js";
+import { mostrar } from "../core/forms.js";
+import { msg, registrarErro, som } from "../core/util.js";
+import { DISCOS } from "../textos/discos_catalogo.js";
+import * as textos from "../textos/discos.js";
+import * as estado from "./masm_estado.js";
+import * as R from "./discos_regras.js";
+
+/** @typedef {import("@minecraft/server").Player} Player */
+
+const TAG_PENDENTE = "vulpus_disco_pendente";
+const TICKS_CONFERIR = 200;
+
+/** @param {string} id @returns {string} */
+const nomeDo = (id) => DISCOS.find((d) => d.id === id)?.nome ?? id;
+
+/** @param {Player} p @returns {R.Registro} */
+function ler(p) {
+  const pr = /** @type {any} */ (estado.progresso(p.id));
+  pr.discos = R.limpar(pr.discos);
+  return pr.discos;
+}
+
+/** @param {Player} p @param {R.Registro} reg */
+function gravar(p, reg) {
+  /** @type {any} */ (estado.progresso(p.id)).discos = reg;
+  estado.salvarProgresso(p.id);
+  try {
+    if (reg.pendentes.length) p.addTag(TAG_PENDENTE);
+    else p.removeTag(TAG_PENDENTE);
+  } catch {}
+}
+
+/** Tenta pôr o disco no inventário. @param {Player} p @param {string} disco @returns {boolean} */
+function colocar(p, disco) {
+  const inv = p.getComponent("inventory")?.container;
+  if (!inv) return false;
+  return inv.addItem(new ItemStack(disco, 1)) === undefined;
+}
+
+/**
+ * Chamado UMA vez por pessoa que participou do abate do guardião (quem bateu e estava perto, como o resto do loot).
+ * @param {Player} p @param {number} andar
+ */
+export function entregarDiscoDoGuardiao(p, andar) {
+  try {
+    const { reg, entregar } = R.planejar(ler(p), andar, Date.now());
+    if (!entregar) return;
+    gravar(p, reg); // primeiro o registro: mesmo que a entrega falhe, o disco nunca é dado duas vezes
+    if (colocar(p, entregar)) {
+      msg(p, textos.GANHOU(nomeDo(entregar)));
+    } else {
+      gravar(p, R.guardarPendente(reg, entregar));
+      msg(p, textos.GANHOU_CHEIO(nomeDo(entregar)));
+    }
+    som(p, "random.levelup", { volume: 0.7 });
+  } catch (e) {
+    registrarErro("Disco do guardião", e);
+  }
+}
+
+/** Entrega o que estava guardado, o que couber. @param {Player} p @returns {number} quantos chegaram */
+export function entregarPendentes(p) {
+  let reg = ler(p);
+  let n = 0;
+  for (const disco of [...reg.pendentes]) {
+    if (!colocar(p, disco)) break;
+    reg = R.baixarPendente(reg, disco);
+    msg(p, textos.ENTREGUE_DEPOIS(nomeDo(disco)));
+    n++;
+  }
+  if (n) gravar(p, reg);
+  return n;
+}
+
+/** @param {Player} p */
+async function abrirColecao(p) {
+  const reg = ler(p);
+  const linhas = R.colecao(reg).map((c) => (c.estado === "tem" ? textos.LINHA_TEM(nomeDo(c.disco), c.andar) : c.estado === "pendente" ? textos.LINHA_PENDENTE(nomeDo(c.disco), c.andar) : textos.LINHA_FALTA(c.andar)));
+  const f = new ActionFormData().title(textos.TITULO_COLECAO).body(`${textos.INTRO_COLECAO}\n${linhas.join("\n")}`);
+  if (reg.pendentes.length) f.button(textos.BOTAO_PENDENTES);
+  f.button(textos.BOTAO_FECHAR);
+  const r = await mostrar(p, f);
+  if (r && !r.canceled && reg.pendentes.length && r.selection === 0) {
+    if (!entregarPendentes(p)) msg(p, textos.SEM_PENDENTES);
+  }
+}
+
+registrarComando({ nome: "discos", descricao: textos.DESC_DISCOS }, (p) => abrirColecao(p));
+
+// quem entra com disco guardado recebe quando tiver espaço; um conferidor leve só olha quem tem a marca
+system.runInterval(() => {
+  try {
+    for (const p of world.getPlayers({ tags: [TAG_PENDENTE] })) {
+      if (entregarPendentes(p) === 0 && !ler(p).pendentes.length) p.removeTag(TAG_PENDENTE);
+    }
+  } catch (e) {
+    registrarErro("Discos pendentes", e);
+  }
+}, TICKS_CONFERIR);

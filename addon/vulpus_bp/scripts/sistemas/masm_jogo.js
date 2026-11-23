@@ -19,6 +19,7 @@ import * as textos from "../textos/masm.js";
 import { adicionarCaudas } from "./caudas.js";
 import { darConquista } from "./conquistas.js";
 import { emitir as emitirEvento } from "../core/eventos.js";
+import { entregarDiscoDoGuardiao } from "./discos_chefe.js";
 import { usarHabilidade } from "./masm_habil.js";
 import { sortearRecompensa } from "./masm_loot.js";
 import { bonusSorte, darFicha } from "./pets_bonus.js";
@@ -381,6 +382,7 @@ function concluirAndar(p, n) {
   // títulos: um por guardião e quatro de desafio (cada um só uma vez por pessoa)
   darConquista(p, `masm_chefe_${n}`);
   if (n === 6) darEscamas(p);
+  entregarDiscoDoGuardiao(p, n); // andares 1 a 3: um disco musical por pessoa (o registro impede repetir)
   if (t > 0 && mortes === 0) darConquista(p, "masm_intocavel");
   if (t > 0 && t <= (RELAMPAGO_MIN[n - 1] ?? 0) * 60_000) darConquista(p, "masm_relampago");
   if (estado.contarSelos(p.id) >= 5) darConquista(p, "masm_cinco_selos"); // os cinco primeiros; o do Fim tem título próprio
