@@ -45,3 +45,26 @@ def test_modo_relatorio_nao_tem_caminho_que_tire_ou_bloqueie():
     codigo = (SIS / "peca_booster.js").read_text(encoding="utf-8") + (SIS / "peca_booster_regras.js").read_text(encoding="utf-8")
     for proibido in ("setEquipment", "container.setItem", "addItem", "clearItem", "runCommand", "kill(", "setSlot", ".remove("):
         assert proibido not in codigo, proibido
+
+
+def test_dormir_so_vale_no_modo_dormir_e_so_para_quem_nao_e_booster():
+    r = js("""return [
+      R.deveDormir("relatorio", "vulpus:cristal_helmet", false),   // modo padrão: nunca tira
+      R.deveDormir("dormir", "vulpus:cristal_helmet", false),      // dormir + não é booster: guarda
+      R.deveDormir("dormir", "vulpus:cristal_helmet", true),       // é booster: veste normal
+      R.deveDormir("dormir", "vulpus:kitsune_helmet", false),      // coleção Kitsune é livre
+      R.deveDormir("dormir", "minecraft:netherite_helmet", false)];""")
+    assert r == [False, True, False, False, False]
+
+
+def test_desfazer_leva_para_a_netherite_do_mesmo_pedaco():
+    assert js('return ["vulpus:cristal_helmet","vulpus:mikudayo_chestplate","vulpus:bocchi_leggings","vulpus:cavaleiro_boots","vulpus:kitsune_boots","minecraft:iron_boots"].map(R.destinoNetherite);') == [
+        "minecraft:netherite_helmet", "minecraft:netherite_chestplate", "minecraft:netherite_leggings", "minecraft:netherite_boots", "", ""]
+
+
+def test_modo_dormir_nunca_apaga_a_peca_e_o_padrao_e_relatorio():
+    codigo = (SIS / "peca_booster_dormir.js").read_text(encoding="utf-8")
+    assert 'lerMundo(CHAVE_MODO, "relatorio")' in codigo and 'CHAVE_MODO = "vulpus:booster_modo"' in codigo  # padrão: relatório
+    for proibido in ("clearItem", "runCommand", ".remove(", "kill("):
+        assert proibido not in codigo, proibido
+    assert "inv.addItem(item)" in codigo and codigo.index("inv.addItem(item)") < codigo.index("equip.setEquipment(slot, undefined)")  # guarda no inventário ANTES de tirar do corpo

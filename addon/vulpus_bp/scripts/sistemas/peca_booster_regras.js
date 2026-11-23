@@ -45,3 +45,21 @@ export function resumir(/** @type {Relatorio} */ rel, max = 10) {
   for (const [, l] of lista) for (const p of l.pecas) porTema[temaDaPeca(p)] = (porTema[temaDaPeca(p)] ?? 0) + 1;
   return { pessoas: lista.length, porTema, lista: lista.slice(0, max).map(([id, l]) => ({ id, nome: l.nome, pecas: l.pecas.length, temas: Array.from(new Set(l.pecas.map(temaDaPeca))), primeira: l.primeira, ultima: l.ultima })), observacoes: rel.observacoes, desde: rel.desde };
 }
+
+/** O pedaço de uma peça ("helmet", "chestplate", "leggings", "boots") ou "". */
+export function pedacoDe(/** @type {string} */ typeId) {
+  const p = PREFIXOS_BOOSTER.find((x) => typeId.startsWith(x));
+  const resto = p ? typeId.slice(p.length) : "";
+  return PEDACOS.includes(resto) ? resto : "";
+}
+
+/** Para onde a peça volta no "desfazer": a Netherite comum do mesmo pedaço (ou "" se não é peça de booster). */
+export function destinoNetherite(/** @type {string} */ typeId) {
+  const pedaco = pedacoDe(typeId);
+  return pedaco ? `minecraft:netherite_${pedaco}` : "";
+}
+
+/** No modo "dormir", a peça só veste quem é booster. @returns {boolean} true se a peça deve ser tirada do corpo agora. */
+export function deveDormir(/** @type {string} */ modo, /** @type {string} */ typeId, /** @type {boolean} */ ehBooster) {
+  return modo === "dormir" && ehPecaBooster(typeId) && !ehBooster;
+}
