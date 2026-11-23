@@ -9,6 +9,10 @@
             "minecraft:cardinal_direction"
           ]
         }
+      },
+      "menu_category": {
+        "category": "items",
+        "group": "itemGroup.name.vulpus_utilitarios"
       }
     },
     "components": {

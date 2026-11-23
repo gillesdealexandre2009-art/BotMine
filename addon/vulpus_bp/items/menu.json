@@ -4,7 +4,8 @@
     "description": {
       "identifier": "vulpus:menu",
       "menu_category": {
-        "category": "items"
+        "category": "items",
+        "group": "itemGroup.name.vulpus_utilitarios"
       }
     },
     "components": {

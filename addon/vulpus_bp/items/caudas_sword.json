@@ -4,7 +4,8 @@
     "description": {
       "identifier": "vulpus:caudas_sword",
       "menu_category": {
-        "category": "equipment"
+        "category": "equipment",
+        "group": "itemGroup.name.vulpus_armas"
       }
     },
     "components": {

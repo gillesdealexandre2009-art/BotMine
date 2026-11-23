@@ -4,7 +4,8 @@
     "description": {
       "identifier": "vulpus:bocchi_axe",
       "menu_category": {
-        "category": "equipment"
+        "category": "equipment",
+        "group": "itemGroup.name.vulpus_ferramentas"
       }
     },
     "components": {

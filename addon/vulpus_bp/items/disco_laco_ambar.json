@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vulpus:disco_laco_ambar",
+      "menu_category": {
+        "category": "items",
+        "group": "itemGroup.name.vulpus_discos"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "vulpus_disco_laco_ambar"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.vulpus:disco_laco_ambar.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:record": {
+        "sound_event": "vulpus.disco_laco_ambar",
+        "duration": 251.01,
+        "comparator_signal": 12
+      }
+    }
+  }
+}

@@ -2,7 +2,11 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "vulpus:dragao_boots"
+      "identifier": "vulpus:dragao_boots",
+      "menu_category": {
+        "category": "equipment",
+        "group": "itemGroup.name.vulpus_armaduras"
+      }
     },
     "components": {
       "minecraft:icon": {

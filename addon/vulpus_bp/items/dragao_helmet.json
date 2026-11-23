@@ -2,7 +2,11 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "vulpus:dragao_helmet"
+      "identifier": "vulpus:dragao_helmet",
+      "menu_category": {
+        "category": "equipment",
+        "group": "itemGroup.name.vulpus_armaduras"
+      }
     },
     "components": {
       "minecraft:icon": {

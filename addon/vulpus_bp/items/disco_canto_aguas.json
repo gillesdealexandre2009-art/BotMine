@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vulpus:disco_canto_aguas",
+      "menu_category": {
+        "category": "items",
+        "group": "itemGroup.name.vulpus_discos"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "vulpus_disco_canto_aguas"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.vulpus:disco_canto_aguas.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:record": {
+        "sound_event": "vulpus.disco_canto_aguas",
+        "duration": 230.77,
+        "comparator_signal": 14
+      }
+    }
+  }
+}

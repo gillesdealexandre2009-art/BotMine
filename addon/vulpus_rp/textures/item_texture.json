@@ -226,6 +226,15 @@
     },
     "vulpus_cavaleiro_spear": {
       "textures": "textures/vulpus/itens/cavaleiro_spear"
+    },
+    "vulpus_disco_laco_ambar": {
+      "textures": "textures/vulpus/itens/disco_laco_ambar"
+    },
+    "vulpus_disco_ecos_cidade": {
+      "textures": "textures/vulpus/itens/disco_ecos_cidade"
+    },
+    "vulpus_disco_canto_aguas": {
+      "textures": "textures/vulpus/itens/disco_canto_aguas"
     }
   }
 }
