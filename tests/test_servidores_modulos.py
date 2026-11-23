@@ -204,3 +204,33 @@ def test_mensagem_de_parceiro_chega_so_aos_modulos_opt_in_e_nunca_aos_outros_cog
             servidores.descarregar()
 
     asyncio.run(corpo())
+
+
+def test_modulo_bump_catalogo_rotas_e_mensagens():
+    from utils import painel_modulos as PM
+    from utils import servidores
+    from utils import variaveis as VAR
+
+    m = PM.MODULOS["bump"]
+    assert m["disponivel"] and set(m["campos"]) >= {"canal_id", "cargo_id", "titulo", "mensagem", "agradecer", "mensagem_obrigado"}
+    assert PM.padrao("bump")["agradecer"] is True and PM.padrao("bump")["canal_id"] == 0  # nasce sem canal: nada acontece até o admin escolher
+    limpo, erros = PM.validar_config("bump", {"canal_id": 123, "cargo_id": 456, "titulo": "Bump!", "agradecer": False, "mensagem": "x" * 5000})
+    assert erros and "mensagem" in erros  # texto grande demais é recusado
+    ok, erros = PM.validar_config("bump", {"canal_id": 123, "titulo": "Bump!", "agradecer": False})
+    assert not erros and ok["agradecer"] is False
+    assert "BumpServidor" in servidores.ROTAS_DE_MODULOS["message"] and servidores.ROTAS_DE_MODULOS["message_edit"] == ("BumpServidor",)
+
+    from cogs.bump_servidor import valores_do_bump
+
+    class G:
+        id = 1
+        name = "Servidor X"
+        member_count = 10
+        icon = None
+        owner_id = 2
+        premium_subscription_count = 0
+        channels = []
+        created_at = None
+
+    v = valores_do_bump(G(), {"{proximo}": "99"})
+    assert v["{bump}"].startswith("</bump:") and VAR.trocar("Use {bump} no {guild.name} <t:{proximo}:R>", v).endswith("no Servidor X <t:99:R>")

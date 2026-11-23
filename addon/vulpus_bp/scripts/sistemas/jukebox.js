@@ -5,6 +5,7 @@
 import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
 import { lerMundo, salvarMundo } from "../core/db.js";
+import { ehDono } from "../core/dono.js";
 import { ehStaff } from "../core/permissoes.js";
 import { Lista, mostrar } from "../core/forms.js";
 import { msg, registrarErro } from "../core/util.js";
@@ -64,9 +65,39 @@ function pararSom(e, chave) {
 function aplicar(/** @type {string} */ k, /** @type {R.Juke} */ novo, /** @type {string} */ tocar = "") {
   const e = jukes.get(k);
   if (!e) return;
+  const eraLobby = e.juke.lobby;
+  const mudouModo = novo.volume !== e.juke.volume || novo.aleatorio !== e.juke.aleatorio || novo.lobby !== e.juke.lobby;
   e.juke = novo;
   if (tocar) tocarSom(e, tocar);
+  if (mudouModo && (novo.lobby || eraLobby)) salvarLobby();
 }
+
+// ---------------------------------------------------------------- modo lobby (persistente)
+const CHAVE_LOBBY = "vulpus:jukebox_lobby";
+
+/** Grava quais jukeboxes estão em modo lobby (posição, volume e aleatório). Sobrevive ao reinício. */
+function salvarLobby() {
+  const lista = [];
+  for (const e of jukes.values()) {
+    if (e.juke.lobby) lista.push({ dim: e.dim.id, x: e.x, y: e.y, z: e.z, volume: e.juke.volume, aleatorio: e.juke.aleatorio });
+  }
+  salvarMundo(CHAVE_LOBBY, lista);
+}
+
+// no primeiro tick (as propriedades do mundo não podem ser lidas durante o carregamento do script)
+system.run(() => {
+  try {
+    const lista = lerMundo(CHAVE_LOBBY, []);
+    for (const l of Array.isArray(lista) ? lista : []) {
+      if (!l || typeof l.dim !== "string") continue;
+      const dim = world.getDimension(l.dim);
+      const juke = { ...R.novoJuke(), lobby: true, repetir: /** @type {"fila"} */ ("fila"), volume: ["perto", "normal", "longe"].includes(l.volume) ? l.volume : "normal", aleatorio: !!l.aleatorio };
+      jukes.set(chaveDe(dim, l), { juke, dim, x: l.x, y: l.y, z: l.z });
+    }
+  } catch (err) {
+    registrarErro("Jukebox: ler modo lobby", err);
+  }
+});
 
 // ---------------------------------------------------------------- menus
 /** @param {Player} p @param {string} k */
@@ -81,7 +112,11 @@ async function menuPrincipal(p, k) {
     const cheio = Math.round((feito / Math.max(1, total)) * 12);
     agora = t.AGORA_TOCANDO(nomeDe(j.tocando.chave), faixa(j.tocando.chave)?.quem ?? "", R.mmss(feito), R.mmss(total), `§d${"█".repeat(cheio)}§8${"█".repeat(12 - cheio)}`);
   }
-  const lista = new Lista(t.TITULO).texto(`${agora}\n\n${t.FILA_TAMANHO(j.fila.length)}\n${t.DICA_FAIXAS}\n${td.INSERIR_AJUDA}`);
+  if (j.lobby && !ehDono(p)) {
+    await new Lista(t.TITULO).texto(`${agora}\n\n${t.LOBBY_AVISO}`).abrir(p);
+    return;
+  }
+  const lista = new Lista(t.TITULO).texto(`${agora}\n\n${t.FILA_TAMANHO(j.fila.length)}\n${j.lobby ? t.LOBBY_AVISO : t.DICA_FAIXAS}\n${td.INSERIR_AJUDA}`);
   const naMao = discoNaMao(p);
   if (naMao) {
     lista.botao(td.BOTAO_INSERIR(naMao.nome), "textures/ui/icon_recipe_item", (pl) => {
@@ -117,6 +152,16 @@ async function menuPrincipal(p, k) {
     msg(pl, t.AVISO_VOLUME);
     return menuPrincipal(pl, k);
   });
+  if (ehDono(p)) {
+    lista.botao(t.BOTAO_LOBBY(j.lobby), "textures/ui/world_glyph_color", (pl) => {
+      const novo = R.alternarLobby(j);
+      if (!novo.lobby && j.tocando) pararSom(e, j.tocando.chave);
+      aplicar(k, novo.lobby ? novo : R.parar(R.limparFila(novo)));
+      salvarLobby();
+      msg(pl, novo.lobby ? t.LOBBY_LIGADO : t.LOBBY_DESLIGADO);
+      return menuPrincipal(pl, k);
+    });
+  }
   lista.botao(t.BOTAO_ALEATORIO(j.aleatorio), "textures/ui/random_dice", (pl) => {
     aplicar(k, R.alternarAleatorio(j));
     return menuPrincipal(pl, k);
@@ -381,8 +426,29 @@ world.afterEvents.playerBreakBlock.subscribe((ev) => {
 system.runInterval(() => {
   try {
     const agora = Date.now();
-    for (const [k, e] of jukes) {
-      if (!e.juke.tocando) continue;
+    for (const [k, e] of [...jukes]) {
+      if (e.juke.lobby) {
+        // a jukebox de lobby some se o bloco foi removido; recomeça a lista toda quando nada toca e há gente perto
+        let bloco;
+        try {
+          bloco = e.dim.getBlock({ x: e.x, y: e.y, z: e.z });
+        } catch {
+          bloco = undefined; // trecho do mundo descarregado: tenta de novo depois
+        }
+        if (bloco && bloco.typeId !== BAIXO) {
+          jukes.delete(k);
+          salvarLobby();
+          continue;
+        }
+        if (!bloco) continue;
+      }
+      if (!e.juke.tocando) {
+        if (e.juke.lobby && e.dim.getPlayers({ location: { x: e.x, y: e.y, z: e.z }, maxDistance: R.alcance(e.juke) }).length) {
+          const rl = R.reabastecerLobby(e.juke, DISCOS.map((d) => d.chave), agora, duracaoMs);
+          if (rl.tocar) aplicar(k, rl.juke, rl.tocar);
+        }
+        continue;
+      }
       const r = R.passo(e.juke, agora, duracaoMs);
       if (r.juke !== e.juke) aplicar(k, r.juke, r.tocar);
     }

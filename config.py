@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.36.0"
+VERSAO = "1.37.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -76,6 +76,7 @@ COGS_PADRAO = [
     "perguntas_do_dia",
     "boas_vindas_servidor",
     "conversa_servidor",
+    "bump_servidor",
     "limpeza_inativos",
     "configuracao",
     "entrada",

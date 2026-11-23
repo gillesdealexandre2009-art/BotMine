@@ -140,3 +140,28 @@ def test_inserir_disco_uso_unico_e_so_quem_ganhou():
     r = json.loads(subprocess.run(["node", "--input-type=module", "-e", codigo], capture_output=True, text=True, encoding="utf-8", timeout=30, check=True).stdout)
     assert r["nada"] == "nao_ganhou" and r["a"] == [True, 9] and r["b"] == "ja_inserido" and r["c"] == "nao_e_disco"
     assert r["col"] == ["inserido", "falta", "falta"] and r["lixo"] == {"y": 3}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="precisa do Node")
+def test_modo_lobby_toca_a_lista_toda_em_loop():
+    r = js("""
+      const dur = () => 1000;
+      const todas = ["a", "b", "c"];
+      const fora = R.reabastecerLobby(R.novoJuke(), todas, 0, dur);                              // sem lobby: nada
+      let j = R.alternarLobby(R.novoJuke());
+      const ini = R.reabastecerLobby(j, todas, 0, dur);                                          // começa pela primeira
+      const ordem = [ini.tocar]; let cur = ini.juke; let agora = 1000;
+      for (let i = 0; i < 7; i++) { const s = R.passo(cur, agora, dur); ordem.push(s.tocar); cur = s.juke; agora += 1000; }
+      const ocupada = R.reabastecerLobby(ini.juke, todas, 5, dur);                               // já tocando: não mexe
+      const alea = R.reabastecerLobby(R.alternarAleatorio(j), todas, 0, dur, () => 0.1);
+      const off = R.alternarLobby(j);
+      return { fora: fora.tocar, lobby: j.lobby, repetir: j.repetir, ordem, ocupada: ocupada.tocar, alea: alea.juke.fila.length, off: off.lobby };
+    """)
+    assert r["fora"] == "" and r["lobby"] is True and r["repetir"] == "fila" and r["ocupada"] == ""
+    assert r["ordem"] == ["a", "b", "c", "a", "b", "c", "a", "b"] and r["alea"] == 2 and r["off"] is False
+
+
+def test_lobby_so_o_dono_controla_e_o_estado_persiste():
+    s = (BP / "scripts" / "sistemas" / "jukebox.js").read_text(encoding="utf-8")
+    assert "ehDono(p)" in s and "LOBBY_AVISO" in s and "vulpus:jukebox_lobby" in s and "salvarLobby()" in s
+    assert "system.run(() =>" in s  # a leitura do estado salvo espera o primeiro tick (propriedade do mundo não lê no carregamento)

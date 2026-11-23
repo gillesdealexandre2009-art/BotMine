@@ -789,6 +789,15 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.37.0",
+        "Bump reminder da Kiza para qualquer servidor",
+        [
+            "🚀 **Bump reminder:** novo módulo no Painel da Kiza (desligado por padrão). Escolha o **canal** do lembrete e o **cargo** que será chamado: quando alguém dá `/bump` no DISBOARD, a Kiza agradece e, 2 horas depois, avisa que já dá para bumpar de novo",
+            "🎨 **Tudo ajustável no painel:** título e mensagem do lembrete, título e mensagem do agradecimento (com variáveis como `{guild.name}`, `{bump}` e `{@user}`), e dá para desligar só o agradecimento",
+            "🧪 **Botão de teste:** manda um lembrete de exemplo no canal escolhido, sem chamar o cargo",
+        ],
+    ),
+    (
         "1.36.0",
         "Jornada Vulpus, variáveis e modelos prontos no Painel da Kiza",
         [
@@ -1261,6 +1270,11 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_23_jukebox_lobby",
+        "🎶 Minecraft · 23/11/2026: Jukebox no modo lobby",
+        "🎶 A **Jukebox Vulpus** ganhou o **modo lobby**: ligada pelo dono, ela toca **todas as músicas em loop**, sozinha, quando há gente por perto. Quem não é o dono só vê o que está tocando. Dá para escolher o alcance (perto, normal ou longe) e o modo aleatório.",
+    ),
     (
         "mc_2026_11_23_servidor_1_26_66_1",
         "🔧 Minecraft · 23/11/2026: servidor atualizado para a 1.26.66.1",

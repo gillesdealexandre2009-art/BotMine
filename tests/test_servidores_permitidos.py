@@ -187,7 +187,7 @@ def test_todos_os_loops_dos_cogs_iteram_bot_guilds_filtrado():
     import pathlib
 
     raiz = pathlib.Path(__file__).resolve().parent.parent
-    permitido = {"parcerias.py", "perguntas_do_dia.py"}  # perguntas_do_dia só age onde o admin do parceiro ligou o módulo
+    permitido = {"parcerias.py", "perguntas_do_dia.py", "bump_servidor.py"}  # perguntas_do_dia e bump_servidor só agem onde o admin do parceiro ligou o módulo
     for pasta in ("cogs", "cogs_minecraft"):
         for arq in (raiz / pasta).rglob("*.py"):
             if arq.name in permitido:

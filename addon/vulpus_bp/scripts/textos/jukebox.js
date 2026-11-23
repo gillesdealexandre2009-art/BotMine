@@ -22,6 +22,12 @@ export const BOTAO_REPETIR = (modo) => `Repetir: ${modo === "uma" ? "§aesta mú
 /** @param {boolean} on */
 export const BOTAO_ALEATORIO = (on) => `Aleatório: ${on ? "§aligado" : "§7desligado"}`;
 export const BOTAO_VOLTAR = "Voltar";
+/** @param {boolean} on */
+export const BOTAO_LOBBY = (on) => `Modo lobby (só dono): ${on ? "§aligado" : "§7desligado"}`;
+export const LOBBY_AVISO = "§6Modo lobby: esta jukebox toca todas as músicas em loop, sozinha. Só o dono controla.";
+export const LOBBY_LIGADO = "§aModo lobby ligado: a lista toda toca em loop quando houver gente por perto.";
+export const LOBBY_DESLIGADO = "§7Modo lobby desligado.";
+export const SO_DONO = "§cSó o dono controla esta jukebox (modo lobby).";
 /** @param {string} nivel @param {number} blocos */
 export const BOTAO_VOLUME = (nivel, blocos) => `Alcance: §a${nivel === "perto" ? "perto" : nivel === "longe" ? "longe" : "normal"} §7(~${blocos} blocos)`;
 export const AVISO_VOLUME = "§7O novo alcance vale a partir da próxima faixa.";

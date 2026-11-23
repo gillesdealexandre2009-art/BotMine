@@ -40,6 +40,19 @@ MODULOS: dict[str, dict[str, Any]] = {
         "escopo": "servidor", "disponivel": True,
         "campos": {"canal_id": ("canal", 0, 0, 0), "cargo_id": ("cargo", 0, 0, 0), "mensagem": ("texto", "Bem-vindo(a), {@user}, ao {guild.name}!", 0, 1500), "embed_id": ("embed", 0, 0, 0), "apagar_apos_s": ("int", 0, 0, 3600)},
     },
+    "bump": {
+        "nome": "Bump reminder (DISBOARD)",
+        "aviso": "Quando alguém dá /bump no DISBOARD, a Kiza agradece e, 2 horas depois, avisa no canal escolhido (chamando o cargo que você escolher) que já dá para bumpar de novo. Precisa do DISBOARD no servidor. A Kiza não dá cargo a ninguém.",
+        "escopo": "servidor", "disponivel": True,
+        "campos": {
+            "canal_id": ("canal", 0, 0, 0), "cargo_id": ("cargo", 0, 0, 0),
+            "titulo": ("texto", "Hora do bump! 🚀", 0, 200),
+            "mensagem": ("texto", "Já dá para bumpar de novo! Use {bump} e ajude o {guild.name} a aparecer.", 0, 1500),
+            "agradecer": ("bool", True, 0, 1),
+            "titulo_obrigado": ("texto", "Bump registrado! 💜", 0, 200),
+            "mensagem_obrigado": ("texto", "Obrigada, {@user}! Vou avisar quando puder bumpar de novo: <t:{proximo}:R>.", 0, 1500),
+        },
+    },
     "saida": {
         "nome": "Mensagem de saída",
         "aviso": "Avisa no canal escolhido quando alguém sai do servidor. Pode usar um embed pronto e apagar sozinha depois de alguns segundos.",

@@ -109,12 +109,13 @@ class Kiza(commands.Bot):
         gid = servidores.guild_id_do_evento(args)
         if not servidores.eh_parceiro(gid):
             return
-        metodo = {"message": "on_message", "member_join": "on_member_join", "member_remove": "on_member_remove"}[nome]
+        metodo = {"message": "on_message", "message_edit": "on_message_edit", "member_join": "on_member_join", "member_remove": "on_member_remove"}[nome]
+        alvo = args[-1] if nome == "message_edit" else args[0]  # na edição vêm (antes, depois): o que vale é o depois
         for cog_nome in alvos:
             cog = self.get_cog(cog_nome)
             fn = getattr(cog, metodo, None) if cog is not None else None
             if fn is not None:
-                self.loop.create_task(fn(args[0]))
+                self.loop.create_task(fn(alvo))
 
     async def setup_hook(self) -> None:
         await self.banco.conectar()

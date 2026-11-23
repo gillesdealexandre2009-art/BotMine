@@ -13,13 +13,13 @@ export const ORDEM_VOLUME = Object.freeze(["perto", "normal", "longe"]);
 
 /**
  * @typedef {{ chave: string, inicio: number, fim: number }} Tocando
- * @typedef {{ fila: string[], tocando: Tocando | null, repetir: "nenhum" | "uma" | "fila", aleatorio: boolean, historico: string[], volume: "perto" | "normal" | "longe" }} Juke
+ * @typedef {{ fila: string[], tocando: Tocando | null, repetir: "nenhum" | "uma" | "fila", aleatorio: boolean, historico: string[], volume: "perto" | "normal" | "longe", lobby: boolean }} Juke
  * @typedef {{ nome: string, faixas: string[] }} Playlist
  * @typedef {{ favoritas: string[], playlists: Playlist[] }} Biblioteca
  */
 
 /** @returns {Juke} */
-export const novoJuke = () => ({ fila: [], tocando: null, repetir: "nenhum", aleatorio: false, historico: [], volume: "normal" });
+export const novoJuke = () => ({ fila: [], tocando: null, repetir: "nenhum", aleatorio: false, historico: [], volume: "normal", lobby: false });
 /** @returns {Biblioteca} */
 export const novaBiblioteca = () => ({ favoritas: [], playlists: [] });
 
@@ -114,6 +114,22 @@ export const proximoModoRepetir = (j) => ({ ...j, repetir: /** @type {Juke["repe
 export const proximoVolume = (j) => ({ ...j, volume: /** @type {Juke["volume"]} */ (ORDEM_VOLUME[(ORDEM_VOLUME.indexOf(j.volume) + 1) % ORDEM_VOLUME.length]) });
 /** Alcance em blocos do nível atual. @param {Juke} j */
 export const alcance = (j) => NIVEIS_VOLUME[j.volume] ?? NIVEIS_VOLUME.normal;
+
+/**
+ * Modo lobby: a jukebox toca TODAS as faixas em loop, sozinha (só o dono liga). Quando nada está tocando, recomeça a lista toda
+ * (na ordem, ou sorteada se o aleatório estiver ligado). Fora do modo lobby não faz nada.
+ * @param {Juke} j @param {string[]} todas @param {number} agora @param {(chave: string) => number} duracaoMs @param {() => number} [rng]
+ * @returns {{ juke: Juke, tocar: string }}
+ */
+export function reabastecerLobby(j, todas, agora, duracaoMs, rng = Math.random) {
+  if (!j.lobby || j.tocando || !todas.length) return { juke: j, tocar: "" };
+  const ordem = j.aleatorio ? [...todas].sort(() => rng() - 0.5) : [...todas];
+  const [primeira, ...resto] = ordem;
+  return { juke: { ...tocarAgora({ ...j, fila: resto, repetir: "fila", historico: [] }, primeira, agora, duracaoMs(primeira)) }, tocar: primeira };
+}
+
+/** @param {Juke} j */
+export const alternarLobby = (j) => ({ ...j, lobby: !j.lobby, ...(j.lobby ? {} : { repetir: /** @type {Juke["repetir"]} */ ("fila") }) });
 
 /** @param {Juke} j */
 export const alternarAleatorio = (j) => ({ ...j, aleatorio: !j.aleatorio });

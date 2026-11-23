@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 23/11/2026: Jukebox no modo lobby
+
+🎶 **Modo lobby** da Jukebox Vulpus (só o dono liga, pelo menu da jukebox): toca todas as músicas em loop quando há gente por perto, com alcance e aleatório ajustáveis. Quem não é o dono só vê o que está tocando. O estado fica salvo e volta depois de reiniciar.
+
+---
+
 ## 23/11/2026: servidor 1.26.66.1, discos musicais, Cavaleiros KNT e inventário criativo
 
 🔧 Servidor atualizado para a **1.26.66.1** (manifestos conferidos; `min_engine_version` segue 1.26.50).

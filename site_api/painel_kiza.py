@@ -214,6 +214,31 @@ class PainelKiza:
                 embed = json.loads(r["dados"] or "{}")
         return self.painel.json({"previa": texto, "embed": embed, "canal_id": cfg.get("canal_id"), "cargo_id": cfg.get("cargo_id")})
 
+    async def bump_teste(self, request: web.Request) -> web.Response:
+        """Manda UM lembrete de teste no canal escolhido, SEM chamar o cargo (para não acordar ninguém à toa)."""
+        s, erro = await self._entrada(request, escrita=True)
+        if erro:
+            return erro
+        try:
+            corpo = await request.json()
+            gid = int(str(corpo.get("guild_id", "")))
+        except Exception:
+            return self._erro(400, "pedido_invalido", "Pedido inválido.")
+        if not await self.pode_gerir(int(s["user_id"]), gid):
+            return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
+        guild = self.bot.get_guild(gid)
+        cog = self.bot.get_cog("BumpServidor")
+        if guild is None or cog is None:
+            return self._erro(409, "kiza_ausente", "A Kiza não está nesse servidor.")
+        agora = time.time()
+        if agora - self._teste_bv.get(f"b{gid}", 0) < 60:
+            return self._erro(429, "cedo_demais", "Espere um minuto para outro teste.")
+        cfg = await self.bot.banco.kiza_modulo_config(gid, "bump") or {}
+        if not await cog.lembrar(guild, cfg, chamar_cargo=False):
+            return self._erro(409, "sem_canal", "Escolha e salve um canal que a Kiza consiga usar primeiro.")
+        self._teste_bv[f"b{gid}"] = agora
+        return self.painel.json({"ok": True, "mensagem": "Lembrete de teste enviado no canal (sem chamar o cargo)."})
+
     async def boas_vindas_teste(self, request: web.Request) -> web.Response:
         s, erro = await self._entrada(request, escrita=True)
         if erro:
@@ -392,6 +417,7 @@ def registrar(app: web.Application, bot: "Kiza", painel: "Painel") -> PainelKiza
         web.get(f"{base}/auditoria", k.auditoria),
         web.get(f"{base}/boas_vindas/previa", k.boas_vindas_previa),
         web.post(f"{base}/boas_vindas/teste", k.boas_vindas_teste),
+        web.post(f"{base}/bump/teste", k.bump_teste),
         web.get(f"{base}/ia", k.ia_estado),
         web.put(f"{base}/ia/chave", k.ia_salvar_chave),
         web.delete(f"{base}/ia/chave", k.ia_apagar_chave),

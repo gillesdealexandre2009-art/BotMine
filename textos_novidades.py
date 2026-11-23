@@ -4,11 +4,19 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.36.0"
+VERSAO_INFO = "1.37.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "bump", "Bump reminder", "Como ligar o lembrete de bump em um servidor", "🚀 Bump reminder: como ligar e configurar",
+        "**Onde:** Painel da Kiza → Funções → **Bump reminder (DISBOARD)**. Nasce desligado.\n"
+        "**Configurar:** escolha o **canal** do lembrete e o **cargo** que será chamado (a Kiza não dá o cargo a ninguém). Personalize o título e a mensagem do lembrete e do agradecimento. Variáveis: `{bump}` (atalho clicável do /bump), `{guild.name}`, `{@user}` e `{proximo}` (hora do próximo bump).\n"
+        "**Como funciona:** a Kiza percebe o bump bem-sucedido do DISBOARD, agradece e guarda a hora do próximo (cooldown de 2 h). Quando acaba, manda UM lembrete no canal, chamando o cargo. O horário fica no banco, então reiniciar não perde o lembrete.\n"
+        "**Teste:** o botão \"Enviar lembrete de teste\" manda um exemplo sem chamar o cargo (1 por minuto).\n"
+        "**Requisitos:** o DISBOARD precisa estar no servidor e a Kiza precisa poder ler e enviar mensagens no canal. Para desligar só o agradecimento, desmarque \"agradecer\".",
+    ),
     (
         "jornada", "Jornada Vulpus", "Daily, Shards, Selos, loja e admin", "📅 Jornada Vulpus: como funciona e como administrar",
         "**Daily:** `/daily` abre o painel (cartão, resgatar, loja, conquistas, calendário). A sequência conta por **dia do calendário em Brasília**, não por 24 horas. Ciclo de 7 dias; no 7º vem 1 Selo de Proteção.\n"
