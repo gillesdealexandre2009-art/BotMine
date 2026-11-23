@@ -94,6 +94,7 @@ import "./sistemas/armas_teste.js";
 import "./sistemas/dragao_matador.js";
 import "./sistemas/end_torres.js";
 import "./sistemas/decor_conjuntos.js";
+import "./sistemas/peca_booster.js";
 import "./sistemas/dragao_armadura.js";
 import "./sistemas/dragao_poderes.js";
 import "./sistemas/banimento.js";
