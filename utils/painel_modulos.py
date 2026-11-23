@@ -38,7 +38,7 @@ MODULOS: dict[str, dict[str, Any]] = {
         "nome": "Boas-vindas, regras e cargos",
         "aviso": "Assistente de configuração em passos (canal, mensagem com prévia, cargo automático). Só mexe no que a Kiza criar, com botão de desfazer.",
         "escopo": "servidor", "disponivel": True,
-        "campos": {"canal_id": ("canal", 0, 0, 0), "cargo_id": ("cargo", 0, 0, 0), "mensagem": ("texto", "Bem-vindo(a), {user}, ao {server}!", 0, 500)},
+        "campos": {"canal_id": ("canal", 0, 0, 0), "cargo_id": ("cargo", 0, 0, 0), "mensagem": ("texto", "Bem-vindo(a), {user}, ao {server}!", 0, 500), "embed_id": ("embed", 0, 0, 0)},
     },
     "perguntas": {
         "nome": "Perguntas do dia",
@@ -80,7 +80,7 @@ def validar_config(chave: str, entrada: Any) -> tuple[dict[str, Any], dict[str, 
         if nome not in entrada:
             continue
         v = entrada[nome]
-        if tipo in ("int", "canal", "cargo"):
+        if tipo in ("int", "canal", "cargo", "embed"):
             if isinstance(v, bool):
                 erros[nome] = "número inválido"
                 continue
@@ -92,7 +92,7 @@ def validar_config(chave: str, entrada: Any) -> tuple[dict[str, Any], dict[str, 
             if tipo == "int" and not lo <= n <= hi:
                 erros[nome] = f"use um valor entre {lo} e {hi}"
                 continue
-            if tipo in ("canal", "cargo") and n < 0:
+            if tipo in ("canal", "cargo", "embed") and n < 0:
                 erros[nome] = "id inválido"
                 continue
             saida[nome] = n

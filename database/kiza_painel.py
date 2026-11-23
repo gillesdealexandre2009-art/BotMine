@@ -65,6 +65,7 @@ class KizaPainelMixin:
         await self._exec("DELETE FROM kiza_ia_uso WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
         await self._exec("DELETE FROM perguntas_envios WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
         await self._exec("DELETE FROM perguntas_votos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        await self._exec("DELETE FROM kiza_embeds WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------ limpeza de inativos (SÓ relatório): quem a equipe marcou como isento
     async def limpeza_isentos(self, guild_id: int) -> set[int]:
@@ -150,3 +151,26 @@ class KizaPainelMixin:
     async def pergunta_votos(self, guild_id: int, mensagem_id: int) -> list[int]:
         linhas = await self._todos("SELECT opcao FROM perguntas_votos WHERE guild_id = ? AND mensagem_id = ?", (guild_id, mensagem_id))  # type: ignore[attr-defined]
         return [int(r["opcao"]) for r in linhas]
+
+    # ------------------------------------------------------------------ embeds salvos no painel
+    async def kiza_embeds_listar(self, guild_id: int):
+        return await self._todos("SELECT id, nome, dados, atualizado_em FROM kiza_embeds WHERE guild_id = ? ORDER BY atualizado_em DESC LIMIT 100", (guild_id,))  # type: ignore[attr-defined]
+
+    async def kiza_embed_obter(self, guild_id: int, embed_id: int):
+        return await self._um("SELECT * FROM kiza_embeds WHERE guild_id = ? AND id = ?", (guild_id, embed_id))  # type: ignore[attr-defined]
+
+    async def kiza_embed_salvar(self, guild_id: int, embed_id: int, nome: str, dados: str, user_id: int) -> int:
+        """Cria (embed_id = 0) ou atualiza. Devolve o id. Máximo de 100 embeds por servidor."""
+        t = agora()
+        if embed_id:
+            n = await self._exec("UPDATE kiza_embeds SET nome = ?, dados = ?, atualizado_por = ?, atualizado_em = ? WHERE guild_id = ? AND id = ?", (nome, dados, user_id, t, guild_id, embed_id))  # type: ignore[attr-defined]
+            return embed_id if n == 1 else 0
+        r = await self._um("SELECT COUNT(*) AS n FROM kiza_embeds WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        if r and int(r["n"]) >= 100:
+            return 0
+        async with self._tx() as conn:  # type: ignore[attr-defined]
+            cur = await conn.execute("INSERT INTO kiza_embeds (guild_id, nome, dados, atualizado_por, atualizado_em) VALUES (?, ?, ?, ?, ?)", (guild_id, nome, dados, user_id, t))
+            return int(cur.lastrowid)
+
+    async def kiza_embed_apagar(self, guild_id: int, embed_id: int) -> bool:
+        return await self._exec("DELETE FROM kiza_embeds WHERE guild_id = ? AND id = ?", (guild_id, embed_id)) == 1  # type: ignore[attr-defined]

@@ -9,6 +9,7 @@ Segurança (seção 15 do diagnóstico):
 from __future__ import annotations
 
 import hmac
+import json
 import logging
 import os
 import re
@@ -203,7 +204,12 @@ class PainelKiza:
         guild = self.bot.get_guild(gid)
         cfg = {**PM.padrao("boas_vindas"), **(await self.bot.banco.kiza_modulo_config(gid, "boas_vindas") or {})}
         texto = montar_mensagem(str(cfg.get("mensagem") or ""), "@NovaPessoa", guild.name if guild else "Seu servidor", (guild.member_count if guild else 100) or 100)
-        return self.painel.json({"previa": texto, "canal_id": cfg.get("canal_id"), "cargo_id": cfg.get("cargo_id")})
+        embed = None
+        if int(cfg.get("embed_id") or 0):
+            r = await self.bot.banco.kiza_embed_obter(gid, int(cfg["embed_id"]))
+            if r is not None:
+                embed = json.loads(r["dados"] or "{}")
+        return self.painel.json({"previa": texto, "embed": embed, "canal_id": cfg.get("canal_id"), "cargo_id": cfg.get("cargo_id")})
 
     async def boas_vindas_teste(self, request: web.Request) -> web.Response:
         s, erro = await self._entrada(request, escrita=True)
@@ -231,8 +237,18 @@ class PainelKiza:
         import discord
 
         texto = "🧪 Teste das boas-vindas:\n" + montar_mensagem(str(cfg.get("mensagem") or ""), "**NovaPessoa**", guild.name, guild.member_count or 0)
+        embed = None
+        if int(cfg.get("embed_id") or 0):
+            r = await self.bot.banco.kiza_embed_obter(gid, int(cfg["embed_id"]))
+            if r is not None:
+                from cogs.boas_vindas_servidor import valores_da_entrada
+                from utils import embed_kiza as EK
+
+                limpo, erros = EK.validar(json.loads(r["dados"] or "{}"))
+                if not erros:
+                    embed = EK.montar(limpo, valores_da_entrada(guild, "**NovaPessoa**", "NovaPessoa"))
         try:
-            await canal.send(texto, allowed_mentions=discord.AllowedMentions.none())
+            await canal.send(texto, embed=embed, allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:
             return self._erro(409, "sem_permissao_canal", "Não consegui enviar nesse canal. Confira as permissões da Kiza.")
         self._teste_bv[gid] = agora
@@ -378,4 +394,7 @@ def registrar(app: web.Application, bot: "Kiza", painel: "Painel") -> PainelKiza
         web.get("/painel/api/saude", k.saude),
         web.options(f"{base}/{{qualquer:.*}}", painel.preflight),  # sem isto o navegador do site não consegue falar com o painel (CORS)
     ])
+    from site_api import painel_discord
+
+    k.discord = painel_discord.registrar(app, bot, painel, k)  # seletores reais e editor de embeds
     return k

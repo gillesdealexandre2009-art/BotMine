@@ -1753,3 +1753,19 @@ CREATE TABLE perguntas_votos (
 """,
 ))
 
+MIGRACOES.append((
+    53,
+    """
+-- embeds criados no Painel da Kiza (editor visual): o conteúdo validado fica em JSON; publicar manda uma mensagem nova no canal escolhido
+CREATE TABLE kiza_embeds (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id       INTEGER NOT NULL,
+    nome           TEXT    NOT NULL,
+    dados          TEXT    NOT NULL DEFAULT '{}',
+    atualizado_por INTEGER NOT NULL DEFAULT 0,
+    atualizado_em  INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_kiza_embeds ON kiza_embeds (guild_id, atualizado_em DESC);
+""",
+))
+
