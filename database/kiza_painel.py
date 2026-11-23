@@ -1,0 +1,63 @@
+"""Mixin de `Banco`: Painel da Kiza (módulos por servidor, todos DESLIGADOS por padrão) e registro de quem mudou o quê (sem segredos)."""
+from __future__ import annotations
+
+import json
+from typing import Any, Optional
+
+from .util import agora
+
+
+class KizaPainelMixin:
+    async def kiza_modulos(self, guild_id: int) -> dict[str, dict[str, Any]]:
+        """{chave: {"ligada": bool, "config": dict, "atualizado_por": int, "atualizado_em": int}} só do que já foi mexido."""
+        linhas = await self._todos("SELECT * FROM kiza_modulos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        saida: dict[str, dict[str, Any]] = {}
+        for r in linhas:
+            try:
+                cfg = json.loads(r["config"] or "{}")
+            except ValueError:
+                cfg = {}
+            saida[r["chave"]] = {"ligada": bool(r["ligada"]), "config": cfg if isinstance(cfg, dict) else {}, "atualizado_por": int(r["atualizado_por"]), "atualizado_em": int(r["atualizado_em"])}
+        return saida
+
+    async def kiza_modulo_ligado(self, guild_id: int, chave: str) -> bool:
+        r = await self._um("SELECT ligada FROM kiza_modulos WHERE guild_id = ? AND chave = ?", (guild_id, chave))  # type: ignore[attr-defined]
+        return bool(r and r["ligada"])
+
+    async def kiza_modulo_config(self, guild_id: int, chave: str) -> Optional[dict[str, Any]]:
+        r = await self._um("SELECT config FROM kiza_modulos WHERE guild_id = ? AND chave = ?", (guild_id, chave))  # type: ignore[attr-defined]
+        if r is None:
+            return None
+        try:
+            v = json.loads(r["config"] or "{}")
+        except ValueError:
+            return {}
+        return v if isinstance(v, dict) else {}
+
+    async def kiza_modulo_salvar(self, guild_id: int, chave: str, ligada: bool, config: dict[str, Any], user_id: int) -> None:
+        """Grava o módulo e a linha de auditoria na MESMA transação (nunca um sem o outro). A auditoria guarda o antes e o depois, nunca segredos."""
+        t = agora()
+        async with self._tx() as conn:  # type: ignore[attr-defined]
+            cur = await conn.execute("SELECT ligada, config FROM kiza_modulos WHERE guild_id = ? AND chave = ?", (guild_id, chave))
+            antes = await cur.fetchone()
+            ant = json.dumps({"ligada": bool(antes[0]), "config": json.loads(antes[1] or "{}")}, ensure_ascii=False) if antes else "{}"
+            novo = json.dumps(config, ensure_ascii=False)
+            await conn.execute(
+                "INSERT INTO kiza_modulos (guild_id, chave, ligada, config, atualizado_por, atualizado_em) VALUES (?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(guild_id, chave) DO UPDATE SET ligada = excluded.ligada, config = excluded.config, atualizado_por = excluded.atualizado_por, atualizado_em = excluded.atualizado_em",
+                (guild_id, chave, 1 if ligada else 0, novo, user_id, t),
+            )
+            await conn.execute(
+                "INSERT INTO kiza_auditoria (guild_id, user_id, chave, antes, depois, quando) VALUES (?, ?, ?, ?, ?, ?)",
+                (guild_id, user_id, chave, ant[:1500], json.dumps({"ligada": bool(ligada), "config": config}, ensure_ascii=False)[:1500], t),
+            )
+
+    async def kiza_auditoria(self, guild_id: int, limite: int = 30):
+        return await self._todos(  # type: ignore[attr-defined]
+            "SELECT * FROM kiza_auditoria WHERE guild_id = ? ORDER BY id DESC LIMIT ?", (guild_id, max(1, min(limite, 100)))
+        )
+
+    async def kiza_apagar_servidor(self, guild_id: int) -> None:
+        """Chamado quando a Kiza sai do servidor: apaga módulos e auditoria daquele servidor (privacidade)."""
+        await self._exec("DELETE FROM kiza_modulos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        await self._exec("DELETE FROM kiza_auditoria WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]

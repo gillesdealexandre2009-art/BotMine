@@ -41,7 +41,7 @@ DISCORD_API = "https://discord.com/api/v10"
 NOMES_NIVEL = {0: "Membro", 1: "Helper", 2: "Staff", 3: "Admin"}
 _NONCE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 # o que uma sessão de VISITANTE (entrou pelo portal do parceiro sem ser membro da VULPUS) pode chamar
-ROTAS_DE_VISITANTE = ("/painel/api/parceiros/", "/painel/api/pagina/", "/painel/api/sair")
+ROTAS_DE_VISITANTE = ("/painel/api/parceiros/", "/painel/api/pagina/", "/painel/api/kiza/", "/painel/api/sair")
 
 
 def url_painel() -> str:
@@ -349,4 +349,8 @@ def registrar(app: web.Application, bot: "Kiza") -> Painel:
     from site_api import paginas
 
     p.paginas = paginas.registrar(app, bot, p)
+
+    from site_api import painel_kiza
+
+    p.kiza = painel_kiza.registrar(app, bot, p)
     return p

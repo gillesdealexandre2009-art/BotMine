@@ -1664,3 +1664,29 @@ ALTER TABLE parcerias ADD COLUMN movimento_aviso_em INTEGER NOT NULL DEFAULT 0;
 """,
 ))
 
+MIGRACOES.append((
+    49,
+    """
+-- Painel da Kiza: módulos por servidor (TODOS desligados por padrão: sem linha = desligado) e registro de quem mudou o quê
+CREATE TABLE kiza_modulos (
+    guild_id       INTEGER NOT NULL,
+    chave          TEXT    NOT NULL,
+    ligada         INTEGER NOT NULL DEFAULT 0,
+    config         TEXT    NOT NULL DEFAULT '{}',
+    atualizado_por INTEGER NOT NULL DEFAULT 0,
+    atualizado_em  INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, chave)
+);
+CREATE TABLE kiza_auditoria (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id INTEGER NOT NULL,
+    user_id  INTEGER NOT NULL,
+    chave    TEXT    NOT NULL,
+    antes    TEXT    NOT NULL DEFAULT '{}',
+    depois   TEXT    NOT NULL DEFAULT '{}',
+    quando   INTEGER NOT NULL
+);
+CREATE INDEX idx_kiza_auditoria ON kiza_auditoria (guild_id, id DESC);
+""",
+))
+

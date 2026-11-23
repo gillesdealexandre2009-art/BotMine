@@ -259,6 +259,7 @@ class Parcerias(PortalParcerias, ParceriasV2, commands.Cog):
             return  # nunca esquece a casa
         await banco.servidor_remover(guild.id)
         servidores.definir(guild.id, None)
+        await banco.kiza_apagar_servidor(guild.id)  # privacidade: as chaves e o registro do painel daquele servidor somem quando a Kiza sai
         p = await banco.parceria_viva_do_servidor(guild.id)
         if p is not None and p["status"] in ("ativa", "pausada") and p["kiza_presente"]:
             await banco.parceria_mudar_status(p["id"], ("ativa",), "pausada", motivo="a Kiza saiu ou foi removida do servidor")
