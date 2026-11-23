@@ -165,3 +165,42 @@ def test_api_liga_perguntas_e_mostra_previa_das_boas_vindas():
         assert r.status == 409  # ainda em breve
 
     rodar(corpo)
+
+
+def test_mensagem_de_parceiro_chega_so_aos_modulos_opt_in_e_nunca_aos_outros_cogs():
+    from types import SimpleNamespace
+
+    from main import Kiza
+    from utils import servidores
+
+    async def corpo():
+        vistos = []
+
+        class Modulo:
+            def __init__(self, nome):
+                self.nome = nome
+
+            async def on_message(self, m):
+                vistos.append((self.nome, m.guild.id))
+
+            async def on_member_join(self, m):
+                vistos.append((self.nome + ":join", m.guild.id))
+
+        cogs = {n: Modulo(n) for n in ("Antivacuo", "ConversaServidor", "BoasVindasServidor")}
+        servidores.carregar({1: "casa", 2: "parceiro", 3: "pendente"})
+        try:
+            bot = SimpleNamespace(get_cog=lambda n: cogs.get(n), loop=asyncio.get_running_loop())
+            rotear = Kiza._rotear_modulos_de_parceiro
+            rotear(bot, "message", (SimpleNamespace(guild=SimpleNamespace(id=2)),))
+            rotear(bot, "message", (SimpleNamespace(guild=SimpleNamespace(id=3)),))  # pendente: nada
+            rotear(bot, "message", (SimpleNamespace(guild=SimpleNamespace(id=1)),))  # casa: vai pelo caminho normal, não por aqui
+            rotear(bot, "member_join", (SimpleNamespace(guild=SimpleNamespace(id=2)),))
+            rotear(bot, "reaction_add", (SimpleNamespace(guild=SimpleNamespace(id=2)),))  # outro evento: descartado
+            await asyncio.sleep(0)
+            await asyncio.sleep(0)
+            assert sorted(vistos) == [("Antivacuo", 2), ("BoasVindasServidor:join", 2), ("ConversaServidor", 2)]
+            assert servidores.eh_parceiro(2) and not servidores.eh_parceiro(1) and not servidores.eh_parceiro(3) and not servidores.eh_parceiro(None)
+        finally:
+            servidores.descarregar()
+
+    asyncio.run(corpo())

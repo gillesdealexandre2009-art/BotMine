@@ -97,8 +97,24 @@ class Kiza(commands.Bot):
     def dispatch(self, event_name: str, /, *args, **kwargs) -> None:  # type: ignore[override]
         """Evento de servidor que não é da casa não chega a nenhum listener (XP, automod, IA, logs...). Só entrada/saída do bot passam."""
         if not servidores.evento_permitido(event_name, args):
+            self._rotear_modulos_de_parceiro(event_name, args)
             return
         super().dispatch(event_name, *args, **kwargs)
+
+    def _rotear_modulos_de_parceiro(self, nome: str, args: tuple) -> None:
+        """Mensagem e entrada de membro em servidor PARCEIRO chegam só aos módulos opt-in (antivácuo, conversa, boas-vindas); eles mesmos conferem se o admin ligou."""
+        alvos = servidores.ROTAS_DE_MODULOS.get(nome)
+        if not alvos or not args:
+            return
+        gid = servidores.guild_id_do_evento(args)
+        if not servidores.eh_parceiro(gid):
+            return
+        metodo = "on_message" if nome == "message" else "on_member_join"
+        for cog_nome in alvos:
+            cog = self.get_cog(cog_nome)
+            fn = getattr(cog, metodo, None) if cog is not None else None
+            if fn is not None:
+                self.loop.create_task(fn(args[0]))
 
     async def setup_hook(self) -> None:
         await self.banco.conectar()

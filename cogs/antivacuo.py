@@ -52,7 +52,7 @@ class Antivacuo(commands.Cog):
         """O painel chama quando algo muda: vale já na próxima mensagem."""
         self._cache.pop(guild_id, None)
 
-    @commands.Cog.listener()
+    # chamado por main.Kiza._rotear_modulos_de_parceiro (só servidores parceiros), não é um listener comum
     async def on_message(self, msg: discord.Message) -> None:
         try:
             if msg.guild is None or msg.author.bot or msg.reference is not None or msg.mentions or msg.attachments:

@@ -105,6 +105,16 @@ def guild_id_do_evento(args: Iterable[Any]) -> Optional[int]:
     return None
 
 
+def eh_parceiro(guild_id: Optional[int]) -> bool:
+    """O servidor é um parceiro conhecido (não a casa e não um desconhecido)? Só estes recebem os módulos opt-in do Painel da Kiza."""
+    return guild_id is not None and _tipos.get(int(guild_id)) == PARCEIRO
+
+
+# Eventos de servidor PARCEIRO que vão, por um caminho separado, SÓ para os módulos opt-in do Painel da Kiza (cada módulo confere se o admin ligou).
+# Nenhum outro cog (XP, automod, IA, logs...) recebe esses eventos.
+ROTAS_DE_MODULOS = {"message": ("Antivacuo", "ConversaServidor"), "member_join": ("BoasVindasServidor",)}
+
+
 def evento_permitido(nome: str, args: Iterable[Any]) -> bool:
     """O evento (sem o prefixo on_) pode chegar aos listeners dos cogs?"""
     if nome in EVENTOS_LIVRES or not _carregado:

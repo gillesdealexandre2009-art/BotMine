@@ -789,6 +789,17 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.34.0",
+        "Kiza nos servidores parceiros: perguntas do dia, boas-vindas, conversa e dois canais",
+        [
+            "❓ **Perguntas do dia:** 1 ou 2 por dia no canal que o admin escolher, com botões (jogos, música, comida, \"prefere...\"). Respeita o horário de silêncio e não usa IA",
+            "👋 **Boas-vindas do servidor:** mensagem com {user}, {server} e {count}, com prévia e mensagem de teste, e cargo automático se o admin quiser. A Kiza só usa um cargo que já existe",
+            "💬 **Conversa:** a Kiza responde quando é mencionada, com respostas prontas (grátis) ou, se o admin ligar o modo IA com a própria chave, conversando melhor, com limites de gasto",
+            "🧰 **Painel da Kiza no site** (`/kiza/painel/`): tudo vem desligado e cada mudança fica registrada. Tem o guia para escolher a IA e a tela da chave",
+            "🪞 **Dois canais por parceria:** o canal de parcerias (cartões) e o canal da Kiza (conversa). O combinado de cada um aparece no portal, e a equipe pode avisar os parceiros atuais (nada muda sozinho)",
+        ],
+    ),
+    (
         "1.33.1",
         "Painel da Kiza (base), antivácuo, limpeza em relatório e chave de IA própria",
         [

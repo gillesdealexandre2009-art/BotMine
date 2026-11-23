@@ -61,7 +61,7 @@ class ConversaServidor(commands.Cog):
         resposta = await self.ia.responder(guild.id, user_id, PERSONA.format(server=guild.name), texto)
         return resposta or CB.responder(texto, nome)
 
-    @commands.Cog.listener()
+    # chamado por main.Kiza._rotear_modulos_de_parceiro (só servidores parceiros), não é um listener comum
     async def on_message(self, msg: discord.Message) -> None:
         try:
             if msg.guild is None or msg.author.bot or self.bot.user is None:

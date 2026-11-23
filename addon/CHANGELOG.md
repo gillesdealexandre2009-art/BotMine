@@ -8,7 +8,9 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 🪑 **Conjuntos de mobília** (`/vulpus:conjunto`, só equipe por enquanto): piquenique compacto e em família, chá com almofadas e cantinho de praça colocam todas as peças de uma vez, se houver espaço, e quebrar uma peça devolve tudo como item. A venda aos jogadores só entra depois de a equipe aprovar as prévias e o preço.
 
-📋 **Relatório de peças de booster** (`/vulpus:boosterrelatorio`, só equipe): anota quem veste armadura de booster sem ser booster. **Só relatório**: nada é tirado, bloqueado ou avisado. A regra ("dormir" e desfazer) só entra depois de olhar os números.
+📋 **Relatório de peças de booster** (`/vulpus:boosterrelatorio`, só equipe): anota quem veste armadura de booster sem ser booster. **Por padrão é só relatório**: nada é tirado, bloqueado ou avisado.
+
+😴 **Modo dormir** (`/vulpus:boostermodo dormir`, desligado): a peça de booster de quem deixou de ser booster fica guardada no inventário (nada some) e volta a valer se ele voltar a impulsionar. **Desfazer:** `/vulpus:desfazerpeca` troca a peça que você segura por Netherite comum, mantendo encantamentos, nome e desgaste (confirma usando duas vezes).
 
 ---
 

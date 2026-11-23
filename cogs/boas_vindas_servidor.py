@@ -48,7 +48,7 @@ class BoasVindasServidor(commands.Cog):
                 log.warning("Boas-vindas: não consegui dar o cargo em %s", guild.id, exc_info=True)
         return enviou
 
-    @commands.Cog.listener()
+    # chamado por main.Kiza._rotear_modulos_de_parceiro (só servidores parceiros), não é um listener comum
     async def on_member_join(self, membro: discord.Member) -> None:
         try:
             guild = membro.guild
