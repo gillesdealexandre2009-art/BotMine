@@ -4,6 +4,46 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 23/11/2026: as torres do End agora são nossas
+
+🗼 As **10 torres do End** foram redesenhadas pela equipe: todas iguais, com o cristal no topo. Quando a luta com o **Ender Dragon** recomeça com os 4 cristais, as torres **voltam sozinhas**, e o dragão não as deixa destruídas por muito tempo.
+
+💎 Quebrar o cristal durante a luta continua valendo: ele só volta quando uma luta nova começa.
+
+🛠️ Equipe: `/vulpus:torres` (canto1, canto2, salvar, colocar, ligar, desligar, status, centros). Falta conferir no jogo se as posições batem com os cristais e se o respawn recria os pilares antigos.
+
+---
+
+## 23/11/2026: a Dungeon do Fim e a Armadura do Dragão
+
+🐉 Quem **matar o Ender Dragon** ganha o título **Matador de Dragões** e abre o **andar 6 da masmorra, O Fim**, com o chefe **Ninho do Herdeiro**, que deixa **Escamas do Dragão**.
+
+🛡️ Com **15 escamas** a **Forja do Dragão** transforma a sua peça de Netherite na **Armadura do Dragão** (mantém encantamentos, nome e durabilidade; presa ao dono). O conjunto completo dá **Rede do Vazio** (só no End), **Queda do Dragão**, aura e rugido. Nada vale em duelo ou minijogo, e não há vantagem em combate.
+
+🛠️ Equipe: `/vulpus:dragao status|conceder|tirar|lista`.
+
+---
+
+## 23/11/2026: masmorras maiores e chefes mais espertos
+
+🏰 Salas bem maiores, arenas desenhadas, paredes mais naturais e portais que seguram um instante.
+
+💥 Golpes que mexem no chão (anéis que sobem, muralhas, colunas e espinhos, sempre com aviso), chefe **exposto** depois de um golpe forte e **fúria** na última fase.
+
+🏅 9 títulos novos e aviso no Discord quando um guardião cai. A equipe precisa **regenerar a masmorra** para as salas novas valerem.
+
+---
+
+## 23/11/2026: lança e machado no lugar, e menos lag na feira
+
+🗡️ Machado e enxada das armas 3D estavam com o gume para trás e foram corrigidos; a lança agora aponta e avança no golpe, com som de acerto.
+
+🚀 Menos lag no lobby e na feira: modelos mais leves e cortados por distância.
+
+🧪 Equipe: `/vulpus:armasteste` entrega 8 itens de teste (4 machados e 4 lanças) para conferir a pose certa no jogo; depois é só apagar.
+
+---
+
 ## 18/11/2026: Kiza com forma humana
 
 🧑 **Kiza mudou de corpo:** para socializar melhor, ela ganhou uma forma humana (cabelo preto, uniforme escolar). É a mesma Kiza, com as mesmas lembranças. A lenda ganhou o capítulo **VI. A forma humana**, e o texto de boas-vindas e algumas falas foram ajustados.

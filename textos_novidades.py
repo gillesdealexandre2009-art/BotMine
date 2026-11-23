@@ -4,11 +4,25 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.32.0"
+VERSAO_INFO = "1.32.1"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "masmorras_fim", "Masmorras e Fim", "Masmorras refeitas, Dungeon do Fim, armadura", "⚔️ Masmorras, Dungeon do Fim e Armadura do Dragão",
+        "**Masmorras:** salas maiores, portais que seguram 1,6 s, golpes de terreno, chefe exposto e fúria. **Regenere a masmorra** no painel de Obras para as salas novas valerem. Aviso no Discord quando um guardião cai.\n"
+        "**Matador de Dragões:** quem causar 10 ou mais de dano ao dragão ganha a tag e o título. `/vulpus:dragao status|conceder|tirar|lista [nome]` (conceder serve para quem já matou antes).\n"
+        "**Dungeon do Fim (andar 6):** só com a tag. **Forja do Dragão:** peça de Netherite + escamas (capacete 3, peitoral 5, calças 4, botas 3) vira a Armadura do Dragão, presa ao dono, com opção de desfazer.\n"
+        "**Poderes (conjunto completo):** Rede do Vazio (End), Queda do Dragão, aura e rugido; nunca em duelo ou minijogo. Falta o Fôlego do Fim.\n"
+        "**Testar no jogo:** altura e balanço da Rede do Vazio, se a trava de inventário impede soltar e guardar, o desenho da armadura e do andar 6, e o TPS com blocos subindo.",
+    ),
+    (
+        "armas_lag", "Armas 3D e lag", "Calibrar a lança e o machado, medir o lag", "🗡️ Armas 3D e lag da feira",
+        "**Armas:** o machado e a enxada foram espelhados e a lança ganhou as animações oficiais. Para conferir sem chute: `/vulpus:armasteste` entrega 4 machados (A a D) e 4 lanças (1 a 4); `/vulpus:armasteste legenda` explica cada um.\n"
+        "Segure cada item em 1ª e 3ª pessoa, aponte a lança e golpeie, e anote qual machado fica com o gume para a frente e qual lança sobe e aponta. A resposta vira uma mudança em `tools/gerar_armas3d.py`. Apague os itens de teste no fim.\n"
+        "**Lag:** modelos divididos e cortados por distância (constantes no topo de `gerar_vida.py` e `gerar_props.py`; se algo sumir de perto, aumente). Meça o FPS no celular com o lobby cheio e o TPS no menu Desempenho. Suba a versão dos manifests do resource pack para os clientes baixarem.",
+    ),
     (
         "end_torres", "Torres do End", "Como montar e ligar as torres do dragão", "🗼 Torres personalizadas do End",
         "**Montar:** construa UMA torre no End (largura e comprimento ímpares, até 64x256x64; recomendo obsidiana e pedra do End no miolo). Fique no bloco de um canto e use `/vulpus:torres canto1`; vá ao canto oposto e use `/vulpus:torres canto2`; depois `/vulpus:torres salvar`.\n"

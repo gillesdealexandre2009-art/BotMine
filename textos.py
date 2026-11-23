@@ -789,14 +789,20 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
-        "1.32.0",
-        "Torres do End, masmorra do Fim, Armadura do Dragão e páginas por nível",
+        "1.32.1",
+        "Aviso no Discord quando alguém derruba um guardião",
         [
-            "🗼 **Torres personalizadas do End:** a equipe desenha uma torre e ela vira as 10 do End. Quando a luta com o dragão recomeça (4 cristais), as torres voltam sozinhas, e o dragão não as deixa destruídas",
-            "🐉 **Dungeon do Fim (andar 6)** só para quem já matou o Ender Dragon, com a **Armadura do Dragão** (presa ao dono, com poderes de exploração, nunca em duelo) e o título **Matador de Dragões**",
-            "⚔️ **Masmorras refeitas:** salas maiores, portais que seguram um instante, golpes que levantam blocos, fúria dos chefes e 9 títulos novos. Quem derruba um guardião aparece no chat do Discord",
-            "🚀 **Menos lag na feira e no lobby**, e armas 3D (machado e lança) corrigidas",
-            "📄 **Páginas pessoais:** a partir do **nível 20** já dá para ter uma (com limites; a equipe aprova), **curtidas**, **música por link do YouTube e do Spotify** e música que toca sozinha depois do clique",
+            "⚔️ Quando alguém derrota o guardião de um andar da masmorra pela primeira vez, ou bate um recorde de velocidade, a Kiza avisa no chat do Minecraft no Discord: quem foi, qual guardião, o andar, o tempo, as mortes e a posição no ranking",
+            "🏆 Os 9 títulos novos da masmorra e o **Matador de Dragões** também aparecem no Discord, pelo sistema de conquistas",
+        ],
+    ),
+    (
+        "1.32.0",
+        "Páginas pessoais: nível 20, curtidas e música por link",
+        [
+            "🎖️ **Mais gente com página:** quem chega ao **nível 20** já pode ter uma página pessoal (Kitsune continua com tudo e publica na hora; o plano de nível tem poucas faixas de música e widgets, sem vídeo de fundo, e a equipe aprova antes de ir ao ar)",
+            "❤️ **Curtidas:** as favoritas viraram curtidas públicas, com contagem na página e ordem \"mais curtidas\" no **Explorar**",
+            "🎵 **Música por link:** cole um link do **YouTube** ou do **Spotify** e a página já traz capa e nome, com o player oficial do serviço. A música agora **toca sozinha** depois do clique para entrar (dá para desligar no editor) e o botão de play vira duas barrinhas ao tocar",
         ],
     ),
     (
@@ -1202,6 +1208,33 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_23_torres_end",
+        "🗼 Minecraft · 23/11/2026: as torres do End agora são nossas",
+        "🗼 As **10 torres do End** foram redesenhadas pela equipe: todas iguais, com o cristal no topo. Quando a luta com o **Ender Dragon** recomeça com os 4 cristais, as torres **voltam sozinhas**, e o dragão não as deixa destruídas por muito tempo.\n\n"
+        "💎 Quebrar o cristal durante a luta continua valendo: ele só volta quando uma luta nova começa.\n\n"
+        "🛠️ Equipe: `/vulpus:torres` (canto1, canto2, salvar, colocar, ligar, desligar, status, centros).",
+    ),
+    (
+        "mc_2026_11_23_dungeon_fim_armadura",
+        "🐉 Minecraft · 23/11/2026: a Dungeon do Fim e a Armadura do Dragão",
+        "🐉 Quem **matar o Ender Dragon** ganha o título **Matador de Dragões** e abre o **andar 6 da masmorra, O Fim**: salas de pedra do End e obsidiana, inimigos novos e o chefe **Ninho do Herdeiro**. Ele deixa **Escamas do Dragão**.\n\n"
+        "🛡️ Com **15 escamas** (capacete 3, peitoral 5, calças 4, botas 3) a **Forja do Dragão** transforma a sua peça de Netherite na **Armadura do Dragão**: ela **mantém encantamentos, nome e durabilidade**, é **só sua** (não dá para soltar, guardar ou trocar) e dá **poderes de exploração** com o conjunto completo.\n\n"
+        "🌌 **Rede do Vazio** (só no End): cair no vazio não mata, você flutua por alguns segundos. **Queda do Dragão:** queda lenta quando cai rápido. Nenhum poder vale em duelo ou minijogo, e a armadura é **só visual e de exploração**, sem vantagem em combate.",
+    ),
+    (
+        "mc_2026_11_23_masmorras",
+        "⚔️ Minecraft · 23/11/2026: masmorras maiores e chefes mais espertos",
+        "🏰 As salas ficaram **bem maiores** (entrada, arena do chefe e corredores), com **arenas desenhadas**, paredes mais naturais e portais que **seguram um instante** para você não voltar sem querer.\n\n"
+        "💥 Chefes e inimigos têm **golpes que mexem no chão**: anéis que sobem (pule!), muralhas que avançam, colunas sob os pés e espinhos. Todos **avisam antes** e dá para desviar. Depois de um golpe forte o chefe fica **exposto** e leva mais dano, e na última fase ele entra em **fúria**.\n\n"
+        "🏅 **9 títulos novos** (Quebrou a Toca, Fim de Festa, General Sem Exército, Acordou do Sonho, Coração das Nove Caudas, Intocável, Relâmpago da Masmorra, Mestre dos Cinco Selos e Caçador de Sombras). Os guardiões derrubados aparecem no Discord.",
+    ),
+    (
+        "mc_2026_11_23_armas_lag",
+        "🗡️ Minecraft · 23/11/2026: lança e machado no lugar, e menos lag na feira",
+        "🗡️ O **machado e a enxada** das armas Kitsune, Nove Caudas, Cristal, MikuDayo e Bocchi estavam com o gume para trás: agora apontam para a frente. A **lança** passou a **apontar e avançar no golpe**, com o som de acerto, como a lança do jogo.\n\n"
+        "🚀 **Menos lag no lobby e na feira:** os modelos de bichos, balões e decorações ficaram mais leves e deixam de ser desenhados quando estão muito longe. Nada mudou no visual de perto.",
+    ),
     (
         "mc_2026_11_10_fornalha_carne_podre_molduras",
         "🔥 Minecraft · 10/11/2026: Fornalha do Nether, carne podre útil e molduras mais seguras",
