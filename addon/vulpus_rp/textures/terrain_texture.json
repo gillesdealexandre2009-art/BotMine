@@ -226,13 +226,26 @@
     "vulpus_maquina_hunter_baixo": {
       "textures": "textures/blocks/maquina_hunter_baixo"
     },
-    "vulpus_fornalha_nether_topo": { "textures": "textures/blocks/fornalha_nether_topo" },
-    "vulpus_fornalha_nether_base": { "textures": "textures/blocks/fornalha_nether_base" },
-    "vulpus_fornalha_nether_lado": { "textures": "textures/blocks/fornalha_nether_lado" },
-    "vulpus_fornalha_nether_frente_apagada": { "textures": "textures/blocks/fornalha_nether_frente_apagada" },
-    "vulpus_fornalha_nether_frente_acesa": { "textures": "textures/blocks/fornalha_nether_frente_acesa" },
+    "vulpus_fornalha_nether_topo": {
+      "textures": "textures/blocks/fornalha_nether_topo"
+    },
+    "vulpus_fornalha_nether_base": {
+      "textures": "textures/blocks/fornalha_nether_base"
+    },
+    "vulpus_fornalha_nether_lado": {
+      "textures": "textures/blocks/fornalha_nether_lado"
+    },
+    "vulpus_fornalha_nether_frente_apagada": {
+      "textures": "textures/blocks/fornalha_nether_frente_apagada"
+    },
+    "vulpus_fornalha_nether_frente_acesa": {
+      "textures": "textures/blocks/fornalha_nether_frente_acesa"
+    },
     "vulpus_maquina_hunter_topo": {
       "textures": "textures/blocks/maquina_hunter_topo"
+    },
+    "vulpus_jukebox": {
+      "textures": "textures/blocks/jukebox"
     }
   }
 }

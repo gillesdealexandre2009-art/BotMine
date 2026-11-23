@@ -78,6 +78,12 @@ export function entregarPendentes(p) {
   return n;
 }
 
+/** Chaves (ex.: "laco_ambar") das faixas que a pessoa liberou ao derrotar guardiões. @param {Player} p @returns {string[]} */
+export function chavesLiberadas(p) {
+  const reg = ler(p);
+  return DISCOS.filter((d) => reg.obtidos[d.id] !== undefined).map((d) => d.chave);
+}
+
 /** @param {Player} p */
 async function abrirColecao(p) {
   const reg = ler(p);

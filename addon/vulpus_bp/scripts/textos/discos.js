@@ -2,7 +2,7 @@
 // Textos dos discos dos guardiões da masmorra (coleção e avisos).
 export const DESC_DISCOS = "Mostra a sua coleção de discos musicais dos guardiões da masmorra.";
 export const TITULO_COLECAO = "Discos dos Guardiões";
-export const INTRO_COLECAO = "§7Cada guardião da masmorra guarda um disco musical. Você ganha cada disco uma vez só, ao derrotar o guardião. Toque nele em um toca-discos.\n";
+export const INTRO_COLECAO = "§7Cada guardião da masmorra guarda um disco musical. Você ganha cada disco uma vez só, ao derrotar o guardião. Toque as músicas na Jukebox Vulpus (fila, playlists e favoritas).\n";
 /** @param {string} nome @param {number} andar */
 export const LINHA_TEM = (nome, andar) => `§a✔ §f${nome} §7(guardião do andar ${andar})`;
 /** @param {string} nome @param {number} andar */

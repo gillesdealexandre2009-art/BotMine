@@ -1,0 +1,14 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "item",
+          "name": "vulpus:jukebox_baixo",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

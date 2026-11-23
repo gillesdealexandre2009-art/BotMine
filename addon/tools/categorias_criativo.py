@@ -28,7 +28,7 @@ GRUPOS = {
 PECAS_ARMADURA = ("helmet", "chestplate", "leggings", "boots")
 PECAS_FERRAMENTA = ("pickaxe", "shovel", "hoe", "axe")
 PECAS_ARMA = ("sword", "spear")
-FORA = re.compile(r"^(teste_|dragao_|escama_dragao|forja_)")  # itens de teste de desenvolvimento ficam fora do inventário
+FORA = re.compile(r"^(teste_|dragao_|escama_dragao|forja_|jukebox_topo)")  # itens de teste de desenvolvimento ficam fora do inventário
 
 
 def grupo_de(tipo: str, nome: str) -> str | None:
@@ -49,7 +49,7 @@ def grupo_de(tipo: str, nome: str) -> str | None:
         return "utilitarios"  # menu, escama do dragão...
     if nome.startswith(("decor_", "moldura_", "plataforma_")):
         return "decoracao"
-    if nome.startswith(("forja_", "fornalha_", "maquina_")):
+    if nome.startswith(("forja_", "fornalha_", "maquina_", "jukebox_")):
         return "utilitarios"
     return None  # blocos de construção (pastel, papel de parede...) seguem no grupo de concreto do jogo
 

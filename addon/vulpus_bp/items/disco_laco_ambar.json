@@ -17,12 +17,7 @@
       "minecraft:display_name": {
         "value": "item.vulpus:disco_laco_ambar.name"
       },
-      "minecraft:max_stack_size": 1,
-      "minecraft:record": {
-        "sound_event": "record.5",
-        "duration": 251.01,
-        "comparator_signal": 12
-      }
+      "minecraft:max_stack_size": 1
     }
   }
 }

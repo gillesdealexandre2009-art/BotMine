@@ -23,9 +23,9 @@ RP = RAIZ / "vulpus_rp"
 
 # id, título no jogo, arquivo de origem (começo do nome), sinal do comparador, paleta do ícone
 DISCOS = [
-    {"id": "laco_ambar", "nome": "Laço de Âmbar", "origem": "Aliança", "sinal": 12, "evento": "record.5", "paleta": "ambar", "quem": "Aliança — Tribalistas"},
-    {"id": "ecos_cidade", "nome": "Ecos da Cidade", "origem": "Poesia Acústica", "sinal": 13, "evento": "record.11", "paleta": "violeta", "quem": "Poesia Acústica #2 — Sobre Nós"},
-    {"id": "canto_aguas", "nome": "Canto das Águas", "origem": "Taka - Maré", "sinal": 14, "evento": "record.otherside", "paleta": "agua", "quem": "Taka — Maré (feat. Anny)"},
+    {"id": "laco_ambar", "nome": "Laço de Âmbar", "origem": "Aliança", "sinal": 12, "paleta": "ambar", "quem": "Aliança — Tribalistas"},
+    {"id": "ecos_cidade", "nome": "Ecos da Cidade", "origem": "Poesia Acústica", "sinal": 13, "paleta": "violeta", "quem": "Poesia Acústica #2 — Sobre Nós"},
+    {"id": "canto_aguas", "nome": "Canto das Águas", "origem": "Taka - Maré", "sinal": 14, "paleta": "agua", "quem": "Taka — Maré (feat. Anny)"},
 ]
 
 PALETAS = {
@@ -85,6 +85,38 @@ def desenhar(paleta: str) -> Image.Image:
     return im
 
 
+def desenhar_vitrola() -> None:
+    """Texturas 16x16 do bloco Vitrola Vulpus: caixa de madeira com vinil no topo."""
+    madeira = [(122, 78, 46), (140, 92, 56), (104, 64, 38)]
+    lado = Image.new("RGBA", (16, 16))
+    px = lado.load()
+    for y in range(16):
+        for x in range(16):
+            px[x, y] = madeira[(x // 4 + y // 5) % 3] + (255,)
+    for i in range(16):
+        for borda in (0, 15):
+            px[i, borda] = (70, 42, 24, 255)
+            px[borda, i] = (70, 42, 24, 255)
+    for y in range(5, 11):  # alto-falante
+        for x in range(4, 12):
+            px[x, y] = (34, 30, 28, 255) if (x + y) % 2 else (52, 46, 42, 255)
+    topo = Image.new("RGBA", (16, 16), (96, 60, 36, 255))
+    pt = topo.load()
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d <= 6.4:
+                pt[x, y] = (24, 22, 26, 255)
+            if d <= 3.2:
+                pt[x, y] = (214, 163, 52, 255)
+            if d <= 1.0:
+                pt[x, y] = (20, 14, 10, 255)
+    pt[4, 4] = (90, 86, 100, 255)
+    pt[5, 3] = (90, 86, 100, 255)
+    lado.save(RP / "textures" / "blocks" / "vitrola_lado.png")
+    topo.save(RP / "textures" / "blocks" / "vitrola_topo.png")
+
+
 def sonda(arq: Path) -> dict:
     saida = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name,sample_rate,channels:format=duration",
                             "-of", "json", str(arq)], capture_output=True, text=True, check=True).stdout
@@ -132,16 +164,18 @@ def principal() -> int:
     for d in DISCOS:
         desenhar(d["paleta"]).save(RP / "textures" / "vulpus" / "itens" / f"disco_{d['id']}.png")
 
+    # ---- Vitrola Vulpus (textura do bloco)
+    desenhar_vitrola()
+
     # ---- sound_definitions
     caminho = RP / "sounds" / "sound_definitions.json"
     sd = json.loads(caminho.read_text(encoding="utf-8"))
-    for k in [k for k in sd["sound_definitions"] if k.startswith("vulpus.disco_")]:
+    for k in [k for k in sd["sound_definitions"] if k.startswith("vulpus.disco_") or k.startswith("vulpus.musica_") or k in ("record.5", "record.11", "record.otherside")]:
         del sd["sound_definitions"][k]
-    # O Bedrock só aceita em `sound_event` um dos eventos de som do jogo (LevelSoundEvent), não um nome inventado. Cada disco usa o evento de
-    # um disco de vanilla que não é dado no servidor (5, 11 e Otherside) e o resource pack troca o som desse evento pela faixa da Vulpus.
+    # As faixas NÃO trocam o som de nenhum disco do jogo: a Vitrola Vulpus (bloco, script) toca `vulpus.musica_<id>` com playSound.
     for d in DISCOS:
-        sd["sound_definitions"][d["evento"]] = {
-            "category": "record", "max_distance": 64, "min_distance": 0, "__use_legacy_max_distance": "true",
+        sd["sound_definitions"][f"vulpus.musica_{d['id']}"] = {
+            "category": "record", "max_distance": 48, "min_distance": 4,
             "sounds": [{"name": f"sounds/vulpus/disco_{d['id']}", "stream": True, "volume": 1.0, "load_on_low_memory": True}],
         }
     caminho.write_text(json.dumps(sd, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -163,7 +197,6 @@ def principal() -> int:
                     "minecraft:icon": {"textures": {"default": f"vulpus_disco_{d['id']}"}},
                     "minecraft:display_name": {"value": f"item.vulpus:disco_{d['id']}.name"},
                     "minecraft:max_stack_size": 1,
-                    "minecraft:record": {"sound_event": d["evento"], "duration": d["duracao"], "comparator_signal": d["sinal"]},
                 },
             },
         }
@@ -181,7 +214,7 @@ def principal() -> int:
     # ---- catálogo para o sistema de recompensas
     js = ["// GERADO por tools/gerar_discos.py. Não edite à mão.", "/** Discos musicais da VULPUS: id do item, título e duração real (s). */", "export const DISCOS = Object.freeze(["]
     for d in DISCOS:
-        js.append(f'  Object.freeze({{ id: "vulpus:disco_{d["id"]}", chave: "{d["id"]}", nome: "{d["nome"]}", quem: "{d["quem"]}", duracao: {d["duracao"]} }}),')
+        js.append(f'  Object.freeze({{ id: "vulpus:disco_{d["id"]}", chave: "{d["id"]}", som: "vulpus.musica_{d["id"]}", nome: "{d["nome"]}", quem: "{d["quem"]}", duracao: {d["duracao"]} }}),')
     js.append("]);")
     (BP / "scripts" / "textos" / "discos_catalogo.js").write_text("\n".join(js) + "\n", encoding="utf-8")
     print("escrito")

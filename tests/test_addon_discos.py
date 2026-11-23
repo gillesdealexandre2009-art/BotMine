@@ -1,5 +1,6 @@
 """Discos musicais da VULPUS: itens, sons e ícones coerentes; entrega dos guardiões sem repetir e sem perder disco."""
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -27,9 +28,8 @@ def test_itens_sons_e_icones_dos_tres_discos():
     for d in IDS:
         item = json.loads((BP / "items" / f"disco_{d}.json").read_text(encoding="utf-8"))["minecraft:item"]
         assert item["description"]["identifier"] == f"vulpus:disco_{d}"
-        assert item["description"]["menu_category"]["group"] == "itemGroup.name.vulpus_discos"
-        rec = item["components"]["minecraft:record"]
-        assert rec["sound_event"] in sons and 1 <= rec["comparator_signal"] <= 15
+        assert item["description"]["menu_category"]["group"] == "vulpus:itemGroup.name.vulpus_discos"
+        assert f"vulpus.musica_{d}" in sons  # tocada pela Jukebox Vulpus (script), não pelo toca-discos do jogo
         assert (RP / "sounds" / "vulpus" / f"disco_{d}.ogg").exists()
         assert f"vulpus_disco_{d}" in icones and f"item.vulpus:disco_{d}.name=" in pt
         assert item["components"]["minecraft:max_stack_size"] == 1
@@ -47,8 +47,9 @@ def test_duracao_do_item_e_a_do_arquivo_e_o_audio_e_vorbis():
         j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name:format=duration", "-of", "json", str(arq)],
                                       capture_output=True, text=True, check=True).stdout)
         assert j["streams"][0]["codec_name"] == "vorbis"
-        rec = json.loads((BP / "items" / f"disco_{d}.json").read_text(encoding="utf-8"))["minecraft:item"]["components"]["minecraft:record"]
-        assert abs(rec["duration"] - float(j["format"]["duration"])) < 0.01
+        cat = (BP / "scripts" / "textos" / "discos_catalogo.js").read_text(encoding="utf-8")
+        duracao = float(re.search(rf'chave: "{d}".*?duracao: ([0-9.]+)', cat).group(1))
+        assert abs(duracao - float(j["format"]["duration"])) < 0.01
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="precisa do Node")

@@ -57,6 +57,7 @@ import "./sistemas/xray.js";
 import "./sistemas/abate.js";
 import "./sistemas/obras.js";
 import "./sistemas/masm_jogo.js";
+import "./sistemas/jukebox.js";
 import "./sistemas/musica.js";
 import "./sistemas/arg.js";
 import "./sistemas/intervalo.js";
