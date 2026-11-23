@@ -23,12 +23,18 @@ const REPARO_TICKS = 60;
 /** Momentos (ticks depois de o dragão nascer) em que o jogo termina de recriar pilares e cristais; refazemos tudo neles. */
 const DEPOIS_DO_NASCER = [60, 200, 600];
 
-const estado = (() => {
-  const lido = lerMundo(CHAVE, null);
-  /** @type {{ cfg: ConfigTorre | null, ativa: boolean, canto1: { x: number, y: number, z: number } | null, canto2: { x: number, y: number, z: number } | null }} */
-  const e = { cfg: lido && lido.cfg ? lido.cfg : null, ativa: !!(lido && lido.ativa), canto1: null, canto2: null };
-  return e;
-})();
+/** @type {{ cfg: ConfigTorre | null, ativa: boolean, canto1: { x: number, y: number, z: number } | null, canto2: { x: number, y: number, z: number } | null }} */
+const estado = { cfg: null, ativa: false, canto1: null, canto2: null };
+// As propriedades do mundo não podem ser lidas durante o carregamento do script ("early execution"): lê no primeiro tick.
+system.run(() => {
+  try {
+    const lido = lerMundo(CHAVE, null);
+    estado.cfg = lido && lido.cfg ? lido.cfg : null;
+    estado.ativa = !!(lido && lido.ativa);
+  } catch (e) {
+    registrarErro("Torres do End: ler estado", e);
+  }
+});
 const guardar = () => salvarMundo(CHAVE, { cfg: estado.cfg, ativa: estado.ativa });
 
 /** @type {Set<number>} torres que não deu para colocar (trecho do mundo descarregado): tentamos de novo mais tarde */
