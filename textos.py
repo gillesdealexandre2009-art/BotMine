@@ -789,6 +789,16 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.35.0",
+        "Painel da Kiza novo: visual de dashboard, seletores de verdade e editor de embeds",
+        [
+            "🎨 **Painel da Kiza refeito:** barra lateral, cards, interruptores, avisos ao salvar, confirmações e menu próprio para o celular, no tema escuro da Vulpus",
+            "🔎 **Chega de copiar ID:** canais, cargos e membros agora são escolhidos numa lista com busca, com os dados reais do servidor. Canais e cargos que a Kiza não consegue usar aparecem bloqueados, com o motivo. O ID manual fica só como opção avançada",
+            "🧩 **Editor de embeds com prévia ao vivo:** título, descrição, cor, autor, miniatura, imagem, campos, rodapé e data, com salvar e **publicar direto no canal escolhido**. Os limites são os do Discord",
+            "👋 **Boas-vindas com embed:** use um embed salvo na mensagem de entrada, com {user}, {username}, {server} e {count}, prévia e mensagem de teste",
+        ],
+    ),
+    (
         "1.34.0",
         "Kiza nos servidores parceiros: perguntas do dia, boas-vindas, conversa e dois canais",
         [

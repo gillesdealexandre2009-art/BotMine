@@ -4,7 +4,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.34.0"
+VERSAO_INFO = "1.35.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -22,6 +22,7 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "painel_base", "Painel da Kiza (base)", "Chaves, antivácuo, limpeza, chave de IA, saúde", "🧰 Painel da Kiza (base) e o que veio com ele",
+        "**Painel novo (1.35.0):** barra lateral (Visão geral, Funções, Mensagens e embeds, Conversa com IA, Registro), seletores de canal, cargo e membro com os dados reais do servidor (sem digitar ID), e editor de embeds com prévia e botão de publicar.\n"
         "**Chaves por servidor:** tela em `/kiza/painel/` (e API em `/painel/api/kiza/modulos`), todas desligadas. Funcionam: **conversa, boas-vindas, perguntas do dia, antivácuo e chave de IA própria**. Só **\"aprende com este canal\"** continua em breve (exige fila de aprovação anônima e apagar tudo).\n"
         "**Antivácuo:** liga por servidor e por canal; espera 45 a 90 s; só responde se ninguém respondeu; 1 resposta por pessoa a cada 3 h e teto por hora.\n"
         "**Chave de IA própria:** exige `KIZA_COFRE_CHAVE` no Railway (chave Fernet) para o cofre cifrar. Sem ela nada é guardado. Gerar uma: `python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\"`. Nada na Kiza usa essa chave ainda (a conversa de servidor é futura): é a base testada.\n"
