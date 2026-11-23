@@ -4,6 +4,18 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 23/11/2026: servidor 1.26.66.1, discos musicais, Cavaleiros KNT e inventário criativo
+
+🔧 Servidor atualizado para a **1.26.66.1** (manifestos conferidos; `min_engine_version` segue 1.26.50).
+
+🎵 **3 discos musicais** (Laço de Âmbar, Ecos da Cidade, Canto das Águas): OGG Vorbis, `minecraft:record` com a duração real de cada faixa, sons registrados, ícones 16x16 próprios. Cada guardião dos andares 1 a 3 da masmorra dá o disco do andar, uma vez por pessoa (`/vulpus:discos` mostra a coleção; inventário cheio vira pendente).
+
+⚔️ **Tema Cavaleiro KNT** (Booster): armadura e as 6 ferramentas, bandeira de clã com sol, cores Brilho/Clã KNT.
+
+🗂️ **Grupos no inventário criativo**: Armaduras, Ferramentas, Armas, Cosméticos, Discos Musicais, Decoração e Utilitários (os identificadores não mudaram).
+
+---
+
 ## 23/11/2026 (equipe): mobília em escala real e relatório de peças de booster
 
 🪑 **Conjuntos de mobília** (`/vulpus:conjunto`, só equipe por enquanto): piquenique compacto e em família, chá com almofadas e cantinho de praça colocam todas as peças de uma vez, se houver espaço, e quebrar uma peça devolve tudo como item. A venda aos jogadores só entra depois de a equipe aprovar as prévias e o preço.

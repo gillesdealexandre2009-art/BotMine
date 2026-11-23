@@ -2,11 +2,7 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "vulpus:dragao_chestplate",
-      "menu_category": {
-        "category": "equipment",
-        "group": "itemGroup.name.vulpus_armaduras"
-      }
+      "identifier": "vulpus:dragao_chestplate"
     },
     "components": {
       "minecraft:icon": {

@@ -789,6 +789,17 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.36.0",
+        "Jornada Vulpus, variáveis e modelos prontos no Painel da Kiza",
+        [
+            "📅 **Jornada Vulpus:** o `/daily` agora conta a sequência pelo dia do calendário (horário de Brasília), com **Shards** (separados das Caudas), **Selos de Proteção** (no máximo 2, perdoam um dia perdido), conquistas de sequência, loja e um painel com cartão e botões",
+            "🛠️ **Admin da Jornada:** `/jornada-admin` para dar ou tirar Shards e Selos e reiniciar a sequência de alguém, tudo registrado no histórico",
+            "🧩 **Variáveis nas mensagens:** `{@user}`, `{user.name}`, `{user.avatar}`, `{guild.name}`, `{guild.size}`, `{guild.icon}` e outras, com a tabela de valores reais no painel e botões para inserir",
+            "🗂️ **16 modelos prontos** de boas-vindas, saída, regras, anúncio, evento, sorteio e mais: escolha, ajuste e salve",
+            "🚪 **Mensagem de saída** e opção de **apagar a mensagem depois de N segundos** nas boas-vindas",
+        ],
+    ),
+    (
         "1.35.0",
         "Painel da Kiza novo: visual de dashboard, seletores de verdade e editor de embeds",
         [
@@ -1250,6 +1261,19 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_23_servidor_1_26_66_1",
+        "🔧 Minecraft · 23/11/2026: servidor atualizado para a 1.26.66.1",
+        "🔧 O servidor foi atualizado para a versão **1.26.66.1** do Minecraft Bedrock. Se o jogo pedir, atualize o seu também.\n\n"
+        "✅ O pacote da Vulpus foi conferido contra essa versão (manifestos, scripts e registro do jogo) e reiniciado junto. Se você notar algo estranho depois da atualização (item sem textura, som faltando, comando que não responde), conte no canal de suporte com o horário e o que estava fazendo.",
+    ),
+    (
+        "mc_2026_11_23_discos_knt",
+        "🎵 Minecraft · 23/11/2026: discos musicais, Cavaleiros KNT e o inventário criativo organizado",
+        "🎵 **3 discos musicais da Vulpus:** **Laço de Âmbar**, **Ecos da Cidade** e **Canto das Águas**. Tocam no toca-discos comum. Cada **guardião dos andares 1, 2 e 3 da masmorra** deixa o disco do seu andar para quem participou da luta, **uma vez por pessoa**. Inventário cheio? O disco fica guardado e chega quando abrir espaço. Veja a coleção com `/vulpus:discos`.\n\n"
+        "⚔️ **Cavaleiros KNT:** armadura e ferramentas (espada, picareta, machado, pá, enxada e lança) do tema Cavaleiro, com a bandeira do clã de **sol dourado** sobre azul-marinho. É do Booster, como Cristal, MikuDayo e Bocchi: só a aparência muda, o poder é o da Netherite. Na Forja Kitsune, aba Booster.\n\n"
+        "🗂️ **Inventário criativo:** os itens da Vulpus agora ficam em grupos: Armaduras, Ferramentas, Armas, Discos Musicais, Decoração e Utilitários.",
+    ),
     (
         "mc_2026_11_23_torres_end",
         "🗼 Minecraft · 23/11/2026: as torres do End agora são nossas",

@@ -4,11 +4,19 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.35.0"
+VERSAO_INFO = "1.36.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "jornada", "Jornada Vulpus", "Daily, Shards, Selos, loja e admin", "📅 Jornada Vulpus: como funciona e como administrar",
+        "**Daily:** `/daily` abre o painel (cartão, resgatar, loja, conquistas, calendário). A sequência conta por **dia do calendário em Brasília**, não por 24 horas. Ciclo de 7 dias; no 7º vem 1 Selo de Proteção.\n"
+        "**Shards** são a moeda da Jornada (separados das Caudas). **Selos de Proteção** (máx. 2, ajuste `jornada_max_protecoes`) cobrem um dia perdido e só são gastos no próximo resgate.\n"
+        "**Conquistas** de sequência em 1, 3, 7, 14, 30, 60, 100 e 365 dias; as de 14 a 100 dão itens da loja.\n"
+        "**Admin:** `/jornada-admin` (Shards, Selos, reiniciar sequência, estatísticas). Tudo vai para o histórico e para a auditoria.\n"
+        "**Painel da Kiza:** variáveis (`{@user}`, `{guild.size}`...), tabela com valores reais, 16 modelos prontos e mensagem de saída. Veja em Mensagens e embeds.",
+    ),
     (
         "parcerias_v2", "Parcerias v2", "Botões, enviar agora, dois lados, movimento", "🤝 Parcerias: o que mudou e como usar",
         "**Pedir:** o painel tem os botões **Parceria** e **Mega Parceria** (a modalidade não é mais digitada). Painéis já publicados continuam funcionando como Parceria normal; para mostrar os dois botões, republique o painel pelo `/setup`.\n"
