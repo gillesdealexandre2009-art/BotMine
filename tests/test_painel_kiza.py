@@ -35,7 +35,7 @@ def test_api_lista_tudo_desligado_exige_permissao_e_audita():
         cen.p1.membros[ADMIN_PARC] = FakeMembro(ADMIN_PARC, cen.p1, manage_guild=False)
         assert (await c.get(f"/painel/api/kiza/modulos?guild_id={PARC1}", headers=h)).status == 403
         cen.p1.membros[ADMIN_PARC] = FakeMembro(ADMIN_PARC, cen.p1, manage_guild=True)
-        r = await c.put("/painel/api/kiza/modulos", json={"guild_id": str(PARC1), "chave": "conversa", "ligada": True}, headers=h)
+        r = await c.put("/painel/api/kiza/modulos", json={"guild_id": str(PARC1), "chave": "aprende", "ligada": True}, headers=h)
         assert r.status == 409 and (await r.json())["erro"] == "em_breve"  # módulo sem código por trás não liga
         r = await c.put("/painel/api/kiza/modulos", json={"guild_id": str(PARC1), "chave": "antivacuo", "ligada": True, "config": {"espera_s": 5}}, headers=h)
         assert r.status == 400

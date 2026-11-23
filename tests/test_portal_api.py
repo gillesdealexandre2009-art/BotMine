@@ -190,7 +190,7 @@ def test_fluxo_completo_enviar_aprovar_postar_renovar():
         assert (await c.post("/painel/api/parceiros/reativar", json={"guild_id": str(PARC1)}, headers=h)).status == 200
         assert len(cen.mural.msgs) == 1
         est = await (await c.get(f"/painel/api/parceiros/estatisticas?guild_id={PARC1}", headers=h)).json()
-        assert set(est) == {"entradas_mes", "divulgacoes", "proxima", "destinos", "ultimo_erro", "cartao_nos_dois", "modalidade"} and est["destinos"] == [] and est["cartao_nos_dois"] is False
+        assert set(est) == {"entradas_mes", "divulgacoes", "proxima", "destinos", "ultimo_erro", "cartao_nos_dois", "modalidade", "canal_kiza_id", "contrato"} and est["destinos"] == [] and est["cartao_nos_dois"] is False
         assert (await c.post("/painel/api/parceiros/sair", json={"guild_id": str(PARC1)}, headers=h)).status == 200
         assert (await cen.banco.parceria_obter(pid))["status"] == "encerrada" and not cen.mural.msgs
 

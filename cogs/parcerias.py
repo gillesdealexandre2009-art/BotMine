@@ -1300,6 +1300,26 @@ class Parcerias(PortalParcerias, ParceriasV2, commands.Cog):
         _ok, texto = await self.ligar_dois_lados(parceria_id, acao == "ligar", interaction.user.id)
         await responder(interaction, texto)
 
+    @extra.command(name="aviso", description="(Equipe) Aviso das novidades aos parceiros atuais: prévia (padrão) ou enviar (1 vez por parceria).")
+    @app_commands.choices(acao=[app_commands.Choice(name="Só prévia (não envia nada)", value="previa"), app_commands.Choice(name="Enviar agora", value="enviar")])
+    @exigir_permissao(PERMISSAO)
+    async def cmd_aviso(self, interaction: discord.Interaction, acao: str = "previa") -> None:
+        await interaction.response.defer(ephemeral=True)
+        linhas, enviados = await self.aviso_parceiros(acao == "enviar")
+        cab = f"🦊 Enviei para {enviados} parceria(s)." if acao == "enviar" else "🦊 Prévia (nada foi enviado):"
+        await responder(interaction, truncar(cab + "\n" + ("\n".join(linhas) or "Nenhuma parceria ativa."), 1900))
+
+    @extra.command(name="canal_kiza", description="(Equipe) Define o canal da Kiza (conversa) de uma parceria.")
+    @exigir_permissao(PERMISSAO)
+    async def cmd_canal_kiza(self, interaction: discord.Interaction, parceria_id: int, canal_id: str) -> None:
+        await interaction.response.defer(ephemeral=True)
+        p = await self.bot.banco.parceria_obter(parceria_id)
+        if p is None or not p["guild_id"] or not canal_id.strip().isdigit():
+            await responder(interaction, "🦊 Parceria ou canal inválido (use o id numérico do canal).")
+            return
+        _ok, texto = await self.definir_canal_kiza(int(p["guild_id"]), int(canal_id))
+        await responder(interaction, "🦊 " + texto)
+
     @extra.command(name="movimento", description="(Equipe) Conta mensagens e pessoas do canal do parceiro (só contagem; não avisa ninguém).")
     @exigir_permissao(PERMISSAO)
     async def cmd_movimento(self, interaction: discord.Interaction, parceria_id: int) -> None:

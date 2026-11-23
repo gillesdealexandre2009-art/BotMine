@@ -109,6 +109,60 @@ class ParceriasV2:
             return True, f"🦊 Ligado: {motivo}."
         return True, f"🦊 Ligado, mas ainda não consegui postar ({motivo}). Ajuste o canal e use `/parceria dois_lados` de novo."
 
+    # ------------------------------------------------------------------ canal da Kiza (conversa) e contrato dos dois canais
+    async def definir_canal_kiza(self, guild_id: int, canal_id: int) -> tuple[bool, str]:
+        """Guarda o canal da Kiza (conversa) da parceria do servidor. Confere que existe, que é de texto e que a Kiza pode falar nele."""
+        banco = self.bot.banco
+        guild = self.bot.get_guild(guild_id)
+        canal = guild.get_channel(canal_id) if guild is not None else None
+        if canal is None or not hasattr(canal, "send"):
+            return False, "Não achei esse canal de texto. A Kiza precisa estar no servidor."
+        faltas = self.faltas_no_canal(guild, canal)  # type: ignore[attr-defined]
+        if faltas:
+            return False, "A Kiza não consegue falar nesse canal (faltam: " + ", ".join(faltas) + ")."
+        p = await banco.parceria_viva_do_servidor(guild_id)
+        if p is None:
+            return False, "Esse servidor não tem parceria em andamento."
+        await banco.parceria_atualizar(p["id"], kiza_canal_id=canal_id)
+        await banco.phist_add(guild_id, p["id"], "O canal da Kiza (conversa) foi definido.")
+        return True, "Canal da Kiza definido."
+
+    def contrato_dos_canais(self) -> str:
+        from site_api import url_site
+
+        return tp.renderizar("CONTRATO_CANAIS", painel=f"{url_site()}/kiza/painel/")
+
+    # ------------------------------------------------------------------ aviso aos parceiros que já existem (prévia por padrão; só envia quando a equipe manda)
+    async def aviso_parceiros(self, enviar: bool) -> tuple[list[str], int]:
+        """(linhas da prévia, quantos foram enviados). Cada parceria ativa recebe NO MÁXIMO UMA vez, no canal que ela mesma escolheu, sem menção. `enviar=False` só lista."""
+        from site_api import url_site
+
+        banco = self.bot.banco
+        texto = tp.renderizar("AVISO_PARCEIROS_V2", painel=f"{url_site()}/kiza/painel/")
+        linhas, enviados = [], 0
+        for p in await banco.parcerias_ativas():
+            chave = f"aviso_v2:{p['id']}"
+            if await banco.estado_get(chave):
+                linhas.append(f"#{p['id']} {p['nome']}: já avisado")
+                continue
+            guild = self.bot.get_guild(p["guild_id"]) if p["guild_id"] else None
+            canal = guild.get_channel(int(p["canal_parceiro_id"])) if guild is not None and p["canal_parceiro_id"] else None
+            if canal is None:
+                linhas.append(f"#{p['id']} {p['nome']}: sem canal definido (não dá para avisar)")
+                continue
+            if not enviar:
+                linhas.append(f"#{p['id']} {p['nome']}: receberia o aviso em #{canal.name}")
+                continue
+            msg, erro = await self._enviar(canal, embed=embed("Novidades da Kiza", texto))  # type: ignore[attr-defined]
+            if msg is not None:
+                await banco.estado_set(chave, str(agora()))
+                await banco.phist_add(int(p["guild_id"]), p["id"], "A Kiza avisou no canal de parcerias sobre as novidades (dois canais e Painel da Kiza).")
+                enviados += 1
+                linhas.append(f"#{p['id']} {p['nome']}: enviado")
+            else:
+                linhas.append(f"#{p['id']} {p['nome']}: não consegui enviar ({erro})")
+        return linhas, enviados
+
     # ------------------------------------------------------------------ enviar agora
     async def enviar_agora(self, parceria_id: int, por_id: int, quem: str = "equipe") -> tuple[bool, str]:
         """Manda agora as divulgações da Mega (uma por direção), fora do horário agendado. Normal: renova o cartão. O parceiro pode 1x por dia; nunca em rajada."""

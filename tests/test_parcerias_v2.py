@@ -123,3 +123,24 @@ def test_dm_de_parceria_ativa_cai_no_historico_do_portal_quando_a_dm_falha():
         assert pid
 
     rodar(corpo)
+
+
+def test_canal_da_kiza_e_aviso_aos_parceiros_so_envia_quando_mandam_e_uma_vez():
+    async def corpo(cen):
+        pid = await fluxo_ate_ativa(cen, "Toca do Lobo", "normal", cen.p1, cen.canal_p1)
+        ok, texto = await cen.cog.definir_canal_kiza(PARC1, cen.canal_p1.id)
+        assert ok and (await cen.banco.parceria_obter(pid))["kiza_canal_id"] == cen.canal_p1.id
+        ok, texto = await cen.cog.definir_canal_kiza(PARC1, 99999)
+        assert not ok and "Não achei" in texto
+        contrato = cen.cog.contrato_dos_canais().lower()
+        assert "canal de parcerias" in contrato and "nunca apaga mensagens de pessoas" in contrato
+        antes = len(cen.canal_p1.enviados)
+        linhas, enviados = await cen.cog.aviso_parceiros(False)  # prévia: não manda nada
+        assert enviados == 0 and len(cen.canal_p1.enviados) == antes and "receberia o aviso" in linhas[0]
+        linhas, enviados = await cen.cog.aviso_parceiros(True)
+        assert enviados == 1 and len(cen.canal_p1.enviados) == antes + 1
+        assert cen.canal_p1.enviados[-1]["allowed_mentions"].everyone is False
+        linhas, enviados = await cen.cog.aviso_parceiros(True)  # nunca duas vezes para a mesma parceria
+        assert enviados == 0 and "já avisado" in linhas[0]
+
+    rodar(corpo)

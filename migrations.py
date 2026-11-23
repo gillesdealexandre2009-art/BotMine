@@ -1728,3 +1728,28 @@ CREATE TABLE kiza_ia_uso (
 );
 """,
 ))
+
+MIGRACOES.append((
+    52,
+    """
+-- perguntas do dia (módulo do painel, desligado por padrão): o que foi enviado e os votos (só o id de quem votou e a opção)
+CREATE TABLE perguntas_envios (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id    INTEGER NOT NULL,
+    dia         TEXT    NOT NULL,
+    pergunta    INTEGER NOT NULL,
+    mensagem_id INTEGER NOT NULL DEFAULT 0,
+    criado_em   INTEGER NOT NULL
+);
+CREATE INDEX idx_perguntas_envios ON perguntas_envios (guild_id, dia);
+CREATE INDEX idx_perguntas_envios_msg ON perguntas_envios (guild_id, mensagem_id);
+CREATE TABLE perguntas_votos (
+    guild_id    INTEGER NOT NULL,
+    mensagem_id INTEGER NOT NULL,
+    user_id     INTEGER NOT NULL,
+    opcao       INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, mensagem_id, user_id)
+);
+""",
+))
+

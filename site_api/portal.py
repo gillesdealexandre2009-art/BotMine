@@ -263,6 +263,23 @@ class Portal:
         await banco.rascunho_salvar(gid, int(s["user_id"]), dados, dados["etapa"])
         return self.painel.json({"ok": True})
 
+    async def canal_kiza(self, request: web.Request) -> web.Response:
+        s, erro = await self._entrada(request, escrita=True)
+        if erro:
+            return erro
+        corpo, erro = await self._corpo(request)
+        if erro:
+            return erro
+        try:
+            gid = int(str(corpo.get("guild_id", "")))
+            canal_id = int(str(corpo.get("canal_id", "")))
+        except ValueError:
+            return self._erro(400, "invalido", "Servidor ou canal inválido.")
+        if not await self.bot.banco.ug_gerencia(int(s["user_id"]), gid):
+            return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
+        ok, texto = await self.cog().definir_canal_kiza(gid, canal_id)
+        return self.painel.json({"ok": ok, "mensagem": texto}, 200 if ok else 400)
+
     async def enviar(self, request: web.Request) -> web.Response:
         s, erro = await self._entrada(request, escrita=True)
         if erro:
@@ -387,6 +404,7 @@ def registrar(app: web.Application, bot: "Kiza", painel: "Painel") -> Portal:
             web.delete(f"{base}/imagem/{{id}}", p.imagem_apagar),
             web.get(f"{base}/checagem", p.checagem),
             web.post(f"{base}/canal", p.canal),
+            web.post(f"{base}/canal_kiza", p.canal_kiza),
             web.post(f"{base}/enviar", p.enviar),
             web.get(f"{base}/status", p.status),
             web.post(f"{base}/{{acao:renovar|pausar|reativar|sair|enviar_agora}}", p.acao),

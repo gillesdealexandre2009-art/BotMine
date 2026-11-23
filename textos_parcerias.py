@@ -110,6 +110,17 @@ CATALOGO: dict[str, list[str]] = {
         "Mais um parceiro para conhecer: **{servidor}**.\n{descricao}\nEntre por aqui: {convite}",
     ],
     # Avisos operacionais (equipe e parceiro)
+    "CONTRATO_CANAIS": [
+        "**Os dois canais da Kiza no seu servidor**\n"
+        "• **Canal de parcerias** (cartões): a Kiza posta o cartão da VULPUS e renova o dele de tempos em tempos, apagando só a mensagem antiga dela. Precisa de: Ver Canal, Enviar Mensagens e Incorporar Links.\n"
+        "• **Canal da Kiza** (conversa, opcional): onde ela responde quando é chamada e, se você ligar no painel, solta as perguntas do dia. Fora dele ela só responde se for mencionada.\n"
+        "A Kiza nunca apaga mensagens de pessoas, nunca cria nem apaga canais ou cargos e nada vem ligado sozinho: tudo está no Painel da Kiza ({painel}).",
+    ],
+    "AVISO_PARCEIROS_V2": [
+        "🦊 **Novidades da Kiza para parceiros**\n"
+        "Agora existem dois canais por servidor: o **canal de parcerias** (onde ficam os cartões) e, opcionalmente, o **canal da Kiza** (conversa). Dá para ter o cartão da VULPUS também aqui, renovado junto com o de vocês.\n"
+        "**Nada muda sozinho:** tudo vem desligado até alguém com Gerenciar Servidor ligar no Painel da Kiza ({painel}). O combinado do canal de parcerias continua o mesmo: ele precisa ter gente conversando.",
+    ],
     "PARCERIA_ATIVA_DM": [
         "🎉 **Parceria ativa!** **{servidor}** agora é parceiro da VULPUS ({modalidade}).\n\n"
         "Ficou assim: o cartão da VULPUS aparece em {canal_deles}; o seu aparece em {canal_vulpus}.{linha_mega} Está tudo funcionando nos conformes.\n\n"

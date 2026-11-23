@@ -63,6 +63,8 @@ class KizaPainelMixin:
         await self._exec("DELETE FROM kiza_auditoria WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
         await self._exec("DELETE FROM kiza_chaves_ia WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
         await self._exec("DELETE FROM kiza_ia_uso WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        await self._exec("DELETE FROM perguntas_envios WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        await self._exec("DELETE FROM perguntas_votos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------ limpeza de inativos (SÓ relatório): quem a equipe marcou como isento
     async def limpeza_isentos(self, guild_id: int) -> set[int]:
@@ -120,3 +122,31 @@ class KizaPainelMixin:
             "ON CONFLICT(guild_id, mes) DO UPDATE SET centavos = centavos + excluded.centavos, respostas = respostas + 1",
             (guild_id, mes, centavos),
         )
+
+    # ------------------------------------------------------------------ perguntas do dia
+    async def pergunta_registrar_envio(self, guild_id: int, dia: str, pergunta: int, mensagem_id: int) -> None:
+        await self._exec(  # type: ignore[attr-defined]
+            "INSERT INTO perguntas_envios (guild_id, dia, pergunta, mensagem_id, criado_em) VALUES (?, ?, ?, ?, ?)", (guild_id, dia, pergunta, mensagem_id, agora())
+        )
+
+    async def perguntas_do_dia(self, guild_id: int, dia: str) -> int:
+        r = await self._um("SELECT COUNT(*) AS n FROM perguntas_envios WHERE guild_id = ? AND dia = ?", (guild_id, dia))  # type: ignore[attr-defined]
+        return int(r["n"]) if r else 0
+
+    async def perguntas_usadas(self, guild_id: int, limite: int = 60) -> list[int]:
+        linhas = await self._todos("SELECT pergunta FROM perguntas_envios WHERE guild_id = ? ORDER BY id DESC LIMIT ?", (guild_id, limite))  # type: ignore[attr-defined]
+        return [int(r["pergunta"]) for r in reversed(linhas)]
+
+    async def pergunta_da_mensagem(self, guild_id: int, mensagem_id: int):
+        return await self._um("SELECT * FROM perguntas_envios WHERE guild_id = ? AND mensagem_id = ?", (guild_id, mensagem_id))  # type: ignore[attr-defined]
+
+    async def pergunta_votar(self, guild_id: int, mensagem_id: int, user_id: int, opcao: int) -> None:
+        await self._exec(  # type: ignore[attr-defined]
+            "INSERT INTO perguntas_votos (guild_id, mensagem_id, user_id, opcao) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(guild_id, mensagem_id, user_id) DO UPDATE SET opcao = excluded.opcao",
+            (guild_id, mensagem_id, user_id, opcao),
+        )
+
+    async def pergunta_votos(self, guild_id: int, mensagem_id: int) -> list[int]:
+        linhas = await self._todos("SELECT opcao FROM perguntas_votos WHERE guild_id = ? AND mensagem_id = ?", (guild_id, mensagem_id))  # type: ignore[attr-defined]
+        return [int(r["opcao"]) for r in linhas]

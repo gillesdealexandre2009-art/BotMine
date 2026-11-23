@@ -56,6 +56,7 @@ class PainelKiza:
         self.bot, self.painel = bot, painel
         self.limite_escrita = Limitador(30, 60)
         self.erros = ErrosRecentes()
+        self._teste_bv: dict[int, float] = {}
         logging.getLogger().addHandler(self.erros)
 
     def _erro(self, status: int, erro: str, mensagem: str) -> web.Response:
@@ -185,6 +186,57 @@ class PainelKiza:
             return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
         linhas = await self.bot.banco.kiza_auditoria(gid)
         return self.painel.json({"registros": [{"chave": r["chave"], "quem": str(r["user_id"]), "quando": int(r["quando"]), "antes": r["antes"], "depois": r["depois"]} for r in linhas]})
+
+    # ------------------------------------------------------------------ boas-vindas: prévia (sem enviar) e mensagem de teste (1 por minuto)
+    async def boas_vindas_previa(self, request: web.Request) -> web.Response:
+        s, erro = await self._entrada(request)
+        if erro:
+            return erro
+        try:
+            gid = int(request.query.get("guild_id", ""))
+        except ValueError:
+            return self._erro(400, "guild_invalido", "Servidor inválido.")
+        if not await self.pode_gerir(int(s["user_id"]), gid):
+            return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
+        from cogs.boas_vindas_servidor import montar_mensagem
+
+        guild = self.bot.get_guild(gid)
+        cfg = {**PM.padrao("boas_vindas"), **(await self.bot.banco.kiza_modulo_config(gid, "boas_vindas") or {})}
+        texto = montar_mensagem(str(cfg.get("mensagem") or ""), "@NovaPessoa", guild.name if guild else "Seu servidor", (guild.member_count if guild else 100) or 100)
+        return self.painel.json({"previa": texto, "canal_id": cfg.get("canal_id"), "cargo_id": cfg.get("cargo_id")})
+
+    async def boas_vindas_teste(self, request: web.Request) -> web.Response:
+        s, erro = await self._entrada(request, escrita=True)
+        if erro:
+            return erro
+        try:
+            corpo = await request.json()
+            gid = int(str(corpo.get("guild_id", "")))
+        except Exception:
+            return self._erro(400, "pedido_invalido", "Pedido inválido.")
+        uid = int(s["user_id"])
+        if not await self.pode_gerir(uid, gid):
+            return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
+        guild = self.bot.get_guild(gid)
+        if guild is None:
+            return self._erro(409, "kiza_ausente", "A Kiza não está nesse servidor.")
+        agora = time.time()
+        if agora - self._teste_bv.get(gid, 0) < 60:
+            return self._erro(429, "cedo_demais", "Espere um minuto para outro teste.")
+        cfg = await self.bot.banco.kiza_modulo_config(gid, "boas_vindas") or {}
+        canal = guild.get_channel(int(cfg.get("canal_id") or 0))
+        if canal is None or not hasattr(canal, "send"):
+            return self._erro(409, "sem_canal", "Escolha e salve um canal de boas-vindas primeiro.")
+        from cogs.boas_vindas_servidor import montar_mensagem
+        import discord
+
+        texto = "🧪 Teste das boas-vindas:\n" + montar_mensagem(str(cfg.get("mensagem") or ""), "**NovaPessoa**", guild.name, guild.member_count or 0)
+        try:
+            await canal.send(texto, allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException:
+            return self._erro(409, "sem_permissao_canal", "Não consegui enviar nesse canal. Confira as permissões da Kiza.")
+        self._teste_bv[gid] = agora
+        return self.painel.json({"ok": True, "mensagem": "Mensagem de teste enviada no canal."})
 
     # ------------------------------------------------------------------ chave de IA própria (só aqui, nunca no Discord)
     def ia(self) -> Any:
@@ -317,6 +369,8 @@ def registrar(app: web.Application, bot: "Kiza", painel: "Painel") -> PainelKiza
         web.get(f"{base}/modulos", k.modulos),
         web.put(f"{base}/modulos", k.salvar_modulo),
         web.get(f"{base}/auditoria", k.auditoria),
+        web.get(f"{base}/boas_vindas/previa", k.boas_vindas_previa),
+        web.post(f"{base}/boas_vindas/teste", k.boas_vindas_teste),
         web.get(f"{base}/ia", k.ia_estado),
         web.put(f"{base}/ia/chave", k.ia_salvar_chave),
         web.delete(f"{base}/ia/chave", k.ia_apagar_chave),

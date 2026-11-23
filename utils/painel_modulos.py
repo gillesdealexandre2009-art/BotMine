@@ -15,8 +15,8 @@ Campo = tuple[str, Any, int, int]
 MODULOS: dict[str, dict[str, Any]] = {
     "conversa": {
         "nome": "Conversa da Kiza",
-        "aviso": "A Kiza responde em linguagem natural SÓ quando alguém a menciona ou fala no canal que você escolher. Não lê o resto do servidor.",
-        "escopo": "servidor", "disponivel": False,
+        "aviso": "A Kiza responde SÓ quando alguém a menciona (ou chama \"kiza\" no canal que você escolher). Modo básico: respostas prontas, grátis. Com a sua chave de IA ligada, ela conversa melhor. Não lê o resto do servidor.",
+        "escopo": "servidor", "disponivel": True,
         "campos": {"canal_id": ("canal", 0, 0, 0)},
     },
     "aprende": {
@@ -37,13 +37,13 @@ MODULOS: dict[str, dict[str, Any]] = {
     "boas_vindas": {
         "nome": "Boas-vindas, regras e cargos",
         "aviso": "Assistente de configuração em passos (canal, mensagem com prévia, cargo automático). Só mexe no que a Kiza criar, com botão de desfazer.",
-        "escopo": "servidor", "disponivel": False,
+        "escopo": "servidor", "disponivel": True,
         "campos": {"canal_id": ("canal", 0, 0, 0), "cargo_id": ("cargo", 0, 0, 0), "mensagem": ("texto", "Bem-vindo(a), {user}, ao {server}!", 0, 500)},
     },
     "perguntas": {
         "nome": "Perguntas do dia",
         "aviso": "A Kiza lança 1 ou 2 perguntas por dia no canal escolhido (jogos, música, comida), com botões. Respeita o horário de silêncio. Não custa IA.",
-        "escopo": "servidor", "disponivel": False,
+        "escopo": "servidor", "disponivel": True,
         "campos": {"canal_id": ("canal", 0, 0, 0), "por_dia": ("int", 1, 1, 2), "silencio_ini": ("int", 22, 0, 23), "silencio_fim": ("int", 8, 0, 23)},
     },
     "ia_propria": {

@@ -415,4 +415,5 @@ class PortalParcerias:
             ],
             "ultimo_erro": {"texto": ultimo_erro["erro"], "em": int(ultimo_erro["criado_em"])} if ultimo_erro else None,
             "cartao_nos_dois": bool(p["cartao_nos_dois"]), "modalidade": p["modalidade"],
+            "canal_kiza_id": str(p["kiza_canal_id"]) if p["kiza_canal_id"] else None, "contrato": self.contrato_dos_canais(),  # type: ignore[attr-defined]
         }
