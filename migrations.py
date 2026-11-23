@@ -1704,3 +1704,27 @@ CREATE TABLE limpeza_isentos (
 """,
 ))
 
+
+MIGRACOES.append((
+    51,
+    """
+-- chave de IA PRÓPRIA do servidor ("traga a sua chave"): guardada SÓ cifrada (utils/cofre.py); a chave nunca volta para a tela
+CREATE TABLE kiza_chaves_ia (
+    guild_id      INTEGER PRIMARY KEY,
+    provedor      TEXT    NOT NULL DEFAULT 'anthropic',
+    chave_cifrada TEXT    NOT NULL,
+    ultimos4      TEXT    NOT NULL DEFAULT '',
+    salvo_por     INTEGER NOT NULL DEFAULT 0,
+    salvo_em      INTEGER NOT NULL DEFAULT 0,
+    estado        TEXT    NOT NULL DEFAULT 'nao_testada' CHECK (estado IN ('nao_testada', 'ok', 'invalida', 'sem_saldo', 'revogada')),
+    testada_em    INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE kiza_ia_uso (
+    guild_id  INTEGER NOT NULL,
+    mes       TEXT    NOT NULL,
+    centavos  REAL    NOT NULL DEFAULT 0,
+    respostas INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, mes)
+);
+""",
+))

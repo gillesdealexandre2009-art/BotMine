@@ -61,6 +61,8 @@ class KizaPainelMixin:
         """Chamado quando a Kiza sai do servidor: apaga módulos e auditoria daquele servidor (privacidade)."""
         await self._exec("DELETE FROM kiza_modulos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
         await self._exec("DELETE FROM kiza_auditoria WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        await self._exec("DELETE FROM kiza_chaves_ia WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        await self._exec("DELETE FROM kiza_ia_uso WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------ limpeza de inativos (SÓ relatório): quem a equipe marcou como isento
     async def limpeza_isentos(self, guild_id: int) -> set[int]:
@@ -88,3 +90,33 @@ class KizaPainelMixin:
     async def limpeza_vinculados(self, guild_id: int) -> set[int]:
         linhas = await self._todos("SELECT user_id FROM mc_vinculos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
         return {int(r["user_id"]) for r in linhas if r["user_id"]}
+
+    # ------------------------------------------------------------------ chave de IA própria do servidor (sempre cifrada; ver utils/cofre.py)
+    async def kiza_chave_salvar(self, guild_id: int, provedor: str, cifrada: str, ultimos4: str, user_id: int, estado: str) -> None:
+        t = agora()
+        await self._exec(  # type: ignore[attr-defined]
+            "INSERT INTO kiza_chaves_ia (guild_id, provedor, chave_cifrada, ultimos4, salvo_por, salvo_em, estado, testada_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(guild_id) DO UPDATE SET provedor = excluded.provedor, chave_cifrada = excluded.chave_cifrada, ultimos4 = excluded.ultimos4, "
+            "salvo_por = excluded.salvo_por, salvo_em = excluded.salvo_em, estado = excluded.estado, testada_em = excluded.testada_em",
+            (guild_id, provedor, cifrada, ultimos4, user_id, t, estado, t),
+        )
+
+    async def kiza_chave_obter(self, guild_id: int):
+        return await self._um("SELECT * FROM kiza_chaves_ia WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+
+    async def kiza_chave_estado(self, guild_id: int, estado: str) -> None:
+        await self._exec("UPDATE kiza_chaves_ia SET estado = ? WHERE guild_id = ?", (estado, guild_id))  # type: ignore[attr-defined]
+
+    async def kiza_chave_apagar(self, guild_id: int) -> None:
+        await self._exec("DELETE FROM kiza_chaves_ia WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+
+    async def kiza_ia_uso_mes(self, guild_id: int, mes: str) -> dict[str, float]:
+        r = await self._um("SELECT centavos, respostas FROM kiza_ia_uso WHERE guild_id = ? AND mes = ?", (guild_id, mes))  # type: ignore[attr-defined]
+        return {"centavos": float(r["centavos"]) if r else 0.0, "respostas": int(r["respostas"]) if r else 0}
+
+    async def kiza_ia_uso_somar(self, guild_id: int, mes: str, centavos: float) -> None:
+        await self._exec(  # type: ignore[attr-defined]
+            "INSERT INTO kiza_ia_uso (guild_id, mes, centavos, respostas) VALUES (?, ?, ?, 1) "
+            "ON CONFLICT(guild_id, mes) DO UPDATE SET centavos = centavos + excluded.centavos, respostas = respostas + 1",
+            (guild_id, mes, centavos),
+        )

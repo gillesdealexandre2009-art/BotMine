@@ -158,6 +158,10 @@ class PainelKiza:
             return self._erro(409, "em_breve", "Esse módulo ainda não está disponível.")
         if self.bot.get_guild(gid) is None and ligada:
             return self._erro(409, "kiza_ausente", "Convide a Kiza para o servidor antes de ligar uma função.")
+        if chave == "ia_propria" and ligada:
+            reg = await self.bot.banco.kiza_chave_obter(gid)
+            if reg is None or reg["estado"] != "ok":
+                return self._erro(409, "sem_chave", "Cole e teste a sua chave de IA antes de ligar o modo IA.")
         atual = await self.bot.banco.kiza_modulo_config(gid, chave)
         base = atual if atual is not None else {}
         nova, erros = PM.validar_config(chave, {**base, **(corpo.get("config") if isinstance(corpo.get("config"), dict) else {})})
@@ -181,6 +185,78 @@ class PainelKiza:
             return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
         linhas = await self.bot.banco.kiza_auditoria(gid)
         return self.painel.json({"registros": [{"chave": r["chave"], "quem": str(r["user_id"]), "quando": int(r["quando"]), "antes": r["antes"], "depois": r["depois"]} for r in linhas]})
+
+    # ------------------------------------------------------------------ chave de IA própria (só aqui, nunca no Discord)
+    def ia(self) -> Any:
+        from utils.ia_servidor import IaServidor
+
+        if getattr(self, "_ia", None) is None:
+            self._ia = IaServidor(self.bot)
+        return self._ia
+
+    async def ia_estado(self, request: web.Request) -> web.Response:
+        s, erro = await self._entrada(request)
+        if erro:
+            return erro
+        try:
+            gid = int(request.query.get("guild_id", ""))
+        except ValueError:
+            return self._erro(400, "guild_invalido", "Servidor inválido.")
+        if not await self.pode_gerir(int(s["user_id"]), gid):
+            return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
+        from utils import cofre
+        from utils.ia_servidor import mes_atual
+
+        reg = await self.bot.banco.kiza_chave_obter(gid)
+        uso = await self.bot.banco.kiza_ia_uso_mes(gid, mes_atual())
+        cfg = {**PM.padrao("ia_propria"), **(await self.bot.banco.kiza_modulo_config(gid, "ia_propria") or {})}
+        return self.painel.json({
+            "cofre_disponivel": cofre.disponivel(), "tem_chave": reg is not None, "provedor": reg["provedor"] if reg else None,
+            "ultimos4": reg["ultimos4"] if reg else None, "estado": reg["estado"] if reg else None, "salva_em": int(reg["salvo_em"]) if reg else None,
+            "gasto_mes_centavos": round(uso["centavos"], 4), "respostas_mes": int(uso["respostas"]),
+            "limite_mes_centavos": cfg["limite_mes_centavos"], "max_pessoa_dia": cfg["max_pessoa_dia"],
+            "aviso": "Estimativa feita aqui; confira o preço e o saldo no site do provedor. A chave nunca volta para esta tela.",
+        })
+
+    async def ia_salvar_chave(self, request: web.Request) -> web.Response:
+        s, erro = await self._entrada(request, escrita=True)
+        if erro:
+            return erro
+        try:
+            corpo = await request.json()
+            gid = int(str(corpo.get("guild_id", "")))
+            chave = corpo.get("chave", "")
+            provedor = str(corpo.get("provedor", "anthropic"))
+        except Exception:
+            return self._erro(400, "pedido_invalido", "Pedido inválido.")
+        if not isinstance(chave, str) or not chave:
+            return self._erro(400, "pedido_invalido", "Cole a chave.")
+        uid = int(s["user_id"])
+        if not await self.pode_gerir(uid, gid):
+            return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
+        ok, estado, mensagem = await self.ia().testar_e_salvar(gid, provedor, chave, uid)
+        chave = ""  # não fica na memória do pedido
+        if ok:  # registra a troca no histórico; o módulo só liga por escolha
+            cfg = await self.bot.banco.kiza_modulo_config(gid, "ia_propria") or PM.padrao("ia_propria")
+            ligada = await self.bot.banco.kiza_modulo_ligado(gid, "ia_propria")
+            await self.bot.banco.kiza_modulo_salvar(gid, "ia_propria", ligada, cfg, uid)
+        return self.painel.json({"ok": ok, "estado": estado, "mensagem": mensagem}, 200 if ok else 400)
+
+    async def ia_apagar_chave(self, request: web.Request) -> web.Response:
+        s, erro = await self._entrada(request, escrita=True)
+        if erro:
+            return erro
+        try:
+            gid = int(request.query.get("guild_id", ""))
+        except ValueError:
+            return self._erro(400, "guild_invalido", "Servidor inválido.")
+        uid = int(s["user_id"])
+        if not await self.pode_gerir(uid, gid):
+            return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
+        await self.bot.banco.kiza_chave_apagar(gid)
+        cfg = await self.bot.banco.kiza_modulo_config(gid, "ia_propria") or PM.padrao("ia_propria")
+        await self.bot.banco.kiza_modulo_salvar(gid, "ia_propria", False, cfg, uid)  # sem chave, o modo IA desliga
+        return self.painel.json({"ok": True, "mensagem": "Chave apagada. O modo IA foi desligado."})
 
     # ------------------------------------------------------------------ saúde
     async def coletar_saude(self) -> dict[str, Any]:
@@ -241,6 +317,9 @@ def registrar(app: web.Application, bot: "Kiza", painel: "Painel") -> PainelKiza
         web.get(f"{base}/modulos", k.modulos),
         web.put(f"{base}/modulos", k.salvar_modulo),
         web.get(f"{base}/auditoria", k.auditoria),
+        web.get(f"{base}/ia", k.ia_estado),
+        web.put(f"{base}/ia/chave", k.ia_salvar_chave),
+        web.delete(f"{base}/ia/chave", k.ia_apagar_chave),
         web.get(f"{base}/equipe/saude", k.saude_equipe),
         web.get("/painel/api/saude", k.saude),
     ])
