@@ -11,7 +11,7 @@ def test_catalogo_nasce_desligado_e_valida_limites():
     assert erros == {"espera_s": "use um valor entre 45 e 90"} and cfg["espera_s"] == 60 and "lixo" not in cfg
     cfg, erros = PM.validar_config("antivacuo", {"canal_id": "123", "espera_s": 75})
     assert not erros and cfg["canal_id"] == 123 and cfg["espera_s"] == 75
-    assert PM.validar_config("boas_vindas", {"mensagem": "x" * 501})[1] == {"mensagem": "texto de até 500 caracteres"}
+    assert PM.validar_config("boas_vindas", {"mensagem": "x" * 1501})[1] == {"mensagem": "texto de até 1500 caracteres"}
     assert "limpeza_inativos" not in PM.catalogo("servidor") and "limpeza_inativos" in PM.catalogo("equipe")
 
 

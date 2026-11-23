@@ -227,7 +227,71 @@ def test_boas_vindas_usam_o_embed_salvo_com_as_variaveis_da_entrada():
         texto, kw = enviados[0]
         assert texto is None and kw["embed"].title == "Oi Ana" and kw["embed"].description == "Você é o 12º em Toca"
         enviados.clear()
-        assert await cog.aplicar(guild, membro, {"canal_id": 10, "mensagem": "Oi {user}", "embed_id": 404})  # embed apagado: só o texto
+        assert await cog.aplicar(guild, membro, {"canal_id": 10, "mensagem": "Oi {@user}", "embed_id": 404})  # embed apagado: só o texto
         assert enviados[0][0] == "Oi <@9>" and enviados[0][1]["embed"] is None
 
     asyncio.run(corpo())
+
+
+# ------------------------------------------------------------------ variáveis reais e modelos prontos
+def test_variaveis_com_valores_reais_do_servidor_e_da_pessoa():
+    from datetime import datetime, timezone
+
+    from utils import variaveis as VAR
+
+    guild = SimpleNamespace(id=55, name="S O N H E", member_count=6, icon=SimpleNamespace(url="https://cdn.discordapp.com/icons/55/x.png"), owner=SimpleNamespace(display_name="Dona"),
+                            premium_subscription_count=3, channels=[1, 2, 3])
+    membro = SimpleNamespace(id=1532908192269602958, name="c0brzs", display_name="¿ | K O P E †", mention="<@1532908192269602958>", discriminator="0",
+                             display_avatar=SimpleNamespace(url="https://cdn.discordapp.com/avatars/1/a.png"), created_at=datetime(2026, 11, 1, 12, tzinfo=timezone.utc), joined_at=datetime(2026, 11, 20, 15, tzinfo=timezone.utc))
+    v = VAR.valores_membro(guild, membro, agora=datetime(2026, 11, 23, 12, tzinfo=timezone.utc))
+    assert v["{@user}"] == "<@1532908192269602958>" and v["{user.name}"] == v["{user}"] == "¿ | K O P E †" and v["{user.tag}"] == "@c0brzs" and v["{user.discriminator}"] == "0"
+    assert v["{user.avatar}"].endswith("/a.png") and v["{user.id}"] == "1532908192269602958" and v["{user.age}"] == "22 dias" and v["{user.created}"] == "01/11/2026" and v["{user.joined}"] == "20/11/2026"
+    assert v["{guild.name}"] == v["{guild}"] == "S O N H E" and v["{guild.size}"] == "6" and v["{guild.icon}"].endswith("x.png") and v["{guild.owner}"] == "Dona"
+    assert v["{guild.boosts}"] == "3" and v["{guild.channels}"] == "3" and v["{date}"] == "23/11/2026" and v["{time}"] == "09:00" and v["{user.position}"] == "6º"
+    # as mais longas primeiro: {user.name} nunca vira "{user}" + ".name"
+    assert VAR.trocar("{user.name}|{user}|{guild.size}|{x}", v) == "¿ | K O P E †|¿ | K O P E †|6|{x}"
+    assert set(VAR.CHAVES) >= {"{@user}", "{user.name}", "{user}", "{user.avatar}", "{user.id}", "{user.discriminator}", "{user.tag}", "{guild.name}", "{guild}", "{guild.size}", "{guild.icon}"}
+
+
+def test_embed_aceita_avatar_e_icone_como_variavel_e_some_se_nao_houver():
+    limpo, erros = EK.validar({"descricao": "oi", "thumbnail": "{user.avatar}", "imagem": "{guild.icon}", "rodape": {"texto": "x", "icone": "{guild.icon}"}})
+    assert not erros
+    e = EK.montar(limpo, {"{user.avatar}": "https://cdn.exemplo/a.png", "{guild.icon}": ""})  # servidor sem ícone: a imagem some, não quebra
+    assert e.thumbnail.url == "https://cdn.exemplo/a.png" and e.image.url is None and e.footer.icon_url is None
+    _l, erros = EK.validar({"descricao": "oi", "thumbnail": "{outra.coisa}"})
+    assert "thumbnail" in erros  # só essas duas variáveis valem como link
+
+
+def test_todos_os_modelos_prontos_sao_validos_e_so_usam_variaveis_que_existem():
+    import re
+
+    from utils import modelos_embed as ME
+    from utils import variaveis as VAR
+
+    modelos = ME.listar()
+    assert len(modelos) >= 12 and len({m["id"] for m in modelos}) == len(modelos)
+    assert {m["uso"] for m in modelos} >= {"boas_vindas", "saida", "geral"}
+    for m in modelos:
+        if m["embed"]:
+            limpo, erros = EK.validar(m["embed"])
+            assert not erros, (m["id"], erros)
+        assert m["embed"] or m["conteudo"], m["id"]
+        texto = m["conteudo"] + json.dumps(m["embed"] or {}, ensure_ascii=False)
+        for var in set(re.findall(r"\{[@\w.]+\}", texto)):
+            assert var in VAR.CHAVES, (m["id"], var)
+
+
+def test_api_variaveis_e_modelos_vem_do_servidor_real():
+    async def corpo(cen, c):
+        montar_servidor(cen)
+        cen.p1.member_count = 42
+        h = await sessao(cen)
+        d = await (await c.get(f"/painel/api/kiza/variaveis?guild_id={PARC1}", headers=h)).json()
+        por = {x["chave"]: x for x in d["variaveis"]}
+        assert por["{guild.name}"]["valor"] == "Toca do Lobo" and por["{guild.size}"]["valor"] == "42" and por["{@user}"]["de_pessoa"] is True and por["{guild}"]["de_pessoa"] is False
+        assert "{user.avatar}" in d["so_link"] and d["exemplo"]["{guild.size}"] == "42"
+        m = await (await c.get(f"/painel/api/kiza/modelos?guild_id={PARC1}", headers=h)).json()
+        assert any(x["id"] == "boas_vindas_cartao" for x in m["modelos"])
+        assert (await c.get(f"/painel/api/kiza/modelos?guild_id={PARC1}")).status == 401
+
+    rodar(corpo)

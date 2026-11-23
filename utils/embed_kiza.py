@@ -9,8 +9,10 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from utils import variaveis as VAR
+
 LIMITES = {"titulo": 256, "descricao": 4096, "campo_nome": 256, "campo_valor": 1024, "rodape": 2048, "autor": 256, "campos": 25, "total": 6000, "nome_salvo": 60}
-VARIAVEIS = ("{user}", "{username}", "{server}", "{count}")
+VARIAVEIS = VAR.CHAVES
 _COR = re.compile(r"^#[0-9a-fA-F]{6}$")
 _URL = re.compile(r"^https://[^\s<>\"']{4,500}$")
 
@@ -32,6 +34,8 @@ def _url(v: Any, campo: str, erros: dict[str, str]) -> str:
     v = (v or "").strip() if isinstance(v, str) else ""
     if not v:
         return ""
+    if v in VAR.SO_LINK:  # {user.avatar} e {guild.icon} viram o link na hora de enviar
+        return v
     if not _URL.match(v):
         erros[campo] = "use um link que comece com https://"
         return ""
@@ -98,9 +102,7 @@ def vazio(e: dict[str, Any]) -> bool:
 
 def trocar_variaveis(texto: str, valores: dict[str, str]) -> str:
     """Troca só as variáveis conhecidas; o resto do texto fica como está."""
-    for chave in VARIAVEIS:
-        texto = texto.replace(chave, valores.get(chave, chave))
-    return texto
+    return VAR.trocar(texto, valores)
 
 
 def montar(e: dict[str, Any], valores: Optional[dict[str, str]] = None):
@@ -109,17 +111,21 @@ def montar(e: dict[str, Any], valores: Optional[dict[str, str]] = None):
 
     v = valores or {}
     t = lambda s: trocar_variaveis(s, v)  # noqa: E731
-    emb = discord.Embed(title=t(e["titulo"]) or None, description=t(e["descricao"]) or None, color=int(e["cor"].lstrip("#"), 16), url=e["titulo_url"] or None)
+    def link(s: str) -> Optional[str]:  # link já com as variáveis trocadas; se não ficou um https válido, some (ex.: servidor sem ícone)
+        r = t(s) if s else ""
+        return r if r.startswith("https://") else None
+
+    emb = discord.Embed(title=t(e["titulo"]) or None, description=t(e["descricao"]) or None, color=int(e["cor"].lstrip("#"), 16), url=link(e["titulo_url"]))
     if e["autor"]["nome"]:
-        emb.set_author(name=t(e["autor"]["nome"]), url=e["autor"]["url"] or None, icon_url=e["autor"]["icone"] or None)
-    if e["imagem"]:
-        emb.set_image(url=e["imagem"])
-    if e["thumbnail"]:
-        emb.set_thumbnail(url=e["thumbnail"])
+        emb.set_author(name=t(e["autor"]["nome"]), url=link(e["autor"]["url"]), icon_url=link(e["autor"]["icone"]))
+    if link(e["imagem"]):
+        emb.set_image(url=link(e["imagem"]))
+    if link(e["thumbnail"]):
+        emb.set_thumbnail(url=link(e["thumbnail"]))
     for c in e["campos"]:
         emb.add_field(name=t(c["nome"]), value=t(c["valor"]), inline=c["lado_a_lado"])
     if e["rodape"]["texto"]:
-        emb.set_footer(text=t(e["rodape"]["texto"]), icon_url=e["rodape"]["icone"] or None)
+        emb.set_footer(text=t(e["rodape"]["texto"]), icon_url=link(e["rodape"]["icone"]))
     if e["timestamp"]:
         emb.timestamp = datetime.now(timezone.utc)
     return emb

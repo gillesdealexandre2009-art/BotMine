@@ -38,7 +38,13 @@ MODULOS: dict[str, dict[str, Any]] = {
         "nome": "Boas-vindas, regras e cargos",
         "aviso": "Assistente de configuração em passos (canal, mensagem com prévia, cargo automático). Só mexe no que a Kiza criar, com botão de desfazer.",
         "escopo": "servidor", "disponivel": True,
-        "campos": {"canal_id": ("canal", 0, 0, 0), "cargo_id": ("cargo", 0, 0, 0), "mensagem": ("texto", "Bem-vindo(a), {user}, ao {server}!", 0, 500), "embed_id": ("embed", 0, 0, 0)},
+        "campos": {"canal_id": ("canal", 0, 0, 0), "cargo_id": ("cargo", 0, 0, 0), "mensagem": ("texto", "Bem-vindo(a), {@user}, ao {guild.name}!", 0, 1500), "embed_id": ("embed", 0, 0, 0), "apagar_apos_s": ("int", 0, 0, 3600)},
+    },
+    "saida": {
+        "nome": "Mensagem de saída",
+        "aviso": "Avisa no canal escolhido quando alguém sai do servidor. Pode usar um embed pronto e apagar sozinha depois de alguns segundos.",
+        "escopo": "servidor", "disponivel": True,
+        "campos": {"canal_id": ("canal", 0, 0, 0), "mensagem": ("texto", "{user.name} saiu de {guild.name}.", 0, 1500), "embed_id": ("embed", 0, 0, 0), "apagar_apos_s": ("int", 0, 0, 3600)},
     },
     "perguntas": {
         "nome": "Perguntas do dia",

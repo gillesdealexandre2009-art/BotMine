@@ -200,10 +200,13 @@ class PainelKiza:
         if not await self.pode_gerir(int(s["user_id"]), gid):
             return self._erro(403, "sem_permissao", "Você precisa ter a permissão Gerenciar Servidor nesse servidor.")
         from cogs.boas_vindas_servidor import montar_mensagem
+        from utils import variaveis as VAR
 
         guild = self.bot.get_guild(gid)
         cfg = {**PM.padrao("boas_vindas"), **(await self.bot.banco.kiza_modulo_config(gid, "boas_vindas") or {})}
-        texto = montar_mensagem(str(cfg.get("mensagem") or ""), "@NovaPessoa", guild.name if guild else "Seu servidor", (guild.member_count if guild else 100) or 100)
+        quem = guild.get_member(int(s["user_id"])) if guild else None
+        valores = VAR.valores_membro(guild, quem) if (guild and quem) else (VAR.exemplo_sem_pessoa(guild) if guild else {})
+        texto = montar_mensagem(str(cfg.get("mensagem") or ""), valores)
         embed = None
         if int(cfg.get("embed_id") or 0):
             r = await self.bot.banco.kiza_embed_obter(gid, int(cfg["embed_id"]))
@@ -234,19 +237,21 @@ class PainelKiza:
         if canal is None or not hasattr(canal, "send"):
             return self._erro(409, "sem_canal", "Escolha e salve um canal de boas-vindas primeiro.")
         from cogs.boas_vindas_servidor import montar_mensagem
+        from utils import variaveis as VAR
         import discord
 
-        texto = "🧪 Teste das boas-vindas:\n" + montar_mensagem(str(cfg.get("mensagem") or ""), "**NovaPessoa**", guild.name, guild.member_count or 0)
+        quem = guild.get_member(uid)
+        valores = VAR.valores_membro(guild, quem) if quem is not None else VAR.exemplo_sem_pessoa(guild)
+        texto = "Teste das boas-vindas:\n" + montar_mensagem(str(cfg.get("mensagem") or ""), valores)
         embed = None
         if int(cfg.get("embed_id") or 0):
             r = await self.bot.banco.kiza_embed_obter(gid, int(cfg["embed_id"]))
             if r is not None:
-                from cogs.boas_vindas_servidor import valores_da_entrada
                 from utils import embed_kiza as EK
 
                 limpo, erros = EK.validar(json.loads(r["dados"] or "{}"))
                 if not erros:
-                    embed = EK.montar(limpo, valores_da_entrada(guild, "**NovaPessoa**", "NovaPessoa"))
+                    embed = EK.montar(limpo, valores)
         try:
             await canal.send(texto, embed=embed, allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:

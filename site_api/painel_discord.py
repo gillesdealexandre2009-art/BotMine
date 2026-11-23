@@ -16,6 +16,8 @@ from aiohttp import web
 
 from site_api import Limitador
 from utils import embed_kiza as EK
+from utils import modelos_embed as ME
+from utils import variaveis as VAR
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
@@ -120,6 +122,25 @@ class PainelDiscord:
             for m in achados
         ]})
 
+    # ------------------------------------------------------------------ variáveis e modelos prontos
+    async def variaveis(self, request: web.Request) -> web.Response:
+        """A tabela "Quais variáveis posso usar?" com valores REAIS: o servidor é o de verdade e a pessoa de exemplo é quem está logada no painel."""
+        s, guild, gid, erro = await self._guilda(request)
+        if erro:
+            return erro
+        membro = guild.get_member(int(s["user_id"]))
+        valores = VAR.valores_membro(guild, membro) if membro is not None else VAR.exemplo_sem_pessoa(guild)
+        return self.painel.json({
+            "variaveis": [{"chave": c, "descricao": d, "de_pessoa": p, "valor": valores.get(c, "")} for c, d, p in VAR.DOC],
+            "exemplo": valores, "so_link": list(VAR.SO_LINK),
+        })
+
+    async def modelos(self, request: web.Request) -> web.Response:
+        s, guild, gid, erro = await self._guilda(request)
+        if erro:
+            return erro
+        return self.painel.json({"modelos": ME.listar()})
+
     # ------------------------------------------------------------------ embeds
     async def embeds_listar(self, request: web.Request) -> web.Response:
         s, guild, gid, erro = await self._guilda(request)
@@ -216,7 +237,9 @@ class PainelDiscord:
         limpo, erros = EK.validar(dados)
         if erros:
             return self.painel.json({"erro": "invalido", "erros": erros}, 400)
-        valores = {"{server}": guild.name, "{count}": str(guild.member_count or 0), "{user}": "membro", "{username}": "membro"}
+        valores = VAR.valores_servidor(guild)  # publicar à mão não tem "quem entrou": as variáveis de pessoa viram "membro"
+        valores.update({c: "membro" for c, _d, p in VAR.DOC if p and c not in VAR.SO_LINK})
+        valores.update({c: "" for c in VAR.SO_LINK if c == "{user.avatar}"})
         conteudo = EK.trocar_variaveis(str(corpo.get("conteudo") or "")[:1800], valores) or None
         try:
             msg = await canal.send(content=conteudo, embed=EK.montar(limpo, valores), allowed_mentions=discord.AllowedMentions.none())
@@ -234,6 +257,8 @@ def registrar(app: web.Application, bot: "Kiza", painel: "Painel", k: "PainelKiz
         web.get(f"{base}/canais", d.canais),
         web.get(f"{base}/cargos", d.cargos),
         web.get(f"{base}/membros", d.membros),
+        web.get(f"{base}/variaveis", d.variaveis),
+        web.get(f"{base}/modelos", d.modelos),
         web.get(f"{base}/embeds", d.embeds_listar),
         web.get(f"{base}/embeds/{{id}}", d.embed_ver),
         web.put(f"{base}/embeds", d.embed_salvar),

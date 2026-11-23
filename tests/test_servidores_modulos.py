@@ -67,7 +67,7 @@ class _Canal:
 
 
 def test_boas_vindas_monta_so_as_tres_variaveis_e_so_manda_uma_mensagem_e_um_cargo():
-    assert BV.montar_mensagem("Oi {user}, bem-vindo ao {server}! Somos {count}. {outra}", "@Ana", "Toca", 42) == "Oi @Ana, bem-vindo ao Toca! Somos 42. {outra}"
+    assert BV.montar_mensagem("Oi {@user}, bem-vindo ao {guild.name}! Somos {guild.size}. {outra}", {"{@user}": "@Ana", "{guild.name}": "Toca", "{guild.size}": "42"}) == "Oi @Ana, bem-vindo ao Toca! Somos 42. {outra}"
 
     async def corpo():
         canal = _Canal(10)
@@ -79,7 +79,7 @@ def test_boas_vindas_monta_so_as_tres_variaveis_e_so_manda_uma_mensagem_e_um_car
         guild = SimpleNamespace(id=5, name="Toca", member_count=7, get_channel=lambda i: canal if i == 10 else None, get_role=lambda i: SimpleNamespace(id=i) if i == 33 else None)
         membro = SimpleNamespace(mention="<@9>", add_roles=add_roles)
         cog = BV.BoasVindasServidor(SimpleNamespace())
-        ok = await cog.aplicar(guild, membro, {"canal_id": 10, "cargo_id": 33, "mensagem": "Oi {user}!"})
+        ok = await cog.aplicar(guild, membro, {"canal_id": 10, "cargo_id": 33, "mensagem": "Oi {@user}!"})
         assert ok and canal.enviados[0][0] == "Oi <@9>!" and cargos == [33]
         assert canal.enviados[0][1]["allowed_mentions"].everyone is False and canal.enviados[0][1]["allowed_mentions"].roles is False
         cargos.clear()
@@ -157,10 +157,10 @@ def test_api_liga_perguntas_e_mostra_previa_das_boas_vindas():
         h = await sessao(cen)
         r = await c.put("/painel/api/kiza/modulos", json={"guild_id": str(PARC1), "chave": "perguntas", "ligada": True, "config": {"canal_id": 21, "por_dia": 2}}, headers=h)
         assert r.status == 200 and await cen.banco.kiza_modulo_ligado(PARC1, "perguntas")
-        r = await c.put("/painel/api/kiza/modulos", json={"guild_id": str(PARC1), "chave": "boas_vindas", "ligada": False, "config": {"mensagem": "Oi {user}, bem-vindo ao {server}!"}}, headers=h)
+        r = await c.put("/painel/api/kiza/modulos", json={"guild_id": str(PARC1), "chave": "boas_vindas", "ligada": False, "config": {"mensagem": "Oi {@user}, bem-vindo ao {guild.name}!"}}, headers=h)
         assert r.status == 200
         d = await (await c.get(f"/painel/api/kiza/boas_vindas/previa?guild_id={PARC1}", headers=h)).json()
-        assert d["previa"].startswith("Oi @NovaPessoa, bem-vindo ao Toca do Lobo")
+        assert d["previa"].startswith("Oi <@") and d["previa"].endswith("bem-vindo ao Toca do Lobo!")
         r = await c.put("/painel/api/kiza/modulos", json={"guild_id": str(PARC1), "chave": "aprende", "ligada": True}, headers=h)
         assert r.status == 409  # ainda em breve
 

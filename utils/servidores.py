@@ -112,7 +112,7 @@ def eh_parceiro(guild_id: Optional[int]) -> bool:
 
 # Eventos de servidor PARCEIRO que vão, por um caminho separado, SÓ para os módulos opt-in do Painel da Kiza (cada módulo confere se o admin ligou).
 # Nenhum outro cog (XP, automod, IA, logs...) recebe esses eventos.
-ROTAS_DE_MODULOS = {"message": ("Antivacuo", "ConversaServidor"), "member_join": ("BoasVindasServidor",)}
+ROTAS_DE_MODULOS = {"message": ("Antivacuo", "ConversaServidor"), "member_join": ("BoasVindasServidor",), "member_remove": ("BoasVindasServidor",)}
 
 
 def evento_permitido(nome: str, args: Iterable[Any]) -> bool:

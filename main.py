@@ -109,7 +109,7 @@ class Kiza(commands.Bot):
         gid = servidores.guild_id_do_evento(args)
         if not servidores.eh_parceiro(gid):
             return
-        metodo = "on_message" if nome == "message" else "on_member_join"
+        metodo = {"message": "on_message", "member_join": "on_member_join", "member_remove": "on_member_remove"}[nome]
         for cog_nome in alvos:
             cog = self.get_cog(cog_nome)
             fn = getattr(cog, metodo, None) if cog is not None else None
