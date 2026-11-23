@@ -1690,3 +1690,17 @@ CREATE INDEX idx_kiza_auditoria ON kiza_auditoria (guild_id, id DESC);
 """,
 ))
 
+MIGRACOES.append((
+    50,
+    """
+-- limpeza de inativos (SÓ relatório nesta versão): quem a equipe marcou para nunca entrar na lista
+CREATE TABLE limpeza_isentos (
+    guild_id INTEGER NOT NULL,
+    user_id  INTEGER NOT NULL,
+    por_id   INTEGER NOT NULL DEFAULT 0,
+    quando   INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))
+

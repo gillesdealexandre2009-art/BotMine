@@ -61,3 +61,30 @@ class KizaPainelMixin:
         """Chamado quando a Kiza sai do servidor: apaga módulos e auditoria daquele servidor (privacidade)."""
         await self._exec("DELETE FROM kiza_modulos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
         await self._exec("DELETE FROM kiza_auditoria WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+
+    # ------------------------------------------------------------------ limpeza de inativos (SÓ relatório): quem a equipe marcou como isento
+    async def limpeza_isentos(self, guild_id: int) -> set[int]:
+        linhas = await self._todos("SELECT user_id FROM limpeza_isentos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        return {int(r["user_id"]) for r in linhas}
+
+    async def limpeza_isentar(self, guild_id: int, user_id: int, por_id: int, isentar: bool) -> None:
+        if isentar:
+            await self._exec(  # type: ignore[attr-defined]
+                "INSERT OR REPLACE INTO limpeza_isentos (guild_id, user_id, por_id, quando) VALUES (?, ?, ?, ?)", (guild_id, user_id, por_id, agora())
+            )
+        else:
+            await self._exec("DELETE FROM limpeza_isentos WHERE guild_id = ? AND user_id = ?", (guild_id, user_id))  # type: ignore[attr-defined]
+
+    async def limpeza_atividade(self, guild_id: int) -> dict[int, int]:
+        """{user_id: última atividade registrada} (0 = nunca registrada)."""
+        linhas = await self._todos("SELECT user_id, ativo_em FROM perfis WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        return {int(r["user_id"]): int(r["ativo_em"] or 0) for r in linhas}
+
+    async def limpeza_avisados(self, guild_id: int) -> set[int]:
+        """Quem já recebeu pelo menos a 1ª mensagem da saudade (que traz a regra dos dias)."""
+        linhas = await self._todos("SELECT user_id FROM saudade WHERE guild_id = ? AND estagio >= 1", (guild_id,))  # type: ignore[attr-defined]
+        return {int(r["user_id"]) for r in linhas}
+
+    async def limpeza_vinculados(self, guild_id: int) -> set[int]:
+        linhas = await self._todos("SELECT user_id FROM mc_vinculos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
+        return {int(r["user_id"]) for r in linhas if r["user_id"]}

@@ -164,6 +164,9 @@ class PainelKiza:
         if erros:
             return self.painel.json({"erro": "invalido", "erros": erros}, 400)
         await self.bot.banco.kiza_modulo_salvar(gid, chave, ligada, nova, uid)
+        cog = self.bot.get_cog("Antivacuo")
+        if cog is not None and chave == "antivacuo":
+            cog.esquecer(gid)  # vale já na próxima mensagem
         return self.painel.json({"ok": True, "chave": chave, "ligada": ligada, "config": nova})
 
     async def auditoria(self, request: web.Request) -> web.Response:

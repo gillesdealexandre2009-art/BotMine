@@ -71,6 +71,8 @@ SERVIDORES_CASA = tuple(int(x) for x in os.getenv("SERVIDORES_CASA", "").replace
 
 # --------------------------------------------------------------------------- cogs por flag
 COGS_PADRAO = [
+    "antivacuo",
+    "limpeza_inativos",
     "configuracao",
     "entrada",
     "cargos",
@@ -504,6 +506,7 @@ AJUSTES = {
     "parceria_hora_ini": (12, 0, 23, "Divulgação de parceria: hora em que a janela de envio abre"),
     "parceria_hora_fim": (22, 1, 24, "Divulgação de parceria: hora em que a janela de envio fecha"),
     "parceria_teto_dia": (6, 1, 100, "Divulgação de parceria: máximo de envios por dia, somando todas as parcerias"),
+    "limpeza_dias": (45, 14, 365, "Limpeza de inativos (SÓ relatório): dias sem atividade para entrar na lista de quem seria removido. Esta versão nunca expulsa ninguém"),
     "parceria_dm_ativa": (1, 0, 1, "Parceria: 1 = manda uma DM de \"parceria ativa\" a quem pediu, quando a equipe aprova (uma só, com o resumo e o combinado do canal)"),
     "parceria_movimento_ligado": (0, 0, 1, "Parceria: 1 = a Kiza confere (só conta mensagens, não lê) se o canal do parceiro tem movimento. DESLIGADO por padrão"),
     "parceria_movimento_so_relatorio": (1, 0, 1, "Parceria: 1 = a conferência de movimento só informa a equipe (não manda DM e não pausa ninguém)"),
