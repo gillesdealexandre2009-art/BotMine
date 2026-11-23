@@ -1300,7 +1300,7 @@ class Parcerias(PortalParcerias, ParceriasV2, commands.Cog):
         _ok, texto = await self.ligar_dois_lados(parceria_id, acao == "ligar", interaction.user.id)
         await responder(interaction, texto)
 
-    @extra.command(name="movimento", description="(Equipe) Mostra quantas mensagens e pessoas o canal do parceiro teve (só contagem; não avisa ninguém).")
+    @extra.command(name="movimento", description="(Equipe) Conta mensagens e pessoas do canal do parceiro (só contagem; não avisa ninguém).")
     @exigir_permissao(PERMISSAO)
     async def cmd_movimento(self, interaction: discord.Interaction, parceria_id: int) -> None:
         await interaction.response.defer(ephemeral=True)

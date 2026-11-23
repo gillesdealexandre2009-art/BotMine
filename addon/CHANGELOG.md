@@ -4,6 +4,14 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 23/11/2026 (equipe): mobília em escala real e relatório de peças de booster
+
+🪑 **Conjuntos de mobília** (`/vulpus:conjunto`, só equipe por enquanto): piquenique compacto e em família, chá com almofadas e cantinho de praça colocam todas as peças de uma vez, se houver espaço, e quebrar uma peça devolve tudo como item. A venda aos jogadores só entra depois de a equipe aprovar as prévias e o preço.
+
+📋 **Relatório de peças de booster** (`/vulpus:boosterrelatorio`, só equipe): anota quem veste armadura de booster sem ser booster. **Só relatório**: nada é tirado, bloqueado ou avisado. A regra ("dormir" e desfazer) só entra depois de olhar os números.
+
+---
+
 ## 23/11/2026: as torres do End agora são nossas
 
 🗼 As **10 torres do End** foram redesenhadas pela equipe: todas iguais, com o cristal no topo. Quando a luta com o **Ender Dragon** recomeça com os 4 cristais, as torres **voltam sozinhas**, e o dragão não as deixa destruídas por muito tempo.

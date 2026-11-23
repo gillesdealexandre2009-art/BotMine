@@ -789,6 +789,27 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.33.1",
+        "Painel da Kiza (base), antivácuo, limpeza em relatório e chave de IA própria",
+        [
+            "🧰 **Painel da Kiza (base):** cada servidor tem as funções da Kiza em chaves que **nascem todas desligadas**. Só quem tem Gerenciar Servidor liga (conferido na hora no Discord) e cada mudança fica registrada (quem, quando, antes e depois)",
+            "👋 **Antivácuo:** a Kiza responde o cumprimento solto que ninguém respondeu (\"bom dia\", \"oi\"), só no canal e no horário que o admin escolher, com limite por pessoa. Não guarda nada e não usa IA",
+            "🔑 **Chave de IA própria:** quem quiser conversa com IA no servidor cola a **própria chave** no painel (fica cifrada e nunca volta para a tela), com limite do mês e por pessoa. Se a chave falhar, a Kiza volta sozinha às respostas prontas",
+            "🧹 **Limpeza de inativos:** `/limpeza relatorio` mostra à equipe quantos membros sairiam por inatividade e por quê. É **só relatório**: ninguém é avisado, tirado ou mexido",
+        ],
+    ),
+    (
+        "1.33.0",
+        "Parcerias: botões Parceria e Mega, enviar agora e estado no portal",
+        [
+            "🤝 No painel de pedir parceria agora há **dois botões**, **Parceria** e **Mega Parceria**: acabou o campo de texto onde um erro de digitação dava problema",
+            "📨 **Enviar agora:** a equipe (`/parceria-extra enviar_agora`) e o parceiro (pelo portal, 1 vez por dia) mandam a divulgação na hora. Na parceria normal, o botão renova o cartão",
+            "👀 **Portal do parceiro** mostra o estado de cada canal (funcionando, próxima divulgação, ou pausado e o motivo) e o último erro, para ninguém ficar sem saber por que \"não manda nada\"",
+            "🪞 **Cartão nos dois servidores** (a equipe liga por parceria com `/parceria-extra dois_lados`): o cartão da VULPUS também aparece no canal do parceiro e é renovado junto. Parcerias que já existem não mudam sozinhas",
+            "🎉 Quando a equipe aprova, o responsável recebe **uma mensagem** com o resumo e o combinado: o canal precisa ter gente conversando. A Kiza pode conferir isso só **contando mensagens** (desligado por padrão e, ligado, começa só em relatório)",
+        ],
+    ),
+    (
         "1.32.1",
         "Aviso no Discord quando alguém derruba um guardião",
         [

@@ -4,11 +4,29 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.32.1"
+VERSAO_INFO = "1.33.1"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "parcerias_v2", "Parcerias v2", "Botões, enviar agora, dois lados, movimento", "🤝 Parcerias: o que mudou e como usar",
+        "**Pedir:** o painel tem os botões **Parceria** e **Mega Parceria** (a modalidade não é mais digitada). Painéis já publicados continuam funcionando como Parceria normal; para mostrar os dois botões, republique o painel pelo `/setup`.\n"
+        "**Enviar agora:** `/parceria-extra enviar_agora <n>` (equipe, sem limite) ou botão no portal (parceiro, 1x por dia). Mega: manda as duas divulgações na hora; normal: renova o cartão.\n"
+        "**Estado no portal:** cada canal mostra funcionando/pausado com o motivo, a próxima divulgação e o último erro.\n"
+        "**Cartão nos dois lados:** `/parceria-extra dois_lados <n> ligar|desligar` (desligado por padrão; só para quem a equipe ligar). O cartão da VULPUS vai ao canal do parceiro e renova junto com o seu.\n"
+        "**DM de parceria ativa:** uma mensagem a quem pediu, quando a equipe aprova (ajuste `parceria_dm_ativa`; se a DM falhar, o texto vai para o histórico do portal).\n"
+        "**Movimento do canal:** `/parceria-extra movimento <n>` só mostra a contagem (nunca avisa ninguém). A conferência automática (`parceria_movimento_ligado`) vem DESLIGADA e, ligada, começa em modo relatório (`parceria_movimento_so_relatorio` = 1).\n"
+        "**Ainda é só plano:** os dois canais por servidor (canal da Kiza para conversa) e o aviso aos parceiros que já existem.",
+    ),
+    (
+        "painel_base", "Painel da Kiza (base)", "Chaves, antivácuo, limpeza, chave de IA, saúde", "🧰 Painel da Kiza (base) e o que veio com ele",
+        "**Chaves por servidor:** API em `/painel/api/kiza/modulos` (todas desligadas). Conversa, aprende, boas-vindas e perguntas aparecem como \"em breve\" e não ligam. **Antivácuo** e **chave de IA própria** funcionam. A tela do painel no site ainda não existe: por enquanto é só a API.\n"
+        "**Antivácuo:** liga por servidor e por canal; espera 45 a 90 s; só responde se ninguém respondeu; 1 resposta por pessoa a cada 3 h e teto por hora.\n"
+        "**Chave de IA própria:** exige `KIZA_COFRE_CHAVE` no Railway (chave Fernet) para o cofre cifrar. Sem ela nada é guardado. Gerar uma: `python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\"`. Nada na Kiza usa essa chave ainda (a conversa de servidor é futura): é a base testada.\n"
+        "**Saúde para o Claude Code:** defina `KIZA_SAUDE_TOKEN` no Railway e chame `/painel/api/saude` com o cabeçalho `X-Saude-Token`. Sem a variável, o endereço nem existe. Mostra versão, laços, contagens de parcerias e erros recentes sem segredos.\n"
+        "**Limpeza de inativos:** `/limpeza relatorio`, `/limpeza isentar`, `/limpeza liberar`. Só relatório: o código não tem expulsão. Prazo em `/ajustes limpeza_dias` (45).",
+    ),
     (
         "masmorras_fim", "Masmorras e Fim", "Masmorras refeitas, Dungeon do Fim, armadura", "⚔️ Masmorras, Dungeon do Fim e Armadura do Dragão",
         "**Masmorras:** salas maiores, portais que seguram 1,6 s, golpes de terreno, chefe exposto e fúria. **Regenere a masmorra** no painel de Obras para as salas novas valerem. Aviso no Discord quando um guardião cai.\n"
