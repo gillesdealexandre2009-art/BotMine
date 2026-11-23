@@ -47,3 +47,6 @@ addon/tools/construcao/projetos/*/saida/
 
 # biblioteca de referência (pasta grande, não versionar)
 NAGATORO_REFERENCE_LIBRARY/
+
+# arquivos de mídia gerados pelos testes e pelo uso local (em produção ficam no volume)
+/midias/
