@@ -37,6 +37,22 @@ NOMES_TIPO = {
     "sword": ("Espada", "Sword"), "axe": ("Machado", "Axe"), "pickaxe": ("Picareta", "Pickaxe"),
     "shovel": ("Pá", "Shovel"), "hoe": ("Enxada", "Hoe"), "spear": ("Lança", "Spear"),
 }
+# Armas com a cabeça só de um lado (gume em +z no desenho) precisam ser ESPELHADAS em z na hora de ir para a mão: no quadro da mão o gume tem de ficar
+# para a frente (-z). Antes só a espada era espelhada, e ela é simétrica (espelhar quase não muda nada); o machado e a enxada, que são assimétricos,
+# ficavam com o gume para trás. Picareta, pá e lança são simétricas em z e não precisam.
+ESPELHAR_Z = ("sword", "axe", "hoe")
+
+# Variáveis que o PRÓPRIO JOGO calcula para quem segura uma lança (o item tem `minecraft:kinetic_weapon`; são as mesmas que a lança oficial usa): o giro de
+# apontar/carregar e o avanço do golpe. Sem elas a lança fica numa pose parada e nunca "aponta" para ninguém.
+VAR_1P = "c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z + c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z"
+VAR_3P_GIRO = "c.owning_entity->v.tp_melee_spear_use_attachable_rotation_z"
+VAR_3P_AVANCO = "c.owning_entity->v.tp_melee_spear_attack_attachable_position_z"
+# sinal do giro de apontar na 1ª pessoa: se no jogo a lança abaixar em vez de subir ao carregar, troque para -1 e rode o gerador de novo
+SINAL_APONTAR_1P = 1
+# o recuo/avanço do golpe (a animação "hit" da lança oficial: o osso anda em z e toca o som de acerto)
+GOLPE_LANCA = {"0.0": [0, 0, 0], "0.05": [0, 0, 1.5], "0.1": [0, 0, 7.5], "0.2": [0, 0, 6.0], "0.5": [0, 0, 0]}
+CONTROLADOR_GOLPE = "controller.animation.vulpus.arma.spear.hit"
+
 # bandeira que acompanha cada tema na folha de conferência (a Kitsune usa a Nove Caudas, que é a mais próxima)
 BANDEIRA_DO_TEMA = {"kitsune": "caudas", "caudas": "caudas", "cristal": "booster", "mikudayo": "mikudayo", "bocchi": "bocchi"}
 
@@ -57,12 +73,13 @@ def nome_loc(tema: str, tipo: str, idioma: int) -> str:
 def geometrias(tema: str) -> dict:
     geos = []
     for tipo in D.TIPOS:
-        g = B.geometria_arma_v2(f"geometry.vulpus.arma_{tema}_{tipo}", D.cubos(tema, tipo), D.GRIP_Y[tipo], tipo == "sword", D.INCLINACAO_3P[tipo])["minecraft:geometry"][0]
+        g = B.geometria_arma_v2(f"geometry.vulpus.arma_{tema}_{tipo}", D.cubos(tema, tipo), D.GRIP_Y[tipo], tipo in ESPELHAR_Z, D.INCLINACAO_3P[tipo])["minecraft:geometry"][0]
         geos.append(g)
     return {"format_version": "1.12.0", "minecraft:geometry": geos}
 
 
 def attachable(tema: str, tipo: str) -> dict:
+    lanca = tipo == "spear"
     return {
         "format_version": "1.10.0",
         "minecraft:attachable": {"description": {
@@ -73,8 +90,10 @@ def attachable(tema: str, tipo: str) -> dict:
             "animations": {
                 "empunhar_primeira_pessoa": f"animation.vulpus.arma.{tipo}.primeira_pessoa",
                 "empunhar_terceira_pessoa": f"animation.vulpus.arma.{tipo}.terceira_pessoa",
+                **({"hit": "animation.vulpus.arma.spear.hit", "hit_controller": CONTROLADOR_GOLPE} if lanca else {}),
             },
-            "scripts": {"animate": [{"empunhar_primeira_pessoa": "c.is_first_person"}, {"empunhar_terceira_pessoa": "!c.is_first_person"}]},
+            "scripts": {"animate": [{"empunhar_primeira_pessoa": "c.is_first_person"}, {"empunhar_terceira_pessoa": "!c.is_first_person"}, *(["hit_controller"] if lanca else [])]},
+            **({"sound_effects": {"hit": "item.spear.hit"}} if lanca else {}),
             "render_controllers": ["controller.render.item_default"],
         }},
     }
@@ -88,9 +107,35 @@ def animacoes() -> dict:
         s = D.ESCALA_MAO[tipo]
         rot, pos = D.POSE_MAO[D.POSE_DO_TIPO[tipo]]["1p"]
         # 3ª pessoa: vale o osso `item_3p` (preso ao braço); 1ª pessoa: vale o `root_item` (osso solto). Cada vista esconde o osso da outra.
-        anims[f"animation.vulpus.arma.{tipo}.terceira_pessoa"] = {"loop": True, "bones": {"item_3p": {"scale": s}, "root_item": {"scale": 0}}}
-        anims[f"animation.vulpus.arma.{tipo}.primeira_pessoa"] = {"loop": True, "bones": {"root_item": {"rotation": rot, "position": pos, "scale": D.ESCALA_1P[tipo]}, "item_3p": {"scale": 0}}}
+        terceira = {"item_3p": {"scale": s}, "root_item": {"scale": 0}}
+        primeira = {"root_item": {"rotation": rot, "position": pos, "scale": D.ESCALA_1P[tipo]}, "item_3p": {"scale": 0}}
+        if tipo == "spear":
+            # a lança segue as variáveis do jogo: apontar/carregar gira a arma e o golpe a faz avançar (como na lança oficial)
+            primeira["root_item"]["rotation"] = [rot[0], rot[1], f"{rot[2]} + {SINAL_APONTAR_1P} * ({VAR_1P})"]
+            terceira["item_3p"]["rotation"] = [0, 0, f"-({VAR_3P_GIRO})"]
+            terceira["item_3p"]["position"] = [0, 0, VAR_3P_AVANCO]
+        anims[f"animation.vulpus.arma.{tipo}.terceira_pessoa"] = {"loop": True, "bones": terceira}
+        anims[f"animation.vulpus.arma.{tipo}.primeira_pessoa"] = {"loop": True, "bones": primeira}
+    anims["animation.vulpus.arma.spear.hit"] = {
+        "loop": False, "animation_length": 0.5, "override_previous_animation": False,
+        "bones": {"root_item": {"position": GOLPE_LANCA}, "item_3p": {"position": GOLPE_LANCA}},
+        "sound_effects": {"0.0": {"effect": "hit"}},
+    }
     return {"format_version": "1.10.0", "animations": anims}
+
+
+def controlador_golpe() -> dict:
+    """Controlador do golpe da lança: quando o jogo diz que a lança acabou de acertar (até 5 ticks depois), toca a animação `hit` e volta ao normal."""
+    return {
+        "format_version": "1.10.0",
+        "animation_controllers": {CONTROLADOR_GOLPE: {
+            "initial_state": "default",
+            "states": {
+                "default": {"transitions": [{"hit": "c.owning_entity->query.ticks_since_last_kinetic_weapon_hit >= 0.0 && c.owning_entity->query.ticks_since_last_kinetic_weapon_hit <= 5.0"}]},
+                "hit": {"animations": ["hit"], "transitions": [{"default": "query.all_animations_finished"}]},
+            },
+        }},
+    }
 
 
 def json_item(tema: str, tipo: str) -> dict:
@@ -206,11 +251,10 @@ def escrever_lang() -> None:
 
 def escrever() -> None:
     _json(RP / "animations" / "arma3d.animation.json", animacoes())
+    _json(RP / "animation_controllers" / "arma3d_lanca.animation_controllers.json", controlador_golpe())
     velho = RP / "animation_controllers" / "arma3d.animation_controllers.json"  # o controlador antigo não é mais usado
     if velho.exists():
         velho.unlink()
-        if not any(velho.parent.iterdir()):
-            velho.parent.rmdir()
     it = RP / "textures" / "item_texture.json"
     raw = it.read_bytes()
     bom = raw.startswith(b"\xef\xbb\xbf")

@@ -401,6 +401,7 @@ def conferir_idiomas(jsons: dict[Path, object], r: Relatorio) -> None:
 
 RE_PROPRIEDADE = re.compile(r"""q(?:uery)?\.property\(\s*'([^']+)'\s*\)""", re.I)
 RE_REF_RC = re.compile(r"\b(Texture|Geometry|Material)\.(\w+)", re.I)
+RE_ARRAY_PROPRIEDADE = re.compile(r"""Array\.(\w+)\[\s*q(?:uery)?\.property\(\s*'([^']+)'\s*\)\s*\]""", re.I)
 
 
 def conferir_entidades(jsons: dict[Path, object], r: Relatorio) -> None:
@@ -480,6 +481,15 @@ def conferir_entidades(jsons: dict[Path, object], r: Relatorio) -> None:
             for tipo, nome in RE_REF_RC.findall(texto_rc):
                 if nome not in secoes[tipo.lower()]:
                     r.erro(f"{nome_rc}: {tipo}.{nome} não está na client entity {ident}")
+            # Geometria escolhida por array indexado por propriedade (uma geometria por modelo): o array precisa cobrir
+            # toda a faixa da propriedade no BP, senão um modelo novo aparece com a geometria errada ou some.
+            for arr, prop in RE_ARRAY_PROPRIEDADE.findall(dados_rc.get("geometry", "") if isinstance(dados_rc.get("geometry"), str) else ""):
+                lista = dados_rc.get("arrays", {}).get("geometries", {}).get(f"Array.{arr}")
+                faixa = props.get(prop, {}).get("range") if isinstance(props.get(prop), dict) else None
+                if not isinstance(lista, list):
+                    r.erro(f"{nome_rc}: a geometria usa Array.{arr}, que não está em arrays.geometries")
+                elif isinstance(faixa, list) and len(faixa) == 2 and len(lista) <= faixa[1]:
+                    r.erro(f"{nome_rc}: Array.{arr} tem {len(lista)} geometrias, mas {prop} vai até {faixa[1]} no BP (precisa de {faixa[1] + 1})")
         for nome in desc.get("animations", {}).values():
             if nome in animacoes:
                 textos_molang.append(json.dumps(animacoes[nome]))

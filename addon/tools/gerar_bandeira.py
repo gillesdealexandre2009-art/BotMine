@@ -1147,6 +1147,107 @@ def pano_bocchi(k: int) -> Tela:
     return t
 
 
+# ---------------------------------------------------------------- Cavaleiros KNT (bandeira exclusiva do Booster, sugestão do [KNT] Harry)
+FONTE.update({"G": ["XXX", "X..", "X.X", "X.X", "XXX"], "H": ["X.X", "X.X", "XXX", "X.X", "X.X"]})
+COR_K = {"R": (176, 32, 40), "r": (116, 18, 28), "l": (214, 70, 74), "G": (232, 184, 64), "g": (170, 120, 30), "B": (246, 214, 110), "W": (252, 244, 226)}
+LEAO = [  # cabeça de leão de frente (juba, olhos e focinho), 6x6
+    ".GGGG.",
+    "GGGGGG",
+    "GeGGeG",
+    "GGGGGG",
+    ".GnnG.",
+    "..GG..",
+]
+COROA = [".G.G.G", ".GGGGG"]
+
+
+def pano_knt_base() -> Tela:
+    """Pano creme com friso de ouro, o escudo vermelho com a cruz dourada e dois leões (em cima as coroas), e KNT / KNIGHTS ao lado."""
+    t = Tela(PW, PH)
+    r = ruido(7)
+    for y in range(PH):
+        for x in range(PW):
+            base = misturar((252, 242, 218), (232, 216, 180), y / (PH - 1))
+            fio = (r(x * 0.9, y * 0.9) - 0.5) * 16
+            t.por(x, y, tuple(max(0, min(255, round(c + fio))) for c in base))
+    # friso: contorno escuro, faixa de ouro e linha fina por dentro
+    for x in range(PW):
+        for y in (0, PH - 1):
+            t.por(x, y, (96, 70, 28))
+        for y in (1, 2, PH - 3, PH - 2):
+            t.por(x, y, COR_K["G"] if y in (1, PH - 2) else COR_K["g"])
+    for y in range(PH):
+        for x in (0, PW - 1):
+            t.por(x, y, (96, 70, 28))
+        for x in (1, 2, PW - 3, PW - 2):
+            t.por(x, y, COR_K["G"] if x in (1, PW - 2) else COR_K["g"])
+    # escudo (brasão de ponta): cima reto, lados retos e a ponta embaixo
+    x0, x1, y0, y1 = 5, 23, 5, 28
+    for y in range(y0, y1 + 1):
+        if y <= 21:
+            a, b = x0, x1
+        else:
+            enc = (y - 21) * 1.35
+            a, b = x0 + enc, x1 - enc
+        for x in range(round(a), round(b) + 1):
+            borda = x in (round(a), round(b)) or y in (y0, y1)
+            t.por(x, y, COR_K["r"] if borda else (COR_K["R"] if (x + y) % 5 else COR_K["l"]))
+    for x in range(x0, x1 + 1):
+        t.por(x, y0 - 1, COR_K["g"])
+        t.por(x, y0 - 2, COR_K["G"])
+    # cruz dourada de duas barras, uma flor de lis em cada quadrante de cima e um leão em cada de baixo
+    cx = (x0 + x1) // 2
+    for y in range(y0 + 1, y1 - 3):
+        t.ret(cx, y, 2, 1, COR_K["G"])
+    t.ret(cx - 5, y0 + 3, 12, 2, COR_K["G"])
+    t.ret(cx - 3, y0 + 7, 8, 2, COR_K["G"])
+    FLOR = [".G.", "GGG", ".G."]
+    t.mascara(FLOR, x0 + 3, y0 + 9, {"G": COR_K["B"]})
+    t.mascara(FLOR, x1 - 5, y0 + 9, {"G": COR_K["B"]})
+    t.mascara(LEAO, x0 + 2, y0 + 12, {"G": COR_K["B"], "e": COR_K["r"], "n": COR_K["g"]})
+    t.mascara(LEAO, x1 - 7, y0 + 12, {"G": COR_K["B"], "e": COR_K["r"], "n": COR_K["g"]})
+    # letras: KNT grande (2x) e KNIGHTS pequeno
+    for dx, dy, cor in ((1, 1, COR_K["B"]), (0, 0, COR_K["r"])):
+        xx = 28 + dx
+        for ch in "KNT":
+            for j, linha in enumerate(FONTE[ch]):
+                for i, c in enumerate(linha):
+                    if c == "X":
+                        t.ret(xx + i * 2, 8 + dy + j * 2, 2, 2, cor)
+            xx += 8
+    escrever_pixel(t, 25, 22, "KNIGHTS", (110, 70, 24))
+    for x in range(25, 52):
+        t.por(x, 20, COR_K["g"], 0.9)
+    return t
+
+
+def pano_knt(k: int) -> Tela:
+    """Os 4 quadros: o pano ondula de leve a partir do mastro (ondas mais fortes na ponta solta) e a luz passa pelas dobras."""
+    base = pano_knt_base().img
+    t = Tela(PW, PH)
+    for x in range(PW):
+        amp = 1.05 * (x / (PW - 1)) ** 1.2
+        dy = round(amp * math.sin(x * 0.2 + k * math.pi / 2))
+        luz = 1.0 + 0.06 * math.sin(x * 0.2 + k * math.pi / 2 + 0.9)
+        for y in range(PH):
+            sy = min(PH - 1, max(0, y - dy))
+            r, g, b, a = base.getpixel((x, sy))
+            t.img.putpixel((x, y), (min(255, round(r * luz)), min(255, round(g * luz)), min(255, round(b * luz)), a))
+    return t
+
+
+def enfeite_knt() -> Tela:
+    """Topo do mastro: uma cruz dourada."""
+    t = Tela(14, 14)
+    t.ret(6, 1, 2, 12, COR_K["G"])
+    t.ret(3, 4, 8, 2, COR_K["G"])
+    t.ret(6, 1, 2, 2, COR_K["B"])
+    t.ret(3, 4, 2, 1, COR_K["B"])
+    t.ret(6, 6, 2, 2, COR_K["R"])
+    t.ret(5, 12, 4, 2, COR_K["g"])
+    return t
+
+
 # id, nome, pano(quadro), caudas(quadro), enfeite, (mastro, mastro escuro, anel, anel escuro), (orelha, ponta, dentro), orbe
 ESTILOS = [
     ("caudas", "Nove Caudas", pano_caudas, caudas_caudas, enfeite_caudas,
@@ -1179,6 +1280,8 @@ ESTILOS = [
      ((38, 176, 190), (20, 110, 130), (255, 255, 255), (150, 225, 235)), ((125, 210, 210), (24, 22, 28), (252, 232, 216)), ((255, 255, 255), (82, 190, 236))),
     ("bocchi", "Bocchi", pano_bocchi, sem_caudas, enfeite_bocchi,
      ((236, 120, 170), (176, 66, 118), (255, 255, 255), (255, 190, 218)), ((250, 164, 200), (120, 40, 80), (255, 236, 244)), ((255, 240, 250), (255, 130, 190))),
+    ("knt", "Cavaleiros KNT", pano_knt, sem_caudas, enfeite_knt,
+     ((150, 156, 164), (96, 100, 110), (255, 214, 100), (180, 130, 40)), ((244, 238, 220), (224, 176, 64), (176, 32, 40)), ((255, 244, 200), (220, 60, 60))),
 ]
 
 

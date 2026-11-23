@@ -16,7 +16,9 @@
       },
       "animations": {
         "empunhar_primeira_pessoa": "animation.vulpus.arma.spear.primeira_pessoa",
-        "empunhar_terceira_pessoa": "animation.vulpus.arma.spear.terceira_pessoa"
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.spear.terceira_pessoa",
+        "hit": "animation.vulpus.arma.spear.hit",
+        "hit_controller": "controller.animation.vulpus.arma.spear.hit"
       },
       "scripts": {
         "animate": [
@@ -25,8 +27,12 @@
           },
           {
             "empunhar_terceira_pessoa": "!c.is_first_person"
-          }
+          },
+          "hit_controller"
         ]
+      },
+      "sound_effects": {
+        "hit": "item.spear.hit"
       },
       "render_controllers": [
         "controller.render.item_default"

@@ -19,6 +19,7 @@ import config
 from site_api import Limitador, origem_site, url_painel, url_site
 from utils import pagina_v2 as V
 from utils import portal as P
+from utils.helpers import nivel_por_xp
 from utils.permissoes import eh_kitsune, nivel_do_membro
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -72,17 +73,40 @@ class Paginas:
         return s, None
 
     # ------------------------------------------------------------------ quem pode ter página
+    async def _plano(self, s: Any) -> tuple[str, str]:
+        """Como a pessoa tem direito a uma página PESSOAL: ("equipe" | "kitsune" | "membro", "") ou ("", motivo do bloqueio).
+        Kitsune e equipe têm sempre (Kitsune publica na hora e tem todos os recursos); quem chegou ao nível `pagina_nivel_min` (padrão 20), sem ser Kitsune,
+        é "membro": página liberada, mas com limites e com a equipe aprovando a publicação (benefício que o Kitsune compra)."""
+        banco = self.bot.banco
+        casa = self.painel.guild()
+        membro = casa.get_member(int(s["user_id"])) if casa else None
+        if membro is None:
+            return "", "As páginas pessoais são para quem está na VULPUS (entre no Discord da toca)."
+        if await nivel_do_membro(self.bot, membro) >= config.NIVEL_HELPER:
+            return "equipe", ""
+        if await eh_kitsune(self.bot, membro):
+            return "kitsune", ""
+        minimo = int(await banco.ajuste(casa.id, "pagina_nivel_min"))
+        perfil = await banco.obter_perfil(casa.id, membro.id)
+        nivel = nivel_por_xp(int(perfil["xp"]))[0] if perfil else 0
+        if nivel >= minimo:
+            return "membro", ""
+        return "", f"Para ter uma página pessoal é preciso ser Kitsune ou chegar ao nível {minimo} (você está no nível {nivel}). Converse e jogue para subir."
+
+    async def _limites(self, plano: str) -> Optional[dict[str, Any]]:
+        """Limites do plano "membro" (os outros planos não têm)."""
+        if plano != "membro":
+            return None
+        casa = self.painel.guild()
+        a = self.bot.banco.ajuste
+        return {"faixas": int(await a(casa.id, "pagina_membro_faixas")), "widgets": int(await a(casa.id, "pagina_membro_widgets")), "video": bool(await a(casa.id, "pagina_membro_video"))}
+
     async def _pode(self, s: Any, tipo: str, guild_id: int) -> tuple[bool, str]:
-        """(pode editar, motivo do bloqueio). Kitsune: precisa do cargo. Parceiro: gerencia o servidor E há parceria ativa/pausada."""
+        """(pode editar, motivo do bloqueio). Pessoal ("kitsune" no banco): Kitsune, equipe ou nível mínimo (veja `_plano`). Parceiro: gerencia o servidor E há parceria ativa/pausada."""
         banco = self.bot.banco
         if tipo == "kitsune":
-            casa = self.painel.guild()
-            membro = casa.get_member(int(s["user_id"])) if casa else None
-            if membro is None:
-                return False, "As páginas de Kitsune são para quem está na VULPUS e tem o cargo Kitsune."
-            if not await eh_kitsune(self.bot, membro) and await nivel_do_membro(self.bot, membro) < config.NIVEL_HELPER:
-                return False, "A página personalizada é um benefício do programa Kitsune (e da equipe)."
-            return True, ""
+            plano, motivo = await self._plano(s)
+            return plano != "", motivo
         if not await banco.ug_gerencia(int(s["user_id"]), guild_id):
             return False, "Você precisa ter a permissão Gerenciar Servidor nesse servidor."
         p = await banco.parceria_viva_do_servidor(guild_id)
@@ -103,12 +127,12 @@ class Paginas:
             return "", 0, self._erro(400, "guild_invalido", "Informe o servidor da parceria.")
         return tipo, gid, None
 
-    def _saida(self, linha: Optional[Any], pode: bool, motivo: str, tipo: str) -> dict[str, Any]:
+    def _saida(self, linha: Optional[Any], pode: bool, motivo: str, tipo: str, plano: str = "", limites: Optional[dict[str, Any]] = None) -> dict[str, Any]:
         if linha is None:
-            return {"slug": None, "tipo": tipo, "status": "nenhuma", "motivo": None, "pagina": None, "publicada": False, "pode_editar": pode, "motivo_bloqueio": motivo or None, "publico": False}
+            return {"slug": None, "tipo": tipo, "status": "nenhuma", "motivo": None, "pagina": None, "publicada": False, "pode_editar": pode, "motivo_bloqueio": motivo or None, "publico": False, "plano": plano or None, "limites_plano": limites}
         d = _json(linha["dados"])
         return {"slug": linha["slug"], "tipo": tipo, "status": linha["status"], "motivo": linha["motivo"] or None, "pagina": d.get("rascunho") or d.get("publicado"),
-                "publicada": d.get("publicado") is not None, "pode_editar": pode, "motivo_bloqueio": motivo or None, "publico": bool(linha["publico"])}
+                "publicada": d.get("publicado") is not None, "pode_editar": pode, "motivo_bloqueio": motivo or None, "publico": bool(linha["publico"]), "plano": plano or None, "limites_plano": limites}
 
     # ------------------------------------------------------------------ editor
     async def minha_ler(self, request: web.Request) -> web.Response:
@@ -119,8 +143,9 @@ class Paginas:
         if erro:
             return erro
         pode, motivo = await self._pode(s, tipo, gid)
+        plano = (await self._plano(s))[0] if tipo == "kitsune" else ""
         linha = await self.bot.banco.pagina_da_pessoa(tipo, int(s["user_id"]), gid)
-        out = self._saida(linha, pode, motivo, tipo)
+        out = self._saida(linha, pode, motivo, tipo, plano, await self._limites(plano))
         if linha is None:
             nome = s["nome"] if tipo == "kitsune" else ((await self.bot.banco.parceria_viva_do_servidor(gid)) or {"nome": ""})["nome"]
             ocupados = {r["slug"] for r in await self.bot.banco._todos("SELECT slug FROM paginas")}  # type: ignore[attr-defined]
@@ -144,6 +169,8 @@ class Paginas:
         if not pode:
             return self._erro(403, "sem_permissao", motivo)
         banco, uid = self.bot.banco, int(s["user_id"])
+        plano = (await self._plano(s))[0] if tipo == "kitsune" else ""
+        limites = await self._limites(plano)
         ok_slug, slug = P.slug_valido(corpo.get("slug"))
         erros: dict[str, str] = {}
         if not ok_slug:
@@ -156,7 +183,7 @@ class Paginas:
         antigo = _json(existente["dados"]) if existente else {}
         bruto = corpo.get("pagina") if isinstance(corpo.get("pagina"), dict) else {}
         if "v2" in bruto:  # editor novo: valida tudo do v2 (mídia só da própria pessoa, links https no domínio da rede, listas fechadas)
-            v2, erros_v2 = V.validar(bruto["v2"], await self.v2._mapa_midias(uid), dominios_extras())
+            v2, erros_v2 = V.validar(bruto["v2"], await self.v2._mapa_midias(uid), dominios_extras(), limites)
             erros.update({f"v2.{k}": m for k, m in erros_v2.items()})
             if v2["visual"]["fundo"]["galeria"] not in {f["id"] for f in FUNDOS}:
                 v2["visual"]["fundo"]["galeria"] = None
@@ -178,7 +205,7 @@ class Paginas:
         if resultado == "slug_travado":
             return self._erro(409, "slug_travado", "Uma página que já está no ar não pode mudar de endereço (os links quebrariam). Despublique ou peça à equipe.", erros={"slug": "Endereço travado enquanto a página está no ar."})
         linha = await banco.pagina_da_pessoa(tipo, uid, gid)
-        return self.painel.json(self._saida(linha, True, "", tipo))
+        return self.painel.json(self._saida(linha, True, "", tipo, plano, limites))
 
     async def _alias_de_outra(self, slug: str, tipo: str, uid: int, gid: int) -> bool:
         """O endereço é alias de OUTRA página? (alias da própria página não conta)"""
@@ -225,17 +252,20 @@ class Paginas:
             return self._erro(400, "sem_pagina", "Salve a página antes de publicar.")
         if linha["status"] == "derrubada":
             return self._erro(403, "derrubada", "Essa página foi tirada do ar pela equipe. Fale com a equipe para restaurar.")
-        if tipo == "kitsune":
+        plano = (await self._plano(s))[0] if tipo == "kitsune" else ""
+        casa = self.painel.guild()
+        revisar = plano == "membro" and bool(casa and await banco.ajuste(casa.id, "pagina_membro_aprovacao"))
+        if tipo == "kitsune" and not revisar:
             await self.aplicar_rascunho(linha["slug"])
             await banco.pagina_mudar_status(linha["slug"], ("rascunho", "publicada", "pendente"), "publicada", publicar=True)
-            await self._log("📄 Página publicada", f"**{linha['slug']}** (Kitsune) por <@{uid}>")
+            await self._log("📄 Página publicada", f"**{linha['slug']}** ({'Kitsune' if plano == 'kitsune' else 'equipe'}) por <@{uid}>")
         else:
             if linha["status"] == "pendente":
                 return self._erro(409, "pendente", "Já está aguardando a aprovação da equipe.")
             await banco.pagina_mudar_status(linha["slug"], ("rascunho", "publicada"), "pendente")
-            await self._avisar_equipe(linha["slug"], s["nome"])
+            await self._avisar_equipe(linha["slug"], s["nome"], "membro" if tipo == "kitsune" else "parceiro")
         nova = await banco.pagina_da_pessoa(tipo, uid, gid)
-        return self.painel.json(self._saida(nova, True, "", tipo))
+        return self.painel.json(self._saida(nova, True, "", tipo, plano, await self._limites(plano)))
 
     async def aplicar_rascunho(self, slug: str) -> None:
         """O que a pessoa montou passa a ser o que está no ar."""
@@ -251,12 +281,12 @@ class Paginas:
         cog = self.bot.get_cog("Parcerias")
         return await cog.canal_equipe() if cog is not None else None
 
-    async def _avisar_equipe(self, slug: str, nome: str) -> None:
+    async def _avisar_equipe(self, slug: str, nome: str, quem: str = "parceiro") -> None:
         canal = await self._canal_equipe()
         if canal is None:
             return
         try:
-            await canal.send(content=f"📄 Página de parceiro **{slug}** aguardando aprovação (enviada por {nome[:40]}). Veja com `/pagina ver {slug}` e decida com `/pagina aprovar` ou `/pagina recusar`.",
+            await canal.send(content=f"📄 Página de {quem} **{slug}** aguardando aprovação (enviada por {nome[:40]}). Veja com `/pagina ver {slug}` e decida com `/pagina aprovar` ou `/pagina recusar`.",
                              allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:
             log.warning("Não consegui avisar a equipe sobre a página %s", slug, exc_info=True)
@@ -282,7 +312,7 @@ class Paginas:
         d = _json(linha["dados"]).get("publicado") or {}
         base = {"slug": linha["slug"], "tipo": linha["tipo"], "tema": d.get("tema", "madeira"), "fonte": d.get("fonte", "alegreya"), "cor": d.get("cor", "#e5731c"),
                 "fundo": next((f"{url_site()}/{f['arquivo']}" for f in FUNDOS if f["id"] == d.get("fundo")), None), "titulo": d.get("titulo", ""), "bio": d.get("bio", ""),
-                "blocos": [], "atualizado_em": int(linha["publicada_em"] or linha["atualizado_em"])}
+                "blocos": [], "atualizado_em": int(linha["publicada_em"] or linha["atualizado_em"]), "curtidas": await self.bot.banco.favoritos_total(linha["slug"])}
         galeria = {f["id"]: f"{url_site()}/{f['arquivo']}" for f in FUNDOS}
         for b in d.get("blocos", []):
             if b.get("tipo") == "galeria":

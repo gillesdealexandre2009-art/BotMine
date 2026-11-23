@@ -67,7 +67,7 @@ export const CONFIRMAR_TEXTO = (resumo) =>
 /** @param {number} raio @param {number} altura @param {number} x @param {number} z */
 export const RESUMO_MONTANHA = (raio, altura, x, z) => `Montanha de raio §f${raio}§r e §f${altura}§r de altura, centrada em §f${x}, ${z}§r.`;
 /** @param {number} piso @param {number} x @param {number} z */
-export const RESUMO_MASMORRA = (piso, x, z) => `Masmorra de 5 andares (A Toca, A Feira Esquecida, O Campo de Guerra, O Sonho e O Coração das Nove Caudas), lado a lado a partir de §f${x}, ${z}§r, com o piso em y §f${piso}§r.`;
+export const RESUMO_MASMORRA = (piso, x, z) => `Masmorra de 6 andares (A Toca, A Feira Esquecida, O Campo de Guerra, O Sonho, O Coração das Nove Caudas e O Fim), lado a lado a partir de §f${x}, ${z}§r, com o piso em y §f${piso}§r.`;
 
 /** @param {string} o @param {number} pct @param {string} etapa */
 export const BARRA = (o, pct, etapa) => `§6${o} §f${pct}% §7• ${etapa}`;

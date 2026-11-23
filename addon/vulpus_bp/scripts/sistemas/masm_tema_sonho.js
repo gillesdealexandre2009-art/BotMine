@@ -608,9 +608,9 @@ export const TEMA_SONHO = {
       }
       c.meta.altar = { x: c.wx(ax), y: c.wy(1), z: c.wz(az) };
       // arco de volta, à direita
-      const zona = arcoDePortal(c, cx + 4, cz, "z", { pilar: COLUNA_Q, topo: ENTALHE, brilho: LUZ_ROSA, luz: ALMA });
+      const zona = arcoDePortal(c, cx + 8, cz, "z", { pilar: COLUNA_Q, topo: ENTALHE, brilho: LUZ_ROSA, luz: ALMA });
       c.portal(zona, "volta");
-      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 1) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
+      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 5) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
       c.meta.chegada = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 };
       // cama desfeita à esquerda, ursinho esquecido, relógio parado no fundo
       cama(c, cx - 6, cz + 1, 1, 0, 2, 4);
@@ -780,7 +780,7 @@ export const TEMA_SONHO = {
       // portal para o andar 5 ao fundo
       const zona = arcoDePortal(c, cx, s.z + 3, "x", { pilar: COLUNA_Q, topo: ENTALHE, brilho: LUZ_ROSA, luz: ALMA });
       c.portal(zona, "desce");
-      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), desce: { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(s.z + 7) + 0.5 } };
+      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), desce: { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(s.z + 10) + 0.5 } };
       c.meta.arena = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz) + 0.5, raio: raio - 2, sala: s.id };
     },
     tesouro(c, s) {

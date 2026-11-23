@@ -14,7 +14,7 @@ import { InputPermissionCategory, Player, system, world } from "@minecraft/serve
 import { config, dadosJogador, descarregarJogadores, editarJogador } from "../core/db.js";
 import { online } from "../core/jogadores.js";
 import { chamar, ponteViva } from "../core/ponte_cliente.js";
-import { desmarcarTravado, marcarTravado, travados } from "../core/ponte_estado.js";
+import { definirVerificadorDeVinculo, desmarcarTravado, marcarTravado, travados, vinculoAdiado } from "../core/ponte_estado.js";
 import { formatarNumero, registrarErro } from "../core/util.js";
 import * as textos from "../textos/vinculo.js";
 import { nivelDeXp } from "./niveis.js";
@@ -59,6 +59,8 @@ const DURACAO_EFEITO = 120;
 const estados = new Map();
 
 const gateAtivo = () => ponteViva() && config().vinculoObrigatorio === true;
+// quem espera a pessoa poder conversar (boas-vindas) pergunta por aqui: resolvido = vínculo não obrigatório agora, ou conta já ligada
+definirVerificadorDeVinculo((p) => !gateAtivo() || estadoDe(p.id).fase === "livre");
 
 /** @param {string} id @returns {Estado} */
 function estadoDe(id) {
@@ -213,6 +215,8 @@ function avaliar(p) {
     if (e.fase === "novo" && dadosJogador(p).vinculo) e.fase = "livre";
     return;
   }
+  // quem está fazendo a introdução (sistemas/intro_dimensao.js) só liga a conta no fim dela: nada de tela preta antes
+  if (e.fase === "novo" && vinculoAdiado(p)) return;
   const agora = system.currentTick;
   switch (e.fase) {
     case "novo": {

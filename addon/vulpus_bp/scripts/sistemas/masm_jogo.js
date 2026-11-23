@@ -2,20 +2,23 @@
 // Jogo da masmorra em tempo de execução: acorda as salas quando alguém chega, controla os inimigos (habilidades, bosses com fases),
 // paga o loot por pessoa (baús e abates), dá o Selo da Cauda, guarda o ranking e acolhe quem cai no altar do andar.
 // Os andares vêm de masm_estado.js (gravados pela geração). Nada aqui depende de placas: altar e baús são blocos com menu e mensagem.
-import { EntityDamageCause, ItemStack, system, world } from "@minecraft/server";
+import { EntityDamageCause, ItemLockMode, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { config } from "../core/db.js";
 import { emitir } from "../core/efeitos.js";
 import { mostrar } from "../core/forms.js";
+import { ESCAMA, TAG_MATOU_DRAGAO } from "../core/item_dono.js";
 import { ehStaff } from "../core/permissoes.js";
 import { pontoEmZona } from "../core/arg_zona.js";
 import { participantes } from "./masm_golpes.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { teleportar } from "../core/teleporte.js";
-import { formatarTempo, msg, registrarErro, som } from "../core/util.js";
+import { diaBrasilia, formatarTempo, msg, registrarErro, som } from "../core/util.js";
 import { INIMIGOS } from "../textos/masm_inimigos_dados.js";
 import * as textos from "../textos/masm.js";
 import { adicionarCaudas } from "./caudas.js";
+import { darConquista } from "./conquistas.js";
+import { emitir as emitirEvento } from "../core/eventos.js";
 import { usarHabilidade } from "./masm_habil.js";
 import { sortearRecompensa } from "./masm_loot.js";
 import { bonusSorte, darFicha } from "./pets_bonus.js";
@@ -235,6 +238,30 @@ function atualizarFase(e) {
     }
     e.addEffect("speed", 20 * 600, { amplifier: fase, showParticles: false });
     e.addEffect("strength", 20 * 600, { amplifier: fase - 1 >= 0 ? fase - 1 : 0, showParticles: false });
+    if (fase === 2 && d) furia(e, d);
+  }
+}
+
+/**
+ * Fúria (última fase do chefe): rugido que empurra todo mundo, reforços da escolta que ele já convoca e, no laço, golpes 30% mais
+ * frequentes e os golpes marcados com fase 2.
+ * @param {Entity} e @param {{ nome: string, hab: any[] }} d
+ */
+function furia(e, d) {
+  const dim = e.dimension, c = e.location;
+  emitir(dim, "minecraft:large_explosion", { x: c.x, y: c.y + 0.5, z: c.z });
+  for (const p of dim.getPlayers({ location: c, maxDistance: 14 })) {
+    const dx = p.location.x - c.x, dz = p.location.z - c.z, dd = Math.hypot(dx, dz) || 1;
+    p.applyKnockback({ x: (dx / dd) * 1.3, z: (dz / dd) * 1.3 }, 0.45);
+    mostrarTitulo(p, textos.BOSS_FURIA_TITULO, { subtitulo: textos.BOSS_FURIA_SUB(d.nome), fica: 30 });
+    som(p, "mob.enderdragon.growl", { volume: 0.9, pitch: 0.5 });
+  }
+  const conv = d.hab.find((h) => h.t === "convocar");
+  if (conv) {
+    for (let i = 0; i < 3; i++) {
+      const ang = (i / 3) * Math.PI * 2;
+      ganchos.nascer(dim, conv.id ?? "cria_ninho", { x: c.x + Math.cos(ang) * 4, y: c.y, z: c.z + Math.sin(ang) * 4 });
+    }
   }
 }
 
@@ -285,6 +312,7 @@ function aoMorrerInimigo(tipo, l, dim, inimigoId = "") {
     const pr = estado.progresso(p.id);
     pr.abates[d.andar - 1] = (pr.abates[d.andar - 1] ?? 0) + 1;
     estado.salvarProgresso(p.id);
+    if (pr.abates.reduce((soma, v) => soma + (v ?? 0), 0) >= ABATES_CACADOR) darConquista(p, "masm_cacador");
     if (d.caudas) paga(p, d.caudas);
     if (d.papel === "elite" || d.papel === "boss") pagarLoot(p, d.andar, d.papel, d.id);
     else if (rng() < 0.08) pagarLoot(p, d.andar, "comum", d.id);
@@ -295,22 +323,71 @@ function aoMorrerInimigo(tipo, l, dim, inimigoId = "") {
   }
 }
 
-/** Selo da Cauda e marca no ranking. @param {Player} p @param {number} n */
+/** Abates na masmorra (soma dos andares) para o título "Caçador de Sombras". */
+const ABATES_CACADOR = 300;
+/** Tempo (minutos) para valer o título "Relâmpago da Masmorra", por andar: derrotar o guardião a partir da chegada. */
+const RELAMPAGO_MIN = Object.freeze([6, 8, 10, 12, 15, 18]);
+/** Escamas do Dragão por vitória no andar 6 e o máximo por dia (a armadura inteira custa 15). */
+const ESCAMAS_POR_VITORIA = 4, ESCAMAS_MAX_DIA = 8;
+
+/** O Herdeiro do Dragão cai: Escamas do Dragão (presas a quem as ganhou), até o teto do dia. @param {Player} p */
+function darEscamas(p) {
+  const pr = estado.progresso(p.id);
+  const hoje = diaBrasilia(Date.now());
+  const atual = pr.escamas && pr.escamas.dia === hoje ? pr.escamas : { dia: hoje, n: 0 };
+  const n = Math.min(ESCAMAS_POR_VITORIA, ESCAMAS_MAX_DIA - atual.n);
+  if (n <= 0) {
+    msg(p, textos.ESCAMAS_LIMITE);
+    return;
+  }
+  atual.n += n;
+  pr.escamas = atual;
+  estado.salvarProgresso(p.id);
+  const item = new ItemStack(ESCAMA, n);
+  item.lockMode = ItemLockMode.inventory;
+  item.keepOnDeath = true;
+  const sobra = p.getComponent("inventory")?.container?.addItem(item);
+  if (sobra) p.dimension.spawnItem(sobra, p.location);
+  msg(p, textos.ESCAMAS_RECEBIDAS(n));
+  som(p, "mob.enderdragon.growl", { volume: 0.5, pitch: 1.2 });
+}
+
+/**
+ * Guardião derrotado: Selo da Cauda (1ª vez), marca no ranking de velocidade, títulos de conquista (vão para o perfil e para o
+ * Discord pelo sistema de conquistas) e o aviso "masmorra" para o canal do Discord (1ª vez ou novo recorde no pódio).
+ * @param {Player} p @param {number} n
+ */
 function concluirAndar(p, n) {
   const pr = estado.progresso(p.id);
   const primeiro = !estado.temSelo(p.id, n);
   const t = pr.inicio[n - 1] ? Date.now() - pr.inicio[n - 1] : 0;
+  const mortes = pr.mortes[n - 1] ?? 0;
   if (primeiro) {
     estado.darSelo(p.id, n);
     darFicha(p, 1, `Selo da Cauda do andar ${n}`);
-    mostrarTitulo(p, textos.SELO_TITULO, { subtitulo: n < 5 ? textos.SELO_NOVO(n) : "§7O Coração das Nove Caudas bate de novo." });
+    mostrarTitulo(p, textos.SELO_TITULO, { subtitulo: n < 6 ? textos.SELO_NOVO(n) : "§7O Fim se cala, por enquanto." });
     som(p, "random.totem", { volume: 0.8 });
-    if (n < 5) msg(p, textos.SELO_NOVO(n));
+    if (n < 6) msg(p, textos.SELO_NOVO(n));
   }
-  if (t > 0) estado.registrarMarca(n, { id: p.id, nome: p.name, t, m: pr.mortes[n - 1] ?? 0 });
+  let posicao = 0, melhorou = false;
+  if (t > 0) {
+    const antes = (estado.ranking()[n] ?? []).find((x) => x.id === p.id)?.t;
+    melhorou = antes === undefined || t < antes;
+    posicao = estado.registrarMarca(n, { id: p.id, nome: p.name, t, m: mortes });
+  }
   pr.inicio[n - 1] = 0;
   pr.mortes[n - 1] = 0;
   estado.salvarProgresso(p.id);
+  // títulos: um por guardião e quatro de desafio (cada um só uma vez por pessoa)
+  darConquista(p, `masm_chefe_${n}`);
+  if (n === 6) darEscamas(p);
+  if (t > 0 && mortes === 0) darConquista(p, "masm_intocavel");
+  if (t > 0 && t <= (RELAMPAGO_MIN[n - 1] ?? 0) * 60_000) darConquista(p, "masm_relampago");
+  if (estado.contarSelos(p.id) >= 5) darConquista(p, "masm_cinco_selos"); // os cinco primeiros; o do Fim tem título próprio
+  // aviso para o Discord: só na primeira vez ou quando a marca nova entra no pódio (não a cada vez que alguém repete o andar)
+  if (primeiro || (melhorou && posicao >= 1 && posicao <= 3)) {
+    emitirEvento("masmorra", { nome: p.name, andar: n, chefe: textos.GUARDIOES[n], tempo: Math.round(t / 1000), mortes, posicao: melhorou ? posicao : 0, primeiro });
+  }
 }
 
 // ---------------------------------------------------------------- altar, baús e portais
@@ -417,6 +494,18 @@ world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
   }
 });
 
+/** Quanto tempo a pessoa precisa ficar dentro do portal para atravessar (passar de raspão não leva). */
+export const SEGURAR_PORTAL_MS = 1600;
+
+/**
+ * Para onde olhar ao chegar: de costas para o arco mais próximo, então a pessoa nasce olhando para dentro da sala.
+ * @param {{ x: number, y: number, z: number }} destino @param {{ x1: number, z1: number, x2: number, z2: number }} zona
+ */
+export function olharLongeDe(destino, zona) {
+  const dx = destino.x - (zona.x1 + zona.x2 + 1) / 2, dz = destino.z - (zona.z1 + zona.z2 + 1) / 2;
+  return (Math.atan2(-dx, dz) * 180) / Math.PI;
+}
+
 /** Portais internos: o "desce" de cada andar só abre com o Selo. @returns {import("./obras_viagem.js").Portal[]} */
 export function portaisDosAndares() {
   const lista = [];
@@ -426,15 +515,28 @@ export function portaisDosAndares() {
       if (pt.nome === "desce") {
         const prox = todos.find((x) => x.andar === a.andar + 1);
         if (!prox) continue;
+        const arcoDeLa = prox.portais.find((q) => q.nome === "volta");
         lista.push({
-          id: `masm:desce:${a.andar}`, nome: textos.NOMES_ANDAR[a.andar + 1], d: dimId, zona: pt.zona, destino: prox.chegada, semEspera: true,
-          permite: (/** @type {Player} */ p) => (ehStaff(p) || estado.temSelo(p.id, a.andar) ? null : textos.SEM_SELO(a.andar)),
+          id: `masm:desce:${a.andar}`, nome: textos.NOMES_ANDAR[a.andar + 1], d: dimId, zona: pt.zona,
+          destino: { ...prox.chegada, ...(arcoDeLa ? { ry: olharLongeDe(prox.chegada, arcoDeLa.zona) } : {}) },
+          semEspera: true, segurarMs: SEGURAR_PORTAL_MS,
+          // do andar 5 para o 6 (O Fim) também é preciso ter matado o Ender Dragon
+          permite: (/** @type {Player} */ p) => {
+            if (ehStaff(p)) return null;
+            if (!estado.temSelo(p.id, a.andar)) return textos.SEM_SELO(a.andar);
+            return a.andar === 5 && !p.hasTag(TAG_MATOU_DRAGAO) ? textos.SEM_DRAGAO : null;
+          },
         });
       } else if (pt.nome === "volta") {
         const ant = todos.find((x) => x.andar === a.andar - 1);
         if (!ant) continue; // o do andar 1 é ligado pela Sala dos Portais (obras.js)
         const pd = ant.portais.find((q) => q.nome === "desce");
-        lista.push({ id: `masm:volta:${a.andar}`, nome: textos.NOMES_ANDAR[a.andar - 1], d: dimId, zona: pt.zona, destino: pd ? pd.chegada : ant.chegada, semEspera: true });
+        const destino = pd ? pd.chegada : ant.chegada;
+        lista.push({
+          id: `masm:volta:${a.andar}`, nome: textos.NOMES_ANDAR[a.andar - 1], d: dimId, zona: pt.zona,
+          destino: { ...destino, ...(pd ? { ry: olharLongeDe(destino, pd.zona) } : {}) },
+          semEspera: true, segurarMs: SEGURAR_PORTAL_MS,
+        });
       }
     }
   }
@@ -537,7 +639,13 @@ function laco() {
       if (!d.hab.length) continue;
       const alvo = dim.getPlayers({ location: e.location, maxDistance: 16, closest: 1 })[0];
       if (!alvo) continue;
-      for (const h of d.hab) usarHabilidade(e, alvo, h, agora, d.andar, ganchos);
+      // chefe: golpes novos a cada fase (h.fase) e ritmo maior na fúria; os demais usam tudo desde o começo
+      const fase = d.papel === "boss" ? /** @type {number} */ (e.getProperty("vulpus:fase") ?? 0) : 0;
+      const ritmo = fase >= 2 ? 0.7 : fase === 1 ? 0.85 : 1;
+      for (const h of d.hab) {
+        if ((h.fase ?? 0) > fase) continue;
+        usarHabilidade(e, alvo, h, agora, d.andar, ganchos, ritmo);
+      }
     }
   }
   // salas ativas: conferir, e dormir as que ficaram sem ninguém

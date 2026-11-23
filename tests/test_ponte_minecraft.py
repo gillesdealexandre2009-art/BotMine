@@ -434,6 +434,26 @@ def test_validar_evento_limpa_e_recusa():
     assert ev["pa"] == 0 and ev["pb"] == 0 and ev["premio"] == 0
 
 
+def test_evento_masmorra_valida_e_monta_o_embed():
+    from cogs_minecraft import embeds
+    from cogs_minecraft.ponte import validar_evento
+
+    assert validar_evento({"t": "masmorra", "nome": "Lobo"}) is None  # sem o nome do guardião não é evento
+    assert validar_evento({"t": "masmorra", "chefe": "Raposa Mãe"}) is None  # sem o nome da pessoa
+    ev = validar_evento({"t": "masmorra", "nome": "§cLobo", "chefe": "Raposa Mãe", "andar": 99, "tempo": 272, "mortes": -3, "posicao": 2, "primeiro": True})
+    assert ev == {"t": "masmorra", "nome": "Lobo", "chefe": "Raposa Mãe", "andar": 5, "tempo": 272, "mortes": 0, "posicao": 2, "primeiro": True}
+    saida = embeds.montar_evento(ev, embeds.Contexto())
+    assert [canal for canal, _, _ in saida] == ["mc_chat"]
+    embed = saida[0][2]
+    assert "Raposa Mãe" in embed.title and "Lobo" in embed.title
+    assert "4min 32s" in embed.description and "sem morrer" in embed.description
+    assert "Selo da Cauda" in embed.description and "2º" in embed.description
+    # sem primeira vez, com mortes e fora do pódio: só o essencial
+    ev2 = validar_evento({"t": "masmorra", "nome": "Ana", "chefe": "O Branco", "andar": 4, "tempo": 45, "mortes": 3, "posicao": 7})
+    desc = embeds.montar_evento(ev2, embeds.Contexto())[0][2].description
+    assert "45s" in desc and "3 morte" in desc and "Selo" not in desc and "ranking" not in desc
+
+
 def test_status_alimenta_o_painel_do_ip(tmp_path):
     from cogs_minecraft import embeds
 

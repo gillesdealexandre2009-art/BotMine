@@ -1,5 +1,5 @@
 // @ts-check
-// Geração dos 5 andares da masmorra: cada andar é uma planta (masm_plano.js) construída com o tema dele (masm_temas.js), lado a lado
+// Geração dos 6 andares da masmorra: cada andar é uma planta (masm_plano.js) construída com o tema dele (masm_temas.js), lado a lado
 // na mesma profundidade (separados por rocha). Grava cada andar no mundo (masm_estado.js) para o jogo (masm_jogo.js) ler.
 import { K_MAX, K_MIN, construirAndar } from "./masm_construir.js";
 import { aplicarFormas, melhorPlano } from "./masm_plano.js";
@@ -12,13 +12,14 @@ import { TEMAS } from "./masm_temas.js";
 export const PADRAO_MASMORRA = Object.freeze({ yPiso: -50, decoracao: true });
 export { K_MAX, K_MIN };
 
-/** Tamanho da grade e número de salas de cada andar (cresce com a dificuldade). */
+/** Tamanho da grade e número de salas de cada andar (cresce com a dificuldade). Salas maiores e em menor número: dá espaço para lutar. */
 export const CONFIG_ANDARES = Object.freeze([
-  { N: 100, salas: 11 },
-  { N: 110, salas: 13 },
-  { N: 120, salas: 15 },
-  { N: 130, salas: 17 },
-  { N: 150, salas: 19 },
+  { N: 120, salas: 9 },
+  { N: 130, salas: 11 },
+  { N: 140, salas: 13 },
+  { N: 150, salas: 15 },
+  { N: 170, salas: 17 },
+  { N: 190, salas: 19 }, // O Fim: o andar do dragão
 ]);
 /** Rocha entre dois andares vizinhos. */
 export const FOLGA = 20;
@@ -38,7 +39,7 @@ export function posicoes(x0, z0) {
 }
 
 /**
- * Constrói os 5 andares em sequência e guarda cada um.
+ * Constrói os 6 andares em sequência e guarda cada um.
  * @param {Pincel} p
  * @param {{ x0: number, z0: number, yPiso: number, decoracao: boolean, semente: number }} o
  * @param {(f: number, t: string) => void} prog

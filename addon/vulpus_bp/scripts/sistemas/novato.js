@@ -8,6 +8,7 @@ import { registrarComando } from "../core/comandos.js";
 import { config, dadosJogador, lerMundo, salvarMundo } from "../core/db.js";
 import { Lista } from "../core/forms.js";
 import { online } from "../core/jogadores.js";
+import { TAG_CHEGADA_PENDENTE } from "../core/ponte_estado.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { msg, registrarErro, som } from "../core/util.js";
 import { barra } from "../glyphs.js";
@@ -140,21 +141,34 @@ export async function abrirComecar(player) {
 
 registrarComando({ nome: "comecar", descricao: textos.CMD_COMECAR }, (p) => abrirComecar(p));
 
-// Quem entra pela primeira vez vê o título dos primeiros passos depois do de boas-vindas.
+// Quem entra pela primeira vez vê o título dos primeiros passos depois do de boas-vindas, que só acontece depois que a conta é vinculada
+// (boas_vindas.js tira a tag de chegada pendente). A primeira conferência é aos 60 ticks: a tag é posta aos 40.
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn) return;
   system.runTimeout(() => {
-    try {
-      if (!player.isValid || !ehNovato(player)) return;
-      const e = estado(player.id);
-      if (e.a) return;
-      e.a = true;
-      gravar(player.id);
-      mostrarTitulo(player, textos.TITULO_CHEGADA, { subtitulo: textos.SUBTITULO_CHEGADA(player.name) });
-    } catch (err) {
-      registrarErro("Primeiros passos (chegada)", err);
-    }
-  }, ESPERA_CHEGADA);
+    const espera = system.runInterval(() => {
+      try {
+        if (!player.isValid) return system.clearRun(espera);
+        if (player.hasTag(TAG_CHEGADA_PENDENTE)) return;
+        system.clearRun(espera);
+        system.runTimeout(() => {
+          try {
+            if (!player.isValid || !ehNovato(player)) return;
+            const e = estado(player.id);
+            if (e.a) return;
+            e.a = true;
+            gravar(player.id);
+            mostrarTitulo(player, textos.TITULO_CHEGADA, { subtitulo: textos.SUBTITULO_CHEGADA(player.name) });
+          } catch (err) {
+            registrarErro("Primeiros passos (chegada)", err);
+          }
+        }, ESPERA_CHEGADA);
+      } catch (err) {
+        system.clearRun(espera);
+        registrarErro("Primeiros passos (espera)", err);
+      }
+    }, 20);
+  }, 60);
 });
 
 // Usar o item do menu conta como abrir o menu.

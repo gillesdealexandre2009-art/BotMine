@@ -18,7 +18,7 @@ BP = RAIZ / "vulpus_bp"
 PREVIA = RAIZ / "docs" / "previas" / "inimigos.png"
 ID = "vulpus:m_"
 # o golpe corpo a corpo cresce com o andar: no 1 é leve (a Toca é a porta de entrada), no 5 chega perto do cheio
-ESCALA_DANO = {1: 0.4, 2: 0.5, 3: 0.62, 4: 0.75, 5: 0.9}
+ESCALA_DANO = {1: 0.4, 2: 0.5, 3: 0.62, 4: 0.75, 5: 0.9, 6: 1.05}
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from inimigos_dados import INIMIGOS  # noqa: E402  (especificações)

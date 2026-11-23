@@ -165,7 +165,17 @@
       "loop": true,
       "bones": {
         "item_3p": {
-          "scale": 1.05
+          "scale": 1.05,
+          "rotation": [
+            0,
+            0,
+            "-(c.owning_entity->v.tp_melee_spear_use_attachable_rotation_z)"
+          ],
+          "position": [
+            0,
+            0,
+            "c.owning_entity->v.tp_melee_spear_attack_attachable_position_z"
+          ]
         },
         "root_item": {
           "scale": 0
@@ -179,7 +189,7 @@
           "rotation": [
             155,
             -15,
-            15
+            "15 + 1 * (c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z + c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z)"
           ],
           "position": [
             -4.0,
@@ -190,6 +200,76 @@
         },
         "item_3p": {
           "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.arma.spear.hit": {
+      "loop": false,
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "bones": {
+        "root_item": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.05": [
+              0,
+              0,
+              1.5
+            ],
+            "0.1": [
+              0,
+              0,
+              7.5
+            ],
+            "0.2": [
+              0,
+              0,
+              6.0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "item_3p": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.05": [
+              0,
+              0,
+              1.5
+            ],
+            "0.1": [
+              0,
+              0,
+              7.5
+            ],
+            "0.2": [
+              0,
+              0,
+              6.0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "sound_effects": {
+        "0.0": {
+          "effect": "hit"
         }
       }
     }

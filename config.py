@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.31.1"
+VERSAO = "1.32.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -491,6 +491,11 @@ AJUSTES = {
     "parceria_normal_dias": (14, 0, 3650, "Parceria Normal: idade mínima do servidor parceiro (dias)"),
     "parceria_mega_membros": (150, 1, 100000, "Mega Parceria: membros mínimos do servidor parceiro"),
     "parceria_mega_dias": (60, 0, 3650, "Mega Parceria: idade mínima do servidor parceiro (dias)"),
+    "pagina_nivel_min": (20, 0, 200, "Nível de XP para ter página pessoal sem ser Kitsune (Kitsune e equipe têm sempre)"),
+    "pagina_membro_aprovacao": (1, 0, 1, "1 = a página de quem NÃO é Kitsune espera a aprovação da equipe para ir ao ar (Kitsune publica na hora)"),
+    "pagina_membro_faixas": (3, 0, 12, "Faixas de música que quem não é Kitsune pode ter na página"),
+    "pagina_membro_widgets": (6, 0, 16, "Widgets que quem não é Kitsune pode ter na página"),
+    "pagina_membro_video": (0, 0, 1, "1 = quem não é Kitsune pode usar vídeo de fundo na página"),
     "parceria_mega_max": (20, 1, 200, "Mega Parceria: máximo de parcerias mega ativas ao mesmo tempo"),
     "parceria_codigo_horas": (72, 1, 720, "Parceria: validade do código de vínculo (horas)"),
     "parceria_pendente_horas": (6, 1, 168, "Parceria: horas até a Kiza sair sozinha de um servidor que entrou sem código"),

@@ -91,6 +91,34 @@ PALETAS = {
         "hair": tons("d0709a", "f08cb4", "ffacc8", "ffd4e4"),
         "emblem": {"fundo": tons("e486a8", "f09cba", "f8b0c8", "ffc8da"), "desenho": hx("ffffff"), "olho": hx("4aa8e8")},
     },
+    "dragao": {
+        "lac": tons("0d0816", "1a1030", "2a1a4a", "3e2a6a"),
+        "cloth": tons("2a1048", "3e1a6a", "5a2a94", "7a44c0"),
+        "cloth2": tons("0a0a10", "141420", "1e1e2c", "2c2c3e"),
+        "metal": tons("3a3450", "5a5478", "7e78a0", "a8a2c8"),
+        "pearl": tons("b8ae96", "d8cfb6", "ece4cc", "fff8e4"),
+        "dark": tons("07070c", "0e0e16", "16161f", "22222e"),
+        "accent": tons("7a1a8c", "a828c0", "d048e8", "f090ff"),
+        "gem": tons("0a5a4a", "14907a", "28c8a8", "80f0d8"),
+        "stripe": tons("1a1030", "3e2a6a", "7a44c0", "b890f0"),
+        "fur": tons("2a2438", "3e3650", "5a5070", "7a7092"),
+        "hair": tons("07070c", "141420", "24243a", "38385a"),
+        "emblem": {"fundo": tons("0e0e16", "16161f", "22222e", "2c2c3e"), "desenho": hx("fff8e4"), "olho": hx("d048e8")},
+    },
+    "cavaleiro": {
+        "lac": tons("5a6068", "848c96", "aab2bc", "d4dae0"),
+        "cloth": tons("b8ae96", "d6ccb2", "ece4cc", "fff8e8"),
+        "cloth2": tons("5a0a14", "8a1424", "b82234", "d8404c"),
+        "metal": tons("8a6a1e", "b88c2c", "e0b84a", "fff0a0"),
+        "pearl": tons("c8c0aa", "e4dcc6", "f4eedc", "ffffff"),
+        "dark": tons("0a0a0e", "16161c", "24242c", "34343c"),
+        "accent": tons("7a0c14", "a81420", "d82434", "ff5060"),
+        "gem": tons("1a2a6a", "2a44a0", "4468d8", "90b0ff"),
+        "stripe": tons("3a4048", "5a6068", "848c96", "aab2bc"),
+        "fur": tons("c8c0aa", "e0d8c0", "f0e8d4", "fff8ec"),
+        "hair": tons("7a0c14", "a81420", "d82434", "ff6a76"),
+        "emblem": {"fundo": tons("b8ae96", "d6ccb2", "ece4cc", "fff8e8"), "desenho": hx("16161c"), "olho": hx("a81420")},
+    },
 }
 
 
@@ -226,6 +254,160 @@ def cristal():
         C("rightLeg", -1.9, 0.0, -2.9, 3.5, 1.0, 0.5, "metal"),
         C("rightLeg", -1.9, 4.85, 0, 4.6, 0.6, 5.0, "accent"),
         C("rightLeg", -1.9, 1.5, 2.9, 1.3, 3.0, 1.0, "gem", rot=(25, 0, 0)),                  # esporão do calcanhar
+    )
+    return {"helmet": capacete, "chestplate": peito, "leggings": calcas, "boots": botas}
+
+
+def dragao():
+    """Armadura do Dragão (a do fim da jornada): capacete com focinho, dentes e chifres, peitoral de escamas com o emblema do dragão e asas
+    dobradas nas costas, ombreiras com espinhos, joelheiras de espinho e botas com garras. Roxo-obsidiana, osso e brilho do Fim."""
+    capacete = [
+        C("head", 0, 31.0, 0, 8.7, 1.4, 8.7, "lac"),
+        C("head", 0, 29.6, 0, 8.9, 1.5, 8.9, "dark"),
+        C("head", 0, 26.0, 3.95, 9.1, 5.4, 0.8, "lac"),
+        C("head", 0, 24.2, 4.35, 9.5, 1.6, 0.7, "stripe"),
+        C("head", 0, 25.4, -4.9, 5.2, 3.6, 1.1, "lac"),                                # focinho
+        C("head", 0, 24.9, -5.75, 4.2, 1.2, 0.7, "metal"),
+        C("head", -1.6, 23.9, -5.9, 0.6, 1.0, 0.4, "pearl"),                           # dentes
+        C("head", 0, 23.9, -5.9, 0.6, 1.0, 0.4, "pearl"),
+        C("head", 1.6, 23.9, -5.9, 0.6, 1.0, 0.4, "pearl"),
+        C("head", 0, 32.4, 2.4, 1.0, 2.8, 1.4, "metal", rot=(-12, 0, 0)),              # crista
+        C("head", 0, 32.4, 0.1, 1.0, 3.4, 1.4, "metal"),
+        C("head", 0, 32.2, -2.0, 0.9, 2.4, 1.2, "metal", rot=(10, 0, 0)),
+    ]
+    capacete += par(
+        C("head", -4.75, 25.6, -0.4, 0.7, 3.8, 6.6, "lac"),                            # bochechas
+        C("head", -4.9, 24.0, -0.6, 0.6, 2.4, 3.0, "metal"),
+        C("head", -4.95, 27.8, 0.8, 0.5, 1.6, 2.2, "stripe"),
+        C("head", -2.5, 28.0, -4.85, 1.7, 0.8, 0.35, "accent"),                        # olhos
+        C("head", -0.9, 27.1, -5.3, 0.6, 0.5, 0.5, "dark"),                            # narinas
+        C("head", -3.0, 31.6, 1.9, 1.3, 3.6, 1.3, "pearl", rot=(58, 0, -12)),           # chifres (varrem para trás)
+        C("head", -3.8, 32.4, 4.6, 1.0, 3.0, 1.0, "pearl", rot=(78, 0, -22)),
+    )
+    peito = [
+        C("body", 0, 12.0, 0, 8.7, 11.9, 4.8, "lac"),
+        C("body", 0, 12.4, -2.6, 7.6, 10.0, 0.35, "cloth"),
+        C("body", 0, 13.0, -2.95, 7.0, 0.7, 0.3, "stripe"),                            # fileiras de escamas
+        C("body", 0, 15.0, -2.95, 7.0, 0.7, 0.3, "stripe"),
+        C("body", 0, 19.0, -2.95, 7.0, 0.7, 0.3, "stripe"),
+        C("body", 0, 21.0, -2.95, 7.0, 0.7, 0.3, "stripe"),
+        C("body", 0, 16.2, -3.0, 3.4, 3.4, 0.55, "emblem"),                            # emblema do dragão
+        C("body", 0, 22.45, 0, 9.0, 1.6, 5.3, "metal"),
+        C("body", 0, 12.2, 0, 9.0, 1.2, 5.0, "dark"),
+        C("body", 0, 12.1, -2.8, 2.2, 1.0, 0.5, "accent"),
+        C("body", 0, 14.4, 2.6, 7.4, 7.8, 0.4, "cloth2"),                              # costas
+        C("body", 0, 14.8, 3.0, 5.6, 0.5, 0.4, "pearl"),                               # costelas nas costas
+        C("body", 0, 16.4, 3.0, 5.6, 0.5, 0.4, "pearl"),
+        C("body", 0, 18.0, 3.0, 5.6, 0.5, 0.4, "pearl"),
+    ]
+    peito += par(
+        C("body", -2.4, 14.6, 3.5, 0.7, 9.0, 0.7, "pearl", rot=(0, 0, 20)),             # asas dobradas
+        C("body", -3.6, 18.4, 3.6, 0.7, 5.6, 0.7, "pearl", rot=(0, 0, 38)),
+        C("body", -3.2, 15.0, 3.35, 0.3, 7.0, 2.4, "accent", rot=(0, 0, 26)),
+        C("rightArm", -6.0, 12.4, 0, 4.45, 11.0, 4.9, "cloth2"),
+        C("rightArm", -6.0, 12.2, 0, 4.75, 4.0, 5.2, "metal"),
+        C("rightArm", -6.0, 16.4, 0, 4.7, 0.5, 5.1, "accent"),
+        C("rightArm", -6.2, 22.0, 0, 5.0, 0.9, 5.7, "lac"),
+        C("rightArm", -6.4, 20.8, 0, 4.7, 1.2, 5.6, "lac"),
+        C("rightArm", -6.5, 23.0, 0, 4.6, 0.8, 5.2, "metal"),
+        C("rightArm", -7.3, 23.4, 0.4, 1.2, 3.8, 1.2, "pearl", rot=(0, 0, -16)),       # espinhos da ombreira
+        C("rightArm", -8.7, 22.8, 1.2, 1.0, 2.6, 1.0, "pearl", rot=(8, 0, -44)),
+        C("rightArm", -5.4, 24.0, -1.2, 1.0, 2.6, 1.0, "pearl", rot=(-10, 0, 8)),
+    )
+    calcas = [C("body", 0, 9.6, 0, 8.6, 2.6, 4.9, "dark"), C("body", 0, 9.5, -2.5, 2.6, 2.6, 0.4, "accent"), C("body", 0, 11.9, 0, 8.9, 0.7, 5.0, "metal")]
+    calcas += par(
+        C("rightLeg", -1.9, 5.5, 0, 4.45, 6.5, 4.9, "lac"),
+        C("rightLeg", -1.9, 6.2, -2.55, 3.7, 3.8, 0.4, "cloth"),
+        C("rightLeg", -1.9, 6.4, 2.55, 3.7, 3.4, 0.4, "cloth"),
+        C("rightLeg", -1.9, 5.2, -2.7, 2.4, 2.4, 0.6, "metal", rot=(0, 0, 45)),         # joelheira
+        C("rightLeg", -1.9, 5.5, -3.4, 0.9, 0.9, 1.5, "pearl", rot=(25, 0, 0)),         # espinho do joelho
+        C("rightLeg", -3.95, 7.0, 0, 0.35, 3.6, 2.0, "stripe"),
+    )
+    botas = par(
+        C("rightLeg", -1.9, 1.9, 0, 4.4, 3.3, 4.8, "lac"),
+        C("rightLeg", -1.9, 2.0, -2.55, 3.4, 3.0, 0.4, "cloth"),
+        C("rightLeg", -1.9, 0.0, -0.2, 4.4, 2.0, 5.3, "dark"),
+        C("rightLeg", -1.9, 4.85, 0, 4.6, 0.6, 5.0, "accent"),
+        C("rightLeg", -2.8, 0.0, -3.1, 0.8, 0.8, 1.3, "pearl"),                         # garras
+        C("rightLeg", -1.9, 0.0, -3.15, 0.8, 0.8, 1.4, "pearl"),
+        C("rightLeg", -1.0, 0.0, -3.1, 0.8, 0.8, 1.3, "pearl"),
+        C("rightLeg", -1.9, 1.5, 2.9, 1.3, 3.0, 1.0, "pearl", rot=(25, 0, 0)),          # esporão
+    )
+    return {"helmet": capacete, "chestplate": peito, "leggings": calcas, "boots": botas}
+
+
+def cavaleiro():
+    """Cavaleiros KNT (tema de booster): elmo fechado de aço com pluma vermelha, peitoral com tabardo claro de cruz preta, capa carmesim nas costas,
+    ombreiras em camadas com friso dourado, manoplas, joelheiras e sabatons. Aço, marfim, ouro e carmesim."""
+    capacete = [
+        C("head", 0, 31.0, 0, 8.7, 1.4, 8.7, "lac"),
+        C("head", 0, 29.7, 0, 8.9, 1.4, 8.9, "stripe"),                                # faixa da testa
+        C("head", 0, 24.4, 0, 9.0, 5.5, 9.0, "lac"),                                   # casco que desce até o queixo
+        C("head", 0, 26.0, -4.7, 8.4, 3.8, 0.7, "lac"),                                # viseira
+        C("head", 0, 28.0, -5.0, 6.6, 0.7, 0.3, "dark"),                               # fenda dos olhos
+        C("head", 0, 25.0, -5.05, 0.7, 2.6, 0.3, "stripe"),                            # nervura central da viseira
+        C("head", -2.2, 25.2, -5.05, 0.35, 1.6, 0.3, "dark"), C("head", 2.2, 25.2, -5.05, 0.35, 1.6, 0.3, "dark"),   # respiradouros
+        C("head", -3.0, 25.4, -5.05, 0.35, 1.2, 0.3, "dark"), C("head", 3.0, 25.4, -5.05, 0.35, 1.2, 0.3, "dark"),
+        C("head", 0, 24.0, 4.6, 9.4, 1.6, 0.7, "stripe"),                              # nuca
+        C("head", 0, 32.2, 0, 1.0, 1.0, 6.4, "metal"),                                 # suporte dourado da pluma
+        C("head", 0, 33.0, 2.6, 1.0, 3.4, 1.8, "hair", rot=(-12, 0, 0)),               # pluma
+        C("head", 0, 33.0, 0.7, 1.0, 4.0, 1.8, "hair"),
+        C("head", 0, 32.9, -1.0, 1.0, 3.4, 1.8, "hair", rot=(8, 0, 0)),
+        C("head", 0, 32.6, -2.5, 0.9, 2.4, 1.5, "hair", rot=(18, 0, 0)),
+        C("head", 0, 32.8, 4.1, 0.9, 2.8, 1.5, "hair", rot=(-24, 0, 0)),
+        C("head", 0, 32.2, 5.4, 0.8, 2.0, 1.3, "hair", rot=(-40, 0, 0)),
+    ]
+    capacete += par(
+        C("head", -4.75, 25.4, -0.4, 0.7, 4.6, 6.8, "lac"),                            # laterais com rebites
+        C("head", -4.95, 29.0, -0.4, 0.4, 0.8, 7.4, "metal"),                          # friso dourado
+        C("head", -4.95, 25.0, 2.2, 0.4, 0.8, 0.8, "metal"),
+        C("head", -4.95, 27.0, 2.2, 0.4, 0.8, 0.8, "metal"),
+    )
+    peito = [
+        C("body", 0, 12.0, 0, 8.7, 11.9, 4.8, "lac"),
+        C("body", 0, 11.2, -2.6, 6.6, 12.0, 0.4, "cloth"),                             # tabardo claro
+        C("body", 0, 12.0, -2.96, 1.3, 9.4, 0.3, "dark"),                              # cruz preta (haste)
+        C("body", 0, 17.4, -2.96, 5.6, 1.4, 0.3, "dark"),                              # cruz preta (braço)
+        C("body", -3.15, 11.4, -2.95, 0.3, 11.2, 0.3, "metal"), C("body", 3.15, 11.4, -2.95, 0.3, 11.2, 0.3, "metal"),   # frisos dourados do tabardo
+        C("body", 0, 11.9, 0, 9.0, 1.1, 5.0, "dark"),                                  # cinto
+        C("body", 0, 11.9, -2.75, 1.8, 1.1, 0.5, "metal"),                             # fivela
+        C("body", 0, 22.4, 0, 9.0, 1.6, 5.3, "lac"),                                   # gola de aço
+        C("body", 0, 23.2, 0, 9.2, 0.5, 5.5, "metal"),
+        C("body", 0, 13.0, 2.65, 7.4, 8.6, 0.4, "stripe"),                             # costas de aço
+        C("body", 0, 21.2, 3.2, 9.6, 1.8, 1.1, "cloth2"),                              # gola da capa
+        C("body", 0, 11.0, 3.4, 8.6, 11.0, 0.5, "cloth2"),                             # capa (parte de cima)
+        C("body", 0, 3.4, 3.9, 8.8, 8.0, 0.5, "cloth2", rot=(-5, 0, 0)),               # capa (parte de baixo, abre um pouco)
+        C("body", 0, 3.4, 4.35, 8.8, 0.6, 0.5, "metal", rot=(-5, 0, 0)),               # barra dourada
+        C("body", -2.0, 4.0, 4.3, 0.5, 7.4, 0.4, "accent", rot=(-5, 0, 0)), C("body", 2.0, 4.0, 4.3, 0.5, 7.4, 0.4, "accent", rot=(-5, 0, 0)),   # dobras
+        C("body", 0, 12.0, 3.95, 0.5, 9.4, 0.4, "accent"),
+    ]
+    peito += par(
+        C("rightArm", -6.0, 12.4, 0, 4.45, 11.0, 4.9, "stripe"),                       # manga de malha
+        C("rightArm", -6.0, 12.2, 0, 4.75, 4.2, 5.2, "lac"),                           # manopla
+        C("rightArm", -6.0, 16.6, 0, 4.7, 0.5, 5.1, "metal"),
+        C("rightArm", -6.2, 21.6, 0, 5.1, 1.1, 5.7, "lac"),                            # ombreira em camadas
+        C("rightArm", -6.4, 20.4, 0, 4.8, 1.2, 5.6, "lac"),
+        C("rightArm", -6.5, 22.7, 0, 4.7, 0.7, 5.3, "metal"),
+        C("rightArm", -6.3, 23.1, 0, 1.2, 0.9, 1.2, "accent"),                         # rubi
+    )
+    calcas = [C("body", 0, 9.6, 0, 8.6, 2.6, 4.9, "dark"), C("body", 0, 11.9, 0, 8.9, 0.7, 5.0, "metal"),
+              C("body", 0, 6.3, -2.85, 6.2, 5.9, 0.5, "cloth"), C("body", 0, 6.3, 2.75, 6.2, 5.9, 0.5, "cloth"),               # abas do tabardo
+              C("body", 0, 6.6, -3.3, 0.9, 4.6, 0.3, "dark"), C("body", 0, 8.9, -3.3, 3.0, 0.9, 0.3, "dark"),
+              C("body", -3.05, 6.3, -3.3, 0.3, 5.9, 0.3, "metal"), C("body", 3.05, 6.3, -3.3, 0.3, 5.9, 0.3, "metal")]
+    calcas += par(
+        C("rightLeg", -1.9, 5.5, 0, 4.45, 6.5, 4.9, "lac"),
+        C("rightLeg", -1.9, 6.2, -2.55, 3.7, 3.8, 0.4, "stripe"),
+        C("rightLeg", -1.9, 5.2, -2.7, 2.6, 2.6, 0.7, "metal"),                        # joelheira dourada
+        C("rightLeg", -1.9, 5.5, -3.1, 1.4, 1.4, 0.4, "lac"),
+        C("rightLeg", -3.95, 7.0, 0, 0.35, 3.6, 2.0, "metal"),
+    )
+    botas = par(
+        C("rightLeg", -1.9, 1.9, 0, 4.4, 3.3, 4.8, "lac"),
+        C("rightLeg", -1.9, 2.0, -2.55, 3.4, 3.0, 0.4, "stripe"),
+        C("rightLeg", -1.9, 0.0, -0.2, 4.4, 2.0, 5.3, "stripe"),
+        C("rightLeg", -1.9, 4.85, 0, 4.6, 0.6, 5.0, "metal"),
+        C("rightLeg", -1.9, 0.0, -3.4, 2.8, 1.5, 1.6, "lac"),                          # bico do sabaton
+        C("rightLeg", -1.9, 1.4, 2.9, 1.0, 1.0, 1.0, "metal"),                         # esporão
     )
     return {"helmet": capacete, "chestplate": peito, "leggings": calcas, "boots": botas}
 
@@ -608,4 +790,6 @@ TEMAS = {
     "cristal": {"cubos": lambda: acabar(cristal()), "forma": "gema"},
     "mikudayo": {"cubos": lambda: acabar(miku()), "forma": "gema"},
     "bocchi": {"cubos": lambda: acabar(bocchi()), "forma": "nota"},
+    "dragao": {"cubos": lambda: acabar(dragao()), "forma": "dragao"},
+    "cavaleiro": {"cubos": lambda: acabar(cavaleiro()), "forma": "cruz"},
 }

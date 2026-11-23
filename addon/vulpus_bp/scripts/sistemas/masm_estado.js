@@ -6,7 +6,7 @@ import { diaBrasilia } from "../core/util.js";
 
 /** @typedef {import("./masm_construir.js").ResultadoAndar} ResultadoAndar */
 
-export const ANDARES = 5;
+export const ANDARES = 6; // o 6º (O Fim) só abre para quem matou o Ender Dragon
 const CH_ANDAR = "vulpus:masm:a:";
 const CH_JOGADOR = "vulpus:masm:j:";
 const CH_RANK = "vulpus:masm:rank";
@@ -49,10 +49,11 @@ export function andaresProntos() {
  * @property {{ dia: string, n: number }} caudas
  * @property {number[]} inicio  ms em que começou o andar (0 = não começou)
  * @property {number[]} mortes  por andar, na tentativa atual
+ * @property {{ dia: string, n: number }} [escamas]  Escamas do Dragão recebidas hoje (andar 6)
  */
 
 /** @returns {Progresso} */
-const novo = () => ({ selos: 0, abates: [0, 0, 0, 0, 0], baus: { dia: "", chaves: [] }, caudas: { dia: "", n: 0 }, inicio: [0, 0, 0, 0, 0], mortes: [0, 0, 0, 0, 0] });
+const novo = () => ({ selos: 0, abates: [0, 0, 0, 0, 0, 0], baus: { dia: "", chaves: [] }, caudas: { dia: "", n: 0 }, escamas: { dia: "", n: 0 }, inicio: [0, 0, 0, 0, 0, 0], mortes: [0, 0, 0, 0, 0, 0] });
 
 /** @type {Map<string, Progresso>} */
 const cacheJ = new Map();

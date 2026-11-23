@@ -73,11 +73,16 @@ export const INIMIGOS = Object.freeze([
     "hab": [
       {
         "t": "pisao",
-        "cd": 12
+        "cd": 12,
+        "expoe": 50
       },
       {
         "t": "puxar",
         "cd": 18
+      },
+      {
+        "t": "sismo",
+        "cd": 20
       }
     ],
     "loot": "elite",
@@ -117,6 +122,23 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "salva",
         "cd": 20
+      },
+      {
+        "t": "tremor",
+        "cd": 18,
+        "n": 3,
+        "expoe": 100
+      },
+      {
+        "t": "sismo",
+        "cd": 15,
+        "fase": 1
+      },
+      {
+        "t": "colunas",
+        "cd": 20,
+        "n": 4,
+        "fase": 2
       }
     ],
     "loot": "boss",
@@ -208,7 +230,8 @@ export const INIMIGOS = Object.freeze([
     "hab": [
       {
         "t": "pisao",
-        "cd": 10
+        "cd": 10,
+        "expoe": 50
       },
       {
         "t": "convocar",
@@ -219,6 +242,10 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "puxar",
         "cd": 14
+      },
+      {
+        "t": "sismo",
+        "cd": 18
       }
     ],
     "loot": "elite",
@@ -244,7 +271,8 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "onda",
         "cd": 13,
-        "n": 7
+        "n": 7,
+        "expoe": 80
       },
       {
         "t": "convocar",
@@ -259,6 +287,24 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "teleporte",
         "cd": 16
+      },
+      {
+        "t": "tremor",
+        "cd": 17,
+        "n": 3,
+        "expoe": 90
+      },
+      {
+        "t": "colunas",
+        "cd": 22,
+        "n": 4,
+        "fase": 1
+      },
+      {
+        "t": "erupcao",
+        "cd": 20,
+        "n": 3,
+        "fase": 2
       }
     ],
     "loot": "boss",
@@ -358,13 +404,19 @@ export const INIMIGOS = Object.freeze([
       },
       {
         "t": "pisao",
-        "cd": 11
+        "cd": 11,
+        "expoe": 50
       },
       {
         "t": "convocar",
         "cd": 22,
         "id": "soldado_fantasma",
         "n": 2
+      },
+      {
+        "t": "colunas",
+        "cd": 22,
+        "n": 3
       }
     ],
     "loot": "elite",
@@ -390,7 +442,8 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "onda",
         "cd": 12,
-        "n": 8
+        "n": 8,
+        "expoe": 80
       },
       {
         "t": "salva",
@@ -409,6 +462,23 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "escudo",
         "cd": 24
+      },
+      {
+        "t": "tremor",
+        "cd": 17,
+        "n": 4,
+        "expoe": 90
+      },
+      {
+        "t": "sismo",
+        "cd": 16,
+        "fase": 1
+      },
+      {
+        "t": "erupcao",
+        "cd": 20,
+        "n": 4,
+        "fase": 2
       }
     ],
     "loot": "boss",
@@ -514,6 +584,11 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "escudo",
         "cd": 24
+      },
+      {
+        "t": "erupcao",
+        "cd": 16,
+        "n": 3
       }
     ],
     "loot": "elite",
@@ -558,7 +633,26 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "onda",
         "cd": 14,
-        "n": 8
+        "n": 8,
+        "expoe": 80
+      },
+      {
+        "t": "tremor",
+        "cd": 18,
+        "n": 4,
+        "expoe": 90
+      },
+      {
+        "t": "colunas",
+        "cd": 22,
+        "n": 4,
+        "fase": 1
+      },
+      {
+        "t": "erupcao",
+        "cd": 18,
+        "n": 4,
+        "fase": 2
       }
     ],
     "loot": "boss",
@@ -633,7 +727,8 @@ export const INIMIGOS = Object.freeze([
     "hab": [
       {
         "t": "pisao",
-        "cd": 9
+        "cd": 9,
+        "expoe": 40
       },
       {
         "t": "escudo",
@@ -643,6 +738,10 @@ export const INIMIGOS = Object.freeze([
         "t": "onda",
         "cd": 15,
         "n": 6
+      },
+      {
+        "t": "sismo",
+        "cd": 20
       }
     ],
     "loot": "comum",
@@ -678,6 +777,11 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "salva",
         "cd": 14
+      },
+      {
+        "t": "erupcao",
+        "cd": 18,
+        "n": 4
       }
     ],
     "loot": "elite",
@@ -703,7 +807,8 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "onda",
         "cd": 12,
-        "n": 9
+        "n": 9,
+        "expoe": 70
       },
       {
         "t": "salva",
@@ -712,7 +817,8 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "meteoro",
         "cd": 14,
-        "n": 4
+        "n": 4,
+        "expoe": 90
       },
       {
         "t": "convocar",
@@ -731,11 +837,223 @@ export const INIMIGOS = Object.freeze([
       {
         "t": "uivo",
         "cd": 28
+      },
+      {
+        "t": "tremor",
+        "cd": 16,
+        "n": 4,
+        "expoe": 100
+      },
+      {
+        "t": "sismo",
+        "cd": 14,
+        "fase": 1
+      },
+      {
+        "t": "colunas",
+        "cd": 18,
+        "n": 5,
+        "fase": 1
+      },
+      {
+        "t": "erupcao",
+        "cd": 16,
+        "n": 5,
+        "fase": 2
       }
     ],
     "loot": "boss",
     "grupo": 1,
     "altura": 2.6,
+    "som": "mob.zombie.say"
+  },
+  {
+    "id": "andarilho_vazio",
+    "nome": "Andarilho do Vazio",
+    "andar": 6,
+    "papel": "comum",
+    "vida": 150,
+    "dano": 12,
+    "vel": 0.3,
+    "xp": 22,
+    "caudas": 6,
+    "hab": [
+      {
+        "t": "teleporte",
+        "cd": 10
+      },
+      {
+        "t": "investida",
+        "cd": 9
+      }
+    ],
+    "loot": "comum",
+    "grupo": 3,
+    "altura": 2.9,
+    "som": "mob.zombie.say"
+  },
+  {
+    "id": "sentinela_purpura",
+    "nome": "Sentinela de Purpúrea",
+    "andar": 6,
+    "papel": "comum",
+    "vida": 180,
+    "dano": 10,
+    "vel": 0.2,
+    "xp": 24,
+    "caudas": 6,
+    "hab": [
+      {
+        "t": "feixe",
+        "cd": 7
+      },
+      {
+        "t": "escudo",
+        "cd": 20
+      },
+      {
+        "t": "colunas",
+        "cd": 24,
+        "n": 2
+      }
+    ],
+    "loot": "comum",
+    "grupo": 2,
+    "altura": 1.6,
+    "som": "mob.zombie.say"
+  },
+  {
+    "id": "filhote_dragao",
+    "nome": "Filhote de Dragão",
+    "andar": 6,
+    "papel": "comum",
+    "vida": 120,
+    "dano": 11,
+    "vel": 0.32,
+    "xp": 20,
+    "caudas": 6,
+    "hab": [
+      {
+        "t": "feixe",
+        "cd": 8
+      },
+      {
+        "t": "investida",
+        "cd": 10
+      }
+    ],
+    "loot": "comum",
+    "grupo": 3,
+    "altura": 0.9,
+    "som": "mob.zombie.say"
+  },
+  {
+    "id": "cavaleiro_fim",
+    "nome": "Cavaleiro do Fim",
+    "andar": 6,
+    "papel": "elite",
+    "vida": 420,
+    "dano": 14,
+    "vel": 0.27,
+    "xp": 60,
+    "caudas": 14,
+    "hab": [
+      {
+        "t": "pisao",
+        "cd": 10,
+        "expoe": 50
+      },
+      {
+        "t": "sismo",
+        "cd": 16
+      },
+      {
+        "t": "colunas",
+        "cd": 22,
+        "n": 3
+      },
+      {
+        "t": "escudo",
+        "cd": 20
+      }
+    ],
+    "loot": "elite",
+    "grupo": 1,
+    "altura": 2.6,
+    "som": "mob.zombie.say"
+  },
+  {
+    "id": "herdeiro_dragao",
+    "nome": "Herdeiro do Dragão",
+    "andar": 6,
+    "papel": "boss",
+    "vida": 3200,
+    "dano": 16,
+    "vel": 0.3,
+    "xp": 900,
+    "caudas": 400,
+    "hab": [
+      {
+        "t": "investida",
+        "cd": 8
+      },
+      {
+        "t": "onda",
+        "cd": 12,
+        "n": 10,
+        "expoe": 70
+      },
+      {
+        "t": "feixe",
+        "cd": 7
+      },
+      {
+        "t": "meteoro",
+        "cd": 14,
+        "n": 5,
+        "expoe": 90
+      },
+      {
+        "t": "convocar",
+        "cd": 26,
+        "id": "filhote_dragao",
+        "n": 3
+      },
+      {
+        "t": "teleporte",
+        "cd": 15
+      },
+      {
+        "t": "uivo",
+        "cd": 24
+      },
+      {
+        "t": "tremor",
+        "cd": 15,
+        "n": 4,
+        "expoe": 100
+      },
+      {
+        "t": "sismo",
+        "cd": 13,
+        "fase": 1
+      },
+      {
+        "t": "colunas",
+        "cd": 18,
+        "n": 5,
+        "fase": 1
+      },
+      {
+        "t": "erupcao",
+        "cd": 15,
+        "n": 5,
+        "fase": 2
+      }
+    ],
+    "loot": "boss",
+    "grupo": 1,
+    "altura": 2.8,
     "som": "mob.zombie.say"
   }
 ]);

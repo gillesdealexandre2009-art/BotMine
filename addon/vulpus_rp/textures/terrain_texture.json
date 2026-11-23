@@ -145,6 +145,9 @@
     "vulpus_forja_kitsune": {
       "textures": "textures/blocks/forja_kitsune"
     },
+    "vulpus_forja_dragao": {
+      "textures": "textures/blocks/forja_dragao"
+    },
     "vulpus_decor_banco_praca": {
       "textures": "textures/blocks/decor_banco_praca"
     },

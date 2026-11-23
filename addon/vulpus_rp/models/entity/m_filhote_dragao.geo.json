@@ -1,0 +1,114 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.vulpus.m_filhote_dragao",
+        "texture_width": 128,
+        "texture_height": 32,
+        "visible_bounds_width": 6,
+        "visible_bounds_height": 6,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "raiz",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "corpo",
+          "pivot": [
+            0,
+            13.0,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -4.0,
+                10,
+                -6.0
+              ],
+              "size": [
+                8,
+                6,
+                12
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    18,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    6
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    27,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    6
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    36,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    6
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    49,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    6
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    12
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    9,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    12
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

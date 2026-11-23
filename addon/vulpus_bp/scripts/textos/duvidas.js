@@ -85,7 +85,7 @@ export const CATEGORIAS = [
     perguntas: [
       {
         q: "O que é a Masmorra?",
-        a: "§c5 andares§r subterrâneos com inimigos, baús e um guardião (boss) em cada. Temas: A Toca, A Feira Esquecida, O Campo de Guerra, O Sonho e O Coração.",
+        a: "§c6 andares§r subterrâneos com inimigos, baús e um guardião (boss) em cada. Temas: A Toca, A Feira Esquecida, O Campo de Guerra, O Sonho, O Coração e, só para quem matou o Ender Dragon, O Fim.",
       },
       {
         q: "Como entro na Masmorra?",

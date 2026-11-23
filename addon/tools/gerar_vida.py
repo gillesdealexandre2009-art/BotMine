@@ -8,7 +8,7 @@ Uso, a partir da pasta addon/:
 
 Saída:
 - vulpus_rp/textures/vulpus/entidades/vida.png (16x16): paleta de 1 pixel por cor (ver PALETA, 16 por linha).
-- vulpus_rp/models/entity/vida.geo.json: um grupo de ossos por modelo, todos com o prefixo "m<i>_" (o render controller
+- vulpus_rp/models/entity/vida.geo.json: uma geometria por criatura (geometry.vulpus.vida_<i>), com ossos "m<i>_" e "h<i>_" (o render controller
   mostra só o grupo do modelo escolhido).
 - vulpus_rp/animations/vida.animation.json: uma animação por modelo (Molang com query.life_time, em segundos).
 - vulpus_rp/render_controllers/vida.render_controllers.json: normal e "brilho" (sem luz do mundo, para vaga-lumes e lanterna).
@@ -3380,20 +3380,76 @@ def montar() -> tuple[list[dict], dict]:
     return ossos, animacoes
 
 
-def geometria() -> dict:
+# --- Desempenho no cliente -------------------------------------------------------------------------------------------
+# Antes: UMA geometria com os 743 ossos de todas as criaturas, e cada entidade só escondia (part_visibility) o que não usava;
+# o jogo ainda carregava o modelo inteiro para cada balão, pet e bicho. Agora: uma geometria por criatura
+# (geometry.vulpus.vida_<i>, só com os ossos m<i>_* e h<i>_*) escolhida no render controller por vulpus:modelo.
+# Além disso, longe da câmera a criatura não anima e, mais longe ainda, não é desenhada. Os limites dependem do TAMANHO
+# do modelo: só some/para quando ocupa bem pouco da tela (um pontinho), então de perto e de longe "normal" nada muda.
+# Ajuste fino: as constantes abaixo (distância em blocos = fator x tamanho do modelo, entre o mínimo e o máximo).
+# Fator 64 = o modelo vira um pontinho de ~10-14 px na tela; se alguém notar "sumiço", aumente VISIVEL_POR_BLOCO/VISIVEL_MIN.
+DISTANCIA_CAMERA = "query.distance_from_camera"
+VISIVEL_POR_BLOCO, VISIVEL_MIN, VISIVEL_MAX = 64, 64, 160  # deixa de ser desenhada
+ANIM_POR_BLOCO, ANIM_MIN, ANIM_MAX = 32, 24, 96  # deixa de animar (volta à pose parada)
+MARGEM_TAMANHO = 1.5  # folga para o que se mexe na animação
+
+
+def ossos_da_criatura(ossos: list[dict], i: int) -> list[dict]:
+    """Os ossos de uma criatura: m<i>_* (corpo) e h<i>_* (brilho). O sublinhado evita pegar m1_ em m10_."""
+    return [b for b in ossos if b["name"].startswith((f"m{i}_", f"h{i}_"))]
+
+
+def tamanho_em_blocos(ossos: list[dict]) -> float:
+    """Maior dimensão do modelo parado (largura ou altura), em blocos, com folga para a animação. Mínimo 1."""
+    xs: list[float] = []
+    ys: list[float] = []
+    zs: list[float] = []
+    for b in ossos:
+        for c in b.get("cubes", []):
+            o, t = c["origin"], c["size"]
+            xs += [o[0], o[0] + t[0]]
+            ys += [o[1], o[1] + t[1]]
+            zs += [o[2], o[2] + t[2]]
+    if not xs:
+        return 1.0
+    raio = max(abs(v) for v in xs + zs) / 16
+    largura = raio * 2
+    altura = (max(ys) - min(0, min(ys))) / 16
+    return max(1.0, max(largura, altura) * MARGEM_TAMANHO)
+
+
+def _limite(tamanho: float, por_bloco: float, minimo: float, maximo: float) -> int:
+    return int(min(maximo, max(minimo, por_bloco * tamanho)))
+
+
+def distancias(i: int, ossos: list[dict] | None = None) -> tuple[int, int]:
+    """(distância para parar de animar, distância para parar de desenhar) da criatura i, em blocos."""
+    if ossos is None:
+        ossos, _ = montar()
+    t = tamanho_em_blocos(ossos_da_criatura(ossos, i))
+    return _limite(t, ANIM_POR_BLOCO, ANIM_MIN, ANIM_MAX), _limite(t, VISIVEL_POR_BLOCO, VISIVEL_MIN, VISIVEL_MAX)
+
+
+def geometrias() -> list[dict]:
+    """Uma geometria por criatura (geometry.vulpus.vida_<i>); juntas têm exatamente os mesmos ossos da geometria única antiga."""
     ossos, _ = montar()
-    return {
-        "description": {
-            "identifier": "geometry.vulpus.vida",
-            "texture_width": 16,
-            "texture_height": 16,
-            # o maior é o das gaivotas: raio de uns 7 blocos e altura de uns 9
-            "visible_bounds_width": 18,
-            "visible_bounds_height": 20,
-            "visible_bounds_offset": [0, 8, 0],
-        },
-        "bones": ossos,
-    }
+    partes = [ossos_da_criatura(ossos, i) for i in range(len(NOMES_VIVOS))]
+    assert sum(len(p) for p in partes) == len(ossos), "há ossos fora do padrão m<i>_/h<i>_: não dá para dividir por criatura"
+    return [
+        {
+            "description": {
+                "identifier": f"geometry.vulpus.vida_{i}",
+                "texture_width": 16,
+                "texture_height": 16,
+                # o maior é o das gaivotas: raio de uns 7 blocos e altura de uns 9 (mesmo limite da geometria única antiga)
+                "visible_bounds_width": 18,
+                "visible_bounds_height": 20,
+                "visible_bounds_offset": [0, 8, 0],
+            },
+            "bones": parte,
+        }
+        for i, parte in enumerate(partes)
+    ]
 
 
 def animacao() -> dict:
@@ -3406,13 +3462,20 @@ def condicao(i: int) -> str:
 
 
 def controladores() -> dict:
+    ossos, _ = montar()
+    dist = [distancias(i, ossos) for i in range(len(NOMES_VIVOS))]
+
+    def visivel(i: int) -> str:
+        return f"{condicao(i)} && {DISTANCIA_CAMERA} < {dist[i][1]}"
+
     visibilidade: list[dict] = [{"*": False}]
     for i in range(len(NOMES_VIVOS)):
-        visibilidade.append({f"m{i}_*": condicao(i)})
+        visibilidade.append({f"m{i}_*": visivel(i)})
 
     def um(brilho: bool) -> dict:
         c: dict = {
-            "geometry": "Geometry.default",
+            "arrays": {"geometries": {"Array.criaturas": [f"Geometry.g{i}" for i in range(len(NOMES_VIVOS))]}},
+            "geometry": "Array.criaturas[query.property('vulpus:modelo')]",
             "materials": [{"*": "Material.default"}],
             "textures": ["Texture.default"],
             "part_visibility": visibilidade,
@@ -3422,7 +3485,7 @@ def controladores() -> dict:
         return c
 
     halo = um(True)
-    halo["part_visibility"] = [{"*": False}] + [{f"h{i}_*": condicao(i)} for i in HALOS]
+    halo["part_visibility"] = [{"*": False}] + [{f"h{i}_*": visivel(i)} for i in HALOS]
     return {
         "format_version": "1.8.0",
         "render_controllers": {
@@ -3434,6 +3497,7 @@ def controladores() -> dict:
 
 
 def entidade_rp() -> dict:
+    ossos, _ = montar()
     brilho = " || ".join(condicao(i) for i in BRILHANTES)
     return {
         "format_version": "1.10.0",
@@ -3442,9 +3506,9 @@ def entidade_rp() -> dict:
                 "identifier": "vulpus:vida",
                 "materials": {"default": "entity_alphatest"},
                 "textures": {"default": "textures/vulpus/entidades/vida"},
-                "geometry": {"default": "geometry.vulpus.vida"},
+                "geometry": {f"g{i}": f"geometry.vulpus.vida_{i}" for i in range(len(NOMES_VIVOS))},
                 "animations": {nome: f"animation.vulpus.vida.{nome}" for nome, _ in NOMES_VIVOS},
-                "scripts": {"animate": [{nome: condicao(i)} for i, (nome, _) in enumerate(NOMES_VIVOS)]},
+                "scripts": {"animate": [{nome: f"{condicao(i)} && {DISTANCIA_CAMERA} < {distancias(i, ossos)[0]}"} for i, (nome, _) in enumerate(NOMES_VIVOS)]},
                 "render_controllers": [
                     {"controller.render.vulpus.vida": f"!({brilho})"},
                     {"controller.render.vulpus.vida_brilho": brilho},
@@ -3501,7 +3565,7 @@ def main() -> None:
     destino = RP / "textures" / "vulpus" / "entidades" / "vida.png"
     destino.parent.mkdir(parents=True, exist_ok=True)
     textura().save(destino)
-    salvar_json(RP / "models" / "entity" / "vida.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [geometria()]})
+    salvar_json(RP / "models" / "entity" / "vida.geo.json", {"format_version": "1.16.0", "minecraft:geometry": geometrias()})
     salvar_json(RP / "animations" / "vida.animation.json", animacao())
     salvar_json(RP / "render_controllers" / "vida.render_controllers.json", controladores())
     salvar_json(RP / "entity" / "vida.entity.json", entidade_rp())

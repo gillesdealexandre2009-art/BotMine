@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from armas3d_base import K
 
-TEMAS = ("kitsune", "caudas", "cristal", "mikudayo", "bocchi")
+TEMAS = ("kitsune", "caudas", "cristal", "mikudayo", "bocchi", "cavaleiro")
 TIPOS = ("sword", "axe", "pickaxe", "shovel", "hoe", "spear")
 
 # materiais de cada tema: lamina, fio (gume), dorso, cabo (núcleo), trama, metal, acento, pano, gema, brilho
@@ -18,6 +18,7 @@ ESTILO = {
     "cristal":  dict(lamina="gem", fio="edge", dorso="metal", nucleo="dark", trama="wrap", metal="metal", acento="accent", pano="cloth", gema="gem", brilho="glow"),
     "mikudayo": dict(lamina="blade", fio="edge", dorso="dark", nucleo="dark", trama="wrap", metal="metal", acento="accent", pano="cloth", gema="gem", brilho="glow"),
     "bocchi":   dict(lamina="blade", fio="edge", dorso="pearl", nucleo="dark", trama="wrap", metal="metal", acento="accent", pano="cloth", gema="gem", brilho="glow"),
+    "cavaleiro": dict(lamina="blade", fio="edge", dorso="stripe", nucleo="dark", trama="wrap", metal="metal", acento="accent", pano="cloth2", gema="gem", brilho="glow"),
 }
 
 
@@ -39,6 +40,9 @@ def orn_pomo(tema, E, x=0.0, y=10.0, z=0.0):
             c += [K(x + 0.8, y - 2.4, z + dz, 0.5, 2.6, 0.7, "hair", rot=(ang, 0, -14), pivo=(x + 0.4, y - 0.1, z + dz)), K(x + 1.4, y - 4.8, z + dz * 1.4, 0.4, 2.4, 0.55, "stripe", rot=(ang, 0, -20), pivo=(x + 0.4, y - 0.1, z + dz))]
     elif tema == "bocchi":
         c += [K(x + 0.7, y - 0.6, z - 0.4, 0.4, 1.3, 1.3, "gem", rot=(45, 0, 0)), K(x + 0.7, y - 1.7, z + 0.5, 0.4, 1.0, 1.0, "accent", rot=(45, 0, 0))]
+    elif tema == "cavaleiro":  # pomo em roda de ouro com rubi dos dois lados e uma borla carmesim
+        c += [K(x, y - 1.1, z, 1.7, 1.1, 1.7, "metal"), K(x + 0.9, y - 0.9, z, 0.2, 0.6, 0.6, "accent"), K(x - 0.9, y - 0.9, z, 0.2, 0.6, 0.6, "accent"),
+              K(x + 0.1, y - 2.5, z + 0.1, 0.5, 1.4, 0.6, "cloth2"), K(x + 0.1, y - 3.4, z + 0.1, 0.7, 0.9, 0.8, "metal")]
     return c
 
 
@@ -60,6 +64,9 @@ def orn_cabeca(tema, E, x, y, z, escala=1.0):
               K(x, y + 0.85, z, 1.2, 0.4, 1.5 * s, "metal")]
     elif tema == "bocchi":
         c += [K(x, y + 0.1, z, 0.9, 2.2 * s, 2.2 * s, "accent", rot=(45, 0, 0)), K(x, y + 0.5, z, 0.5, 1.2 * s, 1.2 * s, "gem", rot=(45, 0, 0))]
+    elif tema == "cavaleiro":  # colar de ouro com uma plaquinha de rubi e um estandarte carmesim curto
+        c += [K(x, y + 0.1, z - 0.7 * s, 0.9, 1.0, 0.7, "metal"), K(x, y + 0.1, z + 0.7 * s, 0.9, 1.0, 0.7, "metal"), K(x, y + 0.6, z, 1.1, 0.4, 1.7 * s, "metal"),
+              K(x, y + 0.2, z, 0.5, 0.6, 0.6, "accent"), K(x + 0.6, y - 1.8, z, 0.3, 2.0, 0.9 * s, "cloth2")]
     return c
 
 
@@ -148,12 +155,17 @@ def espada(tema):
     elif tema == "mikudayo":
         c += [K(0, 15.5, 1.7, 1.6, 1.1, 1.3, "dark"), K(0, 15.5, -1.7, 1.6, 1.1, 1.3, "dark"), K(0.78, 15.6, 1.7, 0.18, 0.9, 1.0, "glow"), K(-0.78, 15.6, -1.7, 0.18, 0.9, 1.0, "glow"),
               K(0.78, 15.6, -1.7, 0.18, 0.9, 1.0, "glow"), K(-0.78, 15.6, 1.7, 0.18, 0.9, 1.0, "glow"), K(0, 16.5, 0, 1.0, 0.45, 3.6, "metal"), K(0, 15.9, 0, 0.9, 0.6, 2.0, "metal")]
+    elif tema == "cavaleiro":  # cruz de ouro com as pontas voltadas para a lâmina e um rubi no centro
+        c += [K(0, 15.7, 0, 1.4, 0.7, 7.4, "metal"), K(0, 15.2, 3.4, 1.3, 1.2, 0.9, "metal"), K(0, 15.2, -3.4, 1.3, 1.2, 0.9, "metal"), K(0, 16.3, 0, 1.8, 0.5, 2.3, "metal"),
+              K(0.95, 15.75, 0, 0.2, 0.55, 0.9, "accent"), K(-0.95, 15.75, 0, 0.2, 0.55, 0.9, "accent")]
     else:  # bocchi: guarda em palheta (triângulo amarelo) com um detalhe azul
         c += [K(0, 15.6, 0, 1.2, 0.55, 3.6, "pearl"), K(0, 15.6, 0, 1.0, 2.6, 2.6, "accent", rot=(45, 0, 0), pivo=(0, 16.0, 0)), K(0, 15.9, 0, 0.6, 1.4, 1.4, "gem", rot=(45, 0, 0), pivo=(0, 16.0, 0))]
     c += [K(0, 16.35, 0, 1.4, 0.45, 1.9, "pearl"), K(0, 16.8, 0, 1.2, 0.65, 2.1, E["acento"])]
     if tema == "cristal":
         c += lamina(E, 17.5, 13.4, 2.3, 1.8, espessura=0.9, segmentos=6, ponta=True, vale=False)
         c += [K(0, 18.2, 0, 0.35, 12.8, 0.7, "glow"), K(0.5, 20.4, 1.0, 0.6, 1.9, 0.7, "gem", rot=(25, 0, 0)), K(-0.5, 24.2, -1.0, 0.6, 1.8, 0.7, "gem", rot=(-25, 0, 0)), K(0.5, 28.0, 1.0, 0.6, 1.6, 0.7, "gem", rot=(25, 0, 0))]
+    elif tema == "cavaleiro":  # lâmina larga e reta de espada longa, com sulco
+        c += lamina(E, 17.5, 13.8, 2.7, 2.0, espessura=1.0, segmentos=6)
     else:
         c += lamina(E, 17.5, 13.6, 2.2, 1.7, segmentos=6)
     return c
@@ -285,6 +297,9 @@ def lanca(tema):
     elif tema == "mikudayo":
         for dz, ang in ((-0.6, 7), (0.6, -7)):
             c += [K(0.8, 24.6, dz, 0.5, 3.6, 0.7, "hair", rot=(ang, 0, 8), pivo=(0.3, 28.3, dz))]
+    elif tema == "cavaleiro":  # galhardete carmesim com friso de ouro e a cruz clara
+        c += [K(0.55, 25.0, 1.0, 0.3, 3.0, 2.4, "cloth2"), K(0.55, 23.5, 1.3, 0.3, 1.7, 1.8, "cloth2"), K(0.55, 22.4, 1.6, 0.3, 1.2, 1.1, "cloth2"),
+              K(0.58, 27.9, 1.0, 0.1, 0.35, 2.4, "metal"), K(0.62, 25.0, 1.0, 0.12, 1.8, 0.35, "pearl"), K(0.62, 25.9, 1.0, 0.12, 0.35, 1.3, "pearl")]
     else:
         c += [K(0.7, 27.0, -0.5, 0.4, 1.3, 1.3, "gem", rot=(45, 0, 0)), K(0.7, 25.9, 0.5, 0.4, 1.0, 1.0, "accent", rot=(45, 0, 0))]
     # lâmina em folha (yari)

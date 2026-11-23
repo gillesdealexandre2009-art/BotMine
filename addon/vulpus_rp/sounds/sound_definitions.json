@@ -765,6 +765,83 @@
       ],
       "max_distance": 64,
       "min_distance": 48
+    },
+    "vulpus.intro.kiza_vulpus": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/intro_kiza_vulpus",
+          "volume": 1,
+          "is3D": false,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.intro.kiza_vulpus_alt": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/intro_kiza_vulpus_alt",
+          "volume": 1,
+          "is3D": false,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.intro.kiza_boas_vindas": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/intro_kiza_boas_vindas",
+          "volume": 1,
+          "is3D": false,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.intro.kiza_regras": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/intro_kiza_regras",
+          "volume": 1,
+          "is3D": false,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.intro.kiza_procurado": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/intro_kiza_procurado",
+          "volume": 1,
+          "is3D": false,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.intro.kiza_vincular": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/intro_kiza_vincular",
+          "volume": 1,
+          "is3D": false,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.intro.kiza_prontinho": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/intro_kiza_prontinho",
+          "volume": 1,
+          "is3D": false,
+          "load_on_low_memory": true
+        }
+      ]
     }
   }
 }

@@ -6,18 +6,21 @@ import { EntityDamageCause, system } from "@minecraft/server";
 import { config } from "../core/db.js";
 import { emitir } from "../core/efeitos.js";
 import { registrarErro, som } from "../core/util.js";
+import { BLOCO_DO_ANDAR, erguerColuna } from "./masm_terreno.js";
 
 /** @typedef {import("@minecraft/server").Entity} Entity */
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
 /** @typedef {{ x: number, y: number, z: number }} Ponto */
-/** @typedef {{ t: string, cd: number, id?: string, n?: number }} Habilidade */
+/** @typedef {{ t: string, cd: number, id?: string, n?: number, fase?: number, expoe?: number }} Habilidade  fase = só vale a partir desta fase do chefe (0 a 2); expoe = ticks que o chefe fica exposto (leva mais dano) depois do golpe */
 /** @typedef {{ nascer: (dim: Dimension, id: string, l: Ponto) => Entity | undefined }} Ganchos  nascer cria o aliado e já o põe na sala do invocador */
 
 /** Habilidades que existem (para testes e para os dados dos inimigos). */
 export const TIPOS = Object.freeze([
   "investida", "pisao", "convocar", "uivo", "salto", "onda", "nevoa", "raio", "teleporte", "escudo", "cura",
   "feixe", "salva", "puxar", "anel", "poca", "meteoro", "roubo", "sombra",
+  // golpes que mexem no terreno (masm_terreno.js): blocos sobem do chão e voltam sozinhos
+  "tremor", "sismo", "colunas", "erupcao",
 ]);
 
 /** Recargas por inimigo e habilidade. @type {Map<string, number>} */
@@ -93,13 +96,54 @@ function empurrar(e, p, f) {
 /** Pessoas vivas num raio. @param {Dimension} dim @param {Ponto} c @param {number} r */
 const perto = (dim, c, r) => dim.getPlayers({ location: c, maxDistance: r });
 
+const ALTURA_JOGAR = 0.55;
+
+/** Altura do chão (y do primeiro bloco livre) onde a criatura pisa. @param {Entity} e */
+const baseDe = (e) => Math.floor(e.location.y + 0.05);
+
+/**
+ * Deixa o chefe EXPOSTO por `ticks`: lento, com aura dourada e levando +50% de dano (o bônus está em masm_golpes.js). É a janela
+ * para contra-atacar depois de um golpe forte, em vez de só trocar pancada.
+ * @param {Entity} e @param {number} ticks
+ */
+export function expor(e, ticks) {
+  try {
+    if (!e.isValid) return;
+    e.addTag("masm_exposto");
+    e.addEffect("slowness", ticks, { amplifier: 2, showParticles: false });
+    const dim = e.dimension;
+    for (const p of perto(dim, e.location, 24)) {
+      p.onScreenDisplay.setActionBar("§e§l⚡ EXPOSTO! §r§7Ataque agora: ele leva mais dano");
+      som(p, "random.orb", { volume: 0.8, pitch: 0.6 });
+    }
+    const passo = 6;
+    for (let t = 0; t < ticks; t += passo) {
+      depois(t, () => {
+        if (!e.isValid) return;
+        circulo(dim, e.location, 1.4, AMARELO, 10);
+      });
+    }
+    depois(ticks, () => {
+      if (e.isValid) e.removeTag("masm_exposto");
+    });
+  } catch (err) {
+    registrarErro("Masmorra: expor", err);
+  }
+}
+
+/** Joga a pessoa para cima (e um pouco para o lado) se ela estava no chão. @param {Player} p @param {number} baseY @param {number} fx @param {number} fz @param {number} vert */
+function arremessar(p, baseY, fx, fz, vert) {
+  if (p.location.y <= baseY + ALTURA_JOGAR) p.applyKnockback({ x: fx, z: fz }, vert);
+}
+
 /**
  * Usa a habilidade se a recarga permitir.
  * @param {Entity} e @param {Player} alvo @param {Habilidade} h @param {number} agora @param {number} andar @param {Ganchos} g
+ * @param {number} [ritmo]  multiplica a recarga (0,7 = golpes 30% mais frequentes, usado na fúria do chefe)
  */
-export function usarHabilidade(e, alvo, h, agora, andar, g) {
+export function usarHabilidade(e, alvo, h, agora, andar, g, ritmo = 1) {
   const chave = `${e.id}:${h.t}`;
-  if (!pronta(chave, h.cd, agora)) return;
+  if (!pronta(chave, h.cd * ritmo, agora)) return;
   const dim = e.dimension;
   const l = { x: e.location.x, y: e.location.y, z: e.location.z };
   const dx = alvo.location.x - l.x, dz = alvo.location.z - l.z;
@@ -129,6 +173,7 @@ export function usarHabilidade(e, alvo, h, agora, andar, g) {
             ferir(p, e, 3.5 * F);
             empurrar(e, p, 0.6);
           }
+          if (h.expoe) expor(e, h.expoe);
         });
         break;
       }
@@ -143,6 +188,7 @@ export function usarHabilidade(e, alvo, h, agora, andar, g) {
             ferir(p, e, 4 * F);
             empurrar(e, p, 0.5);
           }
+          if (h.expoe) expor(e, h.expoe);
         });
         break;
       }
@@ -166,6 +212,7 @@ export function usarHabilidade(e, alvo, h, agora, andar, g) {
             for (const p of perto(dim, pos, 2.4)) ferir(p, e, 5 * F);
           });
         }
+        if (h.expoe) depois(30 + n * 6 + 2, () => expor(e, h.expoe ?? 0));
         break;
       }
       case "feixe":
@@ -265,6 +312,122 @@ export function usarHabilidade(e, alvo, h, agora, andar, g) {
         }
         circulo(dim, l, 6, AMARELO, 18);
         break;
+      case "tremor": {
+        // o chefe bate no chão: três anéis de blocos sobem em onda a partir dele (raio n, n+3, n+6). Pule para não levar dano.
+        const bloco = BLOCO_DO_ANDAR[Math.min(andar, BLOCO_DO_ANDAR.length) - 1];
+        const base = baseDe(e), r0 = h.n ?? 3;
+        const cx = Math.floor(l.x), cz = Math.floor(l.z);
+        for (let w = 0; w < 3; w++) circulo(dim, l, r0 + w * 3, VERMELHO, 16 + w * 8);
+        for (let w = 0; w < 3; w++) {
+          const raio = r0 + w * 3;
+          depois(22 + w * 8, () => {
+            const atingidos = new Set();
+            const R = Math.ceil(raio + 1);
+            for (let dzc = -R; dzc <= R; dzc++) for (let dxc = -R; dxc <= R; dxc++) {
+              if (Math.abs(Math.hypot(dxc, dzc) - raio) <= 0.6) erguerColuna(dim, cx + dxc, base, cz + dzc, 1, bloco, 50 + w * 4);
+            }
+            const c = e.location;
+            for (let q = 0; q < 4; q++) emitir(dim, "minecraft:large_explosion", { x: c.x + Math.cos(q * 1.57) * raio, y: c.y + 0.3, z: c.z + Math.sin(q * 1.57) * raio });
+            for (const p of perto(dim, c, raio + 1.3)) {
+              const dd = Math.hypot(p.location.x - c.x, p.location.z - c.z);
+              if (Math.abs(dd - raio) > 1.1 || atingidos.has(p.id)) continue;
+              atingidos.add(p.id);
+              if (p.location.y > base + ALTURA_JOGAR) continue; // pulou: desviou
+              ferir(p, e, 3.5 * F);
+              arremessar(p, base + 1, ((p.location.x - c.x) / (dd || 1)) * 0.3, ((p.location.z - c.z) / (dd || 1)) * 0.3, 0.55);
+            }
+          });
+        }
+        if (h.expoe) depois(22 + 16 + 10, () => expor(e, h.expoe ?? 0));
+        break;
+      }
+      case "sismo": {
+        // linha de tremor que avança até você: uma muralha de 3 de largura sobe pelo caminho. Saia da linha para desviar.
+        if (d < 4) return cancelar();
+        const bloco = BLOCO_DO_ANDAR[Math.min(andar, BLOCO_DO_ANDAR.length) - 1];
+        const base = baseDe(e);
+        const ux = dx / d, uz = dz / d;
+        const comp = Math.min(18, Math.ceil(d) + 3);
+        const fim = { x: l.x + ux * comp, y: l.y, z: l.z + uz * comp };
+        linha(dim, l, fim, VERMELHO);
+        depois(10, () => linha(dim, e.location, fim, VERMELHO));
+        const atingidos = new Set();
+        for (let i = 1; i <= comp; i++) {
+          depois(22 + i, () => {
+            const px = l.x + ux * i, pz = l.z + uz * i;
+            for (const lado of [-1, 0, 1]) {
+              erguerColuna(dim, Math.floor(px - uz * lado), base, Math.floor(pz + ux * lado), 2, bloco, 70 + i);
+            }
+            if (i % 3 === 0) emitir(dim, "minecraft:large_explosion", { x: px, y: l.y + 0.4, z: pz });
+            for (const p of perto(dim, { x: px, y: l.y, z: pz }, 1.9)) {
+              if (atingidos.has(p.id) || p.location.y > base + ALTURA_JOGAR) continue;
+              atingidos.add(p.id);
+              ferir(p, e, 4 * F);
+              arremessar(p, base + 1, ux * 0.3, uz * 0.3, 0.8);
+            }
+          });
+        }
+        break;
+      }
+      case "colunas": {
+        // colunas de 3 de altura sobem sob você e em volta (aviso amarelo no chão); quem está em cima é lançado, e elas ficam de abrigo
+        const bloco = BLOCO_DO_ANDAR[Math.min(andar, BLOCO_DO_ANDAR.length) - 1];
+        const base = baseDe(e);
+        /** @type {Ponto[]} */
+        const pontos = [{ x: alvo.location.x, y: l.y, z: alvo.location.z }];
+        for (let i = 1; i < (h.n ?? 4); i++) {
+          const a = Math.random() * Math.PI * 2, r = 3 + Math.random() * 3;
+          pontos.push({ x: alvo.location.x + Math.cos(a) * r, y: l.y, z: alvo.location.z + Math.sin(a) * r });
+        }
+        for (const pt of pontos) {
+          circulo(dim, pt, 1.7, AMARELO, 12);
+          depois(12, () => circulo(dim, pt, 1.7, AMARELO, 12));
+        }
+        depois(26, () => {
+          for (const pt of pontos) {
+            emitir(dim, "minecraft:large_explosion", { x: pt.x, y: pt.y + 0.3, z: pt.z });
+            for (const p of perto(dim, pt, 1.8)) {
+              ferir(p, e, 4 * F);
+              arremessar(p, base + 1, 0, 0, 0.95);
+            }
+          }
+        });
+        // as colunas sobem um instante depois, já com quem estava em cima no ar (senão a coluna pularia a célula ocupada)
+        depois(30, () => {
+          for (const pt of pontos) {
+            const cx = Math.floor(pt.x), cz = Math.floor(pt.z);
+            for (const [ox, oz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) erguerColuna(dim, cx + ox, base, cz + oz, 3, bloco, 140);
+          }
+        });
+        break;
+      }
+      case "erupcao": {
+        // anel de espinhos em volta de você: o miolo é seguro. Fique no meio ou fora do anel.
+        const bloco = BLOCO_DO_ANDAR[Math.min(andar, BLOCO_DO_ANDAR.length) - 1];
+        const base = baseDe(e);
+        const centro = { x: alvo.location.x, y: l.y, z: alvo.location.z };
+        const raio = h.n ?? 3, pontos = 10;
+        circulo(dim, centro, raio, ROXO, 28);
+        for (let i = 0; i < pontos; i++) {
+          const a = (i / pontos) * Math.PI * 2;
+          circulo(dim, { x: centro.x + Math.cos(a) * raio, y: l.y, z: centro.z + Math.sin(a) * raio }, 0.9, VERMELHO, 6);
+        }
+        depois(28, () => {
+          for (let i = 0; i < pontos; i++) {
+            const a = (i / pontos) * Math.PI * 2;
+            const px = centro.x + Math.cos(a) * raio, pz = centro.z + Math.sin(a) * raio;
+            erguerColuna(dim, Math.floor(px), base, Math.floor(pz), 2, bloco, 60);
+            emitir(dim, "minecraft:large_explosion", { x: px, y: l.y + 0.3, z: pz });
+          }
+          for (const p of perto(dim, centro, raio + 1.6)) {
+            const dd = Math.hypot(p.location.x - centro.x, p.location.z - centro.z);
+            if (dd < raio - 1.4 || p.location.y > base + ALTURA_JOGAR + 0.4) continue; // no miolo ou no ar: seguro
+            ferir(p, e, 4.5 * F);
+            arremessar(p, base + 1, ((p.location.x - centro.x) / (dd || 1)) * 0.5, ((p.location.z - centro.z) / (dd || 1)) * 0.5, 0.6);
+          }
+        });
+        break;
+      }
       default:
         break;
     }

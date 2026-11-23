@@ -4,6 +4,18 @@
 // o boss, o mais longe possível da entrada). Tudo determinístico pela semente.
 import { criarRng } from "./obras_ruido.js";
 
+// Tamanhos (blocos). Antes as salas tinham 9 a 19 de lado e 7-8 de altura, corredores de 3, entrada de 13: tudo apertado.
+/** Lado mínimo e máximo de uma sala comum (sempre ímpar). */
+export const TAM_MIN = 13, TAM_MAX = 23;
+/** Sala de entrada: com folga para o altar, o ponto de chegada e o arco de volta bem longe um do outro. */
+export const ENTRADA_MIN = 23;
+/** Lado da arena do boss (espaço para fugir de golpes em área e para as mecânicas de terreno). */
+export const BOSS_LADO = 31;
+/** Alturas livres das salas. */
+export const ALT_SALA = 9, ALT_SALA_GRANDE = 11, ALT_ENTRADA = 11, ALT_MINIBOSS = 11, ALT_BOSS = 14;
+/** Largura dos corredores (antes 3 e 5). */
+export const LARG_CORREDOR = 5, LARG_CORREDOR_LARGO = 7;
+
 /**
  * @typedef {"entrada" | "combate" | "elite" | "miniboss" | "boss" | "tesouro" | "secreta" | "descanso" | "armadilha"} Papel
  * @typedef {object} SalaPlano
@@ -46,7 +58,7 @@ const entre = (a, b, rng) => a + Math.floor(rng() * (b - a + 1));
 export function gerarPlano(o) {
   const rng = criarRng(o.semente);
   const N = o.N;
-  const tamMin = o.tamMin ?? 9, tamMax = o.tamMax ?? 19;
+  const tamMin = o.tamMin ?? TAM_MIN, tamMax = o.tamMax ?? TAM_MAX;
   const margem = 4;
   /** @type {{ x: number, z: number, w: number, h: number, filhos?: [any, any], sala?: SalaPlano }} */
   const raiz = { x: margem, z: margem, w: N - margem * 2, h: N - margem * 2 };
@@ -55,7 +67,8 @@ export function gerarPlano(o) {
   let guarda = 0;
   /** @param {typeof raiz} no @param {number} nivel */
   const dividir = (no, nivel) => {
-    const podeV = no.w >= tamMin * 2 + 10, podeH = no.h >= tamMin * 2 + 10;
+    const minFilho = tamMin + 6; // folha menor que isso não comporta uma sala de tamMin com as margens
+    const podeV = no.w >= minFilho * 2, podeH = no.h >= minFilho * 2;
     const parar = (!podeV && !podeH) || (folhas.length + 1 >= o.salas && nivel > 1) || guarda > 400;
     guarda++;
     if (parar) {
@@ -65,10 +78,10 @@ export function gerarPlano(o) {
     const vertical = podeV && podeH ? no.w >= no.h : podeV;
     const razao = 0.4 + rng() * 0.2;
     if (vertical) {
-      const cortar = Math.round(no.w * razao);
+      const cortar = Math.max(minFilho, Math.min(no.w - minFilho, Math.round(no.w * razao)));
       no.filhos = [{ x: no.x, z: no.z, w: cortar, h: no.h }, { x: no.x + cortar, z: no.z, w: no.w - cortar, h: no.h }];
     } else {
-      const cortar = Math.round(no.h * razao);
+      const cortar = Math.max(minFilho, Math.min(no.h - minFilho, Math.round(no.h * razao)));
       no.filhos = [{ x: no.x, z: no.z, w: no.w, h: cortar }, { x: no.x, z: no.z + cortar, w: no.w, h: no.h - cortar }];
     }
     dividir(no.filhos[0], nivel + 1);
@@ -83,7 +96,7 @@ export function gerarPlano(o) {
     const w = entre(Math.min(tamMin, maxW), maxW, rng) | 1, h = entre(Math.min(tamMin, maxH), maxH, rng) | 1; // ímpar: centro exato
     const x = f.x + 3 + entre(0, Math.max(0, f.w - w - 6), rng);
     const z = f.z + 3 + entre(0, Math.max(0, f.h - h - 6), rng);
-    const s = { id: salas.length + 1, x, z, w, h, alt: w * h >= 200 ? 8 : 7, papel: /** @type {Papel} */ ("combate"), dist: 0 };
+    const s = { id: salas.length + 1, x, z, w, h, alt: w * h >= 280 ? ALT_SALA_GRANDE : ALT_SALA, papel: /** @type {Papel} */ ("combate"), dist: 0 };
     f.sala = s;
     salas.push(s);
   }
@@ -120,7 +133,7 @@ export function gerarPlano(o) {
         par = [a, b];
       }
     }
-    ligar(par[0], par[1], rng() < 0.35 ? 5 : 3, "c");
+    ligar(par[0], par[1], rng() < 0.3 ? LARG_CORREDOR_LARGO : LARG_CORREDOR, "c");
   };
   percorrer(raiz);
 
@@ -132,7 +145,7 @@ export function gerarPlano(o) {
     viz.get(c.para)?.add(c.de);
   }
   // laços: liga algumas salas próximas que ainda não são vizinhas
-  const laços = Math.max(1, Math.round(salas.length / 6));
+  const laços = Math.max(2, Math.round(salas.length / 4)); // mais laços: dá para dar a volta e escolher o caminho, não é só uma árvore
   let tentativas = 0, feitos = 0;
   while (feitos < laços && tentativas < 60) {
     tentativas++;
@@ -140,15 +153,20 @@ export function gerarPlano(o) {
     if (a === b || viz.get(a.id)?.has(b.id)) continue;
     const d = Math.abs(centro(a).x - centro(b).x) + Math.abs(centro(a).z - centro(b).z);
     if (d > N * 0.6) continue;
-    ligar(a, b, 3, "c");
+    ligar(a, b, LARG_CORREDOR, "c");
     viz.get(a.id)?.add(b.id);
     viz.get(b.id)?.add(a.id);
     feitos++;
   }
 
   // distância em salas a partir da entrada (a sala mais perto do canto de cima à esquerda)
-  let entrada = salas[0];
-  for (const s of salas) if (centro(s).x + centro(s).z < centro(entrada).x + centro(entrada).z) entrada = s;
+  // a entrada é a sala mais ao canto entre as que cabem numa entrada de verdade (se nenhuma couber, a maior folha)
+  const folhaDe = (/** @type {SalaPlano} */ s) => folhas.find((q) => q.sala === s);
+  const cabeEntrada = (/** @type {SalaPlano} */ s) => Math.min(folhaDe(s)?.w ?? 0, folhaDe(s)?.h ?? 0) >= ENTRADA_MIN + 6;
+  const candidatas = salas.filter(cabeEntrada);
+  const poolEntrada = candidatas.length ? candidatas : [[...salas].sort((a, b) => Math.min(folhaDe(b)?.w ?? 0, folhaDe(b)?.h ?? 0) - Math.min(folhaDe(a)?.w ?? 0, folhaDe(a)?.h ?? 0))[0]];
+  let entrada = poolEntrada[0];
+  for (const s of poolEntrada) if (centro(s).x + centro(s).z < centro(entrada).x + centro(entrada).z) entrada = s;
   /** @type {Map<number, number>} */
   const dist = new Map([[entrada.id, 0]]);
   const fila = [entrada.id];
@@ -165,23 +183,28 @@ export function gerarPlano(o) {
 
   // papéis
   entrada.papel = "entrada";
-  entrada.alt = 8;
+  entrada.alt = ALT_ENTRADA;
   // a sala de entrada precisa de espaço para o altar e o portal de volta: pelo menos 13x13, com o mesmo centro
   {
     const f = folhas.find((q) => q.sala === entrada);
     if (f) {
       const c0 = centro(entrada);
-      const nw = Math.min(Math.max(entrada.w, 13) | 1, (f.w - 6) | 1), nh = Math.min(Math.max(entrada.h, 13) | 1, (f.h - 6) | 1);
+      const nw = Math.min(Math.max(entrada.w, ENTRADA_MIN) | 1, (f.w - 6) | 1), nh = Math.min(Math.max(entrada.h, ENTRADA_MIN) | 1, (f.h - 6) | 1);
       entrada.w = nw;
       entrada.h = nh;
       entrada.x = Math.max(f.x + 3, Math.min(f.x + f.w - 3 - nw, c0.x - (nw >> 1)));
       entrada.z = Math.max(f.z + 3, Math.min(f.z + f.h - 3 - nh, c0.z - (nh >> 1)));
     }
   }
-  let boss = salas.filter((s) => s !== entrada).sort((a, b) => b.dist - a.dist || b.w * b.h - a.w * a.h)[0];
+  // o boss fica numa sala longe da entrada E com folha para uma arena de verdade (>= 25 de lado); se nenhuma servir, a mais longe
+  const ladoLivre = (/** @type {SalaPlano} */ s) => Math.min(folhaDe(s)?.w ?? 0, folhaDe(s)?.h ?? 0) - 6;
+  const porDistancia = salas.filter((s) => s !== entrada).sort((a, b) => b.dist - a.dist || b.w * b.h - a.w * a.h);
+  const cabemBoss = porDistancia.filter((s) => ladoLivre(s) >= 25);
+  // entre as que cabem, vale a mais longe, mas sem pular uma muito mais perto se ela for bem maior (2 salas de diferença no máximo)
+  const boss = (cabemBoss.length && cabemBoss[0].dist >= porDistancia[0].dist - 2 ? cabemBoss[0] : porDistancia[0]);
   boss.papel = "boss";
   // o boss ganha uma sala grande e alta, se a folha permitir
-  const lado = Math.max(o.bossTam ?? 25, tamMax);
+  const lado = Math.max(o.bossTam ?? BOSS_LADO, tamMax);
   const folhaBoss = folhas.find((f) => f.sala === boss);
   if (folhaBoss) {
     const bw = Math.min(lado | 1, (folhaBoss.w - 6) | 1), bh = Math.min(lado | 1, (folhaBoss.h - 6) | 1);
@@ -190,7 +213,7 @@ export function gerarPlano(o) {
     boss.x = folhaBoss.x + 3 + ((folhaBoss.w - 6 - bw) >> 1);
     boss.z = folhaBoss.z + 3 + ((folhaBoss.h - 6 - bh) >> 1);
   }
-  boss.alt = 12;
+  boss.alt = ALT_BOSS;
   const restantes = salas.filter((s) => s !== entrada && s !== boss);
   const pelaDist = [...restantes].sort((a, b) => a.dist - b.dist);
   // mini-chefe: a sala mais a meio caminho do boss
@@ -198,7 +221,7 @@ export function gerarPlano(o) {
   const mini = [...restantes].sort((a, b) => Math.abs(a.dist - alvoMeio) - Math.abs(b.dist - alvoMeio))[0];
   if (mini) {
     mini.papel = "miniboss";
-    mini.alt = Math.max(mini.alt, 9);
+    mini.alt = Math.max(mini.alt, ALT_MINIBOSS);
   }
   // becos sem saída viram tesouro e secretas
   const becos = restantes.filter((s) => s !== mini && (viz.get(s.id)?.size ?? 0) === 1).sort((a, b) => b.dist - a.dist);
@@ -265,16 +288,21 @@ export function validarPlano(plano) {
 function pontuar(plano, alvoSalas) {
   let pontos = 0;
   pontos -= Math.abs(plano.salas.length - alvoSalas) * 6;
+  const limiteLongo = Math.round(plano.N * 0.32); // corredor comprido demais cansa: o limite cresce com o andar
   let longo = 0, total = 0;
   for (const c of plano.corredores) {
     const comp = c.b - c.a;
     total += comp;
-    if (comp > 38) longo += comp - 38;
+    if (comp > limiteLongo) longo += comp - limiteLongo;
   }
   pontos -= longo * 1.5;
   pontos -= total * 0.05;
   const boss = plano.salas.find((s) => s.id === plano.bossId);
   pontos += Math.min(6, boss?.dist ?? 0) * 8;
+  pontos += Math.min(boss?.w ?? 0, boss?.h ?? 0) * 2; // arena grande
+  if (Math.min(boss?.w ?? 0, boss?.h ?? 0) < 25) pontos -= 120; // arena pequena demais para as mecânicas de terreno e os golpes em área
+  const entrada = plano.salas.find((s) => s.id === plano.entradaId);
+  pontos += Math.min(entrada?.w ?? 0, entrada?.h ?? 0) * 3; // entrada espaçosa
   pontos += plano.salas.filter((s) => s.papel === "tesouro" || s.papel === "secreta").length * 4;
   pontos += plano.salas.filter((s) => s.papel === "elite").length * 3;
   return pontos;

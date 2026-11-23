@@ -9,6 +9,7 @@ import re
 from typing import Any, Optional
 from urllib.parse import urlparse
 
+from utils import musica_link as ML
 from utils import portal as P
 
 LAYOUTS = ("classico", "moderno", "minimalista", "elegante", "portfolio")
@@ -201,8 +202,11 @@ def _musica(v: Any, midias: dict[str, str], erros: dict[str, str], extras: froze
             erros[f"musica.{i}.direitos"] = "Confirme que você tem o direito de usar essa música (é sua, licenciada ou livre)."
         if not (audio or externo):
             continue
-        faixas.append({"titulo": titulo or "Sem título", "artista": artista, "midia": audio, "capa": _midia(f.get("capa"), midias, ("imagem", "gif")), "externo": externo, "direitos": bool(audio)})
-    return {"faixas": faixas, "volume": _num(v.get("volume"), 0, 100, 40), "autoplay": _bool(v.get("autoplay"), False), "loop": _bool(v.get("loop"), True), "mostrar": _bool(v.get("mostrar"), True),
+        # YouTube e Spotify viram player embutido: o id é RECALCULADO do link (nunca lido do que o navegador mandou)
+        incorporar = ML.identificar(externo) if externo else None
+        faixas.append({"titulo": titulo or "Sem título", "artista": artista, "midia": audio, "capa": _midia(f.get("capa"), midias, ("imagem", "gif")), "externo": externo, "direitos": bool(audio),
+                       "fonte": incorporar["fonte"] if incorporar else "", "ext_id": incorporar["ext_id"] if incorporar else "", "ext_tipo": incorporar["ext_tipo"] if incorporar else ""})
+    return {"faixas": faixas, "volume": _num(v.get("volume"), 0, 100, 40), "autoplay": _bool(v.get("autoplay"), True), "loop": _bool(v.get("loop"), True), "mostrar": _bool(v.get("mostrar"), True),
             "estilo": _lista(v.get("estilo"), ESTILOS_PLAYER, "compacto"), "embaralhar": _bool(v.get("embaralhar"), False)}
 
 
@@ -364,14 +368,15 @@ def _seo(v: Any, midias: dict[str, str], erros: dict[str, str]) -> dict[str, Any
             "favicon": _midia(v.get("favicon"), midias, ("imagem",)), "indexavel": _bool(v.get("indexavel"), False), "cor_tema": _cor(v.get("cor_tema"), "")}
 
 
-def validar(entrada: Any, midias: dict[str, str], extras_bloqueados: frozenset[str] = frozenset()) -> tuple[dict[str, Any], dict[str, str]]:
-    """(v2 limpo e completo, erros por campo). `midias` = {id: tipo} das mídias DA PESSOA (o que não for dela é descartado)."""
+def validar(entrada: Any, midias: dict[str, str], extras_bloqueados: frozenset[str] = frozenset(), limites: Optional[dict[str, Any]] = None) -> tuple[dict[str, Any], dict[str, str]]:
+    """(v2 limpo e completo, erros por campo). `midias` = {id: tipo} das mídias DA PESSOA (o que não for dela é descartado).
+    `limites` (só para quem tem página por nível, sem ser Kitsune): {"faixas": n, "widgets": n, "video": bool}; passou do limite = erro no campo e o excesso é cortado."""
     e = entrada if isinstance(entrada, dict) else {}
     erros: dict[str, str] = {}
     abas = e.get("abas") if isinstance(e.get("abas"), dict) else {}
     badges = e.get("badges") if isinstance(e.get("badges"), dict) else {}
     ocultos = [b for b in (badges.get("ocultos") if isinstance(badges.get("ocultos"), list) else []) if isinstance(b, str) and re.match(r"^[a-z0-9-]{1,30}$", b)][:40]
-    return {
+    saida = {
         "versao": 2,
         "layout": _lista(e.get("layout"), LAYOUTS, "classico"),
         "visual": _visual(e.get("visual"), midias, erros),
@@ -388,7 +393,25 @@ def validar(entrada: Any, midias: dict[str, str], extras_bloqueados: frozenset[s
         "mostrar_visitas": _bool(e.get("mostrar_visitas"), False),
         "portao": {"ativo": _bool((e.get("portao") or {}).get("ativo") if isinstance(e.get("portao"), dict) else None, False),
                    "texto": _txt((e.get("portao") or {}).get("texto") if isinstance(e.get("portao"), dict) else "", 24, erros, "portao.texto") or "[ clique para entrar ]"},
-    }, erros
+    }
+    _aplicar_limites(saida, limites, erros)
+    return saida, erros
+
+
+def _aplicar_limites(v2: dict[str, Any], limites: Optional[dict[str, Any]], erros: dict[str, str]) -> None:
+    """Limites de quem não é Kitsune: poucas faixas e widgets e sem vídeo de fundo (Kitsune tem tudo isso: é parte do benefício)."""
+    if not limites:
+        return
+    n = limites.get("faixas")
+    if n is not None and len(v2["musica"]["faixas"]) > n:
+        erros["musica"] = f"Sem ser Kitsune, a página pode ter até {n} faixa(s) de música. Kitsunes têm até {MAX_FAIXAS}."
+        v2["musica"]["faixas"] = v2["musica"]["faixas"][:n]
+    n = limites.get("widgets")
+    if n is not None and len(v2["widgets"]) > n:
+        erros["widgets"] = f"Sem ser Kitsune, a página pode ter até {n} widget(s). Kitsunes têm até {MAX_WIDGETS}."
+        v2["widgets"] = v2["widgets"][:n]
+    if not limites.get("video", True) and (v2["visual"].get("fundo") or {}).get("tipo") == "video":
+        erros["visual.fundo"] = "O vídeo de fundo é um benefício do programa Kitsune."
 
 
 def midias_usadas(v2: dict[str, Any]) -> set[str]:

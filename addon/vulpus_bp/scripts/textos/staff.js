@@ -226,7 +226,7 @@ export const CAMPOS = {
   antiDupeLigado: "Anti-dupe: avisa pilhas ilegais (só registra evidência, não apaga nada)",
   antiDupePlantaPistao: "Anti-dupe EXPERIMENTAL: pistão ao lado de planta alta (só registra; confirme o dupe num mundo de teste antes)",
   portalEsperaSeg: "Portais da masmorra: espera entre dois usos do mesmo portal (s; a staff não espera)",
-  masmLigada: "Masmorra de 5 andares ligada (inimigos, loot, ranking)",
+  masmLigada: "Masmorra de 6 andares ligada (inimigos, loot, ranking)",
   paineisLigados: "Painéis flutuantes do lobby (rankings, guia, avisos) ligados",
   ambienteLobby: "Ambiente do lobby: pétalas e vaga-lumes em volta de quem passa",
   ambienteDensidade: "Ambiente do lobby: quantidade de partículas (0 a 12)",

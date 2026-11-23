@@ -10,7 +10,7 @@ Saída:
     placas 64x24 a partir de (0, 32) (ver PLACAS)
     amostras de cor 8x8 a partir de (64, 0), 8 por linha (ver AMOSTRAS); a "vazio" é transparente.
 - vulpus_rp/models/entity/moeda.geo.json: a moeda deitada no balcão (ossos "disco" e "disco_coroa", com aro).
-- vulpus_rp/models/entity/prop.geo.json: um osso por modelo de prop (ver MODELOS).
+- vulpus_rp/models/entity/prop.geo.json: uma geometria por modelo de prop (geometry.vulpus.prop_<i>, com o osso do modelo; ver MODELOS).
 - vulpus_rp/render_controllers/moeda.render_controllers.json: o osso de cada modelo liga pela propriedade vulpus:modelo.
 - vulpus_bp/entities/prop.json: faixa da propriedade vulpus:modelo.
 - vulpus_bp/scripts/textos/props_modelos.js: os nomes dos modelos, na mesma ordem; depois dos estáticos vêm os animados
@@ -1043,22 +1043,73 @@ INDICE_RAPOSA_AMARELA = [m[0] for m in MODELOS].index("raposa_amarela_a")
 INDICE_RAPOSA_VERDE = [m[0] for m in MODELOS].index("raposa_verde_a")
 
 
-def geometria_prop() -> dict:
-    ossos = []
-    for nome, _, fabrica in MODELOS:
-        pivo = [0, 24, 0] if nome == "moedao" else [0, 38, 0] if nome == "roleta_roda" else [0, 0, 0]
-        ossos.append({"name": nome, "pivot": pivo, "cubes": fabrica()})
-    return {
-        "description": {
-            "identifier": "geometry.vulpus.prop",
-            "texture_width": LARGURA,
-            "texture_height": ALTURA,
-            "visible_bounds_width": 6,
-            "visible_bounds_height": 6,
-            "visible_bounds_offset": [0, 2, 0],
-        },
-        "bones": ossos,
-    }
+# --- Desempenho no cliente -------------------------------------------------------------------------------------------
+# Antes: UMA geometria com um osso por modelo (51 ossos, 716 cubos) para toda entidade vulpus:prop/roleta/npc, e cada
+# uma só escondia (part_visibility) os ossos que não usava. Agora: uma geometria por modelo (geometry.vulpus.prop_<i>,
+# só com o osso daquele modelo), escolhida no render controller por vulpus:modelo. Longe da câmera o prop não anima e,
+# mais longe ainda, não é desenhado: só quando ocupa bem pouco da tela, então de perto e de longe "normal" nada muda.
+# Ajuste fino: as constantes abaixo (distância em blocos = fator x tamanho do modelo, entre o mínimo e o máximo).
+# Fator 64 = o modelo vira um pontinho de ~10-14 px na tela; se alguém notar "sumiço", aumente VISIVEL_POR_BLOCO/VISIVEL_MIN.
+DISTANCIA_CAMERA = "query.distance_from_camera"
+VISIVEL_POR_BLOCO, VISIVEL_MIN, VISIVEL_MAX = 64, 64, 160  # deixa de ser desenhado
+ANIM_POR_BLOCO, ANIM_MIN, ANIM_MAX = 32, 24, 96  # deixa de animar
+MARGEM_TAMANHO = 1.5
+
+
+def osso_do_modelo(i: int) -> dict:
+    nome, _, fabrica = MODELOS[i]
+    pivo = [0, 24, 0] if nome == "moedao" else [0, 38, 0] if nome == "roleta_roda" else [0, 0, 0]
+    return {"name": nome, "pivot": pivo, "cubes": fabrica()}
+
+
+def tamanho_em_blocos(osso: dict) -> float:
+    """Maior dimensão do modelo parado (largura ou altura), em blocos, com folga. Mínimo 1."""
+    xs: list[float] = []
+    ys: list[float] = []
+    zs: list[float] = []
+    for c in osso["cubes"]:
+        o, t = c["origin"], c["size"]
+        xs += [o[0], o[0] + t[0]]
+        ys += [o[1], o[1] + t[1]]
+        zs += [o[2], o[2] + t[2]]
+    if not xs:
+        return 1.0
+    raio = max(abs(v) for v in xs + zs) / 16
+    altura = (max(ys) - min(0, min(ys))) / 16
+    return max(1.0, max(raio * 2, altura) * MARGEM_TAMANHO)
+
+
+def _limite(tamanho: float, por_bloco: float, minimo: float, maximo: float) -> int:
+    return int(min(maximo, max(minimo, por_bloco * tamanho)))
+
+
+def distancias_modelo(i: int) -> tuple[int, int]:
+    """(distância para parar de animar, distância para parar de desenhar) do modelo i, em blocos."""
+    t = tamanho_em_blocos(osso_do_modelo(i))
+    return _limite(t, ANIM_POR_BLOCO, ANIM_MIN, ANIM_MAX), _limite(t, VISIVEL_POR_BLOCO, VISIVEL_MIN, VISIVEL_MAX)
+
+
+def geometrias_prop() -> list[dict]:
+    """Uma geometria por modelo (geometry.vulpus.prop_<i>); juntas têm exatamente os ossos da geometria única antiga."""
+    return [
+        {
+            "description": {
+                "identifier": f"geometry.vulpus.prop_{i}",
+                "texture_width": LARGURA,
+                "texture_height": ALTURA,
+                "visible_bounds_width": 6,
+                "visible_bounds_height": 6,
+                "visible_bounds_offset": [0, 2, 0],
+            },
+            "bones": [osso_do_modelo(i)],
+        }
+        for i in range(len(MODELOS))
+    ]
+
+
+def mapa_geometrias_prop() -> dict:
+    """geometry da client entity (prop, roleta e npc): g<i> -> geometria do modelo i."""
+    return {f"g{i}": f"geometry.vulpus.prop_{i}" for i in range(len(MODELOS))}
 
 
 def salvar_json(caminho: Path, conteudo: dict) -> None:
@@ -1067,14 +1118,15 @@ def salvar_json(caminho: Path, conteudo: dict) -> None:
     caminho.write_text(texto + "\n", encoding="utf-8")
 
 
-def salvar_geometria(caminho: Path, geometria: dict) -> None:
-    salvar_json(caminho, {"format_version": "1.16.0", "minecraft:geometry": [geometria]})
+def salvar_geometria(caminho: Path, geometria: dict | list[dict]) -> None:
+    lista = geometria if isinstance(geometria, list) else [geometria]
+    salvar_json(caminho, {"format_version": "1.16.0", "minecraft:geometry": lista})
 
 
 def controladores() -> dict:
     visibilidade: list[dict] = [{"*": False}]
     for i, (nome, _, _) in enumerate(MODELOS):
-        visibilidade.append({nome: f"query.property('vulpus:modelo') == {i}"})
+        visibilidade.append({nome: f"query.property('vulpus:modelo') == {i} && {DISTANCIA_CAMERA} < {distancias_modelo(i)[1]}"})
     return {
         "format_version": "1.8.0",
         "render_controllers": {
@@ -1090,7 +1142,8 @@ def controladores() -> dict:
                 "ignore_lighting": True,
             },
             "controller.render.vulpus.prop": {
-                "geometry": "Geometry.default",
+                "arrays": {"geometries": {"Array.modelos": [f"Geometry.g{i}" for i in range(len(MODELOS))]}},
+                "geometry": "Array.modelos[query.property('vulpus:modelo')]",
                 "materials": [{"*": "Material.default"}],
                 "textures": ["Texture.default"],
                 "part_visibility": visibilidade,
@@ -1126,6 +1179,24 @@ def entidade_prop_bp() -> dict:
     }
 
 
+def entidade_prop_rp() -> dict:
+    indice_moedao = next(i for i, (nome, _, _) in enumerate(MODELOS) if nome == "moedao")
+    return {
+        "format_version": "1.10.0",
+        "minecraft:client_entity": {
+            "description": {
+                "identifier": "vulpus:prop",
+                "materials": {"default": "entity_alphatest"},
+                "textures": {"default": "textures/vulpus/entidades/props"},
+                "geometry": mapa_geometrias_prop(),
+                "animations": {"girar_y": "animation.vulpus.prop.girar_y"},
+                "scripts": {"animate": [{"girar_y": f"query.property('vulpus:modelo') == {indice_moedao} && {DISTANCIA_CAMERA} < {distancias_modelo(indice_moedao)[0]}"}]},
+                "render_controllers": ["controller.render.vulpus.prop"],
+            }
+        },
+    }
+
+
 def entidade_roleta_bp() -> dict:
     """Entidade da roleta: igual ao prop, mas com a hitbox da roda inteira e o ângulo da roda como propriedade."""
     e = entidade_prop_bp()
@@ -1145,9 +1216,9 @@ def entidade_roleta_rp() -> dict:
                 "identifier": "vulpus:roleta",
                 "materials": {"default": "entity_alphatest"},
                 "textures": {"default": "textures/vulpus/entidades/props"},
-                "geometry": {"default": "geometry.vulpus.prop"},
+                "geometry": mapa_geometrias_prop(),
                 "animations": {"roda": "animation.vulpus.roleta.roda"},
-                "scripts": {"animate": [{"roda": f"query.property('vulpus:modelo') == {INDICE_ROLETA_RODA}"}]},
+                "scripts": {"animate": [{"roda": f"query.property('vulpus:modelo') == {INDICE_ROLETA_RODA} && {DISTANCIA_CAMERA} < {distancias_modelo(INDICE_ROLETA_RODA)[0]}"}]},
                 "render_controllers": ["controller.render.vulpus.prop"],
             }
         },
@@ -1171,7 +1242,7 @@ def entidade_npc_rp() -> dict:
                 "identifier": "vulpus:npc",
                 "materials": {"default": "entity_alphatest"},
                 "textures": {"default": "textures/vulpus/entidades/props"},
-                "geometry": {"default": "geometry.vulpus.prop"},
+                "geometry": mapa_geometrias_prop(),
                 "render_controllers": ["controller.render.vulpus.prop"],
             }
         },
@@ -1226,11 +1297,12 @@ def main() -> None:
     img = textura()
     img.save(saida / "props.png")
     salvar_geometria(RP / "models" / "entity" / "moeda.geo.json", geometria_moeda())
-    salvar_geometria(RP / "models" / "entity" / "prop.geo.json", geometria_prop())
+    salvar_geometria(RP / "models" / "entity" / "prop.geo.json", geometrias_prop())
     salvar_json(RP / "render_controllers" / "moeda.render_controllers.json", controladores())
     salvar_json(BP / "entities" / "prop.json", entidade_prop_bp())
     salvar_json(BP / "entities" / "roleta.json", entidade_roleta_bp())
     salvar_json(BP / "entities" / "npc.json", entidade_npc_bp())
+    salvar_json(RP / "entity" / "prop.entity.json", entidade_prop_rp())
     salvar_json(RP / "entity" / "npc.entity.json", entidade_npc_rp())
     salvar_json(RP / "entity" / "roleta.entity.json", entidade_roleta_rp())
     salvar_json(RP / "animations" / "roleta.animation.json", animacao_roleta())

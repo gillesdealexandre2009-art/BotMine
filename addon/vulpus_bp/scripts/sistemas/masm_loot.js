@@ -84,6 +84,13 @@ export const TABELA = {
     epico: [{ id: "minecraft:netherite_ingot", min: 1, max: 1, nome: "Barra de netherite" }, { id: "minecraft:totem_of_undying", min: 1, max: 2, nome: "Totens" }],
     lendario: [{ id: "minecraft:nether_star", min: 1, max: 2, nome: "Estrelas do Nether" }, { id: "minecraft:netherite_ingot", min: 2, max: 3, nome: "Barras de netherite" }],
   },
+  6: {
+    comum: [{ id: "minecraft:ender_pearl", min: 3, max: 6, nome: "Pérolas do Ender" }, { id: "minecraft:chorus_fruit", min: 6, max: 12, nome: "Frutas do coro" }, { id: "minecraft:experience_bottle", min: 8, max: 14, nome: "Frascos de experiência" }],
+    incomum: [{ id: "minecraft:diamond", min: 3, max: 5, nome: "Diamantes" }, { id: "minecraft:popped_chorus_fruit", min: 6, max: 12, nome: "Frutas do coro estouradas" }],
+    raro: [{ id: "minecraft:netherite_scrap", min: 2, max: 3, nome: "Fragmentos de netherite" }, { id: "minecraft:shulker_shell", min: 1, max: 2, nome: "Cascos de shulker" }],
+    epico: [{ id: "minecraft:netherite_ingot", min: 1, max: 2, nome: "Barras de netherite" }, { id: "minecraft:enchanted_golden_apple", min: 2, max: 3, nome: "Maçãs douradas encantadas" }],
+    lendario: [{ id: "minecraft:elytra", min: 1, max: 1, nome: "Élitros" }, { id: "minecraft:nether_star", min: 1, max: 2, nome: "Estrelas do Nether" }, { id: "minecraft:netherite_ingot", min: 3, max: 4, nome: "Barras de netherite" }],
+  },
 };
 
 /** Caudas pagas por baú, por raridade (multiplicadas pelo andar). */

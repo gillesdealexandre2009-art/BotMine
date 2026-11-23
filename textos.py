@@ -789,6 +789,17 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.32.0",
+        "Torres do End, masmorra do Fim, Armadura do Dragão e páginas por nível",
+        [
+            "🗼 **Torres personalizadas do End:** a equipe desenha uma torre e ela vira as 10 do End. Quando a luta com o dragão recomeça (4 cristais), as torres voltam sozinhas, e o dragão não as deixa destruídas",
+            "🐉 **Dungeon do Fim (andar 6)** só para quem já matou o Ender Dragon, com a **Armadura do Dragão** (presa ao dono, com poderes de exploração, nunca em duelo) e o título **Matador de Dragões**",
+            "⚔️ **Masmorras refeitas:** salas maiores, portais que seguram um instante, golpes que levantam blocos, fúria dos chefes e 9 títulos novos. Quem derruba um guardião aparece no chat do Discord",
+            "🚀 **Menos lag na feira e no lobby**, e armas 3D (machado e lança) corrigidas",
+            "📄 **Páginas pessoais:** a partir do **nível 20** já dá para ter uma (com limites; a equipe aprova), **curtidas**, **música por link do YouTube e do Spotify** e música que toca sozinha depois do clique",
+        ],
+    ),
+    (
         "1.31.1",
         "Molduras de avatar nas páginas pessoais",
         [
@@ -2029,6 +2040,12 @@ MC_NIVEL_TITULO = "⬆️ {nome} subiu de nível"
 MC_NIVEL_DESC = "**{nome}** chegou ao nível **{nivel}** · {rank}"
 MC_CONQUISTA_TITULO = "🏅 Conquista de {nome}"
 MC_CONQUISTA_DESC = "**{nome}** ganhou **{conquista}**."
+MC_MASMORRA_TITULO = "⚔️ {nome} derrubou {chefe}!"
+MC_MASMORRA_DESC = "**{nome}** derrotou **{chefe}** no **andar {andar}** em **{tempo}**, {mortes}."
+MC_MASMORRA_SEM_MORRER = "sem morrer nenhuma vez 🛡️"
+MC_MASMORRA_MORTES = "depois de {n} morte(s)"
+MC_MASMORRA_PRIMEIRO = "\n🦊 Primeira vez: **Selo da Cauda** do andar {andar} conquistado."
+MC_MASMORRA_POSICAO = "\n🏆 **{posicao}º** no ranking de velocidade do andar {andar}."
 MC_CLA_CRIADO_TITULO = "🏰 Nasce um clã"
 MC_CLA_CRIADO_DESC = "**[{tag}] {nome}** foi fundado por **{fundador}**."
 MC_CLA_EXTINTO_TITULO = "🪦 Um clã se despede"

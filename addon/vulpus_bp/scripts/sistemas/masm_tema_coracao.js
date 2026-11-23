@@ -514,9 +514,9 @@ export const TEMA_CORACAO = {
       // torii sobre o altar e um segundo, menor, na chegada
       torii(c, cx, cz + 1, "x", 2);
       // arco de volta, à direita
-      const zona = arcoDePortal(c, cx + 4, cz, "z", { pilar: LACA, topo: OURO, brilho: DOURADO, luz: "minecraft:soul_lantern" });
+      const zona = arcoDePortal(c, cx + 8, cz, "z", { pilar: LACA, topo: OURO, brilho: DOURADO, luz: "minecraft:soul_lantern" });
       c.portal(zona, "volta");
-      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 1) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
+      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 5) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
       c.meta.chegada = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 };
       // tapete vermelho com friso dourado da chegada ao altar
       tapete(c, cx - 1, cz - 2, cx + 1, cz + 3, "minecraft:red_carpet");
@@ -752,6 +752,24 @@ export const TEMA_CORACAO = {
         const a = (i / 10) * Math.PI * 2 + 0.15;
         const gx = Math.round(cx + Math.cos(a) * (raio - 2)), gz = Math.round(cz + Math.sin(a) * (raio - 2));
         if (!portas.some(([p, q]) => Math.hypot(p - gx, q - gz) < 3) && Math.hypot(gx - gx0, gz - gz0) > 6) toro(c, gx, gz, i % 2 === 0);
+      }
+      // portal para O Fim (andar 6), num lado livre da sala (longe das portas e da grande raposa): só passa quem tem o Selo e matou o Ender Dragon
+      // (a trava está em masm_jogo.js). A chegada de quem volta do Fim fica 7 células para dentro, na mandala.
+      /** @type {[number, number, "x" | "z"][]} */
+      const lados = [[0, -1, "x"], [0, 1, "x"], [1, 0, "z"], [-1, 0, "z"], [0.7, 0.7, "x"], [-0.7, 0.7, "x"], [0.7, -0.7, "x"], [-0.7, -0.7, "x"]];
+      for (const [dx, dz, eixo] of lados) {
+        if (dx === melhor[0] && dz === melhor[1]) continue;
+        const px = Math.round(cx + dx * (raio - 3)), pz = Math.round(cz + dz * (raio - 3));
+        const cabe = [-2, -1, 0, 1, 2].every((l) => {
+          const ex = px + (eixo === "x" ? l : 0), ez = pz + (eixo === "z" ? l : 0);
+          return livre(c, ex, ez) && c.dwDe(ex, ez) >= 2;
+        });
+        if (!cabe || portas.some(([a, b]) => Math.hypot(a - px, b - pz) < 6)) continue;
+        const zonaFim = arcoDePortal(c, px, pz, eixo, { pilar: LACA, topo: OURO, brilho: DOURADO, luz: "minecraft:soul_lantern" });
+        c.portal(zonaFim, "desce");
+        const nx = Math.round(px - dx * 7), nz = Math.round(pz - dz * 7);
+        c.meta.chegadas = { ...(c.meta.chegadas ?? {}), desce: { x: c.wx(nx) + 0.5, y: c.wy(0), z: c.wz(nz) + 0.5 } };
+        break;
       }
       c.meta.extra = { ...(c.meta.extra ?? {}), coracao: { x: c.wx(cx) + 0.5, y: c.wy(yc), z: c.wz(cz) + 0.5 } };
       c.meta.arena = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz) + 0.5, raio: raio - 2, sala: s.id };

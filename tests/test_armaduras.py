@@ -8,7 +8,7 @@ import pytest
 ADDON = Path(__file__).resolve().parent.parent / "addon"
 BP, RP = ADDON / "vulpus_bp", ADDON / "vulpus_rp"
 PECAS = ("helmet", "chestplate", "leggings", "boots")
-TEMAS = ("kitsune", "caudas", "cristal", "mikudayo", "bocchi")
+TEMAS = ("kitsune", "caudas", "cristal", "mikudayo", "bocchi", "dragao", "cavaleiro")
 PROTECAO = {"helmet": 3, "chestplate": 8, "leggings": 6, "boots": 3}
 USOS = {"helmet": 408, "chestplate": 593, "leggings": 556, "boots": 482}  # Netherite (wiki Bedrock); JSON = usos - 2
 PERMITIDOS = {"minecraft:icon", "minecraft:display_name", "minecraft:max_stack_size", "minecraft:fire_resistant", "minecraft:wearable", "minecraft:durability", "minecraft:enchantable", "minecraft:repairable", "minecraft:tags"}

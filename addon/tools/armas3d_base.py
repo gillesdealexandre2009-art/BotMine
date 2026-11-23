@@ -134,6 +134,7 @@ LAMINA = {
     "cristal": {"blade": T.tons("43228a", "7a2aa8", "c040d0", "ffe6fa"), "edge": T.tons("c040d0", "ff8be0", "ffe6fa", "ffffff"), "wrap": T.tons("0e0620", "21124a", "43228a", "7a4ad0"), "glow": T.tons("7a2aa8", "c040d0", "ff8be0", "ffffff")},
     "mikudayo": {"blade": T.tons("0c6a72", "1a9aa2", "6fe3de", "e0fffb"), "edge": T.tons("6fe3de", "b5f7f3", "e0fffb", "ffffff"), "wrap": T.tons("080c10", "0e1418", "18222a", "39c5c8"), "glow": T.tons("0c6a72", "39c5c8", "8cf0ea", "ffffff"), "folha": T.tons("2a7a38", "3fae4c", "6fd070", "b6f0a0"), "caule": T.tons("b8d8a0", "e0f0d0", "f8fff0", "ffffff")},
     "bocchi": {"verniz": T.tons("f06a98", "ff88b4", "ffb4d0", "ffe6f0"), "blade": T.tons("d870a0", "f4a0c0", "ffd0e0", "ffffff"), "edge": T.tons("f4a0c0", "ffd0e0", "ffffff", "ffffff"), "wrap": T.tons("0a0a0e", "13131a", "2c2c38", "e8e4e8"), "glow": T.tons("2a78c0", "4aa8e8", "8ad4ff", "e0f6ff")},
+    "cavaleiro": {"blade": T.tons("707882", "a2aab4", "cfd5dc", "f4f6f8"), "edge": T.tons("c0c6cc", "e4e8ec", "f8fafb", "ffffff"), "wrap": T.tons("2a1a10", "4a2e1c", "6a4428", "8a5c38"), "glow": T.tons("b88c2c", "e0b84a", "fff0a0", "ffffff")},
 }
 
 

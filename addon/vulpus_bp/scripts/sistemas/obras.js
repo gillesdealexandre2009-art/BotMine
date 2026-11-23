@@ -18,8 +18,8 @@ import * as textosRuas from "../textos/obras_ruas.js";
 import { apagarBackup, restaurarBackup, salvarBackup } from "./obras_backup.js";
 import { limparMasmorra, limparMontanha } from "./obras_limpeza.js";
 import { LARGURA, PADRAO_MASMORRA, PROFUNDIDADE, K_MAX, K_MIN, esquecerAndares, gerarAndares, posicoes } from "./masm_obra.js";
-import { andar as andarGravado } from "./masm_estado.js";
-import { definirDimensao, iniciarAndares, portaisDosAndares } from "./masm_jogo.js";
+import { ANDARES, andar as andarGravado } from "./masm_estado.js";
+import { definirDimensao, iniciarAndares, portaisDosAndares, SEGURAR_PORTAL_MS } from "./masm_jogo.js";
 import { gerarMontanha, PADRAO_MONTANHA } from "./obras_montanha.js";
 import { construirSalaNaCaixa, problemaDaCaixa } from "./obras_sala_caixa.js";
 import { PincelMundo } from "./obras_pincel.js";
@@ -160,7 +160,7 @@ export function portaisAtivos() {
     const pt = sala.portais[0];
     const volta = a1.portais.find((q) => q.nome === "volta");
     lista.push({ id: "desce:0", nome: textos.NOME_MASMORRA(1), d, zona: pt.zona, destino: a1.chegada });
-    if (volta) lista.push({ id: "sobe:0", nome: textos.NOME_SALA, d, zona: volta.zona, destino: pt.chegada });
+    if (volta) lista.push({ id: "sobe:0", nome: textos.NOME_SALA, d, zona: volta.zona, destino: pt.chegada, segurarMs: SEGURAR_PORTAL_MS });
   } else if (sala) {
     // obra antiga (masmorra de 26 salas): enquanto não for refeita, os portais antigos continuam valendo
     for (const pt of sala.portais) {
@@ -714,7 +714,7 @@ export function destinos(r) {
     sup.push({ nome: textos.TP_SALA_PORTAIS, local: L(r.montanha.sala.entrada) });
   }
   if (sup.length) grupos.push({ titulo: textos.TP_SUPERFICIE, itens: sup });
-  for (let n = 1; n <= 5; n++) {
+  for (let n = 1; n <= ANDARES; n++) {
     const a = andarGravado(n);
     if (!a) continue;
     const itens = [{ nome: textos.TP_ANDAR_CHEGADA(n), local: { x: a.chegada.x, y: a.chegada.y, z: a.chegada.z, d } }];
@@ -761,7 +761,7 @@ export function verLimites(p) {
           emitir(dim, "minecraft:basic_flame_particle", { x: x + 0.5, y: c.y + 1.5, z: z + 0.5 });
         }
       }
-      // a masmorra (5 andares) lá embaixo: a mesma faixa de Z, andares lado a lado
+      // a masmorra (6 andares) lá embaixo: a mesma faixa de Z, andares lado a lado
       for (const a of posicoes(c.x - 75, c.z - 75)) {
         for (let i = fase; i < a.N; i += 6) emitir(dim, "minecraft:basic_flame_particle", { x: a.x0 + i + 0.5, y: c.y + 1.5, z: a.z0 + 0.5 });
       }

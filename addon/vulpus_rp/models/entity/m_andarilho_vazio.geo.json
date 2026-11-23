@@ -1,0 +1,539 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.vulpus.m_andarilho_vazio",
+        "texture_width": 128,
+        "texture_height": 32,
+        "visible_bounds_width": 6,
+        "visible_bounds_height": 6,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "raiz",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "corpo",
+          "pivot": [
+            0,
+            15,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -3.0,
+                15,
+                -2.0
+              ],
+              "size": [
+                6,
+                12,
+                4
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    48,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    12
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    55,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    12
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    62,
+                    0
+                  ],
+                  "uv_size": [
+                    4,
+                    12
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    67,
+                    0
+                  ],
+                  "uv_size": [
+                    4,
+                    12
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    114,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    4
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    121,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "cabeca",
+          "pivot": [
+            0,
+            27,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -3.0,
+                27,
+                -3.0
+              ],
+              "size": [
+                6,
+                6,
+                6
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    72,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    79,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    86,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    93,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    100,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    107,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "braco_e",
+          "pivot": [
+            4.0,
+            25,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                3.0,
+                15,
+                -1.0
+              ],
+              "size": [
+                2,
+                14,
+                2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    24,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    27,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    30,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    33,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    16
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    3,
+                    16
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "braco_d",
+          "pivot": [
+            -4.0,
+            25,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -5.0,
+                15,
+                -1.0
+              ],
+              "size": [
+                2,
+                14,
+                2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    36,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    39,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    42,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    45,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    6,
+                    16
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    9,
+                    16
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "perna_e",
+          "pivot": [
+            1.0,
+            15,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                0,
+                0,
+                -1.0
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    15
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    3,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    15
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    6,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    15
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    9,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    15
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    12,
+                    16
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    15,
+                    16
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "perna_d",
+          "pivot": [
+            -1.0,
+            15,
+            0
+          ],
+          "parent": "raiz",
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                0,
+                -1.0
+              ],
+              "size": [
+                2,
+                15,
+                2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    12,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    15
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    15,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    15
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    18,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    15
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    21,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    15
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    18,
+                    16
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    21,
+                    16
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

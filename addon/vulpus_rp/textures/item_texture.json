@@ -38,6 +38,30 @@
     "vulpus_kitsune_spear": {
       "textures": "textures/vulpus/itens/kitsune_spear"
     },
+    "vulpus_teste_machado_a": {
+      "textures": "textures/vulpus/itens/kitsune_axe"
+    },
+    "vulpus_teste_machado_b": {
+      "textures": "textures/vulpus/itens/kitsune_axe"
+    },
+    "vulpus_teste_machado_c": {
+      "textures": "textures/vulpus/itens/kitsune_axe"
+    },
+    "vulpus_teste_machado_d": {
+      "textures": "textures/vulpus/itens/kitsune_axe"
+    },
+    "vulpus_teste_lanca_1": {
+      "textures": "textures/vulpus/itens/kitsune_spear"
+    },
+    "vulpus_teste_lanca_2": {
+      "textures": "textures/vulpus/itens/kitsune_spear"
+    },
+    "vulpus_teste_lanca_3": {
+      "textures": "textures/vulpus/itens/kitsune_spear"
+    },
+    "vulpus_teste_lanca_4": {
+      "textures": "textures/vulpus/itens/kitsune_spear"
+    },
     "vulpus_caudas_helmet": {
       "textures": "textures/vulpus/itens/caudas_helmet"
     },
@@ -157,6 +181,33 @@
     },
     "vulpus_bocchi_spear": {
       "textures": "textures/vulpus/itens/bocchi_spear"
+    },
+    "vulpus_dragao_helmet": {
+      "textures": "textures/vulpus/itens/dragao_helmet"
+    },
+    "vulpus_dragao_chestplate": {
+      "textures": "textures/vulpus/itens/dragao_chestplate"
+    },
+    "vulpus_dragao_leggings": {
+      "textures": "textures/vulpus/itens/dragao_leggings"
+    },
+    "vulpus_dragao_boots": {
+      "textures": "textures/vulpus/itens/dragao_boots"
+    },
+    "vulpus_escama_dragao": {
+      "textures": "textures/vulpus/itens/escama_dragao"
+    },
+    "vulpus_cavaleiro_helmet": {
+      "textures": "textures/vulpus/itens/cavaleiro_helmet"
+    },
+    "vulpus_cavaleiro_chestplate": {
+      "textures": "textures/vulpus/itens/cavaleiro_chestplate"
+    },
+    "vulpus_cavaleiro_leggings": {
+      "textures": "textures/vulpus/itens/cavaleiro_leggings"
+    },
+    "vulpus_cavaleiro_boots": {
+      "textures": "textures/vulpus/itens/cavaleiro_boots"
     }
   }
 }

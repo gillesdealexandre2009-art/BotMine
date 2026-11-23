@@ -2,6 +2,7 @@
 // Andar 1: A TOCA. Onde a Vulpus começou: um sistema de cavernas de raízes, musgo e lanternas, a primeira luz da Kiza no abrigo,
 // filhotes de raposa travessos e, no fundo, o Ninho da Raposa Mãe. Salas ovais orgânicas, tetos baixos de raiz, luz quente.
 import { AR, anel, barril, centroDe, coluna, disco, escada, estalactite, lustre, sorteio, tapete, teia, vela, livre, arcoDePortal } from "./masm_pecas.js";
+import { arena } from "./masm_arenas.js";
 
 /** @typedef {import("./masm_construir.js").Tema} Tema */
 /** @typedef {import("./masm_pecas.js").Contexto} Contexto */
@@ -91,6 +92,17 @@ function raiz(c, gx, gz) {
   for (const [a, b] of [[1, 1], [-1, -1], [1, -1], [-1, 1]]) if (livre(c, gx + a, gz + b) && c.hash(gx, gz, a * 3 + b) < 0.5) c.set(gx + a, tk - 1, gz + b, "minecraft:mangrove_roots");
 }
 
+/** Material das arenas de combate da Toca (troncos de mangue, tijolo de lama e musgo). @type {import("./masm_arenas.js").MaterialArena} */
+const ARENA_TOCA = {
+  pilar: "minecraft:mangrove_log",
+  muro: BASE.muro,
+  escada: BASE.escada,
+  laje: BASE.laje,
+  borda: "minecraft:mud_bricks",
+  luz: BASE.luz,
+  entulho: "minecraft:mossy_cobblestone",
+};
+
 /** Monte de terra (3x3 que sobe). @param {Contexto} c @param {number} gx @param {number} gz @param {string} [id] */
 function monte(c, gx, gz, id = TERRA) {
   for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (livre(c, gx + dx, gz + dz) && !(Math.abs(dx) + Math.abs(dz) === 2 && c.hash(gx + dx, gz + dz, 9) < 0.5)) c.set(gx + dx, 0, gz + dz, id);
@@ -156,9 +168,9 @@ export const TEMA_TOCA = {
       for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) c.set(ax + dx, 1, az + dz, "minecraft:candle", { candles: 2, lit: true });
       c.meta.altar = { x: c.wx(ax), y: c.wy(1), z: c.wz(az) };
       // arco de volta, à direita
-      const zona = arcoDePortal(c, cx + 4, cz, "z", { pilar: "minecraft:stripped_mangrove_log", topo: "minecraft:mangrove_planks", brilho: "minecraft:gilded_blackstone", luz: "minecraft:soul_lantern" });
+      const zona = arcoDePortal(c, cx + 8, cz, "z", { pilar: "minecraft:stripped_mangrove_log", topo: "minecraft:mangrove_planks", brilho: "minecraft:gilded_blackstone", luz: "minecraft:soul_lantern" });
       c.portal(zona, "volta");
-      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 1) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
+      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 5) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
       c.meta.chegada = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 };
       // bancos de tora e raposas de guarda
       for (const dz of [-3, 3]) for (const dx of [-5, 5]) if (livre(c, cx + dx, cz + dz)) escada(c, cx + dx, 0, cz + dz, "minecraft:mud_brick_stairs", dx < 0 ? 1 : -1, 0);
@@ -167,19 +179,12 @@ export const TEMA_TOCA = {
       tapete(c, cx - 1, cz, cx + 1, cz + 3, "minecraft:moss_carpet");
     },
     combate(c, s) {
-      // toca de raízes: pilares de raiz, montes de terra, poças de lama
-      for (let i = 0; i < 3 + Math.floor((s.w * s.h) / 70); i++) {
-        const [gx, gz] = sorteio(c, s, 2);
-        if (c.dwDe(gx, gz) >= 3) raiz(c, gx, gz);
-      }
-      for (let i = 0; i < 3; i++) {
-        const [gx, gz] = sorteio(c, s, 2);
-        monte(c, gx, gz, c.hash(gx, gz, 1) < 0.5 ? TERRA : "minecraft:podzol");
-      }
-      for (let i = 0; i < 2; i++) {
-        const [gx, gz] = sorteio(c, s, 2);
-        disco(c, gx, gz, 1.5, -1, "minecraft:mud");
-      }
+      // arena composta (colunata de troncos, tablado de musgo, abrigos de tijolo de lama ou ruínas de raiz), no lugar do sorteio solto de
+      // pilares, montes e poças; a cruz central fica livre para os corredores
+      arena(c, s, ARENA_TOCA);
+      // um toque de lama nas bordas, sempre no mesmo lugar para a mesma sala (nada fecha caminho: é só o piso)
+      const { x: cx, z: cz } = centroDe(s);
+      for (const [sx, sz] of [[-1, -1], [1, 1]]) disco(c, cx + sx * Math.max(5, (s.w >> 1) - 4), cz + sz * Math.max(5, (s.h >> 1) - 4), 1.5, -1, "minecraft:mud");
     },
     armadilha(c, s) {
       // emboscada: piso com placas de pressão no meio e teias nas bordas
@@ -259,7 +264,7 @@ export const TEMA_TOCA = {
       // portal para o andar 2 ao fundo, de frente para o ninho
       const zona = arcoDePortal(c, cx, s.z + 3, "x", { pilar: "minecraft:stripped_mangrove_log", topo: "minecraft:mangrove_planks", brilho: "minecraft:gilded_blackstone", luz: "minecraft:soul_lantern" });
       c.portal(zona, "desce");
-      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), desce: { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(s.z + 7) + 0.5 } };
+      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), desce: { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(s.z + 10) + 0.5 } };
       c.meta.arena = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz) + 0.5, raio: raio - 2, sala: s.id };
     },
     tesouro(c, s) {

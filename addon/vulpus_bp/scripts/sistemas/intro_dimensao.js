@@ -1,13 +1,17 @@
 // @ts-check
 // Dimensão da Introdução (vulpus:intro): lugar vazio, isolado e com neblina onde o dono constrói a cena de chegada de quem entra pela
 // primeira vez. Aqui só há o "lugar": registro, chão inicial para começar a construir, ida e volta do dono e a neblina de dentro.
-// O fluxo do onboarding (levar para cá, segurar, liberar para o lobby) entra depois, quando a construção estiver pronta.
-import { BlockVolume, system, world } from "@minecraft/server";
-import { registrarComando } from "../core/comandos.js";
-import { lerMundo, salvarMundo } from "../core/db.js";
+// O fluxo de quem chega pela primeira vez (levar para cá, segurar, liberar para o lobby) está no fim deste arquivo e fica DESLIGADO até o
+// dono marcar a saída (/vulpus:intro saida) e ligar (/vulpus:intro ligar).
+import { BlockVolume, GameMode, system, world } from "@minecraft/server";
+import { registrarBloqueioComando, registrarComando } from "../core/comandos.js";
+import { adiarVinculoSe } from "../core/ponte_estado.js";
+import { dadosJogador, lerMundo, salvarMundo } from "../core/db.js";
 import { ehDono } from "../core/dono.js";
-import { teleportar } from "../core/teleporte.js";
-import { erro, formatarCoords, msg, registrarErro } from "../core/util.js";
+import { anel } from "../core/efeitos.js";
+import { ehStaff } from "../core/permissoes.js";
+import { registrarBloqueioTeleporte, teleportar } from "../core/teleporte.js";
+import { erro, formatarCoords, msg, registrarErro, som } from "../core/util.js";
 import { SO_DONO } from "../textos/dono.js";
 import * as textos from "../textos/intro.js";
 import { localSpawn } from "./spawn.js";
@@ -174,7 +178,6 @@ export function sairDaIntro(player) {
   return ok;
 }
 
-registrarComando({ nome: "intro", descricao: textos.CMD_INTRO }, (p) => (naIntro(p) ? sairDaIntro(p) : irParaIntro(p)));
 
 // ------------------------------------------------------------------------------------ neblina
 /** @type {Set<string>} quem já está com a neblina da Introdução */
@@ -230,3 +233,354 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     // já saiu
   }
 });
+
+// ------------------------------------------------------------------------------------ fluxo de quem chega pela primeira vez
+// Desligado por padrão. Só começa a valer com TRÊS coisas: a dimensão disponível, a saída marcada e o dono ter ligado. Até lá, quem entra
+// pela primeira vez continua indo direto ao spawn (boas_vindas.js). Quem já jogou antes nunca passa por aqui (só a 1ª entrada conta).
+//
+// O caminho de quem chega: a Kiza fala ao aparecer (chegada), no ponto 1 e no ponto 2 (zonas que o dono marca), e na saída. Na saída ela
+// fala do vínculo ("agora só falta vincular a conta") e SÓ ENTÃO a pessoa vai ao spawn, onde aparece a tela do código. Nada de tela preta
+// antes: o vínculo espera a introdução acabar (adiarVinculoSe). E a chegada completa (título, kit, aviso para o servidor) só acontece
+// depois que a conta é vinculada (boas_vindas.js), para quem recebe o "bem-vindo" poder conversar de volta.
+
+/** Quem já terminou a introdução (tag no jogador, vale para sempre e não mexe no formato dos dados). */
+const TAG_INTRO_FEITA = "vulpus:intro_feita";
+/** Quem está em modo aventura por causa da introdução (para ninguém quebrar a construção); a tag garante que o modo volta mesmo se o jogo for fechado. */
+const TAG_AVENTURA = "vulpus:intro_aventura";
+const CHAVE_LIGADA = "vulpus:intro:ligada";
+/** Zonas marcadas pelo dono: onde a Kiza fala (ponto1, ponto2) e onde a introdução termina (saida). */
+const CHAVES_ZONA = Object.freeze({ ponto1: "vulpus:intro:ponto1", ponto2: "vulpus:intro:ponto2", saida: "vulpus:intro:saida" });
+const RAIO_PADRAO = Object.freeze({ ponto1: 4, ponto2: 4, saida: 2 });
+/** Passou disto abaixo do chão (queda no vazio): volta para a chegada. */
+const QUEDA_MAXIMA = 40;
+const PASSO_FLUXO = 10;
+
+/** @type {Map<string, Set<string>>} gatilhos já tocados nesta visita à dimensão, por pessoa */
+const tocados = new Map();
+/** @type {Set<string>} quem está ouvindo a fala final (vai ser liberado quando ela acabar) */
+const saindo = new Set();
+/** @type {Set<string>} donos/staff fazendo o teste (as falas tocam, mas nada é gravado e ninguém sai da dimensão) */
+const emTeste = new Set();
+/** @type {((p: Player) => void)[]} o que acontece quando alguém termina a introdução (a chegada completa vem de boas_vindas.js) */
+const ouvintesLiberar = [];
+
+/** @param {(p: Player) => void} fn */
+export function aoLiberarIntro(fn) {
+  ouvintesLiberar.push(fn);
+}
+
+/** @typedef {{ x: number, y: number, z: number, r: number }} Zona */
+/** @param {keyof typeof CHAVES_ZONA} nome @returns {Zona | undefined} */
+export function zonaIntro(nome) {
+  const z = lerMundo(CHAVES_ZONA[nome], null);
+  return z && [z.x, z.y, z.z, z.r].every(Number.isFinite) ? z : undefined;
+}
+export const saidaIntro = () => zonaIntro("saida");
+
+/** O fluxo está valendo? (ligado, dimensão disponível e saída marcada) */
+export const introLigada = () => lerMundo(CHAVE_LIGADA, false) === true && !!dimIntro() && !!saidaIntro();
+
+/** @param {Player} p */
+export const introFeita = (p) => {
+  try {
+    return p.hasTag(TAG_INTRO_FEITA);
+  } catch {
+    return true;
+  }
+};
+
+/** @param {Player} p */
+const dono = (p) => ehDono(p) || ehStaff(p);
+
+/** @param {Player} p @param {Zona} z */
+const dentroDaZona = (p, z) => Math.hypot(p.location.x - z.x, p.location.z - z.z) <= z.r && Math.abs(p.location.y - z.y) <= 4;
+
+/**
+ * A pessoa ainda vai fazer (ou está fazendo) a introdução? Enquanto for verdade, o vínculo não a trava (tela preta): ela liga a conta só
+ * no fim. Vale para quem acabou de entrar pela primeira vez (ainda não foi levada) e para quem está na dimensão sem ter terminado.
+ * @param {Player} p
+ */
+export function introPendente(p) {
+  try {
+    if (!introLigada() || dono(p) || introFeita(p)) return false;
+    return naIntro(p) || !dadosJogador(p).primeira;
+  } catch {
+    return false;
+  }
+}
+adiarVinculoSe(introPendente);
+
+/** Modo aventura enquanto estiver na introdução. @param {Player} p */
+function colocarAventura(p) {
+  try {
+    if (!p.hasTag(TAG_AVENTURA)) p.addTag(TAG_AVENTURA);
+    if (p.getGameMode() !== GameMode.Adventure) p.setGameMode(GameMode.Adventure);
+  } catch (e) {
+    registrarErro("Introdução: modo aventura", e);
+  }
+}
+
+/** Devolve o modo de jogo (sobrevivência) a quem estava em aventura por causa da introdução. @param {Player} p */
+function restaurarModo(p) {
+  try {
+    if (!p.hasTag(TAG_AVENTURA)) return;
+    p.removeTag(TAG_AVENTURA);
+    p.setGameMode(GameMode.Survival);
+  } catch (e) {
+    registrarErro("Introdução: devolver o modo de jogo", e);
+  }
+}
+
+/**
+ * Leva quem entrou pela primeira vez à introdução. @param {Player} player
+ * @returns {boolean} true se levou (a boas_vindas só faz a chegada completa depois que a conta for vinculada); false: segue o fluxo antigo
+ */
+export function iniciarIntro(player) {
+  try {
+    if (!introLigada() || introFeita(player) || dono(player)) return false;
+    const dim = dimIntro();
+    if (!dim) return false;
+    prepararChao(dim);
+    const ok = teleportar(player, chegadaIntro(), { nome: textos.NOME_DESTINO, semEspera: true, tema: "spawn", salvarVoltar: false });
+    if (ok) colocarAventura(player);
+    return ok;
+  } catch (e) {
+    registrarErro("Introdução: iniciar", e);
+    return false;
+  }
+}
+
+/**
+ * Toca falas da Kiza em sequência (áudio + legenda no chat; sem som quando a pessoa desligou os sons). Uma não atropela a outra.
+ * @param {Player} player @param {readonly (keyof typeof textos.FALAS)[]} chaves
+ * @param {{ exigirNaIntro?: boolean, atraso?: number }} [o]  exigirNaIntro: só toca se a pessoa ainda estiver na dimensão
+ * @returns {number} ticks até a última fala acabar
+ */
+function tocarFalas(player, chaves, o = {}) {
+  const exigir = o.exigirNaIntro !== false;
+  let t = o.atraso ?? 0;
+  for (const chave of chaves) {
+    const f = textos.FALAS[chave];
+    system.runTimeout(() => {
+      try {
+        if (!player.isValid || (exigir && !naIntro(player))) return;
+        msg(player, f.texto);
+        som(player, f.som, { volume: 1 });
+      } catch (e) {
+        registrarErro("Introdução: fala", e);
+      }
+    }, t);
+    t += Math.round(f.seg * 20) + textos.PAUSA_ENTRE_FALAS;
+  }
+  return t;
+}
+
+/**
+ * Toca as falas de um gatilho (uma vez por visita). @param {Player} player @param {keyof typeof textos.ROTEIRO} gatilho
+ * @returns {number} ticks até acabar (0 se já tinha tocado)
+ */
+function tocarGatilho(player, gatilho) {
+  let feitos = tocados.get(player.id);
+  if (!feitos) tocados.set(player.id, (feitos = new Set()));
+  if (feitos.has(gatilho)) return 0;
+  feitos.add(gatilho);
+  return tocarFalas(player, textos.ROTEIRO[gatilho], { atraso: gatilho === "chegada" ? textos.ATRASO_CHEGADA : 0 });
+}
+
+/** A fala "Prontinho": toca depois que a conta é vinculada, para quem fez a introdução (chamada por boas_vindas.js). @param {Player} player */
+export function falaProntinho(player) {
+  if (introFeita(player)) tocarFalas(player, ["prontinho"], { exigirNaIntro: false, atraso: 60 });
+}
+
+/** Avisa quem espera (boas_vindas.js) que a pessoa saiu da introdução, um instante depois, com a mudança de dimensão já assentada. @param {Player} player */
+function notificarLiberacao(player) {
+  system.runTimeout(() => {
+    if (!player.isValid) return;
+    for (const fn of ouvintesLiberar) {
+      try {
+        fn(player);
+      } catch (e) {
+        registrarErro("Introdução: liberar", e);
+      }
+    }
+  }, 10);
+}
+
+/** Fim da introdução: marca como feita, leva ao spawn (onde o vínculo mostra o código) e avisa quem espera. @param {Player} player */
+function liberarDaIntro(player) {
+  try {
+    player.addTag(TAG_INTRO_FEITA);
+    tocados.delete(player.id);
+    saindo.delete(player.id);
+    restaurarModo(player);
+    if (!mandarParaSpawn(player)) return;
+    msg(player, textos.LIBERADO(player.name));
+    notificarLiberacao(player);
+  } catch (e) {
+    registrarErro("Introdução: liberar", e);
+  }
+}
+
+/**
+ * A pessoa chegou na saída: a Kiza fala do vínculo e, quando termina, a pessoa vai ao spawn (e o vínculo pede o código).
+ * No teste do dono, só mostra o fim. @param {Player} player
+ */
+function iniciarSaida(player) {
+  if (saindo.has(player.id)) return;
+  saindo.add(player.id);
+  const t = tocarFalas(player, textos.ROTEIRO.saida);
+  system.runTimeout(() => {
+    saindo.delete(player.id);
+    if (!player.isValid || !naIntro(player)) return;
+    if (emTeste.has(player.id)) {
+      emTeste.delete(player.id);
+      msg(player, textos.TESTE_FIM);
+      return;
+    }
+    liberarDaIntro(player);
+  }, t + textos.ATRASO_FIM);
+}
+
+// quem está fazendo a introdução não usa comando nem teleporte para pular (o dono e a staff são livres)
+registrarBloqueioComando((p) => (naIntro(p) && !dono(p) ? textos.BLOQUEIO : undefined));
+registrarBloqueioTeleporte((p) => (naIntro(p) && !dono(p) ? textos.BLOQUEIO : undefined));
+
+/** Cor das rodas de chamas que o dono vê no chão: dourada na saída, azul nos pontos. */
+const COR_SAIDA = [{ red: 1, green: 0.78, blue: 0.22 }];
+const COR_PONTO = [{ red: 0.3, green: 0.7, blue: 1 }];
+
+system.runInterval(() => {
+  try {
+    const d = dimIntro();
+    if (!d) return;
+    const jogadores = d.getPlayers();
+    for (const id of [...tocados.keys()]) if (!jogadores.some((p) => p.id === id)) tocados.delete(id); // saiu da dimensão: na próxima visita fala de novo
+    if (!jogadores.length) return;
+    const ligada = introLigada();
+    const saida = saidaIntro();
+    const p1 = zonaIntro("ponto1"), p2 = zonaIntro("ponto2");
+    for (const p of jogadores) {
+      if (dono(p)) {
+        // dono e staff constroem à vontade; as zonas aparecem como rodas de chamas no chão; no teste, as falas tocam
+        if (system.currentTick % 20 === 0) {
+          for (const [z, cor] of /** @type {[Zona | undefined, typeof COR_SAIDA][]} */ ([[saida, COR_SAIDA], [p1, COR_PONTO], [p2, COR_PONTO]])) {
+            if (z) anel(d, { x: z.x, y: z.y, z: z.z }, { raio: z.r, n: 20, y: 0.1 }, "minecraft:colored_flame_particle", cor);
+          }
+        }
+        if (emTeste.has(p.id)) {
+          tocarGatilho(p, "chegada");
+          if (p1 && dentroDaZona(p, p1)) tocarGatilho(p, "ponto1");
+          if (p2 && dentroDaZona(p, p2)) tocarGatilho(p, "ponto2");
+          if (saida && dentroDaZona(p, saida)) iniciarSaida(p);
+        }
+        continue;
+      }
+      if (!ligada || introFeita(p)) {
+        // desligaram com gente dentro, ou quem já terminou voltou por algum caminho; quem não tinha terminado ainda precisa da chegada completa
+        const faltava = !introFeita(p);
+        restaurarModo(p);
+        if (sairDaIntro(p) && faltava) notificarLiberacao(p);
+        continue;
+      }
+      colocarAventura(p); // confere a cada ciclo (quem voltou no meio da introdução, por exemplo)
+      tocarGatilho(p, "chegada");
+      if (p.location.y < Y_CHAO - QUEDA_MAXIMA) {
+        p.teleport(CHEGADA, { dimension: d, keepVelocity: false });
+        continue;
+      }
+      if (saindo.has(p.id)) continue;
+      if (p1 && dentroDaZona(p, p1)) tocarGatilho(p, "ponto1");
+      if (p2 && dentroDaZona(p, p2)) tocarGatilho(p, "ponto2");
+      if (saida && dentroDaZona(p, saida)) iniciarSaida(p);
+    }
+  } catch (e) {
+    registrarErro("Introdução: fluxo", e);
+  }
+}, PASSO_FLUXO);
+
+// quem entra no jogo com a tag de aventura mas fora da introdução (o servidor caiu, ou saiu por fora do fluxo): devolve o modo de jogo
+world.afterEvents.playerSpawn.subscribe(({ player }) => {
+  system.runTimeout(() => {
+    if (player.isValid && player.hasTag(TAG_AVENTURA) && !naIntro(player)) restaurarModo(player);
+  }, 20);
+});
+
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+  tocados.delete(playerId);
+  saindo.delete(playerId);
+  emTeste.delete(playerId);
+});
+
+// ------------------------------------------------------------------------------------ comando do dono
+/** @param {Zona | undefined} z */
+const textoZona = (z) => (z ? `${formatarCoords(z)}, raio ${z.r}` : null);
+
+/** @param {Player} p */
+function statusIntro(p) {
+  msg(p, textos.STATUS({
+    dimensao: !!dimIntro(),
+    chao: lerMundo(CHAVE_CHAO, false) === true,
+    saida: textoZona(zonaIntro("saida")),
+    ponto1: textoZona(zonaIntro("ponto1")),
+    ponto2: textoZona(zonaIntro("ponto2")),
+    ligada: lerMundo(CHAVE_LIGADA, false) === true,
+  }));
+}
+
+/** Marca uma zona onde o dono está. @param {Player} p @param {keyof typeof CHAVES_ZONA} nome @param {number | undefined} raio */
+function marcarZona(p, nome, raio) {
+  if (!naIntro(p)) return erro(p, textos.SO_NA_INTRO);
+  const r = raio === undefined ? RAIO_PADRAO[nome] : raio;
+  if (!Number.isInteger(r) || r < 1 || r > 8) return erro(p, textos.SAIDA_RAIO);
+  const l = p.location;
+  const z = { x: Math.round(l.x * 2) / 2, y: Math.round(l.y * 2) / 2, z: Math.round(l.z * 2) / 2, r };
+  salvarMundo(CHAVES_ZONA[nome], z);
+  return msg(p, nome === "saida" ? textos.SAIDA_MARCADA(formatarCoords(z), r) : textos.PONTO_MARCADO(nome === "ponto1" ? 1 : 2, formatarCoords(z), r));
+}
+
+registrarComando(
+  {
+    nome: "intro",
+    descricao: textos.CMD_INTRO + ". " + textos.CMD_INTRO_ACOES,
+    parametros: [
+      { nome: "acao", tipo: "texto", opcional: true },
+      { nome: "raio", tipo: "inteiro", opcional: true },
+    ],
+  },
+  (p, [acao, raio]) => {
+    if (!ehDono(p)) return erro(p, SO_DONO);
+    const a = acao === undefined ? "" : String(acao).trim().toLowerCase();
+    switch (a) {
+      case "":
+        return naIntro(p) ? sairDaIntro(p) : irParaIntro(p);
+      case "status":
+        return statusIntro(p);
+      case "ligar": {
+        /** @type {string[]} */
+        const faltas = [];
+        if (!dimIntro()) faltas.push(textos.FALTA_DIMENSAO);
+        if (!saidaIntro()) faltas.push(textos.FALTA_SAIDA);
+        if (faltas.length) return erro(p, textos.NAO_PODE_LIGAR(faltas));
+        salvarMundo(CHAVE_LIGADA, true);
+        return msg(p, textos.LIGADA);
+      }
+      case "desligar":
+        salvarMundo(CHAVE_LIGADA, false);
+        return msg(p, textos.DESLIGADA);
+      case "saida":
+      case "ponto1":
+      case "ponto2":
+        return marcarZona(p, a, raio);
+      case "testar": {
+        if (!naIntro(p)) return erro(p, textos.SO_NA_INTRO);
+        if (!saidaIntro()) return erro(p, textos.TESTE_SEM_SAIDA);
+        emTeste.add(p.id);
+        tocados.delete(p.id);
+        saindo.delete(p.id);
+        return msg(p, textos.TESTE_COMECOU);
+      }
+      default:
+        return erro(p, textos.ACAO_INVALIDA);
+    }
+  },
+);

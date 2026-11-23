@@ -2,8 +2,8 @@
 // Textos do jogo da masmorra (altares, inimigos, bosses, loot, ranking). Nada de placas: tudo vem por menu, título e mensagem.
 import { formatarNumero } from "../core/util.js";
 
-export const NOMES_ANDAR = Object.freeze(["", "A Toca", "A Feira Esquecida", "O Campo de Guerra", "O Sonho", "O Coração das Nove Caudas"]);
-export const GUARDIOES = Object.freeze(["", "Raposa Mãe", "Mestre da Feira", "General Sem Bandeira", "O Branco", "Nove Caudas"]);
+export const NOMES_ANDAR = Object.freeze(["", "A Toca", "A Feira Esquecida", "O Campo de Guerra", "O Sonho", "O Coração das Nove Caudas", "O Fim"]);
+export const GUARDIOES = Object.freeze(["", "Raposa Mãe", "Mestre da Feira", "General Sem Bandeira", "O Branco", "Nove Caudas", "Herdeiro do Dragão"]);
 
 export const RARIDADES = Object.freeze({
   comum: { nome: "Comum", cor: "§7" },
@@ -16,12 +16,12 @@ export const RARIDADES = Object.freeze({
 /** @param {number} n */
 export const TITULO_ANDAR = (n) => `§6§l${NOMES_ANDAR[n]}`;
 /** @param {number} n */
-export const SUBTITULO_ANDAR = (n) => `§7Andar ${n} de 5 · guardião: §f${GUARDIOES[n]}`;
+export const SUBTITULO_ANDAR = (n) => `§7Andar ${n} de 6 · guardião: §f${GUARDIOES[n]}`;
 
 export const ALTAR_TITULO = "§l§6Altar da Lembrança";
 /** @param {number} andar @param {number} selos */
 export const ALTAR_CORPO = (andar, selos) =>
-  `§7${NOMES_ANDAR[andar]}\n\n§fA luz da Kiza ainda queima aqui. §7Alguém lembrou de nós.\n\n§fSelos conquistados: §e${selos}§7/5`;
+  `§7${NOMES_ANDAR[andar]}\n\n§fA luz da Kiza ainda queima aqui. §7Alguém lembrou de nós.\n\n§fSelos conquistados: §e${selos}§7/6`;
 export const ALTAR_BOTAO_RANK = "Ranking deste andar";
 export const ALTAR_BOTAO_PROGRESSO = "Meu progresso";
 export const ALTAR_BOTAO_DESCANSO = "Voltar ao altar";
@@ -32,9 +32,18 @@ export const ALTAR_CURA = "§aA luz da Kiza cura suas feridas.";
 /** @param {number} andar */
 export const SEM_SELO = (andar) => `§cO portal não responde. §7Derrote §f${GUARDIOES[andar]} §7para conquistar o Selo da Cauda.`;
 /** @param {number} andar */
-export const SELO_NOVO = (andar) => `§6Selo da Cauda conquistado! §7O portal para o andar ${andar + 1} se abriu para você.`;
+export const SELO_NOVO = (andar) =>
+  andar === 5
+    ? "§6Selo da Cauda conquistado! §7O portal para O Fim só se abre para quem matou o Ender Dragon."
+    : `§6Selo da Cauda conquistado! §7O portal para o andar ${andar + 1} se abriu para você.`;
+export const ESCAMAS_LIMITE = "§7Você já pegou as Escamas do Dragão de hoje: volte amanhã para mais. O Selo e o ranking continuam valendo.";
+export const SEM_DRAGAO = "§cO portal para O Fim não responde. §7Só passa quem matou o Ender Dragon.";
+/** @param {number} n */
+export const ESCAMAS_RECEBIDAS = (n) => `§5+${n} Escama${n === 1 ? "" : "s"} do Dragão §7(para a Forja do Dragão)`;
 export const SELO_TITULO = "§6§lSelo da Cauda";
 /** @param {string} nome */
+export const BOSS_FURIA_TITULO = "§4§lFÚRIA";
+export const BOSS_FURIA_SUB = (/** @type {string} */ nome) => `§c${nome} §7ruge: golpes mais rápidos e reforços!`;
 export const BOSS_CAIU = (nome) => `§6${nome} §7foi derrotado!`;
 /** @param {string} nome */
 export const BOSS_ENTRA = (nome) => `§c§l${nome}`;

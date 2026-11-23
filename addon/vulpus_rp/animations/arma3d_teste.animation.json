@@ -1,0 +1,311 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.vulpus.teste.machado_a.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "item_3p": {
+          "scale": 1.4
+        },
+        "root_item": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.machado_a.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "root_item": {
+          "rotation": [
+            120,
+            22.033,
+            -33.293
+          ],
+          "position": [
+            -7.0,
+            -8.0,
+            -2.0
+          ],
+          "scale": 0.776
+        },
+        "item_3p": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.machado_b.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "item_3p": {
+          "scale": 1.4
+        },
+        "root_item": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.machado_b.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "root_item": {
+          "rotation": [
+            120,
+            22.033,
+            -33.293
+          ],
+          "position": [
+            -7.0,
+            -8.0,
+            -2.0
+          ],
+          "scale": 0.776
+        },
+        "item_3p": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.machado_c.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "item_3p": {
+          "scale": 1.4,
+          "rotation": [
+            0,
+            180,
+            0
+          ]
+        },
+        "root_item": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.machado_c.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "root_item": {
+          "rotation": [
+            120,
+            202.03300000000002,
+            -33.293
+          ],
+          "position": [
+            -7.0,
+            -8.0,
+            -2.0
+          ],
+          "scale": 0.776
+        },
+        "item_3p": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.machado_d.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "item_3p": {
+          "scale": 1.4,
+          "rotation": [
+            0,
+            180,
+            0
+          ]
+        },
+        "root_item": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.machado_d.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "root_item": {
+          "rotation": [
+            120,
+            202.03300000000002,
+            -33.293
+          ],
+          "position": [
+            -7.0,
+            -8.0,
+            -2.0
+          ],
+          "scale": 0.776
+        },
+        "item_3p": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.lanca_1.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "item_3p": {
+          "scale": 1.05,
+          "rotation": [
+            0,
+            0,
+            "-(c.owning_entity->v.tp_melee_spear_use_attachable_rotation_z)"
+          ],
+          "position": [
+            0,
+            0,
+            "c.owning_entity->v.tp_melee_spear_attack_attachable_position_z"
+          ]
+        },
+        "root_item": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.lanca_1.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "root_item": {
+          "rotation": [
+            155,
+            -15,
+            "15 + 1 * (c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z + c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z)"
+          ],
+          "position": [
+            -4.0,
+            -10.0,
+            -2.0
+          ],
+          "scale": 0.623
+        },
+        "item_3p": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.lanca_2.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "item_3p": {
+          "scale": 1.05,
+          "rotation": [
+            0,
+            0,
+            "-(c.owning_entity->v.tp_melee_spear_use_attachable_rotation_z)"
+          ],
+          "position": [
+            0,
+            0,
+            "c.owning_entity->v.tp_melee_spear_attack_attachable_position_z"
+          ]
+        },
+        "root_item": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.lanca_2.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "root_item": {
+          "rotation": [
+            155,
+            -15,
+            "15 + -1 * (c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z + c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z)"
+          ],
+          "position": [
+            -4.0,
+            -10.0,
+            -2.0
+          ],
+          "scale": 0.623
+        },
+        "item_3p": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.lanca_3.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "item_3p": {
+          "scale": 1.05,
+          "rotation": [
+            0,
+            0,
+            "(c.owning_entity->v.tp_melee_spear_use_attachable_rotation_z)"
+          ],
+          "position": [
+            0,
+            0,
+            "c.owning_entity->v.tp_melee_spear_attack_attachable_position_z"
+          ]
+        },
+        "root_item": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.lanca_3.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "root_item": {
+          "rotation": [
+            155,
+            -15,
+            "15 + 1 * (c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z + c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z)"
+          ],
+          "position": [
+            -4.0,
+            -10.0,
+            -2.0
+          ],
+          "scale": 0.623
+        },
+        "item_3p": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.lanca_4.terceira_pessoa": {
+      "loop": true,
+      "bones": {
+        "item_3p": {
+          "scale": 1.05,
+          "rotation": [
+            0,
+            0,
+            "(c.owning_entity->v.tp_melee_spear_use_attachable_rotation_z)"
+          ],
+          "position": [
+            0,
+            0,
+            "c.owning_entity->v.tp_melee_spear_attack_attachable_position_z"
+          ]
+        },
+        "root_item": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vulpus.teste.lanca_4.primeira_pessoa": {
+      "loop": true,
+      "bones": {
+        "root_item": {
+          "rotation": [
+            155,
+            -15,
+            "15 + -1 * (c.owning_entity->v.fp_melee_spear_use_attachable_rotation_z + c.owning_entity->v.fp_melee_spear_attack_attachable_rotation_z)"
+          ],
+          "position": [
+            -4.0,
+            -10.0,
+            -2.0
+          ],
+          "scale": 0.623
+        },
+        "item_3p": {
+          "scale": 0
+        }
+      }
+    }
+  }
+}

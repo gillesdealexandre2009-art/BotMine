@@ -190,7 +190,10 @@ class PaginasExtraMixin:
             ps += [f"%{q}%", f"%{q}%"]
         if ordem == "destaques":
             sql += " AND user_id IN (SELECT user_id FROM badges_concedidos WHERE badge = 'destaque')"
-        sql += " ORDER BY RANDOM()" if ordem == "aleatorio" else " ORDER BY publicada_em DESC"
+        if ordem == "curtidas":
+            sql += " ORDER BY (SELECT COUNT(*) FROM pagina_favoritos f WHERE f.slug = paginas.slug) DESC, publicada_em DESC"
+        else:
+            sql += " ORDER BY RANDOM()" if ordem == "aleatorio" else " ORDER BY publicada_em DESC"
         return await self._todos(sql + " LIMIT ? OFFSET ?", (*ps, limite, offset))  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------ favoritos
@@ -202,6 +205,11 @@ class PaginasExtraMixin:
             return False
         await self._exec("INSERT INTO pagina_favoritos (user_id, slug, criado_em) VALUES (?, ?, ?)", (user_id, slug, agora()))  # type: ignore[attr-defined]
         return True
+
+    async def favoritos_total(self, slug: str) -> int:
+        """Quantas pessoas curtiram (favoritaram) a página."""
+        r = await self._um("SELECT COUNT(*) AS n FROM pagina_favoritos WHERE slug = ?", (slug,))  # type: ignore[attr-defined]
+        return int(r["n"]) if r else 0
 
     async def favoritos_da_pessoa(self, user_id: int) -> list[str]:
         return [r["slug"] for r in await self._todos("SELECT slug FROM pagina_favoritos WHERE user_id = ? ORDER BY criado_em DESC", (user_id,))]  # type: ignore[attr-defined]

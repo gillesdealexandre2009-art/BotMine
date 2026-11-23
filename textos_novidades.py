@@ -4,11 +4,18 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.31.1"
+VERSAO_INFO = "1.32.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "end_torres", "Torres do End", "Como montar e ligar as torres do dragão", "🗼 Torres personalizadas do End",
+        "**Montar:** construa UMA torre no End (largura e comprimento ímpares, até 64x256x64; recomendo obsidiana e pedra do End no miolo). Fique no bloco de um canto e use `/vulpus:torres canto1`; vá ao canto oposto e use `/vulpus:torres canto2`; depois `/vulpus:torres salvar`.\n"
+        "**Colocar:** `/vulpus:torres colocar` põe a cópia nas 10 posições dos pilares e acerta os cristais no topo. `/vulpus:torres ligar` faz o reparo sozinho: quando o dragão nasce de novo (inclusive com os 4 cristais), e a cada poucos segundos enquanto ele voa.\n"
+        "**Conferir:** `/vulpus:torres centros` lista onde estão os cristais para comparar com as 10 posições; `/vulpus:torres status` mostra o que está salvo.\n\n"
+        "**Atenção:** quebrar o cristal durante a luta vale (ele só volta quando uma luta nova começa). Ainda não foi testado no jogo: veja se o respawn recria os pilares antigos e se as posições batem.",
+    ),
     (
         "paginas2", "Páginas pessoais v2", "Layouts, mídia, música, widgets, modelos", "🎨 Páginas pessoais: a grande atualização",
         f"**Onde:** `/minhapagina` ou {SITE}/pagina/editar/. O editor tem 10 abas e uma pré-visualização fiel (celular, tablet, computador; desfazer e refazer).\n\n"

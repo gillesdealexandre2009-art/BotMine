@@ -22,6 +22,7 @@ COR_STREAK = 0xFEE75C
 COR_STREAK_FIM = 0xE67E22
 COR_NIVEL = 0x9B59B6
 COR_CONQUISTA = 0xF1C40F
+COR_MASMORRA = 0xE67E22
 COR_CLA_NASCE = 0x2ECC71
 COR_CLA_MORRE = 0x7F8C8D
 COR_GUERRA = 0xE74C3C
@@ -149,6 +150,22 @@ def montar_conquista(ev: dict[str, Any], ctx: Contexto) -> discord.Embed:
         ev["nome"],
         ctx,
     )
+
+
+def montar_masmorra(ev: dict[str, Any], ctx: Contexto) -> discord.Embed:
+    """Guardião da masmorra derrotado: tempo, mortes, primeira vez (Selo da Cauda) e posição no ranking de velocidade."""
+    seg = max(0, int(ev.get("tempo", 0)))
+    tempo = f"{seg // 60}min {seg % 60:02d}s" if seg >= 60 else f"{seg}s"
+    mortes = int(ev.get("mortes", 0))
+    texto_mortes = textos.MC_MASMORRA_SEM_MORRER if mortes == 0 else textos.MC_MASMORRA_MORTES.format(n=mortes)
+    andar = int(ev.get("andar", 1))
+    desc = textos.MC_MASMORRA_DESC.format(nome=esc(ev["nome"]), chefe=esc(ev.get("chefe", "")), andar=andar, tempo=tempo, mortes=texto_mortes)
+    if ev.get("primeiro"):
+        desc += textos.MC_MASMORRA_PRIMEIRO.format(andar=andar)
+    posicao = int(ev.get("posicao", 0))
+    if 1 <= posicao <= 3:
+        desc += textos.MC_MASMORRA_POSICAO.format(posicao=posicao, andar=andar)
+    return _base(textos.MC_MASMORRA_TITULO.format(nome=ev["nome"], chefe=ev.get("chefe", "")), desc, COR_MASMORRA, ev["nome"], ctx)
 
 
 def montar_cla_criado(ev: dict[str, Any], ctx: Contexto) -> discord.Embed:
@@ -302,7 +319,7 @@ def tempo_curto(segundos: int) -> str:
 
 # ------------------------------------------------------------------ despacho
 TIPOS_EVENTO = frozenset(
-    {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "staff_modo", "ban", "desban", "duelo", "placar"}
+    {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "masmorra", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "staff_modo", "ban", "desban", "duelo", "placar"}
 )
 
 
@@ -325,6 +342,8 @@ def montar_evento(ev: dict[str, Any], ctx: Contexto, sorteio: random.Random = ra
         return [("mc_chat", None, montar_nivel(ev, ctx))]
     if t == "conquista":
         return [("mc_chat", None, montar_conquista(ev, ctx))]
+    if t == "masmorra":
+        return [("mc_chat", None, montar_masmorra(ev, ctx))]
     if t == "cla_criado":
         return [("mc_historico", None, montar_cla_criado(ev, ctx))]
     if t == "cla_extinto":

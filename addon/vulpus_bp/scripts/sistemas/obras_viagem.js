@@ -18,13 +18,21 @@ import { emMinigame } from "./mg_estado.js";
  * @property {string} nome  nome do destino
  * @property {string} d  dimensão
  * @property {Caixa} zona
- * @property {{ x: number, y: number, z: number }} destino
+ * @property {{ x: number, y: number, z: number, ry?: number }} destino  ry = para onde a pessoa olha ao chegar (opcional)
  * @property {(p: Player) => string | null} [permite]  texto do motivo para barrar essa pessoa (null = pode)
  * @property {boolean} [semEspera]  sem a espera entre usos (portais internos da masmorra)
+ * @property {number} [segurarMs]  a pessoa precisa ficar dentro da zona por esse tempo para atravessar (evita passar sem querer)
  */
 
 /** @type {Map<string, number>} id → ms do último uso */
 const usos = new Map();
+/** @type {Map<string, number>} pessoa:portal → ms em que entrou na zona (portais com `segurarMs`) */
+const dentroDesde = new Map();
+/** @type {Map<string, number>} pessoa → ms da última travessia por qualquer portal (trava curta contra o vaivém) */
+const chegouEm = new Map();
+/** Depois de atravessar, nenhum portal funciona para a pessoa por este tempo (a staff é livre). */
+export const TRAVA_CHEGADA_MS = 6000;
+const BARRA = 8;
 const PASSO = 5;
 const ROXO = { red: 0.6, green: 0.25, blue: 1 };
 
@@ -83,8 +91,37 @@ export function usarPortal(p, portal) {
   usos.set(chave, agora);
   // os dois lados dividem a espera: quem entrou também fica sem sair de imediato
   usos.set(`${p.id}:${portal.id.startsWith("sobe") ? portal.id.replace("sobe", "desce") : portal.id.replace("desce", "sobe")}`, agora);
-  const ok = teleportar(p, { ...portal.destino, d: portal.d }, { nome: portal.nome, semEspera: true, tema: "spawn", salvarVoltar: false });
+  const { ry, ...ponto } = portal.destino;
+  const ok = teleportar(p, { ...ponto, d: portal.d, ...(ry === undefined ? {} : { rx: 0, ry }) }, { nome: portal.nome, semEspera: true, tema: "spawn", salvarVoltar: false });
   if (!ok) usos.delete(chave);
+  else chegouEm.set(p.id, agora);
+}
+
+/**
+ * A pessoa está dentro da zona: atravessa na hora (portais comuns) ou depois de ficar `segurarMs` (portais da masmorra).
+ * Logo depois de atravessar nada funciona por TRAVA_CHEGADA_MS, então reaparecer perto de um portal não manda de volta.
+ * @param {Player} p @param {Portal} portal
+ */
+function entrouNaZona(p, portal) {
+  const agora = Date.now();
+  const livre = ehStaff(p);
+  const chave = `${p.id}:${portal.id}`;
+  if (!livre && agora - (chegouEm.get(p.id) ?? 0) < TRAVA_CHEGADA_MS) {
+    dentroDesde.delete(chave); // o tempo só começa a contar depois da trava
+    return;
+  }
+  if (portal.segurarMs && !livre) {
+    const inicio = dentroDesde.get(chave) ?? agora;
+    dentroDesde.set(chave, inicio);
+    const feito = Math.min(1, (agora - inicio) / portal.segurarMs);
+    if (feito < 1) {
+      const cheias = Math.floor(feito * BARRA);
+      p.onScreenDisplay.setActionBar(`§dAtravessando para §f${portal.nome} §7${"▰".repeat(cheias)}${"▱".repeat(BARRA - cheias)}\n§8Saia do portal para cancelar`);
+      return;
+    }
+    dentroDesde.delete(chave);
+  }
+  usarPortal(p, portal);
 }
 
 system.runInterval(() => {
@@ -104,7 +141,8 @@ system.runInterval(() => {
         if (p.dimension.id !== portal.d) continue;
         const dx = p.location.x - portal.zona.x1, dz = p.location.z - portal.zona.z1;
         if (Math.abs(dx) < 48 && Math.abs(dz) < 48) perto = true;
-        if (dentroDaZona(p, portal.zona)) usarPortal(p, portal);
+        if (dentroDaZona(p, portal.zona)) entrouNaZona(p, portal);
+        else dentroDesde.delete(`${p.id}:${portal.id}`);
       }
       if (perto && agora % 10 === 0) {
         const dim = world.getDimension(portal.d);

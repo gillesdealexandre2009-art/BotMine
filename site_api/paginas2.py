@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, Optional
 from urllib.parse import quote, urlparse
 
+import aiohttp
 import discord
 from aiohttp import web
 
@@ -24,6 +25,7 @@ import config
 from site_api import Limitador, origem_site, url_painel, url_site
 from utils import badges as B
 from utils import midia as M
+from utils import musica_link as ML
 from utils import pagina_v2 as V
 from utils import portal as P
 from utils.permissoes import eh_kitsune, nivel_do_membro
@@ -61,10 +63,29 @@ def host_ref(ref: Any, proprio: str) -> str:
     return h
 
 
+async def baixar_url(url: str, limite: int) -> Optional[tuple[str, bytes]]:
+    """GET curto (6 s), SEM seguir redirecionamento e com teto de bytes: (tipo de conteúdo, bytes) ou None. Só recebe endereços já validados por utils/musica_link."""
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=6, connect=3)) as sessao:
+            async with sessao.get(url, allow_redirects=False, headers={"User-Agent": "Mozilla/5.0 (compatible; VulpusKiza/1.0)"}) as r:
+                if r.status != 200:
+                    return None
+                dados = bytearray()
+                async for pedaco in r.content.iter_chunked(16384):
+                    dados += pedaco
+                    if len(dados) > limite:
+                        return None
+                return r.headers.get("Content-Type", ""), bytes(dados)
+    except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+        return None
+
+
 class PaginasV2:
     def __init__(self, base: "Paginas") -> None:
         self.p, self.bot, self.painel = base, base.bot, base.painel
         self.limite_upload = Limitador(20, 60)
+        self.limite_link = Limitador(10, 60)
+        self.baixar = baixar_url  # troca nos testes (nada de rede de verdade)
         self.limite_midia = Limitador(300, 60)
         self.limite_beacon = Limitador(120, 60)
         self.limite_explorar = Limitador(60, 60)
@@ -80,8 +101,18 @@ class PaginasV2:
     async def _mapa_midias(self, uid: int) -> dict[str, str]:
         return {r["id"]: r["tipo"] for r in await self.bot.banco.midias_da_pessoa(uid)}
 
+    async def _limites_do_plano(self, s: Any) -> Optional[dict[str, Any]]:
+        """Limites de quem tem página pessoal só pelo nível (plano "membro"); None para Kitsune, equipe e quem também edita a página de uma parceria."""
+        lim = await self.p._limites((await self.p._plano(s))[0])
+        if lim is None:
+            return None
+        for g in await self.bot.banco.ug_gerenciados(int(s["user_id"])):
+            if (await self.p._pode(s, "parceiro", int(g["guild_id"])))[0]:
+                return None
+        return lim
+
     async def _pode_enviar_midia(self, s: Any) -> bool:
-        """Quem pode editar alguma página (Kitsune, equipe ou responsável por parceria ativa) pode ter mídias."""
+        """Quem pode editar alguma página (Kitsune, nível mínimo, equipe ou responsável por parceria ativa) pode ter mídias."""
         if (await self.p._pode(s, "kitsune", 0))[0]:
             return True
         for g in await self.bot.banco.ug_gerenciados(int(s["user_id"])):
@@ -151,10 +182,13 @@ class PaginasV2:
         if not self.limite_upload.permitir(f"u{uid}"):
             return self._erro(429, "muitos_pedidos", "Muitos envios seguidos. Espere um minuto.")
         if not await self._pode_enviar_midia(s):
-            return self._erro(403, "sem_permissao", "Enviar mídia é um benefício de quem pode ter página (Kitsune, equipe ou parceiro).")
+            return self._erro(403, "sem_permissao", "Enviar mídia é para quem pode ter página (Kitsune, quem chegou ao nível mínimo, equipe ou parceiro).")
         tipo = request.query.get("tipo", "")
         if tipo not in M.TIPOS:
             return self._erro(400, "tipo_invalido", "Tipo de mídia inválido.")
+        lim = await self._limites_do_plano(s)
+        if tipo == "video" and lim is not None and not lim["video"]:
+            return self._erro(403, "sem_permissao", "Enviar vídeo é um benefício do programa Kitsune.")
         banco = self.bot.banco
         n, usado = await banco.midia_total(uid)
         if n >= M.MAX_ARQUIVOS_POR_PESSOA:
@@ -180,6 +214,57 @@ class PaginasV2:
             return self._erro(500, "sem_gravar", "Não consegui guardar o arquivo agora. Tente de novo.")
         await banco.midia_criar(ident, uid, tipo, r["mime"], nome, pasta, len(r["dados"]), r["largura"], r["altura"], arquivo)
         return self.painel.json(self._saida_midia(await banco.midia_obter(ident), False))
+
+    async def musica_link(self, request: web.Request) -> web.Response:
+        """A pessoa cola um link do YouTube ou do Spotify: devolve título, artista e a capa (já guardada como mídia dela) para virar uma faixa."""
+        s, erro = await self.p._entrada(request, escrita=True)
+        if erro:
+            return erro
+        uid = int(s["user_id"])
+        if not self.limite_link.permitir(f"u{uid}"):
+            return self._erro(429, "muitos_pedidos", "Muitos links seguidos. Espere um minuto.")
+        if not await self._pode_enviar_midia(s):
+            return self._erro(403, "sem_permissao", "Adicionar música é para quem pode ter página (Kitsune, quem chegou ao nível mínimo, equipe ou parceiro).")
+        corpo, erro = await self._corpo(request)
+        if erro:
+            return erro
+        info = ML.identificar(corpo.get("url"))
+        if info is None:
+            return self._erro(400, "link_invalido", "Use o link de uma música ou vídeo do YouTube ou do Spotify.")
+        meta = await ML.ler_oembed(info, self.baixar)
+        if meta is None:
+            return self._erro(422, "link_sem_dados", "Não consegui ler esse link. O vídeo ou a música pode ser privado, ter sido removido ou não permitir incorporação.")
+        capa_id = await self._guardar_capa(uid, info, meta["capa_url"])
+        return self.painel.json({"fonte": info["fonte"], "ext_id": info["ext_id"], "ext_tipo": info["ext_tipo"], "externo": info["url"], "titulo": meta["titulo"], "artista": meta["artista"],
+                                 "capa": capa_id, "capa_url": self.url_midia(capa_id) if capa_id else None})
+
+    async def _guardar_capa(self, uid: int, info: dict[str, str], capa_url: str) -> Optional[str]:
+        """Baixa a capa (CDN conhecida), reabre e regrava como imagem (rotina das mídias) e guarda como mídia da pessoa; reaproveita se a mesma música já tem capa."""
+        if not capa_url:
+            return None
+        banco = self.bot.banco
+        nome = M.nome_limpo(f"capa {info['fonte']} {info['ext_id']}")
+        for m in await banco.midias_da_pessoa(uid, "imagem", None):
+            if m["nome"] == nome:
+                return str(m["id"])
+        bruto = await ML.ler_capa(capa_url, self.baixar)
+        if not bruto:
+            return None
+        try:
+            r = await asyncio.get_running_loop().run_in_executor(None, M.validar, bruto, "imagem")
+        except M.MidiaInvalida:
+            return None
+        n, usado = await banco.midia_total(uid)
+        if n >= M.MAX_ARQUIVOS_POR_PESSOA or usado + len(r["dados"]) > M.LIMITE_TOTAL_POR_PESSOA:
+            return None
+        ident = M.novo_id()
+        try:
+            arquivo = await asyncio.get_running_loop().run_in_executor(None, M.salvar_arquivo, config.MIDIA_DIR, ident, r["dados"])
+        except OSError:
+            log.error("Não consegui gravar a capa da música no volume", exc_info=True)
+            return None
+        await banco.midia_criar(ident, uid, "imagem", r["mime"], nome, M.pasta_valida("Capas de músicas"), len(r["dados"]), r["largura"], r["altura"], arquivo)
+        return ident
 
     async def midia_listar(self, request: web.Request) -> web.Response:
         s, erro = await self.p._entrada(request)
@@ -629,7 +714,7 @@ class PaginasV2:
             avatar = self.url_midia(mid)
         galeria = next((f"{url_site()}/{f['arquivo']}" for f in self.p_fundos() if f["id"] == d.get("fundo")), None)
         return {"slug": linha["slug"], "tipo": linha["tipo"], "titulo": d.get("titulo") or linha["slug"], "bio": (d.get("bio") or "")[:140], "cor": (v2.get("visual", {}).get("cores") or {}).get("destaque") or d.get("cor") or "#e5731c",
-                "avatar": avatar, "fundo": galeria, "layout": v2.get("layout", "classico"), "publicada_em": int(linha["publicada_em"] or 0)}
+                "avatar": avatar, "fundo": galeria, "layout": v2.get("layout", "classico"), "publicada_em": int(linha["publicada_em"] or 0), "curtidas": await self.bot.banco.favoritos_total(linha["slug"])}
 
     @staticmethod
     def p_fundos() -> list[dict[str, str]]:
@@ -642,7 +727,7 @@ class PaginasV2:
             return self._erro(429, "muitos_pedidos", "Muitos pedidos seguidos.")
         q = " ".join(request.query.get("q", "").split())[:40]
         ordem = request.query.get("ordem", "novas")
-        ordem = ordem if ordem in ("novas", "aleatorio", "destaques") else "novas"
+        ordem = ordem if ordem in ("novas", "aleatorio", "destaques", "curtidas") else "novas"
         tipo = request.query.get("tipo", "")
         try:
             pag = max(0, int(request.query.get("p", "0")))
@@ -691,7 +776,7 @@ class PaginasV2:
         if int(linha["user_id"]) == int(s["user_id"]):
             return self._erro(400, "propria", "Essa é a sua página.")
         fav = await self.bot.banco.favorito_alternar(int(s["user_id"]), linha["slug"])
-        return self.painel.json({"favorito": fav})
+        return self.painel.json({"favorito": fav, "curtida": fav, "total": await self.bot.banco.favoritos_total(linha["slug"])})
 
     async def favoritos(self, request: web.Request) -> web.Response:
         s, erro = await self.p._entrada(request)
@@ -716,7 +801,7 @@ class PaginasV2:
         casa = self.painel.guild()
         membro = casa.get_member(uid) if casa else None
         equipe = membro is not None and await nivel_do_membro(self.bot, membro) >= config.NIVEL_HELPER
-        return self.painel.json({"favorito": linha["slug"] in await self.bot.banco.favoritos_da_pessoa(uid), "propria": uid == int(linha["user_id"]), "pode_moderar": uid == int(linha["user_id"]) or equipe})
+        return self.painel.json({"curtida": linha["slug"] in await self.bot.banco.favoritos_da_pessoa(uid), "total": await self.bot.banco.favoritos_total(linha["slug"]), "favorito": linha["slug"] in await self.bot.banco.favoritos_da_pessoa(uid), "propria": uid == int(linha["user_id"]), "pode_moderar": uid == int(linha["user_id"]) or equipe})
 
     # ------------------------------------------------------------------ mural
     def _mural_saida(self, r: Any) -> dict[str, Any]:
@@ -821,6 +906,7 @@ def registrar(app: web.Application, base: "Paginas") -> PaginasV2:
         web.get("/site/explorar", v.explorar),
         web.put("/painel/api/pagina/visibilidade", v.visibilidade),
         web.post("/painel/api/pagina/favoritar", v.favoritar),
+        web.post("/painel/api/pagina/musica/link", v.musica_link),
         web.get("/painel/api/pagina/favoritos", v.favoritos),
         web.get("/painel/api/pagina/favorito", v.sou_favorito),
         web.get("/site/pagina/{slug}/mural", v.mural_ler),

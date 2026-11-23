@@ -15,6 +15,18 @@ export const CONQUISTAS = Object.freeze({
   procurado_1: { nome: "Procurado", cor: "§c" },
   procurado_2: { nome: "Muito Procurado", cor: "§6" },
   procurado_3: { nome: "Cabeça Lendária", cor: "§e" },
+  // Masmorra (sistemas/masm_jogo.js): um título por guardião derrotado e quatro de desafio. Vão para o perfil e para o Discord.
+  masm_chefe_1: { nome: "Quebrou a Toca", cor: "§6" },
+  masm_chefe_2: { nome: "Fim de Festa", cor: "§d" },
+  masm_chefe_3: { nome: "General Sem Exército", cor: "§c" },
+  masm_chefe_4: { nome: "Acordou do Sonho", cor: "§b" },
+  masm_chefe_5: { nome: "Coração das Nove Caudas", cor: "§e" },
+  masm_intocavel: { nome: "Intocável", cor: "§a" },
+  masm_relampago: { nome: "Relâmpago da Masmorra", cor: "§e" },
+  masm_cinco_selos: { nome: "Mestre dos Cinco Selos", cor: "§6" },
+  masm_cacador: { nome: "Caçador de Sombras", cor: "§7" },
+  masm_chefe_6: { nome: "Fim da Jornada", cor: "§5" },
+  matou_dragao: { nome: "Matador de Dragões", cor: "§5" },
 });
 
 /** @param {string} id */

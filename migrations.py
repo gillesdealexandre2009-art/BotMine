@@ -1628,3 +1628,25 @@ CREATE TABLE medalhas_cargo (
 );
 """,
 ))
+
+MIGRACOES.append((
+    46,
+    """
+-- a música das páginas passa a tocar sozinha (depois do clique no portão): quem já tinha faixas e o "tocar sozinho" desligado ganha ele ligado;
+-- cada pessoa continua podendo desligar no editor
+UPDATE paginas SET dados = json_set(dados, '$.rascunho.v2.musica.autoplay', json('true'))
+ WHERE json_valid(dados) AND json_extract(dados, '$.rascunho.v2.musica.autoplay') = 0
+   AND json_array_length(json_extract(dados, '$.rascunho.v2.musica.faixas')) > 0;
+UPDATE paginas SET dados = json_set(dados, '$.publicado.v2.musica.autoplay', json('true'))
+ WHERE json_valid(dados) AND json_extract(dados, '$.publicado.v2.musica.autoplay') = 0
+   AND json_array_length(json_extract(dados, '$.publicado.v2.musica.faixas')) > 0;
+""",
+))
+
+MIGRACOES.append((
+    47,
+    """
+-- curtidas das páginas (as "favoritas" viram curtidas com contagem pública): contar por página precisa de índice
+CREATE INDEX IF NOT EXISTS ix_pagina_favoritos_slug ON pagina_favoritos (slug);
+""",
+))

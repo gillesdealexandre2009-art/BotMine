@@ -856,9 +856,9 @@ export const TEMA_GUERRA = {
         if (livre(c, gx, gz)) mastro(c, gx, gz, Math.min(c.tetoK(gx, gz) - 2, 6), cor, cor2, dx < 0 ? -1 : 1, 0, 3, 0.7);
       }
       // arco de volta, à direita
-      const zona = arcoDePortal(c, cx + 4, cz, "z", { pilar: TORA_L, topo: TAB, brilho: "minecraft:gilded_blackstone", luz: "minecraft:soul_lantern" });
+      const zona = arcoDePortal(c, cx + 8, cz, "z", { pilar: TORA_L, topo: TAB, brilho: "minecraft:gilded_blackstone", luz: "minecraft:soul_lantern" });
       c.portal(zona, "volta");
-      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 1) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
+      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 5) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
       c.meta.chegada = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 };
       // tenda de campanha ao fundo, aberta para a roda, e braseiros nos cantos da roda
       const sul = quadro(c, cx, cz + 7, 0, -1);
@@ -1006,7 +1006,7 @@ export const TEMA_GUERRA = {
         ? arcoDePortal(c, s.x + 2, cz, "z", { pilar: TORA_L, topo: TAB, brilho: "minecraft:gilded_blackstone", luz: "minecraft:soul_lantern" })
         : arcoDePortal(c, cx, s.z + 2, "x", { pilar: TORA_L, topo: TAB, brilho: "minecraft:gilded_blackstone", luz: "minecraft:soul_lantern" });
       c.portal(zona, "desce");
-      const ch = comp ? { x: c.wx(s.x + 6) + 0.5, z: c.wz(cz) + 0.5 } : { x: c.wx(cx) + 0.5, z: c.wz(s.z + 6) + 0.5 };
+      const ch = comp ? { x: c.wx(s.x + 9) + 0.5, z: c.wz(cz) + 0.5 } : { x: c.wx(cx) + 0.5, z: c.wz(s.z + 9) + 0.5 };
       c.meta.chegadas = { ...(c.meta.chegadas ?? {}), desce: { x: ch.x, y: c.wy(0), z: ch.z } };
       c.meta.arena = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz) + 0.5, raio: raio - 2, sala: s.id };
       sujeira(c, s, 0.3);

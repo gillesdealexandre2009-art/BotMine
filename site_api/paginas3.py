@@ -295,12 +295,20 @@ class PaginasV3:
             return erro
         from site_api.paginas import FUNDOS
 
+        lim = await self.v2._limites_do_plano(s)  # quem tem página só pelo nível (sem ser Kitsune) tem menos faixas e widgets e nada de vídeo
+        limites = {"links": V.MAX_LINKS, "widgets": V.MAX_WIDGETS, "faixas": V.MAX_FAIXAS, "textos_digitacao": V.MAX_TEXTOS_DIGITACAO, "aliases": 3, "modelos": MAX_MODELOS_POR_PESSOA}
+        tipos_midia = list(M.TIPOS)
+        if lim is not None:
+            limites["faixas"] = min(limites["faixas"], lim["faixas"])
+            limites["widgets"] = min(limites["widgets"], lim["widgets"])
+            if not lim["video"]:
+                tipos_midia = [t for t in tipos_midia if t != "video"]
         return self.painel.json({
-            "layouts": [{"id": i, "rotulo": r} for i, r in (("classico", "Clássico"), ("moderno", "Moderno (duas abas)"), ("minimalista", "Minimalista"), ("elegante", "Elegante"), ("portfolio", "Portfólio"))],
+            "plano": (await self.p._plano(s))[0] or None, "layouts": [{"id": i, "rotulo": r} for i, r in (("classico", "Clássico"), ("moderno", "Moderno (duas abas)"), ("minimalista", "Minimalista"), ("elegante", "Elegante"), ("portfolio", "Portfólio"))],
             "redes": [{"id": k, "rotulo": v[0]} for k, v in V.REDES.items()], "widgets": recursos_widgets(), "partes_modelo": [{"id": k, "rotulo": v} for k, v in MD.PARTES.items()],
             "fundos": [{"id": f["id"], "rotulo": f["rotulo"], "url": f"{url_site()}/{f['arquivo']}"} for f in FUNDOS],
-            "limites": {"links": V.MAX_LINKS, "widgets": V.MAX_WIDGETS, "faixas": V.MAX_FAIXAS, "textos_digitacao": V.MAX_TEXTOS_DIGITACAO, "aliases": 3, "modelos": MAX_MODELOS_POR_PESSOA},
-            "midia": {"tipos": list(M.TIPOS), "limites": M.LIMITE_BYTES, "max_arquivos": M.MAX_ARQUIVOS_POR_PESSOA, "max_bytes": M.LIMITE_TOTAL_POR_PESSOA},
+            "limites": limites,
+            "midia": {"tipos": tipos_midia, "limites": M.LIMITE_BYTES, "max_arquivos": M.MAX_ARQUIVOS_POR_PESSOA, "max_bytes": M.LIMITE_TOTAL_POR_PESSOA},
             "v2_padrao": V.padrao(), "selos_catalogo": [B.descrever(i) for i in B.ORDEM], "fontes": list(V.FONTES_V2), "podem_enviar_midia": await self.v2._pode_enviar_midia(s),
         })
 

@@ -105,7 +105,7 @@ def validar_evento(bruto: Any) -> Optional[dict[str, Any]]:
     txt = lambda campo, lim=40: limpar_texto(bruto.get(campo, ""), lim)  # noqa: E731
     num = lambda campo, lim=1_000_000: max(0, _inteiro(bruto.get(campo, 0), lim) or 0)  # noqa: E731
     ev: dict[str, Any] = {"t": t}
-    if t in {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista"}:
+    if t in {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "masmorra"}:
         ev["nome"] = txt("nome")
         if not ev["nome"]:
             return None
@@ -142,6 +142,15 @@ def validar_evento(bruto: Any) -> Optional[dict[str, Any]]:
         ev["conquista"] = txt("conquista", 60)
         if not ev["conquista"]:
             return None
+    elif t == "masmorra":
+        ev["chefe"] = txt("chefe", 30)
+        if not ev["chefe"]:
+            return None
+        ev["andar"] = min(5, max(1, num("andar", 1000)))
+        ev["tempo"] = num("tempo", 24 * 3600)
+        ev["mortes"] = num("mortes", 1000)
+        ev["posicao"] = num("posicao", 100)
+        ev["primeiro"] = bruto.get("primeiro") is True
     elif t in {"cla_criado", "cla_extinto"}:
         ev["cla_tag"], ev["cla_nome"] = txt("cla_tag", 8), txt("cla_nome", 30)
         if not ev["cla_tag"] or not ev["cla_nome"]:

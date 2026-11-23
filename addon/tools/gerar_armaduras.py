@@ -46,6 +46,8 @@ NOMES_TEMA = {
     "cristal": ("Cristal Booster", "Booster Crystal"),
     "mikudayo": ("MikuDayo", "MikuDayo"),
     "bocchi": ("Bocchi", "Bocchi"),
+    "dragao": ("do Dragão", "Dragon"),
+    "cavaleiro": ("de Cavaleiro KNT", "KNT Knight"),
 }
 NOMES_PECA = {
     "helmet": ("Capacete", "Helmet"), "chestplate": ("Peitoral", "Chestplate"), "leggings": ("Calças", "Leggings"), "boots": ("Botas", "Boots"),
@@ -55,14 +57,14 @@ def ident(tema: str, peca: str) -> str:
     return f"vulpus:{tema}_{peca}"
 
 
-COR_NOME = {"kitsune": "§c", "caudas": "§6", "cristal": "§d", "mikudayo": "§b", "bocchi": "§d"}
+COR_NOME = {"kitsune": "§c", "caudas": "§6", "cristal": "§d", "mikudayo": "§b", "bocchi": "§d", "dragao": "§5", "cavaleiro": "§6"}
 
 
 def nome_loc(tema: str, peca: str, idioma: int) -> str:
     """idioma 0 = pt_BR ("Capacete Kitsune"); 1 = en_US ("Kitsune Helmet"), com a cor do tema."""
     if idioma == 1:
         return f"{COR_NOME[tema]}{NOMES_TEMA[tema][1]} {NOMES_PECA[peca][1]}"
-    return f"{COR_NOME[tema]}{NOMES_PECA[peca][0]} {NOMES_TEMA[tema][0]}"
+    return f"{COR_NOME[tema]}{NOMES_PECA[peca][0]} {NOMES_TEMA[tema][0]}"  # "Capacete do Dragão" (o artigo já está no nome do tema)
 
 
 def cubos_do_tema(tema: str) -> dict:
@@ -135,7 +137,9 @@ def json_item(tema: str, peca: str) -> dict:
         ]},
         "minecraft:tags": {"tags": ["minecraft:is_armor", "minecraft:trimmable_armors"]},
     }
-    return {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": ident_item, "menu_category": {"category": "equipment"}}, "components": comp}}
+    # a Armadura do Dragão é CONQUISTADA (forja_dragao.js) e presa ao dono: fica fora do menu do criativo; a equipe entrega por comando
+    descricao = {"identifier": ident_item} if tema == "dragao" else {"identifier": ident_item, "menu_category": {"category": "equipment"}}
+    return {"format_version": "1.21.60", "minecraft:item": {"description": descricao, "components": comp}}
 
 
 # ----------------------------------------------------------------------------- ícones 16x16 (silhuetas coloridas pela paleta do tema)
@@ -229,6 +233,10 @@ def icone(tema: str, peca: str) -> Image.Image:
         cores.update({"b": p["lac"][2], "h": p["cloth"][3], "s": p["lac"][0], "a": p["cloth"][2], "g": p["accent"][2], "o": p["dark"][0]})
     if tema == "bocchi":
         cores.update({"b": p["cloth"][2], "h": p["cloth"][3], "s": p["cloth"][1], "a": p["pearl"][2], "g": p["accent"][2], "o": p["dark"][0]})
+    if tema == "cavaleiro":
+        cores.update({"b": p["lac"][2], "h": p["lac"][3], "s": p["lac"][1], "a": p["metal"][2], "g": p["accent"][2], "o": p["dark"][0]})
+    if tema == "dragao":
+        cores.update({"b": p["lac"][2], "h": p["lac"][3], "s": p["lac"][1], "a": p["pearl"][2], "g": p["accent"][2], "o": p["dark"][0]})
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y, linha in enumerate(ICONE_GRADE[peca]):
         for x, ch in enumerate(linha[:16]):
@@ -301,12 +309,46 @@ def escrever() -> None:
     print("armaduras escritas:", ", ".join(T.TEMAS))
 
 
+def escrever_tema(tema: str) -> None:
+    """Escreve SÓ os arquivos de um tema e acrescenta as linhas dele no lang e no item_texture, sem tocar nos outros temas (o gerador completo
+    não reproduz byte a byte os arquivos já enviados)."""
+    _json(arquivo_geo(tema), geometrias(tema))
+    destino = RP / "textures" / "models" / "armor" / f"{tema}.png"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    atlas_do_tema(tema).save(destino)
+    for peca in PECAS:
+        att = attachable(tema, peca)
+        base = nome_do_arquivo(tema, peca)
+        _json(RP / "attachables" / f"{base}.json", att["padrao"])
+        _json(RP / "attachables" / f"{base}.player.json", att["jogador"])
+        _json(BP / "items" / f"{base}.json", json_item(tema, peca))
+        icone(tema, peca).save(RP / "textures" / "vulpus" / "itens" / f"{base}.png")
+    it = RP / "textures" / "item_texture.json"
+    raw = it.read_bytes()
+    bom = raw.startswith(b"\xef\xbb\xbf")
+    d = json.loads(raw.decode("utf-8-sig"))
+    for peca in PECAS:
+        d["texture_data"][f"vulpus_{tema}_{peca}"] = {"textures": f"textures/vulpus/itens/{tema}_{peca}"}
+    it.write_bytes((b"\xef\xbb\xbf" if bom else b"") + json.dumps(d, indent=2).encode("utf-8"))
+    for arq, idx in (("pt_BR.lang", 0), ("en_US.lang", 1)):
+        p = RP / "texts" / arq
+        raw = p.read_bytes()
+        bom = raw.startswith(b"\xef\xbb\xbf")
+        marcas = tuple(f"item.{id_do_item(tema, pc)}.name=" for pc in PECAS)
+        linhas = [ln for ln in raw.decode("utf-8-sig").splitlines() if not ln.startswith(marcas)]
+        linhas += [f"item.{id_do_item(tema, pc)}.name={nome_loc(tema, pc, idx)}" for pc in PECAS]
+        p.write_bytes((b"\xef\xbb\xbf" if bom else b"") + ("\n".join(linhas) + "\n").encode("utf-8"))
+    print("tema escrito:", tema)
+
+
 def main() -> None:
     PREVIAS.mkdir(parents=True, exist_ok=True)
     prancha(list(T.TEMAS)).save(PREVIAS / "armaduras.png")
     print("prévia em", PREVIAS / "armaduras.png")
     if "--escrever" in sys.argv:
         escrever()
+    elif "--tema" in sys.argv:
+        escrever_tema(sys.argv[sys.argv.index("--tema") + 1])
 
 
 if __name__ == "__main__":

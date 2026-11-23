@@ -7,11 +7,13 @@ import { registrarComando } from "../core/comandos.js";
 import { config, dadosJogador, editarJogador } from "../core/db.js";
 import { anel, nuvem } from "../core/efeitos.js";
 import { online } from "../core/jogadores.js";
+import { TAG_CHEGADA_PENDENTE, vinculoResolvido } from "../core/ponte_estado.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { diaBrasilia, erro, msg, ok, registrarErro, som } from "../core/util.js";
 import * as textos from "../textos/boas_vindas.js";
 import * as textosNovato from "../textos/novato.js";
 import { adicionarCaudas } from "./caudas.js";
+import { aoLiberarIntro, falaProntinho, iniciarIntro, naIntro } from "./intro_dimensao.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {"entregue" | "tinha" | "cheio"} ResultadoItem */
@@ -194,6 +196,42 @@ export function garantirItem(player) {
   return "entregue";
 }
 
+// TAG_CHEGADA_PENDENTE: quem entrou pela primeira vez e ainda não recebeu a chegada completa. Vale entre sessões: quem fecha o jogo na tela do
+// código a recebe ao voltar e vincular.
+
+/**
+ * A chegada completa da primeira vez: título, aviso no chat, cena, kit e anúncio para o servidor. Só acontece DEPOIS que a conta é
+ * vinculada (antes disso a pessoa está com a tela preta e não consegue conversar; o "bem-vindo" do chat ficaria sem resposta).
+ * @param {Player} player
+ */
+function concluirChegada(player) {
+  if (!player.hasTag(TAG_CHEGADA_PENDENTE)) return; // já foi feita
+  player.removeTag(TAG_CHEGADA_PENDENTE);
+  mostrarTitulo(player, textos.TITULO_PRIMEIRA, { ...TEMPOS_TITULO, subtitulo: textos.SUBTITULO_PRIMEIRA(player.name) });
+  msg(player, textos.CHAT_PRIMEIRA(player.name));
+  cenaDeChegada(player);
+  if (config().kitBoasVindas) entregarKit(player);
+  anunciarChegada(player);
+  falaProntinho(player); // quem fez a introdução ouve o "Prontinho" da Kiza
+}
+
+/** Espera o vínculo da conta ser resolvido (ligada, ou nem obrigatório) e então roda `fn`. Para se a pessoa sair. @param {Player} player @param {(p: Player) => void} fn */
+function aguardarVinculo(player, fn) {
+  const run = system.runInterval(() => {
+    try {
+      if (!player.isValid) return system.clearRun(run);
+      if (!vinculoResolvido(player)) return;
+      system.clearRun(run);
+      fn(player);
+    } catch (e) {
+      system.clearRun(run);
+      registrarErro("Boas-vindas: espera do vínculo", e);
+    }
+  }, 20);
+}
+// com a introdução, a espera só começa quando a pessoa sai dela
+aoLiberarIntro((p) => aguardarVinculo(p, concluirChegada));
+
 /**
  * Entrada no mundo: registra as datas, saúda e confere o item.
  * @param {Player} player
@@ -205,13 +243,13 @@ function receber(player) {
     if (primeiraVez) d.primeira = agora;
     d.ultimaVez = agora;
   });
-  if (primeiraVez) {
-    mostrarTitulo(player, textos.TITULO_PRIMEIRA, { ...TEMPOS_TITULO, subtitulo: textos.SUBTITULO_PRIMEIRA(player.name) });
-    msg(player, textos.CHAT_PRIMEIRA(player.name));
-    cenaDeChegada(player);
-    if (config().kitBoasVindas) entregarKit(player);
-    anunciarChegada(player);
-  } else player.onScreenDisplay.setActionBar(textos.BARRA_RETORNO(player.name));
+  if (primeiraVez) player.addTag(TAG_CHEGADA_PENDENTE);
+  else player.onScreenDisplay.setActionBar(textos.BARRA_RETORNO(player.name));
+  if (player.hasTag(TAG_CHEGADA_PENDENTE)) {
+    // com a introdução ligada a pessoa vai primeiro para ela (ou continua nela, se fechou o jogo no meio)
+    const naIntroducao = primeiraVez ? iniciarIntro(player) : naIntro(player);
+    if (!naIntroducao) aguardarVinculo(player, concluirChegada);
+  }
   garantirItem(player);
 }
 

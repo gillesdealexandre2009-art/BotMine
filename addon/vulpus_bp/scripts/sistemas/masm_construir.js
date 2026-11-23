@@ -5,7 +5,7 @@
 // salas com pontos de nascimento, baús, altar, portais e a arena. É um gerador (function*): cede a vez e pede carga de área.
 import { C, ehAberto, prepararGradeGen } from "./masm_grade.js";
 import { escolher, hash3 } from "./obras_masmorra_pal.js";
-import { criarRng } from "./obras_ruido.js";
+import { criarRng, fbm } from "./obras_ruido.js";
 import { AR } from "./masm_pecas.js";
 
 /** @typedef {import("./obras_pincel.js").Pincel} Pincel */
@@ -34,7 +34,7 @@ import { AR } from "./masm_pecas.js";
  * @property {number} x0  canto noroeste da grade no mundo
  * @property {number} z0
  * @property {number} yPiso  nível do chão das salas
- * @property {number} andar  1 a 5
+ * @property {number} andar  1 a 6
  * @property {boolean} decoracao
  * @property {number} semente
  */
@@ -99,6 +99,17 @@ export function* construirAndar(p, o, tema, plano, progresso) {
   const palDe = (/** @type {number} */ gx, /** @type {number} */ gz) => paleta(palIdx(gx, gz));
   const hash = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ c) => hash3(a + o.x0, b + o.z0, c + o.andar * 31);
 
+  /**
+   * Escolha por manchas: células vizinhas tendem a ser do mesmo bloco (musgo e rachaduras em grupos, como o desgaste de verdade),
+   * com um pouco de ruído por cima. Antes cada célula sorteava sozinha e a parede ficava "pipocada" de blocos diferentes.
+   * @param {[string, number][]} lista @param {number} gx @param {number} gz @param {number} sal
+   */
+  const manchas = (lista, gx, gz, sal) => {
+    const base = fbm((gx + o.x0) * 0.16 + sal * 3.7, (gz + o.z0) * 0.16, o.semente + 7, 2);
+    const r = Math.max(0, Math.min(0.999, (base - 0.5) * 2.4 + 0.5));
+    return escolher(lista, r * 0.85 + hash(gx, gz, 500 + Math.round(sal * 10)) * 0.15);
+  };
+
   /** @type {Set<number>} */
   const ocupado = new Set();
   /** @type {ResultadoAndar["baus"]} */
@@ -137,7 +148,7 @@ export function* construirAndar(p, o, tema, plano, progresso) {
     const t = cel(gx, gz);
     const pa = palDe(gx, gz);
     if (t === C.PORTA) return pa.topo === "minecraft:sea_lantern" ? "minecraft:chiseled_stone_bricks" : pa.topo;
-    if (t !== C.SALA) return escolher(pa.pisoCorredor, hash(gx, gz, 1));
+    if (t !== C.SALA) return manchas(pa.pisoCorredor, gx, gz, 1);
     const s = plano.salas.find((x) => x.id === salaDe(gx, gz));
     if (!s) return pa.piso[0][0];
     const d = dwDe(gx, gz);
@@ -146,7 +157,7 @@ export function* construirAndar(p, o, tema, plano, progresso) {
     if (v === 1) return pa.piso[(gx + gz) % 2][0];
     if (v === 2) return pa.piso[Math.min(d, 6) % 2][0];
     if (v === 3) return pa.piso[Math.floor((gx + gz) / 2) % 2][0];
-    return escolher(pa.piso, hash(gx, gz, 2));
+    return manchas(pa.piso, gx, gz, 2);
   };
 
   // ---------------------------------------------------------------- 1) caixa: rocha, paredes, células abertas
@@ -186,7 +197,7 @@ export function* construirAndar(p, o, tema, plano, progresso) {
               continue;
             }
             bruto(gx, 0, gz, pa.rodape);
-            for (let k = 1; k <= aa - 2; k += 2) p.fill(wx(gx), wy(k), wz(gz), wx(gx), wy(Math.min(k + 1, aa - 2)), wz(gz), escolher(pa.parede, hash(gx, gz, k)));
+            for (let k = 1; k <= aa - 2; k += 2) p.fill(wx(gx), wy(k), wz(gz), wx(gx), wy(Math.min(k + 1, aa - 2)), wz(gz), manchas(pa.parede, gx, gz, k * 0.1));
             bruto(gx, aa - 1, gz, hash(gx, gz, 99) < 0.7 ? pa.friso : escolher(pa.parede, hash(gx, gz, 98)));
             continue;
           }

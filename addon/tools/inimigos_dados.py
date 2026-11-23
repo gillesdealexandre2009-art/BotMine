@@ -69,11 +69,11 @@ A1 = [
 
 
 def _juntar():
-    """Andares 2 a 5 ficam em inimigos_a2.py ... inimigos_a5.py (lista A2..A5 em cada)."""
+    """Andares 2 a 6 ficam em inimigos_a2.py ... inimigos_a6.py (lista INIMIGOS em cada)."""
     import importlib
 
     todos = list(A1)
-    for n in range(2, 6):
+    for n in range(2, 7):
         try:
             todos += importlib.import_module(f"inimigos_a{n}").INIMIGOS
         except ModuleNotFoundError:
@@ -83,38 +83,45 @@ def _juntar():
 
 # Habilidades de cada inimigo (substituem o campo "hab" dos arquivos de andar): ataques variados, sempre com aviso no chão.
 # Tipos: investida pisao convocar uivo salto onda nevoa raio teleporte escudo cura feixe salva puxar anel poca meteoro roubo sombra
+# Golpes de terreno (blocos que sobem e voltam): tremor sismo colunas erupcao. Campos extras: fase (chefe: só a partir da fase 0-2) e expoe (ticks que o chefe fica EXPOSTO, levando +50% de dano, depois do golpe).
 HAB = {
     # andar 1: A Toca (suave: poucos golpes, bem avisados)
     "raposa_sombra": [{"t": "investida", "cd": 10}],
     "cria_ninho": [],
     "morcego_toca": [{"t": "roubo", "cd": 9}],
-    "guardiao_raiz": [{"t": "pisao", "cd": 12}, {"t": "puxar", "cd": 18}],
-    "raposa_mae": [{"t": "investida", "cd": 10}, {"t": "convocar", "cd": 24, "id": "cria_ninho", "n": 3}, {"t": "anel", "cd": 15}, {"t": "uivo", "cd": 30}, {"t": "salva", "cd": 20}],
+    "guardiao_raiz": [{"t": "pisao", "cd": 12, "expoe": 50}, {"t": "puxar", "cd": 18}, {"t": "sismo", "cd": 20}],
+    "raposa_mae": [{"t": "investida", "cd": 10}, {"t": "convocar", "cd": 24, "id": "cria_ninho", "n": 3}, {"t": "anel", "cd": 15}, {"t": "uivo", "cd": 30}, {"t": "salva", "cd": 20}, {"t": "tremor", "cd": 18, "n": 3, "expoe": 100}, {"t": "sismo", "cd": 15, "fase": 1}, {"t": "colunas", "cd": 20, "n": 4, "fase": 2}],
     # andar 2: A Feira Esquecida
     "boneco_palhaco": [{"t": "salto", "cd": 9}, {"t": "poca", "cd": 18}],
     "balao_fantasma": [{"t": "feixe", "cd": 10}],
     "cavalinho_carrossel": [{"t": "investida", "cd": 8}, {"t": "anel", "cd": 16}],
-    "domador_sombrio": [{"t": "pisao", "cd": 10}, {"t": "convocar", "cd": 20, "id": "cavalinho_carrossel", "n": 2}, {"t": "puxar", "cd": 14}],
-    "mestre_feira": [{"t": "investida", "cd": 9}, {"t": "onda", "cd": 13, "n": 7}, {"t": "convocar", "cd": 22, "id": "boneco_palhaco", "n": 2}, {"t": "meteoro", "cd": 18}, {"t": "teleporte", "cd": 16}],
+    "domador_sombrio": [{"t": "pisao", "cd": 10, "expoe": 50}, {"t": "convocar", "cd": 20, "id": "cavalinho_carrossel", "n": 2}, {"t": "puxar", "cd": 14}, {"t": "sismo", "cd": 18}],
+    "mestre_feira": [{"t": "investida", "cd": 9}, {"t": "onda", "cd": 13, "n": 7, "expoe": 80}, {"t": "convocar", "cd": 22, "id": "boneco_palhaco", "n": 2}, {"t": "meteoro", "cd": 18}, {"t": "teleporte", "cd": 16}, {"t": "tremor", "cd": 17, "n": 3, "expoe": 90}, {"t": "colunas", "cd": 22, "n": 4, "fase": 1}, {"t": "erupcao", "cd": 20, "n": 3, "fase": 2}],
     # andar 3: O Campo de Guerra
     "soldado_fantasma": [{"t": "investida", "cd": 9}, {"t": "escudo", "cd": 20}],
     "arqueiro_fantasma": [{"t": "feixe", "cd": 7}, {"t": "salva", "cd": 16}],
     "cao_de_guerra": [{"t": "salto", "cd": 8}, {"t": "roubo", "cd": 8}],
-    "porta_estandarte": [{"t": "cura", "cd": 16}, {"t": "pisao", "cd": 11}, {"t": "convocar", "cd": 22, "id": "soldado_fantasma", "n": 2}],
-    "general_sem_bandeira": [{"t": "investida", "cd": 8}, {"t": "onda", "cd": 12, "n": 8}, {"t": "salva", "cd": 14}, {"t": "convocar", "cd": 26, "id": "soldado_fantasma", "n": 3}, {"t": "meteoro", "cd": 20}, {"t": "escudo", "cd": 24}],
+    "porta_estandarte": [{"t": "cura", "cd": 16}, {"t": "pisao", "cd": 11, "expoe": 50}, {"t": "convocar", "cd": 22, "id": "soldado_fantasma", "n": 2}, {"t": "colunas", "cd": 22, "n": 3}],
+    "general_sem_bandeira": [{"t": "investida", "cd": 8}, {"t": "onda", "cd": 12, "n": 8, "expoe": 80}, {"t": "salva", "cd": 14}, {"t": "convocar", "cd": 26, "id": "soldado_fantasma", "n": 3}, {"t": "meteoro", "cd": 20}, {"t": "escudo", "cd": 24}, {"t": "tremor", "cd": 17, "n": 4, "expoe": 90}, {"t": "sismo", "cd": 16, "fase": 1}, {"t": "erupcao", "cd": 20, "n": 4, "fase": 2}],
     # andar 4: O Sonho
     "sombra_crianca": [{"t": "sombra", "cd": 12}, {"t": "teleporte", "cd": 11}],
     "pesadelo_cobertor": [{"t": "nevoa", "cd": 14, "n": 6}, {"t": "poca", "cd": 18}],
     "manequim": [{"t": "salto", "cd": 9}, {"t": "puxar", "cd": 15}],
-    "dama_do_relogio": [{"t": "raio", "cd": 6}, {"t": "anel", "cd": 14}, {"t": "escudo", "cd": 24}],
-    "o_branco": [{"t": "nevoa", "cd": 12, "n": 9}, {"t": "raio", "cd": 5}, {"t": "convocar", "cd": 26, "id": "sombra_crianca", "n": 3}, {"t": "teleporte", "cd": 16}, {"t": "meteoro", "cd": 16}, {"t": "onda", "cd": 14, "n": 8}],
+    "dama_do_relogio": [{"t": "raio", "cd": 6}, {"t": "anel", "cd": 14}, {"t": "escudo", "cd": 24}, {"t": "erupcao", "cd": 16, "n": 3}],
+    "o_branco": [{"t": "nevoa", "cd": 12, "n": 9}, {"t": "raio", "cd": 5}, {"t": "convocar", "cd": 26, "id": "sombra_crianca", "n": 3}, {"t": "teleporte", "cd": 16}, {"t": "meteoro", "cd": 16}, {"t": "onda", "cd": 14, "n": 8, "expoe": 80}, {"t": "tremor", "cd": 18, "n": 4, "expoe": 90}, {"t": "colunas", "cd": 22, "n": 4, "fase": 1}, {"t": "erupcao", "cd": 18, "n": 4, "fase": 2}],
     # andar 5: O Coração das Nove Caudas
     "kitsune_espirito": [{"t": "investida", "cd": 8}, {"t": "teleporte", "cd": 12}, {"t": "roubo", "cd": 9}],
     "fogo_fatuo": [{"t": "feixe", "cd": 8}, {"t": "poca", "cd": 16}],
-    "komainu": [{"t": "pisao", "cd": 9}, {"t": "escudo", "cd": 20}, {"t": "onda", "cd": 15, "n": 6}],
-    "miko_corrompida": [{"t": "raio", "cd": 5}, {"t": "convocar", "cd": 22, "id": "fogo_fatuo", "n": 3}, {"t": "cura", "cd": 18}, {"t": "salva", "cd": 14}],
-    "nove_caudas": [{"t": "investida", "cd": 8}, {"t": "onda", "cd": 12, "n": 9}, {"t": "salva", "cd": 10}, {"t": "meteoro", "cd": 14, "n": 4}, {"t": "convocar", "cd": 24, "id": "kitsune_espirito", "n": 3}, {"t": "teleporte", "cd": 15}, {"t": "anel", "cd": 13}, {"t": "uivo", "cd": 28}],
-}
+    "komainu": [{"t": "pisao", "cd": 9, "expoe": 40}, {"t": "escudo", "cd": 20}, {"t": "onda", "cd": 15, "n": 6}, {"t": "sismo", "cd": 20}],
+    "miko_corrompida": [{"t": "raio", "cd": 5}, {"t": "convocar", "cd": 22, "id": "fogo_fatuo", "n": 3}, {"t": "cura", "cd": 18}, {"t": "salva", "cd": 14}, {"t": "erupcao", "cd": 18, "n": 4}],
+    "nove_caudas": [{"t": "investida", "cd": 8}, {"t": "onda", "cd": 12, "n": 9, "expoe": 70}, {"t": "salva", "cd": 10}, {"t": "meteoro", "cd": 14, "n": 4, "expoe": 90}, {"t": "convocar", "cd": 24, "id": "kitsune_espirito", "n": 3}, {"t": "teleporte", "cd": 15}, {"t": "anel", "cd": 13}, {"t": "uivo", "cd": 28}, {"t": "tremor", "cd": 16, "n": 4, "expoe": 100}, {"t": "sismo", "cd": 14, "fase": 1}, {"t": "colunas", "cd": 18, "n": 5, "fase": 1}, {"t": "erupcao", "cd": 16, "n": 5, "fase": 2}],
+
+    # andar 6: O Fim (só para quem matou o Ender Dragon)
+    "andarilho_vazio": [{"t": "teleporte", "cd": 10}, {"t": "investida", "cd": 9}],
+    "sentinela_purpura": [{"t": "feixe", "cd": 7}, {"t": "escudo", "cd": 20}, {"t": "colunas", "cd": 24, "n": 2}],
+    "filhote_dragao": [{"t": "feixe", "cd": 8}, {"t": "investida", "cd": 10}],
+    "cavaleiro_fim": [{"t": "pisao", "cd": 10, "expoe": 50}, {"t": "sismo", "cd": 16}, {"t": "colunas", "cd": 22, "n": 3}, {"t": "escudo", "cd": 20}],
+    "herdeiro_dragao": [{"t": "investida", "cd": 8}, {"t": "onda", "cd": 12, "n": 10, "expoe": 70}, {"t": "feixe", "cd": 7}, {"t": "meteoro", "cd": 14, "n": 5, "expoe": 90}, {"t": "convocar", "cd": 26, "id": "filhote_dragao", "n": 3}, {"t": "teleporte", "cd": 15}, {"t": "uivo", "cd": 24}, {"t": "tremor", "cd": 15, "n": 4, "expoe": 100}, {"t": "sismo", "cd": 13, "fase": 1}, {"t": "colunas", "cd": 18, "n": 5, "fase": 1}, {"t": "erupcao", "cd": 15, "n": 5, "fase": 2}],}
 
 INIMIGOS = _juntar()
 for _e in INIMIGOS:

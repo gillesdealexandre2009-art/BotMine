@@ -633,9 +633,9 @@ export const TEMA_FEIRA = {
       for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) c.set(ax + dx, 1, az + dz, "minecraft:pink_candle", { candles: 2, lit: true });
       c.meta.altar = { x: c.wx(ax), y: c.wy(1), z: c.wz(az) };
       // arco de volta, à direita
-      const zona = arcoDePortal(c, cx + 4, cz, "z", { pilar: "minecraft:stripped_spruce_log", topo: CA, brilho: OURO, luz: "minecraft:soul_lantern" });
+      const zona = arcoDePortal(c, cx + 8, cz, "z", { pilar: "minecraft:stripped_spruce_log", topo: CA, brilho: OURO, luz: "minecraft:soul_lantern" });
       c.portal(zona, "volta");
-      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 1) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
+      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), volta: { x: c.wx(cx + 5) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 } };
       c.meta.chegada = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz + 2) + 0.5 };
       // arco de balões atrás de quem chega
       const ar = ref(c, cx, cz + 4, 0, -1);
@@ -758,7 +758,7 @@ export const TEMA_FEIRA = {
       cortinas(c, cx, s.z + 1, 0, 1, 3);
       const zona = arcoDePortal(c, cx, pz, "x", { pilar: "minecraft:stripped_crimson_stem", topo: OURO, brilho: "minecraft:crying_obsidian", luz: "minecraft:soul_lantern" });
       c.portal(zona, "desce");
-      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), desce: { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(s.z + 7) + 0.5 } };
+      c.meta.chegadas = { ...(c.meta.chegadas ?? {}), desce: { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(s.z + 10) + 0.5 } };
       c.meta.arena = { x: c.wx(cx) + 0.5, y: c.wy(0), z: c.wz(cz) + 0.5, raio: raio - 2, sala: s.id };
     },
     tesouro(c, s) {
