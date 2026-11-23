@@ -54,7 +54,7 @@ GOLPE_LANCA = {"0.0": [0, 0, 0], "0.05": [0, 0, 1.5], "0.1": [0, 0, 7.5], "0.2":
 CONTROLADOR_GOLPE = "controller.animation.vulpus.arma.spear.hit"
 
 # bandeira que acompanha cada tema na folha de conferência (a Kitsune usa a Nove Caudas, que é a mais próxima)
-BANDEIRA_DO_TEMA = {"kitsune": "caudas", "caudas": "caudas", "cristal": "booster", "mikudayo": "mikudayo", "bocchi": "bocchi"}
+BANDEIRA_DO_TEMA = {"kitsune": "caudas", "caudas": "caudas", "cristal": "booster", "mikudayo": "mikudayo", "bocchi": "bocchi", "cavaleiro": "knt"}
 
 
 def arquivo(tema: str, tipo: str) -> str:

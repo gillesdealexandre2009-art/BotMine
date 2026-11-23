@@ -8,8 +8,14 @@ como no Blockbench: `foto(cena, pos=(x, y, z), alvo=(x, y, z))`.
     olhos(cena, (30, 1, 50), "norte", "entrada.png")            # de pé em (x, y, z) olhando para o norte (jogador: y é o piso)
     ronda(cena, centro=(30, 5, 30), raio=40, altura=25, pasta=".../fotos")   # 8 fotos ao redor, de cima
 
-Honesto: blocos que não são cubos (cerca, escada, laje, lanterna) aparecem como cubos inteiros e plantas somem; luz e sombra são simples.
-Para conferir forma, escala, o que está no chão e o que está no ar, serve. Para detalhes finos, `Cena.construir()` com render do Creator Tools.
+Visual (v2): textura OFICIAL por face de qualquer bloco vanilla (`texturas_mc.py`), cor de bioma em grama/folha/água, brilho de face e
+oclusão ambiental do jogo, escada/laje/cerca/muro/porta/alçapão com a forma real (grade 4x), e blocos finos como geometria exata
+(`detalhes.py`): tocha, lanterna (com a textura de lanterna), corrente, vidraça, planta/flor em cruz, escada de mão, tapete, vela, trepadeira.
+`renderizar(..., aa=2)` suaviza as bordas (4x mais lento).
+
+Honesto: NÃO desenha entidades de bloco (baú, cama, placa, estandarte, cabeça), água sem ondas nem transparência por profundidade,
+fogo/lava sem animação, vitral/vidro com mistura simples, sem sombra de sol (o jogo vanilla também não tem), portas só como painel fino.
+Cor e forma são uma aproximação MUITO próxima, mas não prova o que o jogo mostra: conferir no jogo o que for decisivo.
 """
 from __future__ import annotations
 
@@ -23,6 +29,16 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from previa_voxel import ALIAS, EMISSIVOS, NAO_CUBO, PARES, VAZADOS, _textura, _tingir  # noqa: E402
+
+try:  # blocos finos (tocha, vidraça, corrente, planta...) como geometria exata
+    from construcao import detalhes as _det
+except Exception:  # pragma: no cover
+    _det = None
+
+try:  # texturas oficiais (blocks.json + terrain_texture.json): textura certa por face e cor de bioma
+    from construcao.texturas_mc import faces as _faces_mc
+except Exception:  # pragma: no cover - sem o módulo novo cai no comportamento antigo
+    _faces_mc = None
 
 DIRECOES = {"norte": (0.0, -1.0), "sul": (0.0, 1.0), "leste": (1.0, 0.0), "oeste": (-1.0, 0.0)}
 ALTURA_OLHOS = 1.62
@@ -76,14 +92,22 @@ def _cor_solida(c: tuple[int, int, int]) -> np.ndarray:
     return a
 
 
-def _texturas(nome: str) -> tuple[np.ndarray, np.ndarray]:
+def _texturas(nome: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(topo, lado, base) RGBA 16x16 float. Textura OFICIAL por face; sem ela, tabela antiga; sem nada, cor de reserva."""
     if nome in COR_PROPRIA:
         s = _cor_solida(COR_PROPRIA[nome])
-        return s, s
+        return s, s, s
+    if _faces_mc is not None:
+        try:
+            f = _faces_mc(nome)
+        except Exception:
+            f = None
+        if f is not None:
+            return f["up"], f["side"], f["down"]
     topo, lado = _nomes_textura(nome)
     a = np.array(_tingir(_textura(topo), topo), dtype=np.float32) / 255.0
     b = np.array(_tingir(_textura(lado), lado), dtype=np.float32) / 255.0
-    return a, b
+    return a, b, b
 
 
 ESC = 4  # a grade é 4x mais fina que a de blocos: laje, escada, cerca, parede, alçapão e lanterna ganham a forma de verdade
@@ -100,6 +124,8 @@ _CHEIO = _cx(0, 4, 0, 4, 0, 4)
 
 def _forma(n: str, props: dict) -> np.ndarray | None:
     """Máscara 4x4x4 (x, y, z) do bloco, ou None se não deve aparecer."""
+    if _det is not None and _det.eh_detalhe(n):
+        return None  # desenhado por cima, com geometria exata (detalhes.py)
     topo = props.get("minecraft:vertical_half") == "top" or props.get("top_slot_bit") is True or props.get("upside_down_bit") is True
     if n.endswith("double_slab") or n.endswith("_double_slab"):
         return _CHEIO
@@ -157,6 +183,7 @@ class Mundo:
         self.nomes = ["ar"]
         self.topo = [np.zeros((16, 16, 4), np.float32)]
         self.lado = [np.zeros((16, 16, 4), np.float32)]
+        self.base = [np.zeros((16, 16, 4), np.float32)]
         self.vidro = [False]
         self.luz = [False]
         indice = {}
@@ -169,17 +196,43 @@ class Mundo:
             if n not in indice:
                 indice[n] = len(self.nomes)
                 self.nomes.append(n)
-                tx, lx = _texturas(n)
+                tx, lx, bx_ = _texturas(n)
                 self.topo.append(tx)
                 self.lado.append(lx)
+                self.base.append(bx_)
                 self.vidro.append(n in VAZADOS and "leaves" not in n)
                 self.luz.append(n in EMISSIVOS or n in ("lantern", "end_rod"))
             bx, by, bz = (x - self.min[0]) * ESC, (y - self.min[1]) * ESC, (z - self.min[2]) * ESC
             sub = self.grade[bx : bx + ESC, by : by + ESC, bz : bz + ESC]
             sub[forma] = indice[n]
         self._bracos(blocos, indice)
+        self.detalhes = []
+        if _det is not None:
+            def _props(b):
+                return b[1] if isinstance(b, tuple) and len(b) > 1 and isinstance(b[1], dict) else {}
+
+            solidos = {p for p, b in blocos.items() if _forma(_nome(b), _props(b)) is _CHEIO}
+            for (x, y, z), b in blocos.items():
+                n = _nome(b)
+                if not _det.eh_detalhe(n):
+                    continue
+                try:
+                    prims = _det.primitivas(n, _props(b), (x, y, z), blocos, solidos, _nome)
+                except Exception:
+                    prims = []
+                if prims:
+                    self.detalhes.append(_det.Detalhe((x, y, z), prims))
+        # oclusão ambiental estilo "iluminação suave" do jogo: só cubos opacos inteiros escurecem os cantos vizinhos
+        self.occ = np.zeros(self.dim_blocos, dtype=bool)
+        for (x, y, z), b in blocos.items():
+            n = _nome(b)
+            if n in VAZADOS or any(k in n for k in ("leaves", "glass", "ice", "water")):
+                continue
+            if _forma(n, b[1] if isinstance(b, tuple) and len(b) > 1 and isinstance(b[1], dict) else {}) is _CHEIO:
+                self.occ[x - self.min[0], y - self.min[1], z - self.min[2]] = True
         self.topo = np.stack(self.topo)
         self.lado = np.stack(self.lado)
+        self.base = np.stack(self.base)
         self.vidro = np.array(self.vidro)
         self.luz = np.array(self.luz)
 
@@ -236,7 +289,215 @@ def _raios(pos, alvo, fov, w, h):
     return pos, dirs.reshape(-1, 3)
 
 
-def renderizar(mundo: Mundo, pos, alvo, fov: float = 70, w: int = 800, h: int = 500, hora: str = "dia", passos: int = 1500) -> Image.Image:
+BRILHO_EIXO = {0: 0.6, 1: 1.0, 2: 0.8}  # leste/oeste, topo (fundo 0.5), norte/sul: o mesmo brilho de face do jogo
+
+
+def _amostra(face, u, v):
+    """Cor RGBA (n,4) da textura da face em (u, v) de 0 a 1; `corte` recorta uma região do arquivo."""
+    if face.corte is not None:
+        u0, v0, larg, alt = face.corte
+        px = u0 + np.clip(u, 0, 0.999) * larg
+        py = v0 + np.clip(v, 0, 0.999) * alt
+    else:
+        px = np.clip(u, 0, 0.999) * 16
+        py = np.clip(v, 0, 0.999) * 16
+    return face.tex[np.clip(py.astype(int), 0, 15), np.clip(px.astype(int), 0, 15)]
+
+
+def _caixa(o, d, bx, by, bz, c):
+    """(t, cor RGBA, brilho) por raio; t = inf onde não bate (ou o pixel da textura é transparente)."""
+    n = len(d)
+    saida_t = np.full(n, np.inf)
+    cor = np.zeros((n, 4), np.float32)
+    bri = np.ones(n, np.float32)
+    bmin = np.array([bx + c.x0 / 16, by + c.y0 / 16, bz + c.z0 / 16])
+    bmax = np.array([bx + c.x1 / 16, by + c.y1 / 16, bz + c.z1 / 16])
+    inv = 1.0 / np.where(np.abs(d) < 1e-9, 1e-9, d)
+    t1, t2 = (bmin - o) * inv, (bmax - o) * inv
+    tmn, tmx = np.minimum(t1, t2), np.maximum(t1, t2)
+    tn, tf = tmn.max(axis=1), tmx.min(axis=1)
+    ok = (tf >= tn) & (tn > 1e-4)
+    if not ok.any():
+        return saida_t, cor, bri
+    idx = np.nonzero(ok)[0]
+    eixo = np.argmax(tmn[idx], axis=1)
+    pt = o[None] + d[idx] * tn[idx][:, None]
+    sz = bmax - bmin
+    for k in (0, 1, 2):
+        sel = eixo == k
+        if not sel.any():
+            continue
+        ii = idx[sel]
+        p = pt[sel]
+        if k == 1:
+            topo = d[ii, 1] < 0
+            partes = ((topo, "up"), (~topo, "down"))
+        else:
+            partes = ((np.ones(len(ii), bool), "side"),)
+        for m, fname in partes:
+            if not m.any():
+                continue
+            face = c.faces[fname]
+            q = p[m]
+            if face.modo == "caixa":
+                if k == 0:
+                    u, v = (q[:, 2] - bmin[2]) / sz[2], 1 - (q[:, 1] - bmin[1]) / sz[1]
+                elif k == 2:
+                    u, v = (q[:, 0] - bmin[0]) / sz[0], 1 - (q[:, 1] - bmin[1]) / sz[1]
+                else:
+                    u, v = (q[:, 0] - bmin[0]) / sz[0], (q[:, 2] - bmin[2]) / sz[2]
+            else:
+                f = q - np.array([bx, by, bz])
+                if k == 0:
+                    u, v = f[:, 2], 1 - f[:, 1]
+                elif k == 2:
+                    u, v = f[:, 0], 1 - f[:, 1]
+                else:
+                    u, v = f[:, 0], f[:, 2]
+            rgba = _amostra(face, u, v)
+            alvo_idx = ii[m]
+            vis = rgba[:, 3] > (0.05 if c.mistura else 0.4)
+            saida_t[alvo_idx[vis]] = tn[alvo_idx[vis]]
+            cor[alvo_idx[vis]] = rgba[vis]
+            b = 0.5 if (k == 1 and fname == "down") else BRILHO_EIXO[k]
+            bri[alvo_idx[vis]] = max(b, 1.15) if c.emissivo else b
+    return saida_t, cor, bri
+
+
+def _cruz(o, d, bx, by, bz, c):
+    """Planta: dois planos diagonais pelo centro do bloco (os dois lados)."""
+    n = len(d)
+    melhor = np.full(n, np.inf)
+    cor = np.zeros((n, 4), np.float32)
+    cx, cz = bx + 0.5, bz + 0.5
+    for sinal in (1.0, -1.0):
+        nrm = np.array([1.0, 0.0, -sinal]) / math.sqrt(2)
+        den = d @ nrm
+        den = np.where(np.abs(den) < 1e-9, 1e-9, den)
+        t = ((np.array([cx, 0, cz]) - o) @ nrm) / den
+        pt = o[None] + d * t[:, None]
+        ok = (t > 1e-4) & (np.abs(pt[:, 0] - cx) <= 0.5) & (np.abs(pt[:, 2] - cz) <= 0.5) & (pt[:, 1] >= by) & (pt[:, 1] <= by + 1)
+        if not ok.any():
+            continue
+        ii = np.nonzero(ok)[0]
+        u = pt[ii, 0] - bx if sinal > 0 else 1 - (pt[ii, 0] - bx)
+        v = 1 - (pt[ii, 1] - by)
+        rgba = _amostra(c.face, u, v)
+        vis = (rgba[:, 3] > 0.4) & (t[ii] < melhor[ii])
+        melhor[ii[vis]] = t[ii[vis]]
+        cor[ii[vis]] = rgba[vis]
+    return melhor, cor, np.full(n, c.brilho, np.float32)
+
+
+def _sobrepor(mundo, rgb, prof, dirs, pos, alvo, fov, w, h, hora):
+    """Desenha os blocos finos (detalhes.py) por cima da imagem do raycast, de longe para perto, com teste de profundidade."""
+    pos = np.array(pos, np.float64)
+    f = np.array(alvo, np.float64) - pos
+    f /= np.linalg.norm(f)
+    d = np.cross(f, np.array([0.0, 1.0, 0.0]))
+    d = d / np.linalg.norm(d) if np.linalg.norm(d) > 1e-6 else np.array([1.0, 0.0, 0.0])
+    u = np.cross(d, f)
+    tf_, asp = math.tan(math.radians(fov) / 2), w / h
+    lote = []
+    for det in mundo.detalhes:
+        c = np.array(det.pos, np.float64) + 0.5 - pos
+        zc = float(c @ f)
+        if zc < -1.5:
+            continue
+        lote.append((zc, det))
+    lote.sort(key=lambda a: -a[0])
+    haze = np.array([0.7, 0.8, 1.0], np.float32) * (0.6 if hora == "dia" else 0.1)
+    for zc, det in lote:
+        c = np.array(det.pos, np.float64) + 0.5 - pos
+        if zc > 0.4:
+            xs, ys = float(c @ d) / (zc * tf_ * asp), float(c @ u) / (zc * tf_)
+            rx, ry = 1.0 / (zc * tf_ * asp) + 0.01, 1.0 / (zc * tf_) + 0.01
+            x0, x1 = int(max(0, math.floor((xs - rx + 1) / 2 * w))), int(min(w, math.ceil((xs + rx + 1) / 2 * w)))
+            y0, y1 = int(max(0, math.floor((1 - ys - ry) / 2 * h))), int(min(h, math.ceil((1 - ys + ry) / 2 * h)))
+        else:
+            x0, x1, y0, y1 = 0, w, 0, h
+        if x1 <= x0 or y1 <= y0:
+            continue
+        sub = dirs[y0:y1, x0:x1].reshape(-1, 3)
+        pf = prof[y0:y1, x0:x1].reshape(-1)
+        bx, by, bz = det.pos
+        melhor_t = np.full(len(sub), np.inf)
+        melhor_c = np.zeros((len(sub), 3), np.float32)
+        misturas = []
+        for pr in det.prims:
+            if hasattr(pr, "face"):
+                t, cor, bri = _cruz(pos, sub, bx, by, bz, pr)
+            else:
+                t, cor, bri = _caixa(pos, sub, bx, by, bz, pr)
+            ok = np.isfinite(t) & (t < pf)
+            if not ok.any():
+                continue
+            neb = np.clip(1 - t / 400.0, 0.35, 1.0)[:, None]
+            col = cor[:, :3] * bri[:, None]
+            col = col * neb + haze[None] * (1 - neb)
+            if getattr(pr, "mistura", False):
+                misturas.append((ok, col, cor[:, 3:4]))
+                continue
+            ganha = ok & (t < melhor_t)
+            melhor_t[ganha] = t[ganha]
+            melhor_c[ganha] = col[ganha]
+        regiao = rgb[y0:y1, x0:x1].reshape(-1, 3).copy()
+        op = np.isfinite(melhor_t)
+        if op.any():
+            regiao[op] = melhor_c[op]
+            pr_reg = prof[y0:y1, x0:x1].reshape(-1).copy()
+            pr_reg[op] = melhor_t[op]
+            prof[y0:y1, x0:x1] = pr_reg.reshape(y1 - y0, x1 - x0)
+        for ok, col, a in misturas:
+            a = np.maximum(np.clip(a, 0.0, 1.0), 0.35)
+            regiao[ok] = regiao[ok] * (1 - a[ok]) + col[ok] * a[ok]
+        rgb[y0:y1, x0:x1] = regiao.reshape(y1 - y0, x1 - x0, 3)
+
+
+_EIXOS_TANG = np.array([[1, 2], [0, 2], [0, 1]])
+
+
+def _ao(mundo, vox, ult, sgn, fr):
+    """Fator de brilho 0.55..1 por pixel: média bilinear do AO dos 4 vértices da face atingida (como o jogo)."""
+    m = len(vox)
+    bk = vox // ESC
+    ar = np.arange(m)
+    nrm = -sgn
+    front = bk.copy()
+    front[ar, ult] += nrm
+    ax = _EIXOS_TANG[ult]
+    e1 = np.zeros((m, 3), np.int64)
+    e2 = np.zeros((m, 3), np.int64)
+    e1[ar, ax[:, 0]] = 1
+    e2[ar, ax[:, 1]] = 1
+    u = fr[ar, ax[:, 0]]
+    v = fr[ar, ax[:, 1]]
+    dim = np.array(mundo.dim_blocos)
+
+    def ocupado(pos):
+        ok = np.all((pos >= 0) & (pos < dim), axis=1)
+        pos = np.clip(pos, 0, dim - 1)
+        return mundo.occ[pos[:, 0], pos[:, 1], pos[:, 2]] & ok
+
+    def vertice(d1, d2):
+        s1 = ocupado(front + d1 * e1)
+        s2 = ocupado(front + d2 * e2)
+        c = ocupado(front + d1 * e1 + d2 * e2)
+        return np.where(s1 & s2, 0, 3 - s1.astype(int) - s2.astype(int) - c.astype(int)).astype(np.float32)
+
+    a00, a10, a01, a11 = vertice(-1, -1), vertice(1, -1), vertice(-1, 1), vertice(1, 1)
+    ao = (1 - u) * (1 - v) * a00 + u * (1 - v) * a10 + (1 - u) * v * a01 + u * v * a11
+    return (0.55 + 0.45 * ao / 3.0).astype(np.float32)
+
+
+def renderizar(mundo: Mundo, pos, alvo, fov: float = 70, w: int = 800, h: int = 500, hora: str = "dia", passos: int = 1500, aa: int = 1) -> Image.Image:
+    """aa=2 desenha em dobro de resolução e reduz (bordas lisas, 4x mais lento)."""
+    if aa > 1:
+        return _renderizar(mundo, pos, alvo, fov, w * aa, h * aa, hora, passos * aa).resize((w, h), Image.LANCZOS)
+    return _renderizar(mundo, pos, alvo, fov, w, h, hora, passos)
+
+
+def _renderizar(mundo: Mundo, pos, alvo, fov: float, w: int, h: int, hora: str, passos: int) -> Image.Image:
     pos_, dirs = _raios(pos, alvo, fov, w, h)
     n = len(dirs)
     ceu_a, ceu_b = ((125, 175, 245), (205, 225, 255)) if hora == "dia" else ((8, 8, 24), (36, 30, 60))
@@ -270,6 +531,7 @@ def renderizar(mundo: Mundo, pos, alvo, fov: float = 70, w: int = 800, h: int = 
         prox = np.where(passo > 0, vox + 1 - p, p - vox)
         t_max = prox * t_delta
     rgb = cor.copy()
+    prof = np.full(n, np.inf, np.float64)  # distância (em blocos) até o 1º bloco opaco da grade
     feito = ~ativo
     trans = np.ones(n, dtype=np.float32)  # luz que ainda passa (vidro)
     acum = np.zeros((n, 3), np.float32)
@@ -302,8 +564,11 @@ def renderizar(mundo: Mundo, pos, alvo, fov: float = 70, w: int = 800, h: int = 
             ui = (np.clip(u, 0, 0.999) * 16).astype(int)
             vi_ = (np.clip(vv, 0, 0.999) * 16).astype(int)
             de_cima = (ult == 1) & (sgn < 0)
-            tex = np.where(de_cima[:, None], mundo.topo[bb, vi_, ui], mundo.lado[bb, vi_, ui])
-            brilho = np.where(ult == 1, np.where(sgn < 0, 1.0, 0.5), np.where(ult == 0, 0.8, 0.65))
+            de_baixo = (ult == 1) & (sgn > 0)
+            tex = np.where(de_cima[:, None], mundo.topo[bb, vi_, ui], np.where(de_baixo[:, None], mundo.base[bb, vi_, ui], mundo.lado[bb, vi_, ui]))
+            # brilho de face do próprio jogo: topo 1.0, fundo 0.5, leste/oeste 0.6, norte/sul 0.8
+            brilho = np.where(ult == 1, np.where(sgn < 0, 1.0, 0.5), np.where(ult == 0, 0.6, 0.8))
+            brilho = brilho * np.where(mundo.luz[bb] | mundo.vidro[bb], 1.0, _ao(mundo, vox[ii], ult, sgn, fr))
             brilho = np.where(mundo.luz[bb], 1.2, brilho)
             neblina = np.clip(1 - (t_ent[ii] / ESC) / 400.0, 0.35, 1.0)
             c = tex[:, :3] * brilho[:, None]
@@ -311,6 +576,7 @@ def renderizar(mundo: Mundo, pos, alvo, fov: float = 70, w: int = 800, h: int = 
             vid = mundo.vidro[bb]
             op = ~vid & (tex[:, 3] > 0.4)
             rgb[ii[op]] = c[op] * trans[ii[op]][:, None] + acum[ii[op]]
+            prof[ii[op]] = t_ent[ii[op]] / ESC
             feito[ii[op]] = True
             sel = ~op
             vi = ii[sel]
@@ -328,7 +594,10 @@ def renderizar(mundo: Mundo, pos, alvo, fov: float = 70, w: int = 800, h: int = 
     # raios que passaram só por vidro e nada mais: céu com a névoa do vidro
     sobra = (~np.any(rgb != cor, axis=1)) & (acum.sum(axis=1) > 0)
     rgb[sobra] = cor[sobra] * trans[sobra][:, None] + acum[sobra]
-    img = (np.clip(rgb, 0, 1) * 255).astype(np.uint8).reshape(h, w, 3)
+    rgb = rgb.reshape(h, w, 3)
+    if mundo.detalhes:
+        _sobrepor(mundo, rgb, prof.reshape(h, w), dirs.reshape(h, w, 3), pos_, alvo, fov, w, h, hora)
+    img = (np.clip(rgb, 0, 1) * 255).astype(np.uint8)
     return Image.fromarray(img)
 
 

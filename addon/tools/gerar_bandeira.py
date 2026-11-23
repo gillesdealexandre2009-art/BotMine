@@ -1161,8 +1161,23 @@ LEAO = [  # cabeça de leão de frente (juba, olhos e focinho), 6x6
 COROA = [".G.G.G", ".GGGGG"]
 
 
+def sol(t: Tela, cx: int, cy: int, ouro, brilho, sombra, raio: int = 3) -> None:
+    """Sol em pixels: disco de ouro com o brilho no canto, 4 raios longos (cima, baixo e lados) e 4 curtos nas diagonais."""
+    for dy in range(-raio, raio + 1):
+        for dx in range(-raio, raio + 1):
+            if dx * dx + dy * dy <= raio * raio + 1:
+                t.por(cx + dx, cy + dy, brilho if (dx + dy) <= -raio else (sombra if (dx + dy) >= raio else ouro))
+    for k in range(raio + 1, raio + 4):  # raios retos, colados no disco
+        for ddx, ddy in ((k, 0), (-k, 0), (0, k), (0, -k)):
+            t.por(cx + ddx, cy + ddy, ouro)
+    for k in range(raio, raio + 2):  # raios curtos nas diagonais
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                t.por(cx + sx * k, cy + sy * k, ouro)
+
+
 def pano_knt_base() -> Tela:
-    """Pano creme com friso de ouro, o escudo vermelho com a cruz dourada e dois leões (em cima as coroas), e KNT / KNIGHTS ao lado."""
+    """Pano creme com friso de ouro, o escudo vermelho com o sol dourado e dois leões, e KNT / KNIGHTS ao lado."""
     t = Tela(PW, PH)
     r = ruido(7)
     for y in range(PH):
@@ -1195,15 +1210,9 @@ def pano_knt_base() -> Tela:
     for x in range(x0, x1 + 1):
         t.por(x, y0 - 1, COR_K["g"])
         t.por(x, y0 - 2, COR_K["G"])
-    # cruz dourada de duas barras, uma flor de lis em cada quadrante de cima e um leão em cada de baixo
+    # sol dourado no alto do escudo (o [KNT] Harry pediu o sol no lugar da cruz): disco com brilho, 4 raios retos e 4 diagonais; um leão em cada lado de baixo
     cx = (x0 + x1) // 2
-    for y in range(y0 + 1, y1 - 3):
-        t.ret(cx, y, 2, 1, COR_K["G"])
-    t.ret(cx - 5, y0 + 3, 12, 2, COR_K["G"])
-    t.ret(cx - 3, y0 + 7, 8, 2, COR_K["G"])
-    FLOR = [".G.", "GGG", ".G."]
-    t.mascara(FLOR, x0 + 3, y0 + 9, {"G": COR_K["B"]})
-    t.mascara(FLOR, x1 - 5, y0 + 9, {"G": COR_K["B"]})
+    sol(t, cx, y0 + 6, COR_K["G"], COR_K["B"], COR_K["g"])
     t.mascara(LEAO, x0 + 2, y0 + 12, {"G": COR_K["B"], "e": COR_K["r"], "n": COR_K["g"]})
     t.mascara(LEAO, x1 - 7, y0 + 12, {"G": COR_K["B"], "e": COR_K["r"], "n": COR_K["g"]})
     # letras: KNT grande (2x) e KNIGHTS pequeno
@@ -1237,14 +1246,10 @@ def pano_knt(k: int) -> Tela:
 
 
 def enfeite_knt() -> Tela:
-    """Topo do mastro: uma cruz dourada."""
+    """Topo do mastro: um sol dourado."""
     t = Tela(14, 14)
-    t.ret(6, 1, 2, 12, COR_K["G"])
-    t.ret(3, 4, 8, 2, COR_K["G"])
-    t.ret(6, 1, 2, 2, COR_K["B"])
-    t.ret(3, 4, 2, 1, COR_K["B"])
-    t.ret(6, 6, 2, 2, COR_K["R"])
-    t.ret(5, 12, 4, 2, COR_K["g"])
+    sol(t, 7, 6, COR_K["G"], COR_K["B"], COR_K["g"], raio=2)
+    t.ret(6, 12, 2, 2, COR_K["g"])
     return t
 
 

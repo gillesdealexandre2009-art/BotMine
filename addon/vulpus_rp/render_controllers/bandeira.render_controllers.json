@@ -31,7 +31,8 @@
             "Texture.k12",
             "Texture.k13",
             "Texture.k14",
-            "Texture.k15"
+            "Texture.k15",
+            "Texture.k16"
           ]
         }
       },
@@ -108,7 +109,8 @@
             "Texture.k12",
             "Texture.k13",
             "Texture.k14",
-            "Texture.k15"
+            "Texture.k15",
+            "Texture.k16"
           ]
         }
       },
@@ -119,7 +121,7 @@
         }
       ],
       "textures": [
-        "Array.estilos[math.clamp(query.property('vulpus:estilo') - 1, 0, 14)]"
+        "Array.estilos[math.clamp(query.property('vulpus:estilo') - 1, 0, 15)]"
       ],
       "uv_anim": {
         "offset": [

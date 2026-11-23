@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "vulpus:cavaleiro_sword",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/entity/armas/cavaleiro",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.vulpus.arma_cavaleiro_sword"
+      },
+      "animations": {
+        "empunhar_primeira_pessoa": "animation.vulpus.arma.sword.primeira_pessoa",
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.sword.terceira_pessoa"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "empunhar_primeira_pessoa": "c.is_first_person"
+          },
+          {
+            "empunhar_terceira_pessoa": "!c.is_first_person"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ]
+    }
+  }
+}

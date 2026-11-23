@@ -208,6 +208,24 @@
     },
     "vulpus_cavaleiro_boots": {
       "textures": "textures/vulpus/itens/cavaleiro_boots"
+    },
+    "vulpus_cavaleiro_sword": {
+      "textures": "textures/vulpus/itens/cavaleiro_sword"
+    },
+    "vulpus_cavaleiro_axe": {
+      "textures": "textures/vulpus/itens/cavaleiro_axe"
+    },
+    "vulpus_cavaleiro_pickaxe": {
+      "textures": "textures/vulpus/itens/cavaleiro_pickaxe"
+    },
+    "vulpus_cavaleiro_shovel": {
+      "textures": "textures/vulpus/itens/cavaleiro_shovel"
+    },
+    "vulpus_cavaleiro_hoe": {
+      "textures": "textures/vulpus/itens/cavaleiro_hoe"
+    },
+    "vulpus_cavaleiro_spear": {
+      "textures": "textures/vulpus/itens/cavaleiro_spear"
     }
   }
 }
