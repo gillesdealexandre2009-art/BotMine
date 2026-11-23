@@ -174,7 +174,7 @@ def test_fluxo_completo_enviar_aprovar_postar_renovar():
         assert post.kw["embed"].description.startswith("Somos uma comunidade") and post.kw["embed"].color.value == 0x112233
         assert any(f.filename == "banner.webp" for f in post.kw["files"])
         st = await (await c.get(f"/painel/api/parceiros/status?guild_id={PARC1}", headers=h)).json()
-        assert st["status"] == "ativa" and "aprovou" in st["historico"][0]["texto"]
+        assert st["status"] == "ativa" and any("aprovou" in h["texto"] for h in st["historico"][:3])  # a DM de "parceria ativa" (ou o aviso dela) entra no histórico
         # renovar: cedo demais (acabou de postar) -> 429; depois de 8 dias -> reposta e apaga o antigo
         r = await c.post("/painel/api/parceiros/renovar", json={"guild_id": str(PARC1)}, headers=h)
         assert r.status == 429 and "liberado_em" in await r.json()
@@ -190,7 +190,7 @@ def test_fluxo_completo_enviar_aprovar_postar_renovar():
         assert (await c.post("/painel/api/parceiros/reativar", json={"guild_id": str(PARC1)}, headers=h)).status == 200
         assert len(cen.mural.msgs) == 1
         est = await (await c.get(f"/painel/api/parceiros/estatisticas?guild_id={PARC1}", headers=h)).json()
-        assert set(est) == {"entradas_mes", "divulgacoes", "proxima"}
+        assert set(est) == {"entradas_mes", "divulgacoes", "proxima", "destinos", "ultimo_erro", "cartao_nos_dois", "modalidade"} and est["destinos"] == [] and est["cartao_nos_dois"] is False
         assert (await c.post("/painel/api/parceiros/sair", json={"guild_id": str(PARC1)}, headers=h)).status == 200
         assert (await cen.banco.parceria_obter(pid))["status"] == "encerrada" and not cen.mural.msgs
 

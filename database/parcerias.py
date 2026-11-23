@@ -18,6 +18,7 @@ _CAMPOS_PARCERIA = frozenset({
     "kiza_presente", "pontuacao", "resumo", "membros_base", "ticket_id", "aprovacao_canal_id", "aprovacao_msg_id", "motivo", "nota",
     "vinculado_em", "aprovado_em", "aprovado_por", "forcada", "forcada_por", "forcada_em", "forcada_motivo", "encerrado_em", "revisao_proxima", "revisado_em",
     "cartao", "cartao_pendente", "post_canal_id", "post_msg_id", "postado_em", "renovado_em", "origem",
+    "cartao_nos_dois", "post_parceiro_canal_id", "post_parceiro_msg_id", "kiza_canal_id", "movimento_aviso_em",
 })
 STATUS_PROSPECCAO = ("contatado", "interessado", "em_analise", "fechado", "descartado")
 

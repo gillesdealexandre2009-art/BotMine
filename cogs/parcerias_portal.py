@@ -279,6 +279,8 @@ class PortalParcerias:
         try:
             if antigo is not None and not renovar:
                 await antigo.edit(content=conteudo, embeds=[e], attachments=arquivos, allowed_mentions=discord.AllowedMentions.none())
+                if p["cartao_nos_dois"]:
+                    await self.publicar_post_parceiro(p["id"])  # type: ignore[attr-defined]
                 return True, "post atualizado"
             msg = await canal.send(content=conteudo, embed=e, files=arquivos, allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException as erro:
@@ -298,6 +300,8 @@ class PortalParcerias:
         if p["nota"].startswith("post_erro"):
             campos["nota"] = ""
         await banco.parceria_atualizar(p["id"], **campos)
+        if p["cartao_nos_dois"]:  # renovação nos DOIS servidores (só onde a equipe ligou)
+            await self.publicar_post_parceiro(p["id"], renovar=renovar)  # type: ignore[attr-defined]
         return True, "post renovado" if renovar else "post publicado"
 
     async def renovar_posts_vencidos(self, agora_ts: Optional[int] = None) -> int:
@@ -396,7 +400,19 @@ class PortalParcerias:
         proxima = await banco._um(  # type: ignore[attr-defined]
             "SELECT MIN(proximo_em) AS t FROM parceria_destinos WHERE parceria_id = ? AND pausado = 0 AND proximo_em > 0", (p["id"],)
         )
+        destinos = await banco.destinos_da_parceria(p["id"])
+        ultimo_erro = await banco._um(  # type: ignore[attr-defined]
+            "SELECT erro, criado_em FROM parceria_envios WHERE parceria_id = ? AND resultado = 'erro' ORDER BY id DESC LIMIT 1", (p["id"],)
+        )
         return {
             "entradas_mes": [{"mes": r["mes"], "vulpus_no_parceiro": 0, "parceiro_na_vulpus": int(r["entradas"])} for r in linhas],
             "divulgacoes": int(envios["n"]) if envios else 0, "proxima": int(proxima["t"]) if proxima and proxima["t"] else None,
+            # estado visível (o que o parceiro vê no portal): por direção, se está funcionando, quando é a próxima e por que pausou
+            "destinos": [
+                {"direcao": d["direcao"], "rotulo": regras.ROTULO_DIRECAO[d["direcao"]], "pausado": bool(d["pausado"]), "motivo": d["pausa_motivo"] or d["erro_ultimo"] or "",
+                 "proxima": int(d["proximo_em"]) or None, "ultimo_envio": int(d["ultimo_envio"]) or None}
+                for d in destinos
+            ],
+            "ultimo_erro": {"texto": ultimo_erro["erro"], "em": int(ultimo_erro["criado_em"])} if ultimo_erro else None,
+            "cartao_nos_dois": bool(p["cartao_nos_dois"]), "modalidade": p["modalidade"],
         }

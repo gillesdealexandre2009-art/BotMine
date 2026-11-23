@@ -31,6 +31,7 @@ from utils import servidores
 from utils.helpers import embed, enviar_log, responder, truncar
 from utils.permissoes import exigir_permissao, tem_permissao
 from cogs.parcerias_portal import PortalParcerias
+from cogs.parcerias_v2 import ParceriasV2, avaliar_movimento
 from utils.views import BaseView
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -126,7 +127,11 @@ class ViewPedir(BaseView):
 
     @discord.ui.button(label="Pedir parceria", emoji="📨", style=discord.ButtonStyle.primary, custom_id="kiza:parceria:pedir")
     async def pedir(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        await interaction.response.send_modal(ModalPedido())
+        await interaction.response.send_modal(ModalPedido("normal"))  # o botão antigo (painéis já publicados) continua valendo: Parceria normal
+
+    @discord.ui.button(label="Pedir Mega Parceria", emoji="🦊", style=discord.ButtonStyle.success, custom_id="kiza:parceria:pedir_mega")
+    async def pedir_mega(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        await interaction.response.send_modal(ModalPedido("mega"))
 
     @discord.ui.button(label="Falar com a equipe (ticket)", emoji="🎫", style=discord.ButtonStyle.secondary, custom_id="kiza:parceria:ticket")
     async def ticket(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
@@ -138,14 +143,19 @@ class ViewPedir(BaseView):
 
 
 class ModalPedido(discord.ui.Modal, title="Pedir parceria"):
+    """A modalidade vem do BOTÃO que abriu o formulário (nunca digitada): `normal` ou `mega`."""
+
     nome = discord.ui.TextInput(label="Nome do servidor", max_length=80)
     convite = discord.ui.TextInput(label="Link de convite permanente", placeholder="https://discord.gg/...", max_length=100)
     membros = discord.ui.TextInput(label="Quantos membros o servidor tem?", max_length=7)
-    modalidade = discord.ui.TextInput(label="Modalidade: parceria ou mega", default="parceria", max_length=10)
     declaracao = discord.ui.TextInput(
         label="Equipe ativa? Tem algum veto?", style=discord.TextStyle.paragraph, required=False, max_length=300,
         placeholder="Ex.: equipe ativa, em português, sem conteúdo adulto/golpe/ódio/raid",
     )
+
+    def __init__(self, modalidade: str = "normal") -> None:
+        super().__init__(title="Pedir Mega Parceria" if modalidade == "mega" else "Pedir parceria")
+        self.modalidade = "mega" if modalidade == "mega" else "normal"
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         cog = interaction.client.get_cog("Parcerias")
@@ -153,7 +163,7 @@ class ModalPedido(discord.ui.Modal, title="Pedir parceria"):
             await responder(interaction, "🦊 O sistema de parcerias está fora do ar agora.")
             return
         await cog.receber_pedido(  # type: ignore[attr-defined]
-            interaction, str(self.nome), str(self.convite), str(self.membros), str(self.modalidade), str(self.declaracao)
+            interaction, str(self.nome), str(self.convite), str(self.membros), self.modalidade, str(self.declaracao)
         )
 
     async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
@@ -186,10 +196,12 @@ def _agora_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
-class Parcerias(PortalParcerias, commands.Cog):
+class Parcerias(PortalParcerias, ParceriasV2, commands.Cog):
     parceria = app_commands.Group(name="parceria", description="Parcerias da VULPUS.", guild_only=True)
     prospectar = app_commands.Group(name="prospectar", description="(Equipe) Funil de prospecção de parceiros.", parent=parceria)
     casa = app_commands.Group(name="casa", description="(Dono) Lista de servidores onde a Kiza age por inteiro.", parent=parceria)
+    # o grupo /parceria já está no limite de 25 subcomandos do Discord: os recursos novos ficam neste grupo irmão
+    extra = app_commands.Group(name="parceria-extra", description="(Equipe) Envio imediato, cartão nos dois lados e movimento do canal.", guild_only=True)
 
     def __init__(self, bot: "Kiza") -> None:
         self.bot = bot
@@ -484,7 +496,7 @@ class Parcerias(PortalParcerias, commands.Cog):
         if await banco.parceria_duplicada(nome, url, guild_conv_id):
             await responder(interaction, tp.renderizar("PEDIDO_DUPLICADO"))
             return
-        mod = "mega" if "mega" in modalidade.lower() else "normal"
+        mod = "mega" if modalidade == "mega" else "normal"
         try:
             n_membros = int("".join(ch for ch in membros if ch.isdigit()) or 0)
         except ValueError:
@@ -648,6 +660,8 @@ class Parcerias(PortalParcerias, commands.Cog):
         await self._log("🤝 Parceria aprovada", f"#{parceria_id} **{p['nome']}** ({modalidade}) por <@{por_id}>")
         if modalidade == "normal" and not p["kiza_presente"] and parceiro is not None:
             await self._sair_do_servidor(parceiro.id, "parceria normal sem Kiza presente")
+        elif not promocao:
+            await self.dm_parceria_ativa(await banco.parceria_obter(parceria_id))  # uma DM, só para quem pediu; falhou: vai para o histórico do portal
         return True, f"🦊 Parceria #{parceria_id} aprovada ({tp.NOME_MODALIDADE[modalidade]})."
 
     async def _cargo_parceiro(self, casa: discord.Guild, criar: bool = True) -> Optional[discord.Role]:
@@ -1270,6 +1284,40 @@ class Parcerias(PortalParcerias, commands.Cog):
         _ok, texto = await self.mudar_modalidade(parceria_id, nova, interaction.user.id)
         await responder(interaction, texto)
 
+    @extra.command(name="enviar_agora", description="(Equipe) Manda agora as divulgações de uma parceria (Mega) ou renova o cartão (normal).")
+    @exigir_permissao(PERMISSAO)
+    async def cmd_enviar_agora(self, interaction: discord.Interaction, parceria_id: int) -> None:
+        await interaction.response.defer(ephemeral=True)
+        _ok, texto = await self.enviar_agora(parceria_id, interaction.user.id, "equipe")
+        await responder(interaction, texto)
+
+    @extra.command(name="dois_lados", description="(Equipe) Liga ou desliga o cartão da VULPUS também no canal do parceiro (renova junto).")
+    @app_commands.choices(acao=[app_commands.Choice(name="Ligar", value="ligar"), app_commands.Choice(name="Desligar", value="desligar")])
+    @exigir_permissao(PERMISSAO)
+    async def cmd_dois_lados(self, interaction: discord.Interaction, parceria_id: int, acao: str) -> None:
+        await interaction.response.defer(ephemeral=True)
+        _ok, texto = await self.ligar_dois_lados(parceria_id, acao == "ligar", interaction.user.id)
+        await responder(interaction, texto)
+
+    @extra.command(name="movimento", description="(Equipe) Mostra quantas mensagens e pessoas o canal do parceiro teve (só contagem; não avisa ninguém).")
+    @exigir_permissao(PERMISSAO)
+    async def cmd_movimento(self, interaction: discord.Interaction, parceria_id: int) -> None:
+        await interaction.response.defer(ephemeral=True)
+        p = await self.bot.banco.parceria_obter(parceria_id)
+        casa = self.guild_casa()
+        if p is None or casa is None:
+            await responder(interaction, M.SEM_PARCERIA)
+            return
+        dias = await self.bot.banco.ajuste(casa.id, "parceria_movimento_dias")
+        cont = await self.contar_movimento(p, dias)
+        if cont is None:
+            await responder(interaction, "🦊 Não consegui ver o canal do parceiro (canal não definido, apagado ou sem permissão de ler o histórico).")
+            return
+        minimo_m = await self.bot.banco.ajuste(casa.id, "parceria_movimento_min_msgs")
+        minimo_p = await self.bot.banco.ajuste(casa.id, "parceria_movimento_min_pessoas")
+        ok, resumo = avaliar_movimento(cont, minimo_m, minimo_p)
+        await responder(interaction, f"🦊 Parceria #{parceria_id}: {resumo} nos últimos {dias} dias. {'Tem movimento.' if ok else f'Abaixo do piso ({minimo_m} mensagens de {minimo_p} pessoas).'} Só contei; não li nem guardei texto.")
+
     @parceria.command(name="pausar", description="(Equipe) Pausa uma parceria (sem divulgação até reativar).")
     @exigir_permissao(PERMISSAO)
     async def cmd_pausar(self, interaction: discord.Interaction, parceria_id: int, motivo: Optional[str] = None) -> None:
@@ -1626,7 +1674,7 @@ class Parcerias(PortalParcerias, commands.Cog):
     async def manutencao(self) -> None:
         for nome, fn in (
             ("pendentes", self.sair_de_pendentes), ("expiracao", self.expirar_codigos), ("revisao", self.rodada_revisao),
-            ("relatorio", self.rodada_relatorios), ("lembretes", self.rodada_lembretes), ("posts", self.renovar_posts_vencidos),
+            ("relatorio", self.rodada_relatorios), ("lembretes", self.rodada_lembretes), ("posts", self.renovar_posts_vencidos), ("movimento", self.rodada_movimento),
         ):
             try:
                 await fn()

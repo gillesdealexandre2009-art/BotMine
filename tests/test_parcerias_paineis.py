@@ -202,7 +202,11 @@ def test_botao_de_ticket_reaproveita_o_cog_de_tickets_e_modal_tem_os_campos():
         assert chamadas == ["parceria"]  # categoria Parceria que já existe em config.CATEGORIAS_TICKET
         assert any(c[0] == "parceria" for c in config.CATEGORIAS_TICKET)
         rotulos = [i.label for i in ModalPedido().children]
-        assert len(rotulos) == 5 and "Nome do servidor" in rotulos[0] and "convite" in rotulos[1].lower()
+        # a modalidade vem do botão (Parceria ou Mega), não de um campo de texto: sobram 4 campos
+        assert len(rotulos) == 4 and "Nome do servidor" in rotulos[0] and "convite" in rotulos[1].lower()
+        assert not any("modalidade" in r.lower() for r in rotulos)
+        assert {i.custom_id for i in view.children} >= {"kiza:parceria:pedir", "kiza:parceria:pedir_mega", "kiza:parceria:ticket"}
+        assert ModalPedido("mega").modalidade == "mega" and ModalPedido("qualquer").modalidade == "normal" and "Mega" in ModalPedido("mega").title
 
     asyncio.run(c())
 

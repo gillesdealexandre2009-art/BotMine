@@ -110,6 +110,19 @@ CATALOGO: dict[str, list[str]] = {
         "Mais um parceiro para conhecer: **{servidor}**.\n{descricao}\nEntre por aqui: {convite}",
     ],
     # Avisos operacionais (equipe e parceiro)
+    "PARCERIA_ATIVA_DM": [
+        "🎉 **Parceria ativa!** **{servidor}** agora é parceiro da VULPUS ({modalidade}).\n\n"
+        "Ficou assim: o cartão da VULPUS aparece em {canal_deles}; o seu aparece em {canal_vulpus}.{linha_mega} Está tudo funcionando nos conformes.\n\n"
+        "Um combinado importante: a parceria só vale se esse canal for usado de verdade, com gente conversando. Colocar o cartão num lugar parado ou escondido só para constar "
+        "é uso indevido, e a equipe pode pausar ou encerrar a parceria. Eu confiro de tempos em tempos, e **só conto mensagens: não leio nem guardo o que as pessoas escrevem**.\n\n"
+        "Você acompanha tudo, renova o cartão e pede um envio imediato pelo Portal do parceiro: {portal}\n"
+        "As outras funções da Kiza no seu servidor só entram se você ligar: nada vem ligado sozinho. Qualquer dúvida, chame a equipe da VULPUS. 🦊",
+    ],
+    "PARCERIA_SEM_MOVIMENTO_DM": [
+        "🦊 Oi! Conferi o canal onde o cartão da parceria com **{servidor}** aparece e vi pouco movimento: {resumo} nos últimos {dias} dias (só contei, não li nada).\n"
+        "A parceria só vale com o canal vivo, com gente conversando. Você tem **{prazo} dias** para movimentar o canal ou mudar o cartão de lugar (Portal do parceiro). "
+        "Passado o prazo sem mudança, a equipe pode pausar a parceria. Se foi um mês parado por motivo bom, é só avisar a equipe.",
+    ],
     "DESTINO_PAUSADO": [
         "Não consegui divulgar em {canal} ({motivo}). Pausei só esse destino; a parceria continua. Quando o canal estiver certo, rode `{comando}`.",
     ],

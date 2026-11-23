@@ -319,6 +319,9 @@ class Portal:
         if nome == "renovar":
             status, saida = await cog.portal_renovar(p)
             return self.painel.json(saida, status)
+        if nome == "enviar_agora":
+            ok, texto = await cog.enviar_agora(p["id"], uid, "parceiro")
+            return self.painel.json({"ok": ok, "mensagem": texto.replace("🦊 ", "")}, 200 if ok else 429)
         if nome == "pausar":
             ok, texto = await cog.pausar(p["id"], uid, "pausada pelo próprio parceiro no portal")
         elif nome == "reativar":
@@ -386,7 +389,7 @@ def registrar(app: web.Application, bot: "Kiza", painel: "Painel") -> Portal:
             web.post(f"{base}/canal", p.canal),
             web.post(f"{base}/enviar", p.enviar),
             web.get(f"{base}/status", p.status),
-            web.post(f"{base}/{{acao:renovar|pausar|reativar|sair}}", p.acao),
+            web.post(f"{base}/{{acao:renovar|pausar|reativar|sair|enviar_agora}}", p.acao),
             web.put(f"{base}/editar", p.editar),
             web.get(f"{base}/estatisticas", p.estatisticas),
             web.get(f"{base}/previa", p.previa),

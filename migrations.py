@@ -1650,3 +1650,17 @@ MIGRACOES.append((
 CREATE INDEX IF NOT EXISTS ix_pagina_favoritos_slug ON pagina_favoritos (slug);
 """,
 ))
+
+MIGRACOES.append((
+    48,
+    """
+-- parcerias v2 (tudo DESLIGADO por padrão para quem já é parceiro): cartão da VULPUS também no servidor do parceiro, canal da Kiza (conversa)
+-- e aviso de canal sem movimento
+ALTER TABLE parcerias ADD COLUMN cartao_nos_dois INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE parcerias ADD COLUMN post_parceiro_canal_id INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE parcerias ADD COLUMN post_parceiro_msg_id INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE parcerias ADD COLUMN kiza_canal_id INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE parcerias ADD COLUMN movimento_aviso_em INTEGER NOT NULL DEFAULT 0;
+""",
+))
+
