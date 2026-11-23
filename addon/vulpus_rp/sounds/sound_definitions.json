@@ -881,6 +881,84 @@
           "load_on_low_memory": true
         }
       ]
+    },
+    "vulpus.musica_brisa_timida": {
+      "category": "record",
+      "max_distance": 160,
+      "min_distance": 12,
+      "sounds": [
+        {
+          "name": "sounds/vulpus/disco_brisa_timida",
+          "stream": true,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.musica_ultima_danca": {
+      "category": "record",
+      "max_distance": 160,
+      "min_distance": 12,
+      "sounds": [
+        {
+          "name": "sounds/vulpus/disco_ultima_danca",
+          "stream": true,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.musica_pedido_onix": {
+      "category": "record",
+      "max_distance": 160,
+      "min_distance": 12,
+      "sounds": [
+        {
+          "name": "sounds/vulpus/disco_pedido_onix",
+          "stream": true,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.musica_flor_rasa": {
+      "category": "record",
+      "max_distance": 160,
+      "min_distance": 12,
+      "sounds": [
+        {
+          "name": "sounds/vulpus/disco_flor_rasa",
+          "stream": true,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.musica_dama_cristal": {
+      "category": "record",
+      "max_distance": 160,
+      "min_distance": 12,
+      "sounds": [
+        {
+          "name": "sounds/vulpus/disco_dama_cristal",
+          "stream": true,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.musica_baka_neon": {
+      "category": "record",
+      "max_distance": 160,
+      "min_distance": 12,
+      "sounds": [
+        {
+          "name": "sounds/vulpus/disco_baka_neon",
+          "stream": true,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
     }
   }
 }

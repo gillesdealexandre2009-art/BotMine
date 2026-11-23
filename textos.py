@@ -1271,6 +1271,13 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_23_musicas_e_botoes",
+        "🎵 Minecraft · 23/11/2026: 6 músicas novas e botões do chat e do painel arrumados",
+        "🎵 A Jukebox ganhou **6 músicas novas**: os guardiões dos **andares 4, 5 e 6** da masmorra deixam **Brisa Tímida**, **Última Dança** e **Pedido de Ônix**. **Flor Rasa**, **Dama de Cristal** e **Baka Neon** são discos de evento.\n\n"
+        "😀 **Botão de emojis:** arrumamos o toque que mandava dois emojis de uma vez. O painel de emojis também tem agora o botão **Ocultar painel**.\n\n"
+        "📟 **Painel do lado:** o botãozinho do canto passou a esconder e mostrar o painel de verdade. No PC, use **Ocultar painel** no painel de emojis do chat (ou `/vulpus:hud`).",
+    ),
+    (
         "mc_2026_11_23_jukebox_lobby",
         "🎶 Minecraft · 23/11/2026: Jukebox no modo lobby",
         "🎶 A **Jukebox Vulpus** ganhou o **modo lobby**: ligada pelo dono, ela toca **todas as músicas em loop**, sozinha, quando há gente por perto. Quem não é o dono só vê o que está tocando. Dá para escolher o alcance (perto, normal ou longe) e o modo aleatório.",

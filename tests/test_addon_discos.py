@@ -11,7 +11,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 BP = RAIZ / "addon" / "vulpus_bp"
 RP = RAIZ / "addon" / "vulpus_rp"
 REGRAS = (BP / "scripts" / "sistemas" / "discos_regras.js").as_uri()
-IDS = ["laco_ambar", "ecos_cidade", "canto_aguas"]
+IDS = ["laco_ambar", "ecos_cidade", "canto_aguas", "brisa_timida", "ultima_danca", "pedido_onix", "flor_rasa", "dama_cristal", "baka_neon"]
 
 
 def js(corpo: str):
@@ -37,7 +37,7 @@ def test_itens_sons_e_icones_dos_tres_discos():
         im = Image.open(RP / "textures" / "vulpus" / "itens" / f"disco_{d}.png")
         assert im.size == (16, 16)
         pixels.add(im.tobytes())
-    assert len(pixels) == 3  # ícones diferentes
+    assert len(pixels) == len(IDS)  # ícones diferentes
 
 
 @pytest.mark.skipif(shutil.which("ffprobe") is None, reason="precisa do ffprobe")
@@ -58,7 +58,7 @@ def test_um_disco_por_andar_sem_repetir():
       const a = R.planejar(R.vazio(), 1, 100);
       const b = R.planejar(a.reg, 1, 200);          // matou o mesmo guardião de novo
       const c = R.planejar(b.reg, 2, 300);
-      const d = R.planejar(c.reg, 4, 400);          // andar sem disco
+      const d = R.planejar(c.reg, 9, 400);          // andar sem disco
       return { a: a.entregar, b: b.entregar, c: c.entregar, d: d.entregar, obtidos: Object.keys(d.reg.obtidos), t: a.reg.obtidos["vulpus:disco_laco_ambar"] };
     """)
     assert r["a"] == "vulpus:disco_laco_ambar" and r["b"] == "" and r["c"] == "vulpus:disco_ecos_cidade" and r["d"] == "" and r["t"] == 100
@@ -74,7 +74,7 @@ def test_pendente_nao_duplica_e_o_registro_aguenta_lixo():
       const b = R.baixarPendente(p, "vulpus:disco_canto_aguas");
       return { pend: p.pendentes, de: depois.entregar, b: b.pendentes, col: R.colecao(p).map((x) => x.estado), lixo: R.limpar({ obtidos: { x: "a", y: 5 }, pendentes: [1, "z", "z"] }), nulo: R.limpar(null) };
     """)
-    assert r["pend"] == ["vulpus:disco_canto_aguas"] and r["de"] == "" and r["b"] == [] and r["col"] == ["falta", "falta", "pendente"]
+    assert r["pend"] == ["vulpus:disco_canto_aguas"] and r["de"] == "" and r["b"] == [] and r["col"] == ["falta", "falta", "pendente"] + ["falta"] * 6
     assert r["lixo"] == {"obtidos": {"y": 5}, "pendentes": ["z"], "inseridos": {}} and r["nulo"] == {"obtidos": {}, "pendentes": [], "inseridos": {}}
 
 
@@ -82,4 +82,4 @@ def test_guardiao_chama_a_entrega_so_dos_andares_com_disco():
     jogo = (BP / "scripts" / "sistemas" / "masm_jogo.js").read_text(encoding="utf-8")
     assert "entregarDiscoDoGuardiao(p, n)" in jogo
     regras = (BP / "scripts" / "sistemas" / "discos_regras.js").read_text(encoding="utf-8")
-    assert regras.count("Object.freeze({ andar:") == 3
+    assert regras.count("Object.freeze({ andar:") == 6  # andares 1 a 6

@@ -86,9 +86,9 @@ def botao_emoji(glyph_var: str = "$emoji_code") -> dict:
         "pressed_control": "press",
         "size": [CEL, CEL],
         "$emoji_code|default": "",
+        "$rotulo|default": "",
         "button_mappings": [
             {"from_button_id": "button.menu_select", "to_button_id": "button.menu_select", "handle_select": True, "handle_deselect": False, "consume_event": False, "mapping_type": "pressed"},
-            {"from_button_id": "button.menu_ok", "to_button_id": "button.menu_select", "handle_select": True, "handle_deselect": False, "consume_event": False, "mapping_type": "pressed"},
             {"from_button_id": "button.menu_select", "to_button_id": "button.menu_select", "handle_select": False, "handle_deselect": True, "mapping_type": "global", "consume_event": False},
         ],
         "layer": 3,
@@ -96,7 +96,7 @@ def botao_emoji(glyph_var: str = "$emoji_code") -> dict:
             {"normal": {"type": "image", "texture": "textures/vulpus/ui/emoji_cel"}},
             {"hover": {"type": "image", "texture": "textures/vulpus/ui/emoji_cel_hover"}},
             {"press": {"type": "image", "texture": "textures/vulpus/ui/emoji_cel_press"}},
-            {"figura": {"type": "label", "text": "$emoji_code", "layer": 4, "shadow": False, "localize": False, "size": [CEL, CEL], "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"}},
+            {"figura": {"type": "label", "text": "$rotulo", "layer": 4, "shadow": False, "localize": False, "size": ["100%", "100%"], "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"}},
             {
                 "text_control": {
                     "type": "panel",
@@ -117,7 +117,7 @@ def pagina(idx: int, itens: list[str], largura: int) -> dict:
     for r in range(0, len(itens), COLUNAS):
         celulas = []
         for c, g in enumerate(itens[r : r + COLUNAS]):
-            celulas.append({f"e{r + c}@vulpus_emoji.botao_emoji": {"$emoji_code": g, "offset": [c * (CEL + DELE), 0], "anchor_from": "top_left", "anchor_to": "top_left"}})
+            celulas.append({f"e{r + c}@vulpus_emoji.botao_emoji": {"$emoji_code": g, "$rotulo": g, "offset": [c * (CEL + DELE), 0], "anchor_from": "top_left", "anchor_to": "top_left"}})
         linhas.append({f"linha{r // COLUNAS}": {"type": "panel", "size": [COLUNAS * (CEL + DELE), CEL + DELE], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, (r // COLUNAS) * (CEL + DELE)], "controls": celulas}})
     return {
         f"pagina_{idx}": {
@@ -136,7 +136,7 @@ def interface() -> dict:
     todos = emojis()
     paginas = [todos[i : i + POR_PAGINA] for i in range(0, len(todos), POR_PAGINA)]
     largura = COLUNAS * (CEL + DELE) + 12
-    altura = LINHAS * (CEL + DELE) + 40
+    altura = LINHAS * (CEL + DELE) + 40 + CEL + 10
     estilo_botao = {
         "$default_texture": "textures/vulpus/ui/emoji_botao",
         "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
@@ -170,6 +170,9 @@ def interface() -> dict:
     # o emoji da aba, centralizado (como label de texto ele virava "...", por ser mais largo que o botão)
     d["aba_icone"] = {"type": "label", "text": "$aba_glyph", "localize": False, "shadow": False, "layer": 5, "size": [17, 17], "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"}
     d["botao_emoji"] = botao_emoji()
+    # Botão de comando: insere /vulpus:hud na caixa de mensagem (é só enviar). Esconde ou mostra o placar lateral em QUALQUER aparelho,
+    # inclusive no PC, onde o mouse não alcança a tela de jogo.
+    d["botao_ocultar_painel@vulpus_emoji.botao_emoji"] = {"size": [96, CEL], "$emoji_code": "/vulpus:hud", "$rotulo": "Ocultar painel", "anchor_from": "bottom_left", "anchor_to": "bottom_left", "offset": [6, -6]}
     d["raiz"] = {
         "type": "panel",
         "size": ["100%", "100%"],
@@ -221,6 +224,7 @@ def interface() -> dict:
             {"fundo": {"type": "image", "texture": "textures/vulpus/ui/painel", "alpha": 0.95, "layer": 1}},
             {"titulo": {"type": "label", "text": "Emojis", "shadow": True, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [8, 8], "layer": 2}},
             grupo_abas,
+            {"ocultar@vulpus_emoji.botao_ocultar_painel": {}},
             *[{k: v} for p in (pagina(i, pg, largura) for i, pg in enumerate(paginas)) for k, v in p.items()],
         ],
     }

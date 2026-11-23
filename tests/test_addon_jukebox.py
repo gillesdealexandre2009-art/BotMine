@@ -139,7 +139,7 @@ def test_inserir_disco_uso_unico_e_so_quem_ganhou():
     }})()));'''
     r = json.loads(subprocess.run(["node", "--input-type=module", "-e", codigo], capture_output=True, text=True, encoding="utf-8", timeout=30, check=True).stdout)
     assert r["nada"] == "nao_ganhou" and r["a"] == [True, 9] and r["b"] == "ja_inserido" and r["c"] == "nao_e_disco"
-    assert r["col"] == ["inserido", "falta", "falta"] and r["lixo"] == {"y": 3}
+    assert r["col"] == ["inserido"] + ["falta"] * 8 and r["lixo"] == {"y": 3}
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="precisa do Node")

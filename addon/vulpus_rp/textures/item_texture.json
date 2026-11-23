@@ -235,6 +235,24 @@
     },
     "vulpus_disco_canto_aguas": {
       "textures": "textures/vulpus/itens/disco_canto_aguas"
+    },
+    "vulpus_disco_brisa_timida": {
+      "textures": "textures/vulpus/itens/disco_brisa_timida"
+    },
+    "vulpus_disco_ultima_danca": {
+      "textures": "textures/vulpus/itens/disco_ultima_danca"
+    },
+    "vulpus_disco_pedido_onix": {
+      "textures": "textures/vulpus/itens/disco_pedido_onix"
+    },
+    "vulpus_disco_flor_rasa": {
+      "textures": "textures/vulpus/itens/disco_flor_rasa"
+    },
+    "vulpus_disco_dama_cristal": {
+      "textures": "textures/vulpus/itens/disco_dama_cristal"
+    },
+    "vulpus_disco_baka_neon": {
+      "textures": "textures/vulpus/itens/disco_baka_neon"
     }
   }
 }

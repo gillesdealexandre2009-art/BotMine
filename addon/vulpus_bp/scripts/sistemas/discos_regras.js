@@ -7,12 +7,18 @@
  * @typedef {{ obtidos: Record<string, number>, pendentes: string[], inseridos: Record<string, number> }} Registro
  */
 
-/** Andar do guardião → id do item do disco. Só os três primeiros andares têm disco por enquanto. @type {readonly Recompensa[]} */
+/** Andar do guardião → id do item do disco. Do andar 1 ao 6 há um disco por guardião. @type {readonly Recompensa[]} */
 export const RECOMPENSAS = Object.freeze([
   Object.freeze({ andar: 1, disco: "vulpus:disco_laco_ambar" }),
   Object.freeze({ andar: 2, disco: "vulpus:disco_ecos_cidade" }),
   Object.freeze({ andar: 3, disco: "vulpus:disco_canto_aguas" }),
+  Object.freeze({ andar: 4, disco: "vulpus:disco_brisa_timida" }),
+  Object.freeze({ andar: 5, disco: "vulpus:disco_ultima_danca" }),
+  Object.freeze({ andar: 6, disco: "vulpus:disco_pedido_onix" }),
 ]);
+
+/** Discos que não caem de guardião: a equipe entrega em eventos e sorteios (/vulpus:discodar). */
+export const DISCOS_DE_EVENTO = Object.freeze(["vulpus:disco_flor_rasa", "vulpus:disco_dama_cristal", "vulpus:disco_baka_neon"]);
 
 /** @returns {Registro} */
 export const vazio = () => ({ obtidos: {}, pendentes: [], inseridos: {} });
@@ -50,7 +56,18 @@ export const guardarPendente = (reg, disco) => (reg.pendentes.includes(disco) ? 
 export const baixarPendente = (reg, disco) => ({ ...reg, pendentes: reg.pendentes.filter((d) => d !== disco) });
 
 /** O disco é um dos discos dos guardiões? @param {string} typeId */
-export const ehDisco = (typeId) => RECOMPENSAS.some((r) => r.disco === typeId);
+export const ehDisco = (typeId) => RECOMPENSAS.some((r) => r.disco === typeId) || DISCOS_DE_EVENTO.includes(typeId);
+
+/**
+ * A equipe entrega um disco (evento, sorteio): registra como ganho, sem repetir. Devolve se deve entregar o item.
+ * @param {Registro} reg @param {string} disco @param {number} agora
+ * @returns {{ reg: Registro, entregar: boolean, motivo: "" | "nao_e_disco" | "ja_tem" }}
+ */
+export function conceder(reg, disco, agora) {
+  if (!ehDisco(disco)) return { reg, entregar: false, motivo: "nao_e_disco" };
+  if (reg.obtidos[disco] !== undefined) return { reg, entregar: false, motivo: "ja_tem" };
+  return { reg: { ...reg, obtidos: { ...reg.obtidos, [disco]: agora } }, entregar: true, motivo: "" };
+}
 
 /**
  * Insere o disco na Jukebox: a música fica liberada para sempre, em qualquer jukebox (uso único: o disco é consumido).
@@ -67,7 +84,8 @@ export function inserir(reg, disco, agora) {
 
 /** Situação de cada disco para a tela de coleção. @param {Registro} reg @returns {{ disco: string, andar: number, estado: "inserido" | "tem" | "pendente" | "falta" }[]} */
 export function colecao(reg) {
-  return RECOMPENSAS.map((r) => ({
+  const todos = [...RECOMPENSAS, ...DISCOS_DE_EVENTO.map((disco) => ({ andar: 0, disco }))];
+  return todos.map((r) => ({
     disco: r.disco, andar: r.andar,
     estado: reg.inseridos[r.disco] !== undefined ? "inserido" : reg.pendentes.includes(r.disco) ? "pendente" : reg.obtidos[r.disco] !== undefined ? "tem" : "falta",
   }));

@@ -57,7 +57,10 @@ def test_interface_do_chat_e_do_painel_lateral():
     assert len(textos) >= 270 and len(set(textos)) == len(textos)  # padrão + servidor, sem repetir
     assert emoji["botao_emoji"]["text_box_name"] == "#message_text_box"
     hud = json.loads((ui / "vulpus/vulpus_hud.json").read_text(encoding="utf-8"))
-    assert hud["botao_painel"]["type"] == "toggle" and hud["botao_painel"]["toggle_default_state"] is True
+    assert hud["botao_painel@common_toggles.light_content_toggle"]["$toggle_default_state"] is True  # molde do jogo (expõe #toggle_state)
+    mapeamentos = emoji["botao_emoji"]["button_mappings"]
+    assert not any(m["from_button_id"] == "button.menu_ok" for m in mapeamentos)  # um toque, uma seleção (antes saíam dois emojis)
+    assert emoji["botao_ocultar_painel@vulpus_emoji.botao_emoji"]["$emoji_code"] == "/vulpus:hud"  # esconde o painel pelo chat, em qualquer aparelho
     assert hud["conteudo_painel"]["bindings"][0]["source_control_name"] == "grupo_botao"
     for tex in ("emoji_botao", "emoji_cel", "painel_on", "painel_off"):
         assert (RP / f"textures/vulpus/ui/{tex}.png").exists()

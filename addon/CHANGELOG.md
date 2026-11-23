@@ -4,6 +4,16 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 23/11/2026: 6 músicas novas, botão de emojis e botão do painel lateral corrigidos
+
+🎵 **6 músicas novas** na Jukebox: os guardiões dos **andares 4, 5 e 6** da masmorra dão **Brisa Tímida**, **Última Dança** e **Pedido de Ônix**; **Flor Rasa**, **Dama de Cristal** e **Baka Neon** são discos de evento (a equipe entrega com `/vulpus:discodar <jogador> <disco>`). Cada um com ícone próprio.
+
+😀 **Botão de emojis:** um toque agora seleciona UMA vez (o mapeamento duplicado do botão `menu_ok` foi removido; no toque do celular os dois disparavam e saíam dois emojis). Painel de emojis ganhou o botão **Ocultar painel**, que escreve `/vulpus:hud` na caixa de mensagem: é só enviar.
+
+📟 **Painel lateral:** o botão do canto agora usa o mesmo molde de interruptor do jogo que o botão de emojis (o antigo não expunha o estado do interruptor, então o painel nunca sumia). Para quem joga no PC, onde o mouse não alcança a tela de jogo, o botão **Ocultar painel** do chat faz o mesmo.
+
+---
+
 ## 23/11/2026: Jukebox no modo lobby
 
 🎶 **Modo lobby** da Jukebox Vulpus (só o dono liga, pelo menu da jukebox): toca todas as músicas em loop quando há gente por perto, com alcance e aleatório ajustáveis. Quem não é o dono só vê o que está tocando. O estado fica salvo e volta depois de reiniciar.

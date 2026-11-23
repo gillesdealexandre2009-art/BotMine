@@ -132,6 +132,24 @@ async function abrirColecao(p) {
 
 registrarComando({ nome: "discos", descricao: textos.DESC_DISCOS }, (p) => abrirColecao(p));
 
+registrarComando(
+  { nome: "discodar", descricao: textos.DESC_DISCODAR, staff: true, parametros: [{ nome: "jogador", tipo: "jogador" }, { nome: "disco", tipo: "texto" }] },
+  (staff, [alvo, chave]) => {
+    if (!alvo || typeof alvo.getComponent !== "function") return msg(staff, "§cNão achei essa pessoa online.");
+    const d = DISCOS.find((x) => x.chave === String(chave).trim());
+    if (!d) return msg(staff, textos.ERRO_DISCO_DESCONHECIDO);
+    const r = R.conceder(ler(alvo), d.id, Date.now());
+    if (!r.entregar) return msg(staff, r.motivo === "ja_tem" ? textos.ERRO_JA_TEM(alvo.name) : textos.ERRO_DISCO_DESCONHECIDO);
+    gravar(alvo, r.reg); // primeiro o registro (nunca repete), depois a entrega
+    if (colocar(alvo, d.id)) msg(alvo, textos.GANHOU(d.nome));
+    else {
+      gravar(alvo, R.guardarPendente(r.reg, d.id));
+      msg(alvo, textos.GANHOU_CHEIO(d.nome));
+    }
+    msg(staff, textos.OK_DISCODAR(d.nome, alvo.name));
+  },
+);
+
 // quem entra com disco guardado recebe quando tiver espaço; um conferidor leve só olha quem tem a marca
 system.runInterval(() => {
   try {

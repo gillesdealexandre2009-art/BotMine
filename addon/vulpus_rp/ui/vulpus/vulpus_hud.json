@@ -20,7 +20,7 @@
           },
           "controls": [
             {
-              "vulpus_painel_estado@vulpus_hud.botao_painel": {}
+              "botao_painel@vulpus_hud.botao_painel": {}
             }
           ],
           "bindings": [
@@ -35,55 +35,6 @@
       },
       {
         "conteudo_painel@vulpus_hud.conteudo_painel": {}
-      }
-    ]
-  },
-  "botao_painel": {
-    "type": "toggle",
-    "toggle_name": "vulpus_painel_alternar",
-    "toggle_default_state": true,
-    "size": [
-      16,
-      16
-    ],
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
-    "offset": [
-      -4,
-      38
-    ],
-    "layer": 25,
-    "consume_hover_events": false,
-    "checked_control": "ligado",
-    "unchecked_control": "desligado",
-    "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.menu_select",
-        "mapping_type": "pressed",
-        "consume_event": false
-      },
-      {
-        "from_button_id": "button.menu_ok",
-        "to_button_id": "button.menu_ok",
-        "mapping_type": "focused",
-        "consume_event": false
-      }
-    ],
-    "controls": [
-      {
-        "ligado": {
-          "type": "image",
-          "texture": "textures/vulpus/ui/painel_on",
-          "alpha": 0.9
-        }
-      },
-      {
-        "desligado": {
-          "type": "image",
-          "texture": "textures/vulpus/ui/painel_off",
-          "alpha": 0.8
-        }
       }
     ]
   },
@@ -252,5 +203,39 @@
         "binding_condition": "always"
       }
     ]
+  },
+  "botao_painel@common_toggles.light_content_toggle": {
+    "$default_texture": "textures/vulpus/ui/emoji_botao",
+    "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
+    "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
+    "$pressed_no_hover_texture": "textures/vulpus/ui/emoji_botao_press",
+    "$default_border_visible": false,
+    "$hover_border_visible": false,
+    "$button_content": "vulpus_hud.icone_painel",
+    "$toggle_name": "vulpus_painel_alternar",
+    "$toggle_view_binding_name": "vulpus_painel_estado",
+    "$toggle_default_state": true,
+    "size": [
+      22,
+      22
+    ],
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [
+      -4,
+      38
+    ],
+    "layer": 25
+  },
+  "icone_painel": {
+    "type": "image",
+    "texture": "textures/vulpus/ui/painel_on",
+    "size": [
+      14,
+      14
+    ],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "layer": 26
   }
 }

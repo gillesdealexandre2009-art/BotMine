@@ -26,9 +26,23 @@ DISCOS = [
     {"id": "laco_ambar", "nome": "Laço de Âmbar", "origem": "Aliança", "sinal": 12, "paleta": "ambar", "quem": "Aliança — Tribalistas"},
     {"id": "ecos_cidade", "nome": "Ecos da Cidade", "origem": "Poesia Acústica", "sinal": 13, "paleta": "violeta", "quem": "Poesia Acústica #2 — Sobre Nós"},
     {"id": "canto_aguas", "nome": "Canto das Águas", "origem": "Taka - Maré", "sinal": 14, "paleta": "agua", "quem": "Taka — Maré (feat. Anny)"},
+    # guardiões dos andares 4, 5 e 6
+    {"id": "brisa_timida", "nome": "Brisa Tímida", "origem": "7. Fontes", "sinal": 1, "paleta": "brisa", "quem": "Um Pouco Tímido — Fontes"},
+    {"id": "ultima_danca", "nome": "Última Dança", "origem": "Link do Zap", "sinal": 2, "paleta": "danca", "quem": "a última dança — Link do Zap & Pluglip"},
+    {"id": "pedido_onix", "nome": "Pedido de Ônix", "origem": "03. Baco", "sinal": 3, "paleta": "onix", "quem": "Me Desculpa Jay Z — Baco Exu do Blues (ft. 1LUM3)"},
+    # discos de evento (a equipe entrega com /vulpus:discodar)
+    {"id": "flor_rasa", "nome": "Flor Rasa", "origem": "Amores Rasos", "sinal": 4, "paleta": "flor", "quem": "Amores Rasos"},
+    {"id": "dama_cristal", "nome": "Dama de Cristal", "origem": "Primeira Dama", "sinal": 5, "paleta": "cristal", "quem": "Primeira Dama — W.Z"},
+    {"id": "baka_neon", "nome": "Baka Neon", "origem": "VMZ - Baka", "sinal": 6, "paleta": "neon", "quem": "Baka — VMZ"},
 ]
 
 PALETAS = {
+    "brisa": {"corpo": (18, 40, 52), "borda": (60, 110, 124), "aneis": [(120, 232, 220), (236, 250, 250), (70, 170, 180)], "brilho": (240, 255, 255), "furo": (8, 22, 30)},
+    "danca": {"corpo": (30, 14, 44), "borda": (96, 40, 120), "aneis": [(255, 70, 200), (60, 230, 240), (250, 240, 120)], "brilho": (255, 245, 255), "furo": (12, 6, 20)},
+    "onix": {"corpo": (14, 14, 16), "borda": (60, 56, 40), "aneis": [(230, 190, 70), (250, 244, 220), (150, 120, 40)], "brilho": (255, 250, 230), "furo": (4, 4, 6)},
+    "flor": {"corpo": (58, 24, 40), "borda": (140, 70, 96), "aneis": [(255, 150, 190), (255, 214, 226), (255, 220, 90)], "brilho": (255, 240, 246), "furo": (30, 10, 20)},
+    "cristal": {"corpo": (34, 30, 56), "borda": (110, 104, 150), "aneis": [(190, 170, 255), (232, 236, 250), (130, 110, 210)], "brilho": (250, 250, 255), "furo": (14, 12, 28)},
+    "neon": {"corpo": (14, 16, 22), "borda": (52, 40, 90), "aneis": [(120, 255, 120), (180, 100, 255), (255, 255, 120)], "brilho": (230, 255, 230), "furo": (4, 6, 10)},
     # disco escuro com anéis creme, dourado e oliva
     "ambar": {"corpo": (36, 30, 24), "borda": (92, 78, 52), "aneis": [(240, 226, 188), (214, 163, 52), (116, 122, 56)], "brilho": (255, 244, 214), "furo": (18, 14, 10)},
     # preto com onda sonora violeta e prata
@@ -70,6 +84,64 @@ def desenhar(paleta: str) -> Image.Image:
                 y = 8 + dy
                 if ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 <= 6.3:
                     px[x, y] = cor + (255,)
+    elif paleta == "brisa":
+        # vento: três fitas onduladas, teal e branca
+        for k, (y0, cor) in enumerate(((5, p["aneis"][0]), (8, p["aneis"][1]), (11, p["aneis"][2]))):
+            for x in range(2, 14):
+                y = int(round(y0 + 1.6 * __import__("math").sin(x * 0.7 + k * 1.3)))
+                if ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 <= 6.3:
+                    px[x, y] = cor + (255,)
+    elif paleta == "danca":
+        # bola de espelhos: quadrados 2x2 alternados em magenta e ciano
+        for y in range(16):
+            for x in range(16):
+                if ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 <= 6.0:
+                    px[x, y] = (p["aneis"][0] if ((x // 2) + (y // 2)) % 2 == 0 else p["aneis"][1]) + (255,)
+        for x, y in ((6, 3), (10, 12), (3, 9)):
+            px[x, y] = p["aneis"][2] + (255,)
+    elif paleta == "onix":
+        # losango dourado sobre preto, com aro de ouro
+        for y in range(16):
+            for x in range(16):
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                if 5.2 <= d < 6.2:
+                    px[x, y] = p["aneis"][2] + (255,)
+                if abs(x - cx) + abs(y - cy) <= 4.6:
+                    px[x, y] = p["aneis"][0] + (255,)
+                if abs(x - cx) + abs(y - cy) <= 3.0:
+                    px[x, y] = p["aneis"][1] + (255,)
+    elif paleta == "flor":
+        # flor de 5 pétalas rosa em volta do miolo amarelo
+        m = __import__("math")
+        for i in range(5):
+            a = m.radians(i * 72 - 90)
+            for r in (2.6, 3.6, 4.4):
+                x, y = int(round(cx + m.cos(a) * r)), int(round(cy + m.sin(a) * r))
+                px[x, y] = p["aneis"][0 if r > 3 else 1] + (255,)
+                px[min(15, x + 1), y] = p["aneis"][0] + (255,)
+        for y in range(6, 10):
+            for x in range(6, 10):
+                px[x, y] = p["aneis"][2] + (255,)
+    elif paleta == "cristal":
+        # facetas de cristal: raios alternados lilás e prata a partir do centro
+        m = __import__("math")
+        for y in range(16):
+            for x in range(16):
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                if 1.8 < d <= 6.0:
+                    ang = (m.degrees(m.atan2(y - cy, x - cx)) + 360) % 360
+                    px[x, y] = (p["aneis"][0] if int(ang // 30) % 2 == 0 else p["aneis"][1]) + (255,)
+                    if d > 5.0:
+                        px[x, y] = p["aneis"][2] + (255,)
+    elif paleta == "neon":
+        # raio em zigue-zague, verde e roxo
+        for i, (x, y) in enumerate(((9, 2), (7, 5), (9, 7), (6, 10), (8, 13))):
+            px[x, y] = p["aneis"][0] + (255,)
+            px[x + 1, y] = p["aneis"][0] + (255,)
+            if i < 4:
+                nx, ny = ((7, 5), (9, 7), (6, 10), (8, 13))[i]
+                px[(x + nx) // 2, (y + ny) // 2] = p["aneis"][1] + (255,)
+                px[(x + nx) // 2 + 1, (y + ny) // 2] = p["aneis"][1] + (255,)
     else:
         # onda de maré: duas ondas senoidais turquesa
         for x in range(2, 14):
