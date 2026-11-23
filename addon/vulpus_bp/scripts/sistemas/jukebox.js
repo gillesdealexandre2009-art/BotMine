@@ -10,7 +10,9 @@ import { Lista, mostrar } from "../core/forms.js";
 import { msg, registrarErro } from "../core/util.js";
 import { DISCOS } from "../textos/discos_catalogo.js";
 import * as t from "../textos/jukebox.js";
-import { chavesLiberadas } from "./discos_chefe.js";
+import { chavesLiberadas, discoNaMao, inserirDiscoDaMao } from "./discos_chefe.js";
+import * as td from "../textos/discos.js";
+import { oposta } from "./orientacao_regras.js";
 import * as R from "./jukebox_regras.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -18,7 +20,6 @@ import * as R from "./jukebox_regras.js";
 
 const BAIXO = "vulpus:jukebox_baixo";
 const TOPO = "vulpus:jukebox_topo";
-const ALCANCE_OUVIR = 48;
 const PASSO_TICKS = 20;
 
 /** @type {Map<string, { juke: R.Juke, dim: Dimension, x: number, y: number, z: number }>} */
@@ -42,17 +43,17 @@ function liberadas(p) {
 }
 
 // ---------------------------------------------------------------- som
-/** @param {{ dim: Dimension, x: number, y: number, z: number }} e @param {string} chave */
+/** O alcance vem do volume: no Bedrock o volume do playSound multiplica o raio audível (1 = ~16 blocos). @param {{ dim: Dimension, x: number, y: number, z: number, juke: R.Juke }} e @param {string} chave */
 function tocarSom(e, chave) {
   const f = faixa(chave);
   if (!f) return;
-  e.dim.playSound(f.som, { x: e.x + 0.5, y: e.y + 1, z: e.z + 0.5 }, { volume: 1.2 });
+  e.dim.playSound(f.som, { x: e.x + 0.5, y: e.y + 1, z: e.z + 0.5 }, { volume: Math.max(1, R.alcance(e.juke) / 16) });
 }
 /** @param {{ dim: Dimension, x: number, y: number, z: number }} e @param {string} chave */
 function pararSom(e, chave) {
   const f = faixa(chave);
   if (!f) return;
-  for (const p of e.dim.getPlayers({ location: { x: e.x, y: e.y, z: e.z }, maxDistance: ALCANCE_OUVIR + 16 })) {
+  for (const p of e.dim.getPlayers({ location: { x: e.x, y: e.y, z: e.z }, maxDistance: Math.max(...Object.values(R.NIVEIS_VOLUME)) + 32 })) {
     try {
       p.runCommand(`stopsound @s ${f.som}`);
     } catch {}
@@ -80,7 +81,14 @@ async function menuPrincipal(p, k) {
     const cheio = Math.round((feito / Math.max(1, total)) * 12);
     agora = t.AGORA_TOCANDO(nomeDe(j.tocando.chave), faixa(j.tocando.chave)?.quem ?? "", R.mmss(feito), R.mmss(total), `§d${"█".repeat(cheio)}§8${"█".repeat(12 - cheio)}`);
   }
-  const lista = new Lista(t.TITULO).texto(`${agora}\n\n${t.FILA_TAMANHO(j.fila.length)}\n${t.DICA_FAIXAS}`);
+  const lista = new Lista(t.TITULO).texto(`${agora}\n\n${t.FILA_TAMANHO(j.fila.length)}\n${t.DICA_FAIXAS}\n${td.INSERIR_AJUDA}`);
+  const naMao = discoNaMao(p);
+  if (naMao) {
+    lista.botao(td.BOTAO_INSERIR(naMao.nome), "textures/ui/icon_recipe_item", (pl) => {
+      inserirDiscoDaMao(pl);
+      return menuPrincipal(pl, k);
+    });
+  }
   lista.botao(t.BOTAO_TOCAR, "textures/ui/icon_recipe_item", (pl) => menuFaixas(pl, k, "todas"));
   lista.botao(t.BOTAO_FILA(j.fila.length), "textures/ui/icon_book_writable", (pl) => menuFila(pl, k));
   lista.botao(t.BOTAO_PLAYLISTS, "textures/ui/icon_recipe_equipment", (pl) => menuPlaylists(pl, k));
@@ -102,6 +110,11 @@ async function menuPrincipal(p, k) {
   }
   lista.botao(t.BOTAO_REPETIR(j.repetir), "textures/ui/refresh", (pl) => {
     aplicar(k, R.proximoModoRepetir(j));
+    return menuPrincipal(pl, k);
+  });
+  lista.botao(t.BOTAO_VOLUME(j.volume, R.alcance(j)), "textures/ui/speaker_on_light", (pl) => {
+    aplicar(k, R.proximoVolume(j));
+    msg(pl, t.AVISO_VOLUME);
     return menuPrincipal(pl, k);
   });
   lista.botao(t.BOTAO_ALEATORIO(j.aleatorio), "textures/ui/random_dice", (pl) => {
@@ -327,8 +340,11 @@ world.afterEvents.playerPlaceBlock.subscribe((ev) => {
   try {
     if (ev.block.typeId !== BAIXO) return;
     const acima = ev.block.above();
-    const dir = ev.block.permutation.getState("minecraft:cardinal_direction");
+    const dir0 = ev.block.permutation.getState("minecraft:cardinal_direction");
+    // a frente fica virada para quem colocou (o estado guarda para onde a pessoa olha)
+    const dir = typeof dir0 === "string" ? oposta(dir0) : dir0;
     if (acima && acima.isAir) {
+      if (typeof dir === "string") ev.block.setPermutation(ev.block.permutation.withState("minecraft:cardinal_direction", /** @type {any} */ (dir)));
       acima.setPermutation(BlockPermutation.resolve(TOPO, typeof dir === "string" ? { "minecraft:cardinal_direction": dir } : {}));
     } else {
       ev.block.setType("minecraft:air");

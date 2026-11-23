@@ -81,13 +81,46 @@ export function entregarPendentes(p) {
 /** Chaves (ex.: "laco_ambar") das faixas que a pessoa liberou ao derrotar guardiões. @param {Player} p @returns {string[]} */
 export function chavesLiberadas(p) {
   const reg = ler(p);
-  return DISCOS.filter((d) => reg.obtidos[d.id] !== undefined).map((d) => d.chave);
+  return DISCOS.filter((d) => reg.inseridos[d.id] !== undefined).map((d) => d.chave);
+}
+
+/** O disco que a pessoa segura na mão principal (id do item e nome), ou null. @param {Player} p @returns {{ id: string, nome: string } | null} */
+export function discoNaMao(p) {
+  const item = p.getComponent("inventory")?.container?.getItem(p.selectedSlotIndex);
+  if (!item || !R.ehDisco(item.typeId)) return null;
+  return { id: item.typeId, nome: nomeDo(item.typeId) };
+}
+
+/**
+ * Insere na jukebox o disco da mão: libera a música para sempre e gasta o disco (uso único). Não gasta se não liberou.
+ * @param {Player} p @returns {boolean} se liberou
+ */
+export function inserirDiscoDaMao(p) {
+  const d = discoNaMao(p);
+  if (!d) return false;
+  const r = R.inserir(ler(p), d.id, Date.now());
+  if (!r.ok) {
+    msg(p, r.motivo === "ja_inserido" ? textos.ERRO_JA_INSERIDO : textos.ERRO_NAO_GANHOU);
+    return false;
+  }
+  gravar(p, r.reg); // primeiro o registro; depois gasta o disco
+  const inv = p.getComponent("inventory")?.container;
+  const item = inv?.getItem(p.selectedSlotIndex);
+  if (inv && item) {
+    if (item.amount > 1) {
+      item.amount -= 1;
+      inv.setItem(p.selectedSlotIndex, item);
+    } else inv.setItem(p.selectedSlotIndex, undefined);
+  }
+  msg(p, textos.OK_INSERIDO(d.nome));
+  som(p, "random.levelup", { volume: 0.8 });
+  return true;
 }
 
 /** @param {Player} p */
 async function abrirColecao(p) {
   const reg = ler(p);
-  const linhas = R.colecao(reg).map((c) => (c.estado === "tem" ? textos.LINHA_TEM(nomeDo(c.disco), c.andar) : c.estado === "pendente" ? textos.LINHA_PENDENTE(nomeDo(c.disco), c.andar) : textos.LINHA_FALTA(c.andar)));
+  const linhas = R.colecao(reg).map((c) => (c.estado === "inserido" ? textos.LINHA_INSERIDO(nomeDo(c.disco), c.andar) : c.estado === "tem" ? textos.LINHA_TEM(nomeDo(c.disco), c.andar) : c.estado === "pendente" ? textos.LINHA_PENDENTE(nomeDo(c.disco), c.andar) : textos.LINHA_FALTA(c.andar)));
   const f = new ActionFormData().title(textos.TITULO_COLECAO).body(`${textos.INTRO_COLECAO}\n${linhas.join("\n")}`);
   if (reg.pendentes.length) f.button(textos.BOTAO_PENDENTES);
   f.button(textos.BOTAO_FECHAR);

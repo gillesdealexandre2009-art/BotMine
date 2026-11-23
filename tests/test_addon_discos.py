@@ -75,7 +75,7 @@ def test_pendente_nao_duplica_e_o_registro_aguenta_lixo():
       return { pend: p.pendentes, de: depois.entregar, b: b.pendentes, col: R.colecao(p).map((x) => x.estado), lixo: R.limpar({ obtidos: { x: "a", y: 5 }, pendentes: [1, "z", "z"] }), nulo: R.limpar(null) };
     """)
     assert r["pend"] == ["vulpus:disco_canto_aguas"] and r["de"] == "" and r["b"] == [] and r["col"] == ["falta", "falta", "pendente"]
-    assert r["lixo"] == {"obtidos": {"y": 5}, "pendentes": ["z"]} and r["nulo"] == {"obtidos": {}, "pendentes": []}
+    assert r["lixo"] == {"obtidos": {"y": 5}, "pendentes": ["z"], "inseridos": {}} and r["nulo"] == {"obtidos": {}, "pendentes": [], "inseridos": {}}
 
 
 def test_guardiao_chama_a_entrega_so_dos_andares_com_disco():

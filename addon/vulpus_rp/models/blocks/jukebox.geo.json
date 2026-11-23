@@ -1962,6 +1962,2115 @@
           ]
         }
       ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.vulpus_jukebox_item",
+        "texture_width": 128,
+        "texture_height": 128
+      },
+      "bones": [
+        {
+          "name": "jukebox_baixo",
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3.5,
+                0.0,
+                -3.0
+              ],
+              "size": [
+                7.0,
+                1.5,
+                6.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    9,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "south": {
+                  "uv": [
+                    9,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "east": {
+                  "uv": [
+                    9,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "west": {
+                  "uv": [
+                    9,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "up": {
+                  "uv": [
+                    9,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "down": {
+                  "uv": [
+                    9,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -3.25,
+                1.5,
+                -2.6
+              ],
+              "size": [
+                6.5,
+                6.5,
+                5.2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -2.25,
+                1.75,
+                -2.8
+              ],
+              "size": [
+                4.5,
+                6.0,
+                0.25
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    36,
+                    48
+                  ],
+                  "material_instance": "baixo"
+                },
+                "south": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "east": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "west": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "up": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "down": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -3.1,
+                2.0,
+                -2.8
+              ],
+              "size": [
+                0.6,
+                5.75,
+                0.45
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "south": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "east": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "west": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "up": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "down": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                }
+              }
+            },
+            {
+              "origin": [
+                2.5,
+                2.0,
+                -2.8
+              ],
+              "size": [
+                0.6,
+                5.75,
+                0.45
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "south": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "east": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "west": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "up": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "down": {
+                  "uv": [
+                    33,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -3.4,
+                1.5,
+                -2.5
+              ],
+              "size": [
+                0.4,
+                6.5,
+                5.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "south": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "east": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "west": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "up": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "down": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                }
+              }
+            },
+            {
+              "origin": [
+                3.0,
+                1.5,
+                -2.5
+              ],
+              "size": [
+                0.4,
+                6.5,
+                5.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "south": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "east": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "west": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "up": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                },
+                "down": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "baixo"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "jukebox_topo",
+          "pivot": [
+            0.0,
+            8.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3.25,
+                8.0,
+                -2.6
+              ],
+              "size": [
+                6.5,
+                4.0,
+                5.2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -2.25,
+                8.0,
+                -2.85
+              ],
+              "size": [
+                4.5,
+                4.0,
+                0.25
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    40,
+                    0
+                  ],
+                  "uv_size": [
+                    36,
+                    32
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    13,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    13,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    13,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    13,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    13,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -3.4,
+                8.0,
+                -2.7
+              ],
+              "size": [
+                0.45,
+                4.0,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                2.95,
+                8.0,
+                -2.7
+              ],
+              "size": [
+                0.45,
+                4.0,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -3.5,
+                12.0,
+                -2.5
+              ],
+              "size": [
+                7.0,
+                1.5,
+                5.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -3.1,
+                13.5,
+                -2.5
+              ],
+              "size": [
+                6.2,
+                1.0,
+                5.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -2.4,
+                14.5,
+                -2.5
+              ],
+              "size": [
+                4.8,
+                0.75,
+                5.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -1.5,
+                15.25,
+                -2.5
+              ],
+              "size": [
+                3.0,
+                0.5,
+                5.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    5,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -2.25,
+                12.2,
+                -2.75
+              ],
+              "size": [
+                4.5,
+                2.5,
+                0.25
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    80,
+                    0
+                  ],
+                  "uv_size": [
+                    36,
+                    20
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    17,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -3.7,
+                12.0,
+                -2.75
+              ],
+              "size": [
+                0.5,
+                1.5,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -3.3,
+                13.5,
+                -2.75
+              ],
+              "size": [
+                0.5,
+                1.0,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -2.7,
+                14.5,
+                -2.75
+              ],
+              "size": [
+                0.5,
+                0.8,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -1.8,
+                15.2,
+                -2.75
+              ],
+              "size": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -1.3,
+                15.6,
+                -2.75
+              ],
+              "size": [
+                2.6,
+                0.4,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                1.3,
+                15.2,
+                -2.75
+              ],
+              "size": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                2.2,
+                14.5,
+                -2.75
+              ],
+              "size": [
+                0.5,
+                0.8,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    21,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                2.8,
+                13.5,
+                -2.75
+              ],
+              "size": [
+                0.5,
+                1.0,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                3.2,
+                12.0,
+                -2.75
+              ],
+              "size": [
+                0.5,
+                1.5,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    25,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            },
+            {
+              "origin": [
+                -0.5,
+                14.1,
+                -2.85
+              ],
+              "size": [
+                1.0,
+                0.7,
+                0.2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    29,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "south": {
+                  "uv": [
+                    29,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "east": {
+                  "uv": [
+                    29,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "west": {
+                  "uv": [
+                    29,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "up": {
+                  "uv": [
+                    29,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                },
+                "down": {
+                  "uv": [
+                    29,
+                    121
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "topo"
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

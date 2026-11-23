@@ -7,16 +7,19 @@ export const MAX_PLAYLISTS = 6;
 export const MAX_FAIXAS_PLAYLIST = 20;
 export const MAX_NOME_PLAYLIST = 24;
 export const MODOS_REPETIR = Object.freeze(["nenhum", "uma", "fila"]);
+/** Alcance da música, em blocos, por nível de volume (quem constrói perto ouve; "longe" dá para uma base inteira). */
+export const NIVEIS_VOLUME = Object.freeze({ perto: 40, normal: 80, longe: 130 });
+export const ORDEM_VOLUME = Object.freeze(["perto", "normal", "longe"]);
 
 /**
  * @typedef {{ chave: string, inicio: number, fim: number }} Tocando
- * @typedef {{ fila: string[], tocando: Tocando | null, repetir: "nenhum" | "uma" | "fila", aleatorio: boolean, historico: string[] }} Juke
+ * @typedef {{ fila: string[], tocando: Tocando | null, repetir: "nenhum" | "uma" | "fila", aleatorio: boolean, historico: string[], volume: "perto" | "normal" | "longe" }} Juke
  * @typedef {{ nome: string, faixas: string[] }} Playlist
  * @typedef {{ favoritas: string[], playlists: Playlist[] }} Biblioteca
  */
 
 /** @returns {Juke} */
-export const novoJuke = () => ({ fila: [], tocando: null, repetir: "nenhum", aleatorio: false, historico: [] });
+export const novoJuke = () => ({ fila: [], tocando: null, repetir: "nenhum", aleatorio: false, historico: [], volume: "normal" });
 /** @returns {Biblioteca} */
 export const novaBiblioteca = () => ({ favoritas: [], playlists: [] });
 
@@ -107,6 +110,11 @@ export function pular(j, agora, duracaoMs, rng = Math.random) {
 
 /** @param {Juke} j */
 export const proximoModoRepetir = (j) => ({ ...j, repetir: /** @type {Juke["repetir"]} */ (MODOS_REPETIR[(MODOS_REPETIR.indexOf(j.repetir) + 1) % MODOS_REPETIR.length]) });
+/** Próximo nível de volume/alcance. @param {Juke} j */
+export const proximoVolume = (j) => ({ ...j, volume: /** @type {Juke["volume"]} */ (ORDEM_VOLUME[(ORDEM_VOLUME.indexOf(j.volume) + 1) % ORDEM_VOLUME.length]) });
+/** Alcance em blocos do nível atual. @param {Juke} j */
+export const alcance = (j) => NIVEIS_VOLUME[j.volume] ?? NIVEIS_VOLUME.normal;
+
 /** @param {Juke} j */
 export const alternarAleatorio = (j) => ({ ...j, aleatorio: !j.aleatorio });
 

@@ -4,7 +4,7 @@
 
 /**
  * @typedef {{ andar: number, disco: string }} Recompensa
- * @typedef {{ obtidos: Record<string, number>, pendentes: string[] }} Registro
+ * @typedef {{ obtidos: Record<string, number>, pendentes: string[], inseridos: Record<string, number> }} Registro
  */
 
 /** Andar do guardião → id do item do disco. Só os três primeiros andares têm disco por enquanto. @type {readonly Recompensa[]} */
@@ -15,13 +15,14 @@ export const RECOMPENSAS = Object.freeze([
 ]);
 
 /** @returns {Registro} */
-export const vazio = () => ({ obtidos: {}, pendentes: [] });
+export const vazio = () => ({ obtidos: {}, pendentes: [], inseridos: {} });
 
 /** Registro vindo do disco, aceitando lixo. @param {any} bruto @returns {Registro} */
 export function limpar(bruto) {
   const r = vazio();
   if (bruto && typeof bruto === "object") {
     for (const [id, t] of Object.entries(bruto.obtidos ?? {})) if (typeof t === "number") r.obtidos[id] = t;
+    for (const [id, t] of Object.entries(bruto.inseridos ?? {})) if (typeof t === "number") r.inseridos[id] = t;
     if (Array.isArray(bruto.pendentes)) r.pendentes = [...new Set(bruto.pendentes.filter((x) => typeof x === "string"))];
   }
   return r;
@@ -39,16 +40,35 @@ export const discoDoAndar = (andar) => RECOMPENSAS.find((r) => r.andar === andar
 export function planejar(reg, andar, agora) {
   const disco = discoDoAndar(andar);
   if (!disco || reg.obtidos[disco] !== undefined) return { reg, entregar: "" };
-  return { reg: { obtidos: { ...reg.obtidos, [disco]: agora }, pendentes: reg.pendentes }, entregar: disco };
+  return { reg: { ...reg, obtidos: { ...reg.obtidos, [disco]: agora } }, entregar: disco };
 }
 
 /** O inventário estava cheio: o disco fica guardado para entregar depois. @param {Registro} reg @param {string} disco @returns {Registro} */
-export const guardarPendente = (reg, disco) => (reg.pendentes.includes(disco) ? reg : { obtidos: reg.obtidos, pendentes: [...reg.pendentes, disco] });
+export const guardarPendente = (reg, disco) => (reg.pendentes.includes(disco) ? reg : { ...reg, pendentes: [...reg.pendentes, disco] });
 
 /** Entregou um pendente. @param {Registro} reg @param {string} disco @returns {Registro} */
-export const baixarPendente = (reg, disco) => ({ obtidos: reg.obtidos, pendentes: reg.pendentes.filter((d) => d !== disco) });
+export const baixarPendente = (reg, disco) => ({ ...reg, pendentes: reg.pendentes.filter((d) => d !== disco) });
 
-/** Situação de cada disco para a tela de coleção. @param {Registro} reg @returns {{ disco: string, andar: number, estado: "tem" | "pendente" | "falta" }[]} */
+/** O disco é um dos discos dos guardiões? @param {string} typeId */
+export const ehDisco = (typeId) => RECOMPENSAS.some((r) => r.disco === typeId);
+
+/**
+ * Insere o disco na Jukebox: a música fica liberada para sempre, em qualquer jukebox (uso único: o disco é consumido).
+ * Só vale para disco que a pessoa ganhou ao derrotar o guardião (registro de ganhos): disco dado por fora não libera música.
+ * @param {Registro} reg @param {string} disco @param {number} agora
+ * @returns {{ reg: Registro, ok: boolean, motivo: "" | "nao_e_disco" | "ja_inserido" | "nao_ganhou" }}
+ */
+export function inserir(reg, disco, agora) {
+  if (!ehDisco(disco)) return { reg, ok: false, motivo: "nao_e_disco" };
+  if (reg.inseridos[disco] !== undefined) return { reg, ok: false, motivo: "ja_inserido" };
+  if (reg.obtidos[disco] === undefined) return { reg, ok: false, motivo: "nao_ganhou" };
+  return { reg: { ...reg, inseridos: { ...reg.inseridos, [disco]: agora } }, ok: true, motivo: "" };
+}
+
+/** Situação de cada disco para a tela de coleção. @param {Registro} reg @returns {{ disco: string, andar: number, estado: "inserido" | "tem" | "pendente" | "falta" }[]} */
 export function colecao(reg) {
-  return RECOMPENSAS.map((r) => ({ disco: r.disco, andar: r.andar, estado: reg.pendentes.includes(r.disco) ? "pendente" : reg.obtidos[r.disco] !== undefined ? "tem" : "falta" }));
+  return RECOMPENSAS.map((r) => ({
+    disco: r.disco, andar: r.andar,
+    estado: reg.inseridos[r.disco] !== undefined ? "inserido" : reg.pendentes.includes(r.disco) ? "pendente" : reg.obtidos[r.disco] !== undefined ? "tem" : "falta",
+  }));
 }

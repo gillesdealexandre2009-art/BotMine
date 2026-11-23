@@ -22,6 +22,9 @@ export const BOTAO_REPETIR = (modo) => `Repetir: ${modo === "uma" ? "§aesta mú
 /** @param {boolean} on */
 export const BOTAO_ALEATORIO = (on) => `Aleatório: ${on ? "§aligado" : "§7desligado"}`;
 export const BOTAO_VOLTAR = "Voltar";
+/** @param {string} nivel @param {number} blocos */
+export const BOTAO_VOLUME = (nivel, blocos) => `Alcance: §a${nivel === "perto" ? "perto" : nivel === "longe" ? "longe" : "normal"} §7(~${blocos} blocos)`;
+export const AVISO_VOLUME = "§7O novo alcance vale a partir da próxima faixa.";
 
 // faixa
 export const BOTAO_TOCAR_AGORA = "Tocar agora";

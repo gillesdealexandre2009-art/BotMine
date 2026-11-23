@@ -26,8 +26,8 @@ def test_blocos_da_jukebox_e_arquivos():
     assert baixo["description"]["menu_category"]["group"].startswith("vulpus:")
     assert len(baixo["permutations"]) == 4 and topo["components"]["minecraft:loot"] == "loot_tables/vulpus/jukebox.json"
     geo = json.loads((RP / "models" / "blocks" / "jukebox.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"]
-    assert {g["description"]["identifier"] for g in geo} == {"geometry.vulpus_jukebox_baixo", "geometry.vulpus_jukebox_topo"}
-    for g in geo:  # cada parte cabe no bloco
+    assert {g["description"]["identifier"] for g in geo} == {"geometry.vulpus_jukebox_baixo", "geometry.vulpus_jukebox_topo", "geometry.vulpus_jukebox_item"}
+    for g in [g for g in geo if not g["description"]["identifier"].endswith("_item")]:  # cada parte cabe no bloco
         for b in g["bones"]:
             for c in b["cubes"]:
                 assert -8 <= c["origin"][0] and c["origin"][0] + c["size"][0] <= 8 and 0 <= c["origin"][1] and c["origin"][1] + c["size"][1] <= 16
@@ -101,3 +101,42 @@ def test_limites_da_fila_favoritas_e_playlists():
     assert r["nome"] == "Calmas" and r["dup"] == "repetido" and r["vazio"] == "sem_nome" and r["add"] == [True, "ja_tem"]
     assert r["cheia"] == 20 and r["playlists"] == 6 and r["lib"] == ["a", "c"] and r["tempo"] == "4:11"
     assert r["lixo"] == {"favoritas": ["a"], "playlists": [{"nome": "x", "faixas": ["q"]}]} and r["tirar"] == [] and r["apagar"] == 0
+
+
+def test_receita_orientacao_e_icone_de_duas_alturas():
+    r = json.loads((BP / "recipes" / "jukebox_vulpus.json").read_text(encoding="utf-8"))["minecraft:recipe_shaped"]
+    assert r["result"]["item"] == "vulpus:jukebox_baixo" and r["key"]["J"]["item"] == "minecraft:jukebox" and len(r["pattern"]) == 3
+    for linha in r["pattern"]:
+        assert all(c == " " or c in r["key"] for c in linha)
+    baixo = json.loads((BP / "blocks" / "jukebox_baixo.json").read_text(encoding="utf-8"))["minecraft:block"]["components"]
+    iv = baixo["minecraft:item_visual"]  # o inventário mostra as duas metades
+    assert iv["geometry"] == "geometry.vulpus_jukebox_item" and set(iv["material_instances"]) == {"baixo", "topo"}
+    geo = json.loads((RP / "models" / "blocks" / "jukebox.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"]
+    item = next(g for g in geo if g["description"]["identifier"] == "geometry.vulpus_jukebox_item")
+    ys = [c["origin"][1] + c["size"][1] for b in item["bones"] for c in b["cubes"]]
+    assert max(ys) <= 16 and min(c["origin"][1] for b in item["bones"] for c in b["cubes"]) >= 0
+    for m in ("skybound", "backrooms", "hunter"):
+        assert "minecraft:item_visual" in json.loads((BP / "blocks" / f"maquina_{m}_baixo.json").read_text(encoding="utf-8"))["minecraft:block"]["components"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="precisa do Node")
+def test_orientacao_oposta_e_volume():
+    ori = (BP / "scripts" / "sistemas" / "orientacao_regras.js").as_uri()
+    codigo = f'import * as O from "{ori}"; import * as R from "{MODULO}"; console.log(JSON.stringify({{ o: ["north","south","east","west","x"].map(O.oposta), f: ["vulpus:decor_mesa_baixa","vulpus:jukebox_baixo","vulpus:jukebox_topo","minecraft:stone","vulpus:moldura_sakura"].map(O.temFrente), v: [R.alcance(R.novoJuke()), R.alcance(R.proximoVolume(R.novoJuke())), R.alcance(R.proximoVolume(R.proximoVolume(R.proximoVolume(R.novoJuke()))))] }}));'
+    r = json.loads(subprocess.run(["node", "--input-type=module", "-e", codigo], capture_output=True, text=True, encoding="utf-8", timeout=30, check=True).stdout)
+    assert r["o"] == ["south", "north", "west", "east", "x"] and r["f"] == [True, True, False, False, False] and r["v"] == [80, 130, 80]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="precisa do Node")
+def test_inserir_disco_uso_unico_e_so_quem_ganhou():
+    dis = (BP / "scripts" / "sistemas" / "discos_regras.js").as_uri()
+    codigo = f'''import * as D from "{dis}"; console.log(JSON.stringify((() => {{
+      const nada = D.inserir(D.vazio(), "vulpus:disco_laco_ambar", 1);                         // não ganhou
+      const ganhou = D.planejar(D.vazio(), 1, 5).reg;
+      const a = D.inserir(ganhou, "vulpus:disco_laco_ambar", 9); const b = D.inserir(a.reg, "vulpus:disco_laco_ambar", 10);
+      const c = D.inserir(ganhou, "minecraft:diamond", 11);
+      return {{ nada: nada.motivo, a: [a.ok, a.reg.inseridos["vulpus:disco_laco_ambar"]], b: b.motivo, c: c.motivo, col: D.colecao(a.reg).map((x) => x.estado), lixo: D.limpar({{ inseridos: {{ x: "a", y: 3 }} }}).inseridos }};
+    }})()));'''
+    r = json.loads(subprocess.run(["node", "--input-type=module", "-e", codigo], capture_output=True, text=True, encoding="utf-8", timeout=30, check=True).stdout)
+    assert r["nada"] == "nao_ganhou" and r["a"] == [True, 9] and r["b"] == "ja_inserido" and r["c"] == "nao_e_disco"
+    assert r["col"] == ["inserido", "falta", "falta"] and r["lixo"] == {"y": 3}

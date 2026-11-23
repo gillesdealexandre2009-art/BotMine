@@ -175,7 +175,7 @@ def principal() -> int:
     # As faixas NÃO trocam o som de nenhum disco do jogo: a Vitrola Vulpus (bloco, script) toca `vulpus.musica_<id>` com playSound.
     for d in DISCOS:
         sd["sound_definitions"][f"vulpus.musica_{d['id']}"] = {
-            "category": "record", "max_distance": 48, "min_distance": 4,
+            "category": "record", "max_distance": 160, "min_distance": 12,
             "sounds": [{"name": f"sounds/vulpus/disco_{d['id']}", "stream": True, "volume": 1.0, "load_on_low_memory": True}],
         }
     caminho.write_text(json.dumps(sd, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

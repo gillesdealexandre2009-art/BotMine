@@ -56,7 +56,20 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 30
       },
-      "minecraft:map_color": "#8a5a36"
+      "minecraft:map_color": "#8a5a36",
+      "minecraft:item_visual": {
+        "geometry": "geometry.vulpus_jukebox_item",
+        "material_instances": {
+          "baixo": {
+            "texture": "vulpus_jukebox",
+            "render_method": "opaque"
+          },
+          "topo": {
+            "texture": "vulpus_jukebox",
+            "render_method": "opaque"
+          }
+        }
+      }
     },
     "permutations": [
       {

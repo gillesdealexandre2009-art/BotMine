@@ -1,0 +1,42 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "vulpus:jukebox_vulpus"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "GNG",
+      "PJP",
+      "PRP"
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:gold_ingot"
+      },
+      "N": {
+        "item": "minecraft:glowstone"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "J": {
+        "item": "minecraft:jukebox"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:jukebox"
+      }
+    ],
+    "result": {
+      "item": "vulpus:jukebox_baixo",
+      "count": 1
+    }
+  }
+}

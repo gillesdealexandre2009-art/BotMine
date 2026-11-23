@@ -845,8 +845,8 @@
     },
     "vulpus.musica_laco_ambar": {
       "category": "record",
-      "max_distance": 48,
-      "min_distance": 4,
+      "max_distance": 160,
+      "min_distance": 12,
       "sounds": [
         {
           "name": "sounds/vulpus/disco_laco_ambar",
@@ -858,8 +858,8 @@
     },
     "vulpus.musica_ecos_cidade": {
       "category": "record",
-      "max_distance": 48,
-      "min_distance": 4,
+      "max_distance": 160,
+      "min_distance": 12,
       "sounds": [
         {
           "name": "sounds/vulpus/disco_ecos_cidade",
@@ -871,8 +871,8 @@
     },
     "vulpus.musica_canto_aguas": {
       "category": "record",
-      "max_distance": 48,
-      "min_distance": 4,
+      "max_distance": 160,
+      "min_distance": 12,
       "sounds": [
         {
           "name": "sounds/vulpus/disco_canto_aguas",

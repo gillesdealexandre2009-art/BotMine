@@ -8,7 +8,7 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 🔧 Servidor atualizado para a **1.26.66.1** (manifestos conferidos; `min_engine_version` segue 1.26.50).
 
-🎵 **3 discos musicais** (Laço de Âmbar, Ecos da Cidade, Canto das Águas): OGG Vorbis, duração real de cada faixa, sons registrados (`vulpus.musica_*`), ícones 16x16 próprios. Tocam na **Jukebox Vulpus** (bloco de 2 alturas, `vulpus:jukebox_baixo`): fila, repetir, aleatório, favoritas e até 6 playlists por pessoa; os discos do jogo não foram alterados. Cada guardião dos andares 1 a 3 da masmorra dá o disco do andar, uma vez por pessoa (`/vulpus:discos` mostra a coleção; inventário cheio vira pendente).
+🎵 **3 discos musicais** (Laço de Âmbar, Ecos da Cidade, Canto das Águas): OGG Vorbis, duração real de cada faixa, sons registrados (`vulpus.musica_*`), ícones 16x16 próprios. Tocam na **Jukebox Vulpus** (bloco de 2 alturas, `vulpus:jukebox_baixo`): fila, repetir, aleatório, favoritas e até 6 playlists por pessoa; os discos do jogo não foram alterados. A música só é liberada ao **inserir o disco** na jukebox (uso único, vale em qualquer jukebox); alcance ajustável (perto, normal, longe); receita de fabricação; ícone de inventário mostra as duas metades; blocos com frente agora ficam virados para quem os coloca. Cada guardião dos andares 1 a 3 da masmorra dá o disco do andar, uma vez por pessoa (`/vulpus:discos` mostra a coleção; inventário cheio vira pendente).
 
 ⚔️ **Tema Cavaleiro KNT** (Booster): armadura e as 6 ferramentas, bandeira de clã com sol, cores Brilho/Clã KNT.
 
