@@ -66,3 +66,13 @@ def test_saude_so_existe_com_token_e_nao_vaza_segredos(monkeypatch):
         assert "token-de-teste-123" not in texto
 
     rodar(corpo)
+
+
+def test_navegador_do_site_consegue_fazer_a_checagem_previa_cors_do_painel():
+    async def corpo(cen, c):
+        for caminho in ("/painel/api/kiza/servidores", "/painel/api/kiza/modulos", "/painel/api/kiza/ia/chave", "/painel/api/kiza/boas_vindas/teste"):
+            r = await c.options(caminho, headers={"Origin": "https://site-production-f47b.up.railway.app", "Access-Control-Request-Method": "PUT", "Access-Control-Request-Headers": "authorization,content-type"})
+            assert r.status == 204, caminho
+            assert "PUT" in r.headers["Access-Control-Allow-Methods"] and "DELETE" in r.headers["Access-Control-Allow-Methods"] and "Authorization" in r.headers["Access-Control-Allow-Headers"]
+
+    rodar(corpo)

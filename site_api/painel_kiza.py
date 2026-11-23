@@ -376,5 +376,6 @@ def registrar(app: web.Application, bot: "Kiza", painel: "Painel") -> PainelKiza
         web.delete(f"{base}/ia/chave", k.ia_apagar_chave),
         web.get(f"{base}/equipe/saude", k.saude_equipe),
         web.get("/painel/api/saude", k.saude),
+        web.options(f"{base}/{{qualquer:.*}}", painel.preflight),  # sem isto o navegador do site não consegue falar com o painel (CORS)
     ])
     return k
