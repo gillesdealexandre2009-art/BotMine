@@ -1769,3 +1769,68 @@ CREATE INDEX idx_kiza_embeds ON kiza_embeds (guild_id, atualizado_em DESC);
 """,
 ))
 
+MIGRACOES.append((
+    54,
+    """
+-- JORNADA VULPUS: daily com sequência, Shards (moeda própria, separada das Caudas), Selos de Proteção, conquistas e loja
+CREATE TABLE jornada_perfis (
+    guild_id       INTEGER NOT NULL,
+    user_id        INTEGER NOT NULL,
+    streak         INTEGER NOT NULL DEFAULT 0,
+    recorde        INTEGER NOT NULL DEFAULT 0,
+    ultimo_dia     TEXT    NOT NULL DEFAULT '',
+    primeiro_dia   TEXT    NOT NULL DEFAULT '',
+    shards         INTEGER NOT NULL DEFAULT 0 CHECK (shards >= 0),
+    protecoes      INTEGER NOT NULL DEFAULT 0 CHECK (protecoes >= 0),
+    total_resgates INTEGER NOT NULL DEFAULT 0,
+    criado_em      INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, user_id)
+);
+-- um dia por pessoa: a chave primária é a trava contra resgate duplicado
+CREATE TABLE jornada_dias (
+    guild_id  INTEGER NOT NULL,
+    user_id   INTEGER NOT NULL,
+    dia       TEXT    NOT NULL,
+    resultado TEXT    NOT NULL CHECK (resultado IN ('resgatou', 'protegido')),
+    PRIMARY KEY (guild_id, user_id, dia)
+);
+CREATE TABLE jornada_conquistas (
+    guild_id INTEGER NOT NULL,
+    user_id  INTEGER NOT NULL,
+    dia      INTEGER NOT NULL,
+    em       INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id, dia)
+);
+CREATE TABLE jornada_posse (
+    guild_id INTEGER NOT NULL,
+    user_id  INTEGER NOT NULL,
+    item     TEXT    NOT NULL,
+    qtd      INTEGER NOT NULL DEFAULT 1,
+    equipado INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, user_id, item)
+);
+CREATE TABLE jornada_compras (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id  INTEGER NOT NULL,
+    user_id   INTEGER NOT NULL,
+    item      TEXT    NOT NULL,
+    preco     INTEGER NOT NULL,
+    criado_em INTEGER NOT NULL
+);
+CREATE TABLE jornada_historico (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id  INTEGER NOT NULL,
+    user_id   INTEGER NOT NULL,
+    tipo      TEXT    NOT NULL,
+    texto     TEXT    NOT NULL DEFAULT '',
+    shards    INTEGER NOT NULL DEFAULT 0,
+    streak    INTEGER NOT NULL DEFAULT 0,
+    dia       TEXT    NOT NULL DEFAULT '',
+    ator      INTEGER NOT NULL DEFAULT 0,
+    criado_em INTEGER NOT NULL
+);
+CREATE INDEX idx_jornada_historico ON jornada_historico (guild_id, user_id, id DESC);
+CREATE INDEX idx_jornada_compras ON jornada_compras (guild_id, user_id);
+""",
+))
+

@@ -34,8 +34,20 @@ class Economia(commands.Cog):
     @app_commands.guild_only()
     @app_commands.checks.cooldown(1, 5.0)
     async def daily(self, interaction: discord.Interaction) -> None:
+        jornada = self.bot.get_cog("Jornada")
+        if jornada is not None:  # a Jornada Vulpus é a tela do /daily; o botão Resgatar faz também o daily de Caudas (resgatar_caudas, abaixo)
+            await jornada.abrir(interaction)
+            return
         guild, membro = interaction.guild, interaction.user
         assert guild is not None and isinstance(membro, discord.Member)
+        texto = await self.resgatar_caudas(guild, membro)
+        if texto is None:
+            await responder(interaction, textos.DAILY_JA)
+            return
+        await interaction.response.send_message(texto)
+
+    async def resgatar_caudas(self, guild: discord.Guild, membro: discord.Member) -> Optional[str]:
+        """O resgate diário de CAUDAS (sequência própria, como sempre foi). Devolve o texto pronto, ou None se já resgatou hoje."""
         banco = self.bot.banco
         hoje, ontem = hoje_e_ontem()
         bonus = await banco.ajuste(guild.id, "kitsune_daily_pct") if await eh_kitsune(self.bot, membro) else 0
@@ -50,8 +62,7 @@ class Economia(commands.Cog):
             bonus_pct=bonus,
         )
         if resultado is None:
-            await responder(interaction, textos.DAILY_JA)
-            return
+            return None
         texto = textos.DAILY_OK.format(
             valor=formatar_moeda(resultado["valor"]),
             streak=resultado["streak"],
@@ -69,7 +80,7 @@ class Economia(commands.Cog):
                     texto += await pings.dica_sem_pings(guild, membro)  # type: ignore[attr-defined]
             except Exception:
                 log.exception("Erro no bônus de pings do /daily")
-        await interaction.response.send_message(texto)
+        return texto
 
     # ------------------------------------------------------------------ saldo / perfil
     @app_commands.command(name="saldo", description="Mostra seu saldo (ou de outra pessoa).")
