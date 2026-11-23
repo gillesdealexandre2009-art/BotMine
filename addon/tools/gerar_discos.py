@@ -140,13 +140,12 @@ def principal() -> int:
         src = achados[0]
         info = sonda(src)
         destino = sons / f"disco_{d['id']}.ogg"
-        acao = "copiar" if info["codec"] == "vorbis" else "converter para Vorbis"
+        acao = "converter para Vorbis mono"
         print(f"{d['nome']}: {info['codec']} {info['taxa']} Hz {info['canais']}ch {info['duracao']:.3f}s -> {acao}")
         if a.escrever:
-            if info["codec"] == "vorbis":
-                shutil.copyfile(src, destino)
-            else:
-                subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vn", "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "5", "-ar", str(info["taxa"]), str(destino)], check=True)
+            # Todas viram Vorbis MONO de 44,1 kHz (qualidade 1): o som sai de um ponto no mundo (o jogo mistura em mono por distância), então estéreo só
+            # pesaria o pack. De ~15 MB para ~6 MB, sem cortar nada (a duração final é conferida abaixo).
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vn", "-map_metadata", "-1", "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "1", str(destino)], check=True)
             final = sonda(destino)
             assert final["codec"] == "vorbis", final
             # nada cortado: a diferença para o original tem que ser de, no máximo, 0,1 s (preenchimento do codificador)
