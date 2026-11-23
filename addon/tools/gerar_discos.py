@@ -23,9 +23,9 @@ RP = RAIZ / "vulpus_rp"
 
 # id, título no jogo, arquivo de origem (começo do nome), sinal do comparador, paleta do ícone
 DISCOS = [
-    {"id": "laco_ambar", "nome": "Laço de Âmbar", "origem": "Aliança", "sinal": 12, "paleta": "ambar", "quem": "Aliança — Tribalistas"},
-    {"id": "ecos_cidade", "nome": "Ecos da Cidade", "origem": "Poesia Acústica", "sinal": 13, "paleta": "violeta", "quem": "Poesia Acústica #2 — Sobre Nós"},
-    {"id": "canto_aguas", "nome": "Canto das Águas", "origem": "Taka - Maré", "sinal": 14, "paleta": "agua", "quem": "Taka — Maré (feat. Anny)"},
+    {"id": "laco_ambar", "nome": "Laço de Âmbar", "origem": "Aliança", "sinal": 12, "evento": "record.5", "paleta": "ambar", "quem": "Aliança — Tribalistas"},
+    {"id": "ecos_cidade", "nome": "Ecos da Cidade", "origem": "Poesia Acústica", "sinal": 13, "evento": "record.11", "paleta": "violeta", "quem": "Poesia Acústica #2 — Sobre Nós"},
+    {"id": "canto_aguas", "nome": "Canto das Águas", "origem": "Taka - Maré", "sinal": 14, "evento": "record.otherside", "paleta": "agua", "quem": "Taka — Maré (feat. Anny)"},
 ]
 
 PALETAS = {
@@ -135,8 +135,12 @@ def principal() -> int:
     # ---- sound_definitions
     caminho = RP / "sounds" / "sound_definitions.json"
     sd = json.loads(caminho.read_text(encoding="utf-8"))
+    for k in [k for k in sd["sound_definitions"] if k.startswith("vulpus.disco_")]:
+        del sd["sound_definitions"][k]
+    # O Bedrock só aceita em `sound_event` um dos eventos de som do jogo (LevelSoundEvent), não um nome inventado. Cada disco usa o evento de
+    # um disco de vanilla que não é dado no servidor (5, 11 e Otherside) e o resource pack troca o som desse evento pela faixa da Vulpus.
     for d in DISCOS:
-        sd["sound_definitions"][f"vulpus.disco_{d['id']}"] = {
+        sd["sound_definitions"][d["evento"]] = {
             "category": "record", "max_distance": 64, "min_distance": 0, "__use_legacy_max_distance": "true",
             "sounds": [{"name": f"sounds/vulpus/disco_{d['id']}", "stream": True, "volume": 1.0, "load_on_low_memory": True}],
         }
@@ -154,12 +158,12 @@ def principal() -> int:
         item = {
             "format_version": "1.21.60",
             "minecraft:item": {
-                "description": {"identifier": f"vulpus:disco_{d['id']}", "menu_category": {"category": "items", "group": "itemGroup.name.vulpus_discos"}},
+                "description": {"identifier": f"vulpus:disco_{d['id']}", "menu_category": {"category": "items", "group": "vulpus:itemGroup.name.vulpus_discos"}},
                 "components": {
                     "minecraft:icon": {"textures": {"default": f"vulpus_disco_{d['id']}"}},
                     "minecraft:display_name": {"value": f"item.vulpus:disco_{d['id']}.name"},
                     "minecraft:max_stack_size": 1,
-                    "minecraft:record": {"sound_event": f"vulpus.disco_{d['id']}", "duration": d["duracao"], "comparator_signal": d["sinal"]},
+                    "minecraft:record": {"sound_event": d["evento"], "duration": d["duracao"], "comparator_signal": d["sinal"]},
                 },
             },
         }

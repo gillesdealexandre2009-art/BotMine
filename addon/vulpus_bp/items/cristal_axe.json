@@ -5,7 +5,7 @@
       "identifier": "vulpus:cristal_axe",
       "menu_category": {
         "category": "equipment",
-        "group": "itemGroup.name.vulpus_ferramentas"
+        "group": "vulpus:itemGroup.name.vulpus_ferramentas"
       }
     },
     "components": {

@@ -5,7 +5,7 @@
       "identifier": "vulpus:plataforma_kitsune",
       "menu_category": {
         "category": "construction",
-        "group": "itemGroup.name.vulpus_decoracao"
+        "group": "vulpus:itemGroup.name.vulpus_decoracao"
       }
     },
     "components": {

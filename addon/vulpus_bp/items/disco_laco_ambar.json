@@ -5,7 +5,7 @@
       "identifier": "vulpus:disco_laco_ambar",
       "menu_category": {
         "category": "items",
-        "group": "itemGroup.name.vulpus_discos"
+        "group": "vulpus:itemGroup.name.vulpus_discos"
       }
     },
     "components": {
@@ -19,7 +19,7 @@
       },
       "minecraft:max_stack_size": 1,
       "minecraft:record": {
-        "sound_event": "vulpus.disco_laco_ambar",
+        "sound_event": "record.5",
         "duration": 251.01,
         "comparator_signal": 12
       }

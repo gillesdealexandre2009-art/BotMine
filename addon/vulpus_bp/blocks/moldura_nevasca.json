@@ -5,7 +5,7 @@
       "identifier": "vulpus:moldura_nevasca",
       "menu_category": {
         "category": "construction",
-        "group": "itemGroup.name.vulpus_decoracao"
+        "group": "vulpus:itemGroup.name.vulpus_decoracao"
       },
       "states": {
         "vulpus:cheia": [

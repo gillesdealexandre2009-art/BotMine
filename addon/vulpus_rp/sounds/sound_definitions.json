@@ -843,7 +843,7 @@
         }
       ]
     },
-    "vulpus.disco_laco_ambar": {
+    "record.5": {
       "category": "record",
       "max_distance": 64,
       "min_distance": 0,
@@ -857,7 +857,7 @@
         }
       ]
     },
-    "vulpus.disco_ecos_cidade": {
+    "record.11": {
       "category": "record",
       "max_distance": 64,
       "min_distance": 0,
@@ -871,7 +871,7 @@
         }
       ]
     },
-    "vulpus.disco_canto_aguas": {
+    "record.otherside": {
       "category": "record",
       "max_distance": 64,
       "min_distance": 0,

@@ -5,7 +5,7 @@
       "identifier": "vulpus:maquina_hunter_topo",
       "menu_category": {
         "category": "items",
-        "group": "itemGroup.name.vulpus_utilitarios"
+        "group": "vulpus:itemGroup.name.vulpus_utilitarios"
       },
       "traits": {
         "minecraft:placement_direction": {

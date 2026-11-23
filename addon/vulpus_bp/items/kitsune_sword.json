@@ -5,7 +5,7 @@
       "identifier": "vulpus:kitsune_sword",
       "menu_category": {
         "category": "equipment",
-        "group": "itemGroup.name.vulpus_armas"
+        "group": "vulpus:itemGroup.name.vulpus_armas"
       }
     },
     "components": {

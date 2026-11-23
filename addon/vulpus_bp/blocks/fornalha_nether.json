@@ -5,7 +5,7 @@
       "identifier": "vulpus:fornalha_nether",
       "menu_category": {
         "category": "items",
-        "group": "itemGroup.name.vulpus_utilitarios"
+        "group": "vulpus:itemGroup.name.vulpus_utilitarios"
       },
       "states": {
         "vulpus:acesa": [

@@ -5,7 +5,7 @@
       "identifier": "vulpus:mikudayo_helmet",
       "menu_category": {
         "category": "equipment",
-        "group": "itemGroup.name.vulpus_armaduras"
+        "group": "vulpus:itemGroup.name.vulpus_armaduras"
       }
     },
     "components": {

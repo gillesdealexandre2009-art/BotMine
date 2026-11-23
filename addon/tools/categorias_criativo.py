@@ -68,7 +68,7 @@ def aplicar(escrever: bool) -> dict[str, list[str]]:
             if g is None:
                 continue
             cat, _ = GRUPOS[g]
-            dados[chave]["description"]["menu_category"] = {"category": cat, "group": f"itemGroup.name.vulpus_{g}"}
+            dados[chave]["description"]["menu_category"] = {"category": cat, "group": f"vulpus:itemGroup.name.vulpus_{g}"}
             contagem[g].append(arq.stem)
             if escrever:
                 novo = json.dumps(dados, indent=2, ensure_ascii=False)
@@ -81,10 +81,10 @@ def aplicar(escrever: bool) -> dict[str, list[str]]:
             caminho = RP / "texts" / f"{lang}.lang"
             t = caminho.read_bytes().decode("utf-8")
             nl = "\r\n" if "\r\n" in t else "\n"
-            linhas = [l for l in t.replace("\r\n", "\n").split("\n") if not l.startswith("itemGroup.name.vulpus_")]
+            linhas = [l for l in t.replace("\r\n", "\n").split("\n") if not l.startswith(("itemGroup.name.vulpus_", "vulpus:itemGroup.name.vulpus_"))]
             while linhas and linhas[-1] == "":
                 linhas.pop()
-            linhas += [f"itemGroup.name.vulpus_{g}={nome}" for g, (_c, nome) in GRUPOS.items()]
+            linhas += [f"itemGroup.name.vulpus_{g}={nome}" for g, (_c, nome) in GRUPOS.items()] + [f"vulpus:itemGroup.name.vulpus_{g}={nome}" for g, (_c, nome) in GRUPOS.items()]
             caminho.write_bytes((nl.join(linhas) + nl).encode("utf-8"))
     return contagem
 
