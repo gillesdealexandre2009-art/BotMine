@@ -67,6 +67,8 @@ def test_interface_do_chat_e_do_painel_lateral():
     assert emoji["botao_emoji"]["pressed_control"] == "normal"  # sem visual de "preso" depois de soltar o dedo
     assert '"$emoji_code": "/vulpus:hud"' in json.dumps(emoji, ensure_ascii=False)  # esconde o painel pelo chat, em qualquer aparelho
     assert emoji["painel"]["size"][0] <= 140 and emoji["painel"]["size"][1] <= 160  # painel compacto (antes 152x169+ e abas largas demais)
-    assert hud["conteudo_painel"]["bindings"][0]["source_control_name"] == "grupo_botao"
-    for tex in ("emoji_botao", "emoji_cel", "painel_on", "painel_off"):
+    b = hud["conteudo_painel"]["bindings"][0]  # um salto só: o conteúdo liga no #toggle_state do próprio interruptor
+    assert b["source_control_name"] == "vulpus_painel_estado" and b["source_property_name"] == "#toggle_state" and b["target_property_name"] == "#visible"
+    assert hud["botao_painel"]["sound_name"] == "random.click" and hud["botao_painel"]["size"][0] <= 14  # alavanca pequena, com som de clique
+    for tex in ("emoji_botao", "emoji_cel", "alavanca_on", "alavanca_off"):
         assert (RP / f"textures/vulpus/ui/{tex}.png").exists()

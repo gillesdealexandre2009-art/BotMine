@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 25/11/2026: botão do painel lateral virou uma alavanca pequena
+
+📟 **Painel lateral:** o botão agora é uma **alavanca de interruptor pequena** (8x14), quase imperceptível, colada na borda direita no meio da tela (antes era um quadrado grande lá em cima). Alavanca para cima e laranja = painel ligado; para baixo e cinza = desligado. Faz um **clique** ao apertar. O painel agora liga direto no estado do interruptor (antes passava por um intermediário e não escondia nada) e ficou um pouco mais para dentro para sobrar espaço à alavanca. O `/vulpus:hud` e o botão **Ocultar painel** do chat continuam funcionando.
+
+---
+
 ## 25/11/2026: silenciar, ver inventário, detector de farms e modo emergência (equipe)
 
 🔇 **Silenciar (mute):** Menu da equipe → **Silenciar (mute)**, ou `/vulpus:silenciar <nick> <30m|2h|1d> <motivo>` e `/vulpus:dessilenciar <nick>`. Sempre com prazo e motivo; vale até offline e depois de reiniciar. Quem está silenciado joga normal, mas o chat bloqueia a mensagem (e nada vai ao Discord). Só Admin e Dono silenciam alguém da equipe; dono não pode ser silenciado. Tudo fica no registro da equipe. Exige o pack **Vulpus Chat** ligado.

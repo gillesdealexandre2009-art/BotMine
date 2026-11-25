@@ -9,29 +9,7 @@
         "layer": 20,
         "controls": [
             {
-                "grupo_botao": {
-                    "type": "panel",
-                    "size": [
-                        "100%",
-                        "100%"
-                    ],
-                    "property_bag": {
-                        "#estado_painel": true
-                    },
-                    "controls": [
-                        {
-                            "vulpus_painel_estado@vulpus_hud.botao_painel": {}
-                        }
-                    ],
-                    "bindings": [
-                        {
-                            "binding_type": "view",
-                            "source_control_name": "vulpus_painel_estado",
-                            "source_property_name": "#toggle_state",
-                            "target_property_name": "#estado_painel"
-                        }
-                    ]
-                }
+                "vulpus_painel_estado@vulpus_hud.botao_painel": {}
             },
             {
                 "conteudo_painel@vulpus_hud.conteudo_painel": {}
@@ -47,9 +25,8 @@
         "bindings": [
             {
                 "binding_type": "view",
-                "source_control_name": "grupo_botao",
-                "resolve_sibling_scope": true,
-                "source_property_name": "#estado_painel",
+                "source_control_name": "vulpus_painel_estado",
+                "source_property_name": "#toggle_state",
                 "target_property_name": "#visible"
             }
         ],
@@ -98,7 +75,7 @@
         "anchor_from": "right_middle",
         "anchor_to": "right_middle",
         "offset": [
-            -4,
+            -14,
             0
         ],
         "property_bag": {
@@ -209,19 +186,22 @@
         "toggle_name": "vulpus_painel_alternar",
         "toggle_default_state": true,
         "size": [
-            24,
-            24
+            12,
+            20
         ],
         "anchor_from": "right_middle",
         "anchor_to": "right_middle",
         "offset": [
-            -4,
-            -100
+            -1,
+            0
         ],
         "layer": 60,
         "consume_hover_events": false,
         "focus_enabled": false,
         "default_focus_precedence": 10,
+        "sound_name": "random.click",
+        "sound_volume": 0.6,
+        "sound_pitch": 1.4,
         "checked_control": "ligado",
         "unchecked_control": "desligado",
         "button_mappings": [
@@ -235,23 +215,27 @@
             {
                 "ligado": {
                     "type": "image",
-                    "texture": "textures/vulpus/ui/painel_on",
+                    "texture": "textures/vulpus/ui/alavanca_on",
                     "size": [
-                        "100%",
-                        "100%"
+                        8,
+                        14
                     ],
-                    "alpha": 0.95
+                    "alpha": 0.7,
+                    "anchor_from": "center",
+                    "anchor_to": "center"
                 }
             },
             {
                 "desligado": {
                     "type": "image",
-                    "texture": "textures/vulpus/ui/painel_off",
+                    "texture": "textures/vulpus/ui/alavanca_off",
                     "size": [
-                        "100%",
-                        "100%"
+                        8,
+                        14
                     ],
-                    "alpha": 0.9
+                    "alpha": 0.7,
+                    "anchor_from": "center",
+                    "anchor_to": "center"
                 }
             }
         ]
