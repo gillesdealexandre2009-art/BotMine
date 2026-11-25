@@ -151,7 +151,7 @@ MC_SERVIDORES = (
 MC_SITE_URL = os.getenv("MC_SITE_URL", "https://site-production-f47b.up.railway.app")
 # Foto de quem fala no chat do jogo e não é Kitsune (uma cara cinza, hospedada no site); Kitsune usa a foto do Discord.
 MC_AVATAR_PADRAO = os.getenv("MC_AVATAR_PADRAO", MC_SITE_URL.rstrip("/") + "/img/jogador-cinza.png")
-MC_MAX_JOGADORES = _inteiro("MC_MAX_JOGADORES", 10)
+MC_MAX_JOGADORES = _inteiro("MC_MAX_JOGADORES", 12)
 # Painel do site (login com Discord), servido pelo próprio bot: endereço público do serviço no Railway (o retorno do login é <isto>/painel/callback).
 PAINEL_URL_PADRAO = "https://botmine-production-70b0.up.railway.app"
 # Cargo Kitsune do Discord (o /setup pode trocar): quem manda é o selo dentro do jogo, o cargo só espelha.
