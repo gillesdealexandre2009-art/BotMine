@@ -17,6 +17,8 @@ const RECOMPENSA_MAXIMA = 100_000_000;
 /** "vulpus:cla:ABC:6" ou "vulpus:cla:ABC:6:pordosol" */
 const TAG_CLA = /^vulpus:cla:([A-Z0-9]{3}):([0-9a-g])(?::([a-z]{1,16}))?$/;
 const TAG_NOME = "vulpus:nome:";
+/** "vulpus:emo:e508": o glyph do emoji antes do nome (só da faixa de emojis E400 a E5FF). */
+const TAG_EMO = /^vulpus:emo:(e[4-5][0-9a-f]{2})$/;
 const TAG_TEMA = /^vulpus:tema:([a-z]{1,16})$/;
 /** "vulpus:msgcor:b": cor da mensagem do Kitsune (só uma das CORES_MENSAGEM vale; qualquer outra coisa é ignorada). */
 const TAG_MSGCOR = /^vulpus:msgcor:([0-9a-hxy])$/;
@@ -31,7 +33,7 @@ const LETRAS_APELIDO = /^[A-Za-z0-9À-ÖØ-öø-ÿ _.-]+$/;
  * ou tema liberado para todos, ou apelido de um dono; "" = nenhum); msgCor = cor da mensagem (só com o selo; "" = branco).
  * recompensa = Caudas na cabeça (Caçada; 0 = nenhuma).
  * @typedef {{ nivel: number, rank: number, cargo: number, recompensa: number, kitsune: boolean,
- *   cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, booster?: boolean }} Identidade
+ *   cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, emoji?: string, booster?: boolean }} Identidade
  */
 
 /**
@@ -133,16 +135,18 @@ export function temCargo(player) {
  * @param {string[]} tags
  * @param {boolean} kitsune
  * @param {boolean} [booster]  o Booster também escolhe a cor da mensagem (e só ele pode a "h", o branco rosado/quartzo)
- * @returns {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string }}
+ * @returns {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, emoji: string }}
  */
 export function lerTags(tags, kitsune, booster = false) {
-  /** @type {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string }} */
-  const saida = { cla: null, apelido: "", tema: "", msgCor: "" };
+  /** @type {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, emoji: string }} */
+  const saida = { cla: null, apelido: "", tema: "", msgCor: "", emoji: "" };
   for (const tag of tags) {
     const cla = TAG_CLA.exec(tag);
     if (cla) saida.cla = { tag: cla[1], cor: cla[2], tema: cla[3] ?? "" };
     // O apelido vale sem selo também: o addon só põe a tag quando é de um dono (sem selo) ou de quem tem o selo.
     if (tag.startsWith(TAG_NOME)) saida.apelido = decodificar(tag.slice(TAG_NOME.length));
+    const emo = TAG_EMO.exec(tag);
+    if (emo) saida.emoji = String.fromCharCode(parseInt(emo[1], 16)); // o addon só põe a tag de quem pode (selo Kitsune ou dono), como no apelido
     // O tema também vale sem selo (de evento, ou liberado para todos): o addon só põe a tag de quem pode usar.
     const tema = TAG_TEMA.exec(tag);
     if (tema) saida.tema = tema[1];

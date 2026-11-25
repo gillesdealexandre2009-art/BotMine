@@ -14,6 +14,20 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 25/11/2026: emoji antes do nome (Kitsune) e emojis refeitos de verdade
+
+😺 **Emoji do nome:** quem tem o selo Kitsune escolhe um emoji que aparece **antes do nome**, no chat, sobre a cabeça e no placar (ex.: `🐱 Kope`). Fica em **Visual Kitsune → Emoji do nome** (grupos: carinhas, gestos, corações, bichos, comida, jogos e os emojis do servidor). A staff que reseta o visual de alguém também tira o emoji.
+
+🎨 **As 71 carinhas foram desenhadas à mão por peças** (rosto redondo com contorno e brilho; olhos, sobrancelhas, boca e detalhes de cada expressão como padrões pequenos), então os olhos não se misturam nem derretem. Macacos (4), dado, alvo, chave, 100, raiva, microfone, violão e festa também foram desenhados à mão; os demais passam pela conversão para pixel art (`tools/emoji_pixel.py`, corpo de 13 px). Coala ganhou olhos.
+
+## 25/11/2026: emojis redesenhados em pixel art
+
+🎨 **Emojis do teclado (237) refeitos em pixel art**, no estilo dos glyphs dos addons de emoji: corpo de 12 px com contorno escuro de 1 px, poucas cores, bordas duras e brilho leve (antes eram o desenho original só diminuído, borrado). Feito por `tools/emoji_pixel.py` (cada quadradinho recebe a cor que domina o pedaço do desenho, traços escuros como olhos e boca são preservados).
+
+🦊 **Emojis do servidor:** os de desenho chapado (carinhas, ícones) também viraram pixel art; os de foto ou arte cheia de detalhe ficaram como estavam, porque pixelar piorava.
+
+---
+
 ## 25/11/2026: painel de emojis refeito para o celular
 
 😀 **Painel de emojis compacto** (132x146, antes 152x169 com abas largas demais): categorias (carinhas, gestos, comida...) com páginas numeradas pequenas, 5 colunas x 4 linhas de células de 22. Abre no canto de CIMA, longe do teclado do celular.

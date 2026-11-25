@@ -1271,6 +1271,12 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_25_emoji_nome",
+        "😺 Minecraft · 25/11/2026: emoji antes do nome e emojis redesenhados",
+        "😺 Quem tem o selo **Kitsune** agora escolhe um **emoji para ficar antes do nome**, no chat, sobre a cabeça e no placar (ex.: 🐱 Kope). É em **Menu → Visual Kitsune → Emoji do nome**.\n\n"
+        "🎨 Os emojis do teclado foram **redesenhados em pixel art**: as carinhas ganharam olhos e bocas desenhados à mão (sem mistura nem derretimento) e os outros emojis têm contorno e cores limpas.",
+    ),
+    (
         "mc_2026_11_23_musicas_e_botoes",
         "🎵 Minecraft · 23/11/2026: 6 músicas novas e botões do chat e do painel arrumados",
         "🎵 A Jukebox ganhou **6 músicas novas**: os guardiões dos **andares 4, 5 e 6** da masmorra deixam **Brisa Tímida**, **Última Dança** e **Pedido de Ônix**. **Flor Rasa**, **Dama de Cristal** e **Baka Neon** são discos de evento.\n\n"

@@ -41,6 +41,7 @@ import { CHAVE_CONFIG, PADROES, PREFIXO_JOGADOR } from "../config.js";
  * @property {boolean} recebeuItem
  * @property {string} apelido  nome de exibição (só vale com o selo Kitsune; "" = o nome da conta)
  * @property {string} apelidoDono  apelido posto por um dono (vale mesmo sem selo e manda no apelido da pessoa; "" = nenhum)
+ * @property {string} emojiNome  emoji que aparece antes do nome (glyph da folha de emojis; vale com o selo Kitsune ou para dono; "" = nenhum)
  * @property {string} temaNome  tema de cor do nome (cores.js; vale com o selo Kitsune, com o desbloqueio do evento ou para dono; "" = sem tema)
  * @property {ExtrasKitsune} extras  mimos extras do selo Kitsune (chegada e saída, looks salvos, cor da mensagem; só valem com o selo)
  * @property {string[]} conquistas  ids das conquistas ganhas (sistemas/conquistas.js)
@@ -124,6 +125,7 @@ function dadosNovos() {
     apelido: "",
     apelidoDono: "",
     temaNome: "",
+    emojiNome: "",
     extras: extrasNovos(),
     conquistas: [],
     coresExtras: [],
@@ -249,6 +251,7 @@ function completar(lido) {
     apelido: typeof lido.apelido === "string" ? lido.apelido.slice(0, 16) : base.apelido,
     apelidoDono: typeof lido.apelidoDono === "string" ? lido.apelidoDono.slice(0, 16) : base.apelidoDono,
     temaNome: typeof lido.temaNome === "string" ? lido.temaNome.slice(0, 16) : base.temaNome,
+    emojiNome: typeof lido.emojiNome === "string" && /^[\uE400-\uE5FF]$/.test(lido.emojiNome) ? lido.emojiNome : base.emojiNome,
     extras: extrasLidos(lido.extras),
     conquistas: listaTexto(lido.conquistas),
     coresExtras: listaTexto(lido.coresExtras),

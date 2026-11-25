@@ -210,7 +210,8 @@ export function montarLinha(nome, identidade, mensagem, marca = "") {
   const kitsune = (identidade.kitsune ? ` ${glyph(G.KITSUNE)}` : "") + (identidade.booster ? " §d✦§r" : ""); // ✦ rosa = Booster do servidor
   const corNome = cargo ? cargo.cor : "§f";
   const visivel = identidade.apelido || nome;
-  const nomeFinal = pintar(visivel, identidade.tema, Math.floor(Date.now() / 250)) ?? corNome + visivel;
+  const emojiNome = identidade.emoji ? `§f${identidade.emoji}§r ` : ""; // emoji que o Kitsune escolheu, antes do nome
+  const nomeFinal = emojiNome + (pintar(visivel, identidade.tema, Math.floor(Date.now() / 250)) ?? corNome + visivel);
   const cla = identidade.cla
     ? `§8[${pintar(identidade.cla.tag, identidade.cla.tema, Math.floor(Date.now() / 250)) ?? `§${identidade.cla.cor}${identidade.cla.tag}`}§8] `
     : "";

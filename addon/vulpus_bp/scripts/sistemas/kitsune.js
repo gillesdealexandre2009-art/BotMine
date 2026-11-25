@@ -18,6 +18,8 @@ import * as textos from "../textos/kitsune.js";
 import * as textosArmadura from "../textos/forja_temas.js";
 import * as textosAntecipado from "../textos/antecipado.js";
 import * as textosTempo from "../textos/kitsune_tempo.js";
+import { EMOJIS } from "../emojis.js";
+import { GRUPOS_EMOJI } from "../emojis_grupos.js";
 import { menuAbate } from "./abate.js";
 import { emAcessoAntecipado, haTemaLiberado, liberadoParaTodos, listarAntecipados, marcaDe } from "./cosmetico_antecipado.js";
 import { infoNivel } from "./niveis.js";
@@ -85,6 +87,31 @@ export function apelidoDe(player) {
   return apelido && LETRAS_APELIDO.test(apelido) ? apelido : "";
 }
 
+/** Emoji antes do nome: só com o selo Kitsune (ou dono) e só um glyph da nossa folha. @param {Player} player */
+export function emojiNomeDe(player) {
+  if (!temSelo(player) && !ehDono(player)) return "";
+  const e = dadosJogador(player).emojiNome;
+  return /^[\uE400-\uE5FF]$/.test(e) ? e : "";
+}
+
+/**
+ * Escolhe (ou tira, com "") o emoji do nome.
+ * @param {Player} player @param {string} glyph
+ */
+export function definirEmojiNome(player, glyph) {
+  if (glyph !== "" && !/^[\uE400-\uE5FF]$/.test(glyph)) return false;
+  if (glyph !== "" && !temSelo(player) && !ehDono(player)) {
+    erro(player, textos.EMOJI_SO_KITSUNE);
+    return false;
+  }
+  editarJogador(player, (d) => {
+    d.emojiNome = glyph;
+  });
+  avisarMudanca(player);
+  ok(player, glyph ? textos.EMOJI_OK(nomeExibido(player)) : textos.EMOJI_TIRADO);
+  return true;
+}
+
 /**
  * Se a pessoa pode usar este tema: dono usa qualquer um; os comuns pedem o selo Kitsune, os animados o selo e o nível
  * mínimo (config temaAnimadoNivel) e os de evento só valem para quem os desbloqueou. Tema marcado como acesso antecipado
@@ -142,7 +169,8 @@ export function nomeVisivel(player) {
  */
 export function nomeExibido(player, corPadrao = "§f", fase = 0) {
   const nome = nomeVisivel(player);
-  return `${pintar(nome, temaNomeDe(player), fase) ?? corPadrao + nome}§r`;
+  const emoji = emojiNomeDe(player);
+  return `${emoji ? `§f${emoji}§r ` : ""}${pintar(nome, temaNomeDe(player), fase) ?? corPadrao + nome}§r`;
 }
 
 /** Só letras e números, sem acento (para comparar nomes parecidos). @param {string} texto */
@@ -269,6 +297,7 @@ export function resetarVisual(staff, alvoId) {
   const dados = editarJogador(alvoId, (d) => {
     d.apelido = "";
     d.temaNome = "";
+    d.emojiNome = "";
   });
   const alvo = porId(alvoId);
   avisarMudanca(alvo);
@@ -303,6 +332,7 @@ export async function menuKitsune(player, voltar) {
     });
   }
   lista.botao(textos.BOTAO_COR, ICONES.tema, (p) => menuTemaNome(p, aqui));
+  lista.botao(textos.BOTAO_EMOJI, ICONES.apelido, (p) => menuEmojiNome(p, aqui));
   lista.botao(textos.BOTAO_ABATE, ICONES.ajustes, (p) => menuAbate(p, aqui));
   lista.botao(textosArmadura.BOTAO_ARMADURAS_KITSUNE, ICONES.kitsune, async (p) => {
     await new Lista(textosArmadura.TITULO_ARMADURAS_KITSUNE).texto(textosArmadura.INFO_ARMADURAS_KITSUNE).voltar(aqui).abrir(p);
@@ -311,6 +341,47 @@ export async function menuKitsune(player, voltar) {
     lista.botao(textos.BOTAO_TIRAR, ICONES.nao, async (p) => {
       tirarApelido(p);
       await aqui();
+    });
+  }
+  await lista.voltar(voltar).abrir(player);
+}
+
+/**
+ * Escolha do emoji do nome: primeiro o grupo (carinhas, gestos, comida...), depois o emoji, com a prévia no nome.
+ * @param {Player} player
+ * @param {() => any} voltar
+ */
+async function menuEmojiNome(player, voltar) {
+  const atual = emojiNomeDe(player);
+  const grupos = [...GRUPOS_EMOJI, { nome: "Vulpus", glyphs: Object.values(EMOJIS) }].filter((g) => g.glyphs.length > 0);
+  const lista = new Lista(textos.TITULO_EMOJI).texto(textos.EMOJI_ESCOLHA(atual));
+  if (atual) {
+    lista.botao(textos.EMOJI_SEM, ICONES.nao, async (p) => {
+      definirEmojiNome(p, "");
+      await voltar();
+    });
+  }
+  for (const g of grupos) {
+    lista.botao(`${g.glyphs[0]} ${textos.EMOJI_GRUPO(g.nome, g.glyphs.length)}`, ICONES.apelido, (p) => menuEmojiGrupo(p, g, voltar, () => menuEmojiNome(p, voltar)));
+  }
+  await lista.voltar(voltar).abrir(player);
+}
+
+/**
+ * Os emojis de um grupo, um botão cada (o próprio emoji e o seu nome pintado como prévia).
+ * @param {Player} player
+ * @param {{ nome: string, glyphs: string[] }} grupo
+ * @param {() => any} aoEscolher  depois de escolher (volta ao menu do visual)
+ * @param {() => any} voltar
+ */
+async function menuEmojiGrupo(player, grupo, aoEscolher, voltar) {
+  const atual = emojiNomeDe(player);
+  const nome = nomeVisivel(player);
+  const lista = new Lista(grupo.nome).texto(textos.EMOJI_ESCOLHA(atual));
+  for (const g of grupo.glyphs) {
+    lista.botao(`§f${g}§r ${pintar(nome, temaNomeDe(player)) ?? nome}${g === atual ? " §a✔" : ""}`, ICONES.apelido, async (p) => {
+      definirEmojiNome(p, g);
+      await aoEscolher();
     });
   }
   await lista.voltar(voltar).abrir(player);

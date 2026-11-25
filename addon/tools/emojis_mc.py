@@ -21,6 +21,10 @@ from pathlib import Path
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import emoji_pixel  # noqa: E402
+
 ADDON = Path(__file__).resolve().parent.parent
 CELULA = 16  # folha 256x256 (16x16 células de 16 px). No Bedrock 1 pixel desenhado = 1 unidade de tela: folha maior NÃO deixa o emoji menor, só maior
 TAM = 14  # tamanho do desenho (= unidades de tela): 14 fica um pouco maior que a letra (8), como os emojis do próprio Minecraft
@@ -85,7 +89,10 @@ def montar(emojis: list[dict], imagens: dict[str, bytes]) -> tuple[Image.Image, 
         img = Image.open(io.BytesIO(imagens[str(e["id"])]))
         img.seek(0)
         img = img.convert("RGBA")
-        img.thumbnail((TAM, TAM), Image.LANCZOS)
+        if emoji_pixel.desenho_plano(img):
+            img = emoji_pixel.pixelar(img)  # carinhas e ícones chapados: pixel art no estilo dos glyphs de referência
+        else:
+            img.thumbnail((TAM, TAM), Image.LANCZOS)  # foto ou arte cheia de detalhe: pixelar piora, então segue como estava
         x, y = (i % 16) * CELULA, (i // 16) * CELULA
         folha.alpha_composite(img, (x + (CELULA - img.width) // 2, y + DESCE + (TAM - img.height) // 2))
         tabela[nome] = chr(BASE + i)

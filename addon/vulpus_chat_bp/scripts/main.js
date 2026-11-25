@@ -20,7 +20,7 @@ const MARCA_LOCAL = "§8[§bLocal§8] ";
 const MARCA_LONGE = "§8[§7Local · longe§8] ";
 const MARCA_TIME = "§8[§6Time§8] ";
 /** Identidade neutra para falar em local/time quando o canal do pack principal não existe (nunca vaza para todos). */
-const IDENTIDADE_NEUTRA = Object.freeze({ nivel: 0, rank: 0, cargo: 0, recompensa: 0, kitsune: false, cla: null, apelido: "", tema: "", msgCor: "" });
+const IDENTIDADE_NEUTRA = Object.freeze({ nivel: 0, rank: 0, cargo: 0, recompensa: 0, kitsune: false, cla: null, apelido: "", tema: "", msgCor: "", emoji: "" });
 
 /**
  * Escreve um erro no Content Log com o prefixo [Vulpus Chat].

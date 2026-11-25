@@ -15,11 +15,18 @@ Uso, a partir da pasta addon/:   python tools/emojis_padrao.py
 from __future__ import annotations
 
 import json
+import sys
 import urllib.request
 from pathlib import Path
 
 from PIL import Image
 
+import emoji_pixel
+import emoji_rosto
+import emoji_sprites
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
 ADDON = Path(__file__).resolve().parent.parent
 CACHE = Path(__file__).resolve().parent / ".cache_twemoji"
 CELULA = 16  # folha 256x256 (16x16 células de 16 px). No Bedrock 1 pixel desenhado = 1 unidade de tela: folha maior NÃO deixa o emoji menor, só maior
@@ -37,6 +44,8 @@ GRUPOS: list[tuple[str, list[str]]] = [
     ("Comida", "1f34e 1f34a 1f34b 1f34c 1f349 1f347 1f353 1f352 1f351 1f34d 1f95d 1f345 1f955 1f33d 1f354 1f355 1f32d 1f32e 1f35f 1f357 1f356 1f363 1f35c 1f35d 1f370 1f382 1f36a 1f36b 1f36d 1f369 1f366 1f37f 1f95b 2615 1f375 1f37a 1f37b 1f942 1f377".split()),
     ("Jogos e objetos", "26bd 1f3c0 1f3c8 1f3be 1f3ae 1f3b2 1f3af 1f3b5 1f3a7 1f3a4 1f3b8 1f3c6 1f3c5 1f947 1f948 1f949 1f451 1f48e 1f4b0 1f381 1f389 1f38a 1f388 1f4f1 1f4bb 1f4a1 1f4da 270f 1f4cc 1f511 1f512 1f528 26cf 1f5e1 1f6e1 1f3f9 1f9ea 1f4a3 1f9f1 1f680 2708 1f697 26a1".split()),
 ]
+# ajustes por emoji (parâmetros de emoji_pixel.pixelar) quando o padrão não fica bom: código Unicode -> {corpo, cores}
+AJUSTES: dict[str, dict] = {}
 # o mesmo emoji não entra duas vezes (a ordem dos grupos manda)
 VISTOS: set[str] = set()
 
@@ -83,9 +92,19 @@ def main() -> None:
         if img is None:
             print("sem imagem:", codigo)
             continue
-        img = img.resize((TAM, TAM), Image.LANCZOS)
+        pos_no_grupo = sum(1 for t in tabela if t["grupo"] == nome)
+        espec = emoji_rosto.CARINHAS.get(pos_no_grupo) if nome == "Carinhas" else emoji_rosto.MACACOS.get(codigo)
+        if espec is not None:
+            img = emoji_rosto.rosto(espec)  # carinhas e macacos: desenhados por peças (olhos, boca, extras), sem derreter
+        elif codigo in emoji_sprites.SPRITES:
+            img = emoji_sprites.SPRITES[codigo]()  # desenhado à mão
+        else:
+            img = emoji_pixel.pixelar(img, **AJUSTES.get(codigo, {}))  # o resto: pixel art a partir do desenho
+            for rx, ry, rc in emoji_sprites.RETOQUES.get(codigo, []):
+                if 0 <= rx < img.width and 0 <= ry < img.height:
+                    img.putpixel((rx, ry), (*rc, 255))
         i = len(tabela)
-        x, y = (i % 16) * CELULA + (CELULA - TAM) // 2, (i // 16) * CELULA + DESCE
+        x, y = (i % 16) * CELULA + (CELULA - img.width) // 2, (i // 16) * CELULA + DESCE
         folha.alpha_composite(img, (x, y))
         tabela.append({"grupo": nome, "emoji": chr(int(codigo, 16)), "glyph": chr(BASE + i)})
     (ADDON / "vulpus_rp/font").mkdir(parents=True, exist_ok=True)
@@ -94,6 +113,23 @@ def main() -> None:
     corpo = "// @ts-check\n// Emojis PADRÃO do teclado como glyphs do RP (font/glyph_E5.png). GERADO por tools/emojis_padrao.py: não edite à mão.\n// Desenhos: Twemoji (CC-BY 4.0), veja addon/CREDITOS.md.\n\n"
     corpo += "/** @type {Readonly<Record<string, string>>} emoji Unicode → caractere do glyph */\nexport const PADRAO = Object.freeze({\n"
     corpo += "".join(f'  "\\u{{{ord(t["emoji"]):X}}}": "\\u{ord(t["glyph"]):04X}",\n' for t in tabela) + "});\n"
+    # grupos para o menu "Emoji do nome" do visual Kitsune (por grupo, na ordem do painel)
+    grupos: dict[str, list[str]] = {}
+    for t in tabela:
+        grupos.setdefault(t["grupo"], []).append(t["glyph"])
+    nomes = {"Coracoes e simbolos": "Corações e símbolos"}
+    linhas = [
+        "// @ts-check",
+        '// Grupos dos emojis PADRÃO (menu "Emoji do nome"). GERADO por tools/emojis_padrao.py: não edite à mão.',
+        "",
+        "/** @type {readonly { nome: string, glyphs: string[] }[]} */",
+        "export const GRUPOS_EMOJI = Object.freeze([",
+    ]
+    for g, itens_g in grupos.items():
+        glyphs = ", ".join('"\\u%04X"' % ord(c) for c in itens_g)
+        linhas.append("  { nome: " + json.dumps(nomes.get(g, g), ensure_ascii=False) + ", glyphs: [" + glyphs + "] },")
+    linhas.append("]);")
+    (ADDON / "vulpus_bp/scripts/emojis_grupos.js").write_text("\n".join(linhas) + "\n", encoding="utf-8")
     for destino in ("vulpus_bp/scripts/emojis_padrao.js", "vulpus_chat_bp/scripts/emojis_padrao.js"):
         (ADDON / destino).write_text(corpo, encoding="utf-8")
     print(f"{len(tabela)} emoji(s) padrão prontos (folha {CELULA * 16}x{CELULA * 16}).")

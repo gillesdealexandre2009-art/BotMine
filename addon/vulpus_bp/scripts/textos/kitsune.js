@@ -62,3 +62,16 @@ export const RESETADO = "A staff tirou seu apelido e sua cor. Na dúvida, conver
 
 export const DESC_APELIDO = "Apelido do selo Kitsune (sem nome abre o menu; tirar volta ao da conta)";
 export const DESC_RESET = "Tira o apelido e a cor de alguém";
+
+// emoji antes do nome
+export const BOTAO_EMOJI = "Emoji do nome";
+export const TITULO_EMOJI = "Emoji do nome";
+/** @param {string} atual */
+export const EMOJI_ESCOLHA = (atual) => `§7O emoji aparece antes do seu nome: no chat, sobre a cabeça e no placar.${atual ? `\n§7Agora: ${atual}` : ""}`;
+export const EMOJI_SEM = "Sem emoji";
+/** @param {string} grupo @param {number} n */
+export const EMOJI_GRUPO = (grupo, n) => `${grupo}\n§7${n} emojis`;
+/** @param {string} nome */
+export const EMOJI_OK = (nome) => `Pronto! Seu nome agora aparece assim: ${nome}`;
+export const EMOJI_TIRADO = "Tirei o emoji do seu nome.";
+export const EMOJI_SO_KITSUNE = "O emoji do nome é mimo do selo Kitsune.";

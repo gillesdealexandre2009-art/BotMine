@@ -14,7 +14,7 @@ import * as geral from "../textos/geral.js";
 import * as textos from "../textos/niveis.js";
 import { config } from "../core/db.js";
 import { aoMudarCla, tagDe, tagPintada } from "./cla_dados.js";
-import { aoMudarVisual, apelidoDe, nomeExibido, resetarVisual, temaNomeDe } from "./kitsune.js";
+import { aoMudarVisual, apelidoDe, emojiNomeDe, nomeExibido, resetarVisual, temaNomeDe } from "./kitsune.js";
 import { corMensagemDe, TAG_MSGCOR } from "./kitsune_extras.js";
 import { aoSubirNivel, infoNivel } from "./niveis.js";
 
@@ -61,6 +61,7 @@ const PARTICIPANTE_CHAT_RAIO = "#chat_raio";
 /** Tags de entidade lidas pelo chat: clã ("vulpus:cla:ABC:6[:tema]"), apelido e tema do nome (Kitsune). */
 const TAG_CLA = "vulpus:cla:";
 const TAG_NOME = "vulpus:nome:";
+const TAG_EMO = "vulpus:emo:";
 const TAG_TEMA = "vulpus:tema:";
 
 const TICKS_PRIMEIRA = 20;
@@ -213,6 +214,7 @@ export function atualizarIdentidade(player) {
     cla ? `${TAG_CLA}${cla.tag}:${cla.cor}${cla.tema ? `:${cla.tema}` : ""}` : "",
     apelido ? TAG_NOME + encodeURIComponent(apelido) : "",
     temaNome ? TAG_TEMA + temaNome : "",
+    emojiNomeDe(player) ? TAG_EMO + emojiNomeDe(player).charCodeAt(0).toString(16) : "",
     corMensagemDe(player) ? TAG_MSGCOR + corMensagemDe(player) : "",
   ]);
   const c = canalValido();
@@ -230,7 +232,7 @@ export function atualizarIdentidade(player) {
  * @param {string[]} desejadas
  */
 function sincronizarTags(player, desejadas) {
-  const atuais = player.getTags().filter((t) => t.startsWith(TAG_CLA) || t.startsWith(TAG_NOME) || t.startsWith(TAG_TEMA) || t.startsWith(TAG_MSGCOR));
+  const atuais = player.getTags().filter((t) => t.startsWith(TAG_CLA) || t.startsWith(TAG_NOME) || t.startsWith(TAG_TEMA) || t.startsWith(TAG_EMO) || t.startsWith(TAG_MSGCOR));
   for (const tag of atuais) if (!desejadas.includes(tag)) player.removeTag(tag);
   for (const tag of desejadas) if (tag && !atuais.includes(tag)) player.addTag(tag);
 }
