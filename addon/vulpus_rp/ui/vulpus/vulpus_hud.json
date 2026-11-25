@@ -75,7 +75,7 @@
         "anchor_from": "right_middle",
         "anchor_to": "right_middle",
         "offset": [
-            -44,
+            -48,
             0
         ],
         "property_bag": {
@@ -186,13 +186,13 @@
         "toggle_name": "vulpus_painel_alternar",
         "toggle_default_state": true,
         "size": [
-            36,
-            52
+            44,
+            64
         ],
         "anchor_from": "right_middle",
         "anchor_to": "right_middle",
         "offset": [
-            -6,
+            -2,
             0
         ],
         "layer": 60,
