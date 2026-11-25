@@ -70,5 +70,5 @@ def test_interface_do_chat_e_do_painel_lateral():
     b = hud["conteudo_painel"]["bindings"][0]  # um salto só: o conteúdo liga no #toggle_state do próprio interruptor
     assert b["source_control_name"] == "vulpus_painel_estado" and b["source_property_name"] == "#toggle_state" and b["target_property_name"] == "#visible"
     assert hud["botao_painel"]["sound_name"] == "random.click" and hud["botao_painel"]["size"][0] <= 48  # alavanca pequena, com som de clique
-    for tex in ("emoji_botao", "emoji_cel", "alavanca_ligando", "alavanca_desligando"):
+    for tex in ("emoji_botao", "emoji_cel", "alavanca_ligada", "alavanca_desligada"):
         assert (RP / f"textures/vulpus/ui/{tex}.png").exists()

@@ -215,18 +215,13 @@
             {
                 "ligado": {
                     "type": "image",
-                    "texture": "textures/vulpus/ui/alavanca_ligando",
+                    "texture": "textures/vulpus/ui/alavanca_ligada",
                     "size": [
                         "100%",
                         "100%"
                     ],
-                    "uv_size": [
-                        36,
-                        52
-                    ],
                     "alpha": 1.0,
                     "anims": [
-                        "@vulpus_hud.anim_alavanca_ligando",
                         "@vulpus_hud.anim_alavanca_fade"
                     ]
                 }
@@ -234,18 +229,13 @@
             {
                 "desligado": {
                     "type": "image",
-                    "texture": "textures/vulpus/ui/alavanca_desligando",
+                    "texture": "textures/vulpus/ui/alavanca_desligada",
                     "size": [
                         "100%",
                         "100%"
                     ],
-                    "uv_size": [
-                        36,
-                        52
-                    ],
                     "alpha": 1.0,
                     "anims": [
-                        "@vulpus_hud.anim_alavanca_desligando",
                         "@vulpus_hud.anim_alavanca_fade"
                     ]
                 }
@@ -255,28 +245,6 @@
         "checked_locked_control": "ligado",
         "unchecked_hover_control": "desligado",
         "unchecked_locked_control": "desligado"
-    },
-    "anim_alavanca_ligando": {
-        "anim_type": "flip_book",
-        "initial_uv": [
-            0,
-            0
-        ],
-        "frame_count": 5,
-        "frame_step": 52,
-        "fps": 24,
-        "looping": false
-    },
-    "anim_alavanca_desligando": {
-        "anim_type": "flip_book",
-        "initial_uv": [
-            0,
-            0
-        ],
-        "frame_count": 5,
-        "frame_step": 52,
-        "fps": 24,
-        "looping": false
     },
     "anim_alavanca_fade": {
         "anim_type": "alpha",
