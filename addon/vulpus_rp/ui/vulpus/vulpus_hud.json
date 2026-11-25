@@ -75,7 +75,7 @@
         "anchor_from": "right_middle",
         "anchor_to": "right_middle",
         "offset": [
-            -14,
+            -40,
             0
         ],
         "property_bag": {
@@ -186,13 +186,13 @@
         "toggle_name": "vulpus_painel_alternar",
         "toggle_default_state": true,
         "size": [
-            32,
-            56
+            40,
+            80
         ],
         "anchor_from": "right_middle",
         "anchor_to": "right_middle",
         "offset": [
-            -1,
+            0,
             0
         ],
         "layer": 60,
@@ -252,8 +252,12 @@
                                 "anims": [
                                     "@vulpus_hud.anim_trilho_aparece"
                                 ],
-                                "anchor_from": "center",
-                                "anchor_to": "center"
+                                "anchor_from": "right_middle",
+                                "anchor_to": "right_middle",
+                                "offset": [
+                                    -4,
+                                    0
+                                ]
                             }
                         },
                         {
@@ -265,10 +269,10 @@
                                     6
                                 ],
                                 "layer": 2,
-                                "anchor_from": "center",
-                                "anchor_to": "center",
+                                "anchor_from": "right_middle",
+                                "anchor_to": "right_middle",
                                 "offset": [
-                                    0,
+                                    -5,
                                     -4
                                 ],
                                 "alpha": 1.0,
@@ -321,8 +325,12 @@
                                 "anims": [
                                     "@vulpus_hud.anim_trilho_aparece"
                                 ],
-                                "anchor_from": "center",
-                                "anchor_to": "center"
+                                "anchor_from": "right_middle",
+                                "anchor_to": "right_middle",
+                                "offset": [
+                                    -4,
+                                    0
+                                ]
                             }
                         },
                         {
@@ -334,10 +342,10 @@
                                     6
                                 ],
                                 "layer": 2,
-                                "anchor_from": "center",
-                                "anchor_to": "center",
+                                "anchor_from": "right_middle",
+                                "anchor_to": "right_middle",
                                 "offset": [
-                                    0,
+                                    -5,
                                     4
                                 ],
                                 "alpha": 1.0,
@@ -361,11 +369,11 @@
         "easing": "out_cubic",
         "duration": 0.18,
         "from": [
-            0,
+            -5,
             4
         ],
         "to": [
-            0,
+            -5,
             -4
         ]
     },
@@ -374,11 +382,11 @@
         "easing": "out_cubic",
         "duration": 0.18,
         "from": [
-            0,
+            -5,
             -4
         ],
         "to": [
-            0,
+            -5,
             4
         ]
     },

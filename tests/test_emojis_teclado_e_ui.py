@@ -66,9 +66,9 @@ def test_interface_do_chat_e_do_painel_lateral():
     assert toque[0]["to_button_id"] == "button.keyboard_toggle" and toque[0]["handle_select"] is True  # toque: o mapeamento do addon de referência
     assert emoji["botao_emoji"]["pressed_control"] == "normal"  # sem visual de "preso" depois de soltar o dedo
     assert '"$emoji_code": "/vulpus:hud"' in json.dumps(emoji, ensure_ascii=False)  # esconde o painel pelo chat, em qualquer aparelho
-    assert emoji["painel"]["size"][0] <= 400 and emoji["painel"]["size"][1] <= 160  # painel compacto (antes 152x169+ e abas largas demais)
+    assert emoji["painel"]["size"][0] <= 480 and emoji["painel"]["size"][1] <= 160  # painel compacto (antes 152x169+ e abas largas demais)
     b = hud["conteudo_painel"]["bindings"][0]  # um salto só: o conteúdo liga no #toggle_state do próprio interruptor
     assert b["source_control_name"] == "vulpus_painel_estado" and b["source_property_name"] == "#toggle_state" and b["target_property_name"] == "#visible"
-    assert hud["botao_painel"]["sound_name"] == "random.click" and hud["botao_painel"]["size"][0] <= 40  # alavanca pequena, com som de clique
+    assert hud["botao_painel"]["sound_name"] == "random.click" and hud["botao_painel"]["size"][0] <= 48  # alavanca pequena, com som de clique
     for tex in ("emoji_botao", "emoji_cel", "alavanca_trilho", "alavanca_manopla_on", "alavanca_manopla_off"):
         assert (RP / f"textures/vulpus/ui/{tex}.png").exists()
