@@ -260,7 +260,8 @@
         "checked_hover_control": "ligado",
         "checked_locked_control": "ligado",
         "unchecked_hover_control": "desligado",
-        "unchecked_locked_control": "desligado"
+        "unchecked_locked_control": "desligado",
+        "always_handle_pointer": true
     },
     "anim_alavanca_fade": {
         "anim_type": "alpha",
@@ -322,7 +323,8 @@
                     ]
                 }
             }
-        ]
+        ],
+        "always_handle_pointer": true
     },
     "tb_2": {
         "type": "toggle",
@@ -339,7 +341,7 @@
             0
         ],
         "layer": 60,
-        "consume_hover_events": false,
+        "consume_hover_events": true,
         "focus_enabled": false,
         "default_focus_precedence": 10,
         "button_mappings": [
@@ -377,7 +379,8 @@
                     ]
                 }
             }
-        ]
+        ],
+        "always_handle_pointer": true
     },
     "tb_3": {
         "type": "toggle",
@@ -486,7 +489,8 @@
                     ]
                 }
             }
-        ]
+        ],
+        "always_handle_pointer": true
     },
     "ideia_lua": {
         "type": "toggle",
@@ -540,6 +544,7 @@
                     ]
                 }
             }
-        ]
+        ],
+        "always_handle_pointer": true
     }
 }
