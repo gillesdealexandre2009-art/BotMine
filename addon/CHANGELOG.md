@@ -4,9 +4,9 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
-## 25/11/2026: botão do painel lateral virou uma alavanca pequena
+## 25/11/2026: botão do painel lateral virou um botão quadrado sol e lua
 
-📟 **Painel lateral:** o botão agora é uma **alavanca de interruptor pequena** (8x14), quase imperceptível, colada na borda direita no meio da tela (antes era um quadrado grande lá em cima). Alavanca para cima e laranja = painel ligado; para baixo e cinza = desligado. Faz um **clique** ao apertar. O painel agora liga direto no estado do interruptor (antes passava por um intermediário e não escondia nada) e ficou um pouco mais para dentro para sobrar espaço à alavanca. O `/vulpus:hud` e o botão **Ocultar painel** do chat continuam funcionando.
+📟 **Painel lateral:** o botão agora é um **quadrado de 20x20 no canto de cima, à direita, do próprio placar**. **Sol** laranja = placar à mostra; **lua** azulada = escondido. Aperte para alternar, com clique e um fade suave. O placar passou para o canto de cima, à direita (fixo), para o botão ficar sempre no canto dele, aberto ou fechado. O `/vulpus:hud` e o botão **Ocultar painel** do chat continuam funcionando.
 
 ---
 
