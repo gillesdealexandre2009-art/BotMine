@@ -56,10 +56,10 @@ def test_vitrines_e_bypass_do_dono():
 def test_botao_do_painel_lateral_e_o_proprio_toggle():
     hud = json.loads((RP / "ui/vulpus/vulpus_hud.json").read_text(encoding="utf-8"))
     grupo = hud["sidebar"]["controls"][0]["grupo_botao"]
-    assert "botao_painel@vulpus_hud.botao_painel" in grupo["controls"][0]
-    molde = hud["botao_painel@common_toggles.light_content_toggle"]  # o mesmo molde do botão de emojis: o jogo expõe o #toggle_state de verdade
-    assert molde["$toggle_view_binding_name"] == "vulpus_painel_estado" and molde["$toggle_default_state"] is True
-    assert grupo["bindings"][0]["source_control_name"] == "vulpus_painel_estado"  # o nome que o binding lê é o do molde
+    assert "vulpus_painel_estado@vulpus_hud.botao_painel" in grupo["controls"][0]  # o nome do controle é o que o binding lê
+    botao = hud["botao_painel"]  # interruptor à mão: o tipo que reagiu ao toque no celular (o molde do jogo não foi confirmado na tela de jogo)
+    assert botao["type"] == "toggle" and botao["toggle_default_state"] is True and botao["focus_enabled"] is False and botao["default_focus_precedence"] == 10
+    assert grupo["bindings"][0]["source_control_name"] == "vulpus_painel_estado"
 
 
 def test_cor_de_mensagem_em_gradiente_do_booster_miku_e_bocchi():

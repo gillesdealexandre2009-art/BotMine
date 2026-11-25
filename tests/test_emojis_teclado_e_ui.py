@@ -59,7 +59,7 @@ def test_interface_do_chat_e_do_painel_lateral():
     assert len(textos) >= 270 and len(set(textos)) == len(textos)  # padrão + servidor, sem repetir
     assert emoji["botao_emoji"]["text_box_name"] == "#message_text_box"
     hud = json.loads((ui / "vulpus/vulpus_hud.json").read_text(encoding="utf-8"))
-    assert hud["botao_painel@common_toggles.light_content_toggle"]["$toggle_default_state"] is True  # molde do jogo (expõe #toggle_state)
+    assert hud["botao_painel"]["type"] == "toggle" and hud["botao_painel"]["toggle_default_state"] is True  # interruptor que reagiu ao toque no celular
     mapeamentos = emoji["botao_emoji"]["button_mappings"]
     assert not any(m["from_button_id"] == "button.menu_ok" for m in mapeamentos)  # um toque, uma seleção (antes saíam dois emojis)
     toque = emoji["botao_emoji_touch@vulpus_emoji.botao_emoji"]["button_mappings"]
