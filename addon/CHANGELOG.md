@@ -6,7 +6,7 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ## 25/11/2026: botão do painel lateral virou um botão quadrado sol e lua
 
-📟 **Painel lateral:** o botão agora é um **quadrado de 20x20 no canto de cima, à direita, do próprio placar**. **Sol** laranja = placar à mostra; **lua** azulada = escondido. Aperte para alternar, com clique e um fade suave. O placar passou para o canto de cima, à direita (fixo), para o botão ficar sempre no canto dele, aberto ou fechado. O `/vulpus:hud` e o botão **Ocultar painel** do chat continuam funcionando.
+📟 **Painel lateral:** o botão agora é um **quadrado de 28x28 no canto de cima, à direita, do próprio placar**. **Sol** laranja = placar à mostra; **lua** azulada = escondido. **Toque DUAS vezes** (duplo toque) para alternar: o Minecraft só "seleciona" um botão da tela de jogo no primeiro toque e aperta no segundo; isso é limite do jogo, vale para qualquer botão na tela de jogo. O placar passou para o canto de cima, à direita (fixo), para o botão ficar sempre no canto dele, aberto ou fechado. O `/vulpus:hud` e o botão **Ocultar painel** do chat (um toque só) continuam funcionando.
 
 ---
 
