@@ -75,7 +75,7 @@
         "anchor_from": "right_middle",
         "anchor_to": "right_middle",
         "offset": [
-            -38,
+            -44,
             0
         ],
         "property_bag": {
@@ -186,7 +186,7 @@
         "toggle_name": "vulpus_painel_alternar",
         "toggle_default_state": true,
         "size": [
-            30,
+            36,
             52
         ],
         "anchor_from": "right_middle",
@@ -214,147 +214,39 @@
         "controls": [
             {
                 "ligado": {
-                    "type": "panel",
+                    "type": "image",
+                    "texture": "textures/vulpus/ui/alavanca_ligando",
                     "size": [
                         "100%",
                         "100%"
                     ],
-                    "anchor_from": "center",
-                    "anchor_to": "center",
-                    "controls": [
-                        {
-                            "area": {
-                                "type": "image",
-                                "texture": "textures/ui/White",
-                                "color": [
-                                    0,
-                                    0,
-                                    0
-                                ],
-                                "alpha": 0.02,
-                                "size": [
-                                    "100%",
-                                    "100%"
-                                ],
-                                "layer": 0
-                            }
-                        },
-                        {
-                            "trilho": {
-                                "type": "image",
-                                "texture": "textures/vulpus/ui/alavanca_trilho",
-                                "size": [
-                                    14,
-                                    26
-                                ],
-                                "alpha": 0.85,
-                                "layer": 1,
-                                "anims": [
-                                    "@vulpus_hud.anim_trilho_aparece"
-                                ],
-                                "anchor_from": "center",
-                                "anchor_to": "center",
-                                "offset": [
-                                    0,
-                                    0
-                                ]
-                            }
-                        },
-                        {
-                            "manopla": {
-                                "type": "image",
-                                "texture": "textures/vulpus/ui/alavanca_manopla_on",
-                                "size": [
-                                    10,
-                                    10
-                                ],
-                                "layer": 2,
-                                "anchor_from": "center",
-                                "anchor_to": "center",
-                                "offset": [
-                                    0,
-                                    -7
-                                ],
-                                "alpha": 1.0,
-                                "anims": [
-                                    "@vulpus_hud.anim_manopla_sobe",
-                                    "@vulpus_hud.anim_manopla_aparece"
-                                ]
-                            }
-                        }
+                    "uv_size": [
+                        36,
+                        52
+                    ],
+                    "alpha": 1.0,
+                    "anims": [
+                        "@vulpus_hud.anim_alavanca_ligando",
+                        "@vulpus_hud.anim_alavanca_fade"
                     ]
                 }
             },
             {
                 "desligado": {
-                    "type": "panel",
+                    "type": "image",
+                    "texture": "textures/vulpus/ui/alavanca_desligando",
                     "size": [
                         "100%",
                         "100%"
                     ],
-                    "anchor_from": "center",
-                    "anchor_to": "center",
-                    "controls": [
-                        {
-                            "area": {
-                                "type": "image",
-                                "texture": "textures/ui/White",
-                                "color": [
-                                    0,
-                                    0,
-                                    0
-                                ],
-                                "alpha": 0.02,
-                                "size": [
-                                    "100%",
-                                    "100%"
-                                ],
-                                "layer": 0
-                            }
-                        },
-                        {
-                            "trilho": {
-                                "type": "image",
-                                "texture": "textures/vulpus/ui/alavanca_trilho",
-                                "size": [
-                                    14,
-                                    26
-                                ],
-                                "alpha": 0.85,
-                                "layer": 1,
-                                "anims": [
-                                    "@vulpus_hud.anim_trilho_aparece"
-                                ],
-                                "anchor_from": "center",
-                                "anchor_to": "center",
-                                "offset": [
-                                    0,
-                                    0
-                                ]
-                            }
-                        },
-                        {
-                            "manopla": {
-                                "type": "image",
-                                "texture": "textures/vulpus/ui/alavanca_manopla_off",
-                                "size": [
-                                    10,
-                                    10
-                                ],
-                                "layer": 2,
-                                "anchor_from": "center",
-                                "anchor_to": "center",
-                                "offset": [
-                                    0,
-                                    7
-                                ],
-                                "alpha": 1.0,
-                                "anims": [
-                                    "@vulpus_hud.anim_manopla_desce",
-                                    "@vulpus_hud.anim_manopla_aparece"
-                                ]
-                            }
-                        }
+                    "uv_size": [
+                        36,
+                        52
+                    ],
+                    "alpha": 1.0,
+                    "anims": [
+                        "@vulpus_hud.anim_alavanca_desligando",
+                        "@vulpus_hud.anim_alavanca_fade"
                     ]
                 }
             }
@@ -364,44 +256,33 @@
         "unchecked_hover_control": "desligado",
         "unchecked_locked_control": "desligado"
     },
-    "anim_manopla_sobe": {
-        "anim_type": "offset",
-        "easing": "out_cubic",
-        "duration": 0.18,
-        "from": [
+    "anim_alavanca_ligando": {
+        "anim_type": "flip_book",
+        "initial_uv": [
             0,
-            7
+            0
         ],
-        "to": [
-            0,
-            -7
-        ]
+        "frame_count": 5,
+        "frame_step": 52,
+        "fps": 24,
+        "looping": false
     },
-    "anim_manopla_desce": {
-        "anim_type": "offset",
-        "easing": "out_cubic",
-        "duration": 0.18,
-        "from": [
+    "anim_alavanca_desligando": {
+        "anim_type": "flip_book",
+        "initial_uv": [
             0,
-            -7
+            0
         ],
-        "to": [
-            0,
-            7
-        ]
+        "frame_count": 5,
+        "frame_step": 52,
+        "fps": 24,
+        "looping": false
     },
-    "anim_manopla_aparece": {
+    "anim_alavanca_fade": {
         "anim_type": "alpha",
         "easing": "out_sine",
-        "duration": 0.18,
-        "from": 0.35,
+        "duration": 0.2,
+        "from": 0.4,
         "to": 1.0
-    },
-    "anim_trilho_aparece": {
-        "anim_type": "alpha",
-        "easing": "out_sine",
-        "duration": 0.22,
-        "from": 0.25,
-        "to": 0.85
     }
 }
