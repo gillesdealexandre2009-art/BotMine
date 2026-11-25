@@ -4,6 +4,18 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 25/11/2026: silenciar, ver inventário, detector de farms e modo emergência (equipe)
+
+🔇 **Silenciar (mute):** Menu da equipe → **Silenciar (mute)**, ou `/vulpus:silenciar <nick> <30m|2h|1d> <motivo>` e `/vulpus:dessilenciar <nick>`. Sempre com prazo e motivo; vale até offline e depois de reiniciar. Quem está silenciado joga normal, mas o chat bloqueia a mensagem (e nada vai ao Discord). Só Admin e Dono silenciam alguém da equipe; dono não pode ser silenciado. Tudo fica no registro da equipe. Exige o pack **Vulpus Chat** ligado.
+
+🎒 **Ver inventário:** Menu da equipe → **Ver inventário**, ou `/vulpus:inventario <jogador>`. Mostra equipamento, mão de trás, barra de atalhos e mochila (item, quantidade, encantos, durabilidade), **só leitura**: não pega, não move, não apaga. Cada consulta fica no registro da equipe. Ender chest e quem está offline não aparecem (limite do jogo).
+
+🐄 **Detector de farms:** Desempenho → **Detector de farms**. Lista as quadras de 32 blocos com 25+ bichos ou 60+ itens soltos, com tipos, coordenadas e botão para ir até lá.
+
+🚨 **Modo emergência:** se o TPS ficar abaixo de 12 por 45 s, o servidor para o nascimento de bichos e faz uma limpeza imediata, avisando só a equipe; volta sozinho depois de 60 s com TPS acima de 18 (no máximo 1 vez a cada 10 min). Também dá para ligar e desligar na mão em Desempenho. O estado fica salvo: se o servidor reiniciar em emergência, ela segue até o TPS voltar.
+
+---
+
 ## 23/11/2026: 6 músicas novas, botão de emojis e botão do painel lateral corrigidos
 
 🎵 **6 músicas novas** na Jukebox: os guardiões dos **andares 4, 5 e 6** da masmorra dão **Brisa Tímida**, **Última Dança** e **Pedido de Ônix**; **Flor Rasa**, **Dama de Cristal** e **Baka Neon** são discos de evento (a equipe entrega com `/vulpus:discodar <jogador> <disco>`). Cada um com ícone próprio.

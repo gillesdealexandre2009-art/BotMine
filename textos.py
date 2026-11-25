@@ -1271,6 +1271,13 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_25_staff_mute_inv_farms",
+        "🛡️ Minecraft · 25/11/2026: ferramentas novas para a equipe",
+        "🔇 **Silenciar (mute):** a equipe silencia alguém no chat **com prazo e motivo** (`/vulpus:silenciar nick 30m motivo`). Vale offline e depois de reiniciar, e nada vai ao Discord.\n\n"
+        "🎒 **Ver inventário:** a equipe consulta o inventário de quem está online, **só leitura**, e cada consulta fica no registro.\n\n"
+        "🐄 **Detector de farms** e 🚨 **modo emergência** no painel de Desempenho: acha onde há bicho ou item demais e, se o TPS cair por um tempo, para o nascimento de bichos e limpa o chão até o servidor respirar.",
+    ),
+    (
         "mc_2026_11_25_emoji_nome",
         "😺 Minecraft · 25/11/2026: emoji antes do nome e emojis redesenhados",
         "😺 Quem tem o selo **Kitsune** agora escolhe um **emoji para ficar antes do nome**, no chat, sobre a cabeça e no placar (ex.: 🐱 Kope). É em **Menu → Visual Kitsune → Emoji do nome**.\n\n"

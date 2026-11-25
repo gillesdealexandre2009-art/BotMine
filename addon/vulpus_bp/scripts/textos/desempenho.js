@@ -39,3 +39,29 @@ export const DICAS = [
   "§e4.§f Scripts: os sistemas da Vulpus gravam em lote e rodam em pedaços; o TPS mostra se algo travou.",
   "§e5.§f Para o cliente (cada jogador): distância de renderização 8 a 12, partículas e nuvens desligadas e o pacote de recursos sem texturas gigantes.",
 ].join("\n");
+
+// ---- detector de farms e modo emergência
+export const BOTAO_FARMS = "Detector de farms";
+export const FARMS_TITULO = "Detector de farms";
+/** @param {{ dim: string, x: number, y: number, z: number, total: number, tipos: [string, number][], natureza: string }[]} a */
+export const FARMS_CORPO = (a) =>
+  a.length === 0
+    ? "§aNenhum aglomerado suspeito agora.§r\n§8Procuro 25+ bichos ou 60+ itens soltos na mesma quadra de 32 blocos."
+    : [
+        "§7Quadras com bichos ou itens demais (mais cheias primeiro):",
+        ...a.map((x) => `§f${x.total} ${x.natureza === "mobs" ? "bichos" : "itens"} §7em ${x.dim.replace("minecraft:", "")} ${x.x} ${x.y} ${x.z} §8(${x.tipos.map(([t, n]) => `${t.replace("minecraft:", "")} ${n}`).join(", ")})`),
+        "",
+        "§8É um detector, não contagem exata: uma farm na divisa de duas quadras pode aparecer dividida.",
+      ].join("\n");
+/** @param {{ total: number, natureza: string, x: number, z: number }} x */
+export const FARMS_IR = (x) => `Ir: ${x.total} ${x.natureza === "mobs" ? "bichos" : "itens"} (${x.x}, ${x.z})`;
+export const BOTAO_EMERGENCIA_ON = "Ligar modo emergência";
+export const BOTAO_EMERGENCIA_OFF = "Desligar modo emergência";
+export const TITULO_EMERGENCIA = "Modo emergência";
+/** @param {boolean} ativa */
+export const CONFIRMA_EMERGENCIA = (ativa) =>
+  ativa ? "Desligar o modo emergência e voltar o nascimento de bichos ao que era?" : "Ligar o modo emergência: para o nascimento de bichos e faz uma limpeza imediata. Desliga sozinho quando o TPS se recupera.";
+export const EMERGENCIA_LINHA = "§c§lModo emergência ligado: §r§cnascimento de bichos parado até o TPS se recuperar.";
+/** @param {string} limpeza */
+export const EMERGENCIA_LIGOU = (limpeza) => `§c[Emergência] TPS baixo por um tempo: parei o nascimento de bichos e ${limpeza === "ok" ? "fiz uma limpeza" : `não fiz limpeza (${limpeza || "desligada"})`}. Volta sozinho quando o servidor se recuperar.`;
+export const EMERGENCIA_DESLIGOU = "§a[Emergência] O servidor se recuperou: nascimento de bichos de volta ao normal.";

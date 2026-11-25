@@ -4,7 +4,7 @@
     "name": "Vulpus",
     "description": "Menu, sistemas e leilão do servidor Vulpus",
     "uuid": "29023842-68f5-46b9-af72-b9e58ee29803",
-    "version": [0, 3, 148],
+    "version": [0, 3, 149],
     "min_engine_version": [1, 26, 50]
   },
   "modules": [

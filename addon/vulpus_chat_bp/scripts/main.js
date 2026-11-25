@@ -10,6 +10,9 @@ import { montarLinha, sanear } from "./formato.js";
 
 /** Igual a TAG_TRAVADO em vulpus_bp/scripts/core/ponte_estado.js. */
 const TAG_TRAVADO = "vulpus:travado";
+/** Igual a TAG_MUDO em vulpus_bp/scripts/sistemas/mute.js (silenciado pela equipe). */
+const TAG_MUDO = "vulpus:mudo";
+const AVISO_MUDO = "§cA equipe silenciou você no chat. Quando acabar o prazo você volta a falar.";
 const SO_SIMBOLOS = "§7Essa mensagem só tinha símbolos especiais.";
 const SEM_TEXTO = "§7Escreva a mensagem depois do # (só o time) ou do ! (todos).";
 const SEM_TIME = "§cVocê não tem um clã: o # e o modo Time precisam de um.";
@@ -124,6 +127,11 @@ function aoFalar(ev) {
     // tela preta do vínculo com o Discord (tag do pack principal): quem não ligou a conta não fala
     if (ev.sender.hasTag(TAG_TRAVADO)) {
       ev.cancel = true;
+      return;
+    }
+    if (ev.sender.hasTag(TAG_MUDO)) {
+      ev.cancel = true;
+      ev.sender.sendMessage(AVISO_MUDO);
       return;
     }
     const { destino, texto, prefixado } = escolherDestino(ev.sender, ev.message);

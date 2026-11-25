@@ -84,7 +84,7 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
   try {
     const m = JSON.parse(ev.message);
     const jogador = typeof m?.i === "string" ? porId(m.i) : undefined;
-    if (!jogador || travados.has(jogador.id)) return;
+    if (!jogador || travados.has(jogador.id) || jogador.hasTag("vulpus:mudo")) return; // silenciado pela equipe: nada vai ao Discord
     const texto = limpar(String(m.t ?? ""));
     if (!texto) return;
     const chave = `${jogador.id}|${texto}`;

@@ -10,6 +10,13 @@ SITE = "https://site-production-f47b.up.railway.app"
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
     (
+        "staff_mc", "Staff no Minecraft", "Mute, ver inventário, farms e emergência", "🛡️ Ferramentas novas da equipe no Minecraft",
+        "**Silenciar:** Menu da equipe → Silenciar, ou `/vulpus:silenciar <nick> <30m|2h|1d> <motivo>`; `/vulpus:dessilenciar <nick>`. Sempre com prazo e motivo, vale offline e depois de reiniciar. Só Admin e Dono silenciam equipe. Precisa do pack **Vulpus Chat** ligado.\n"
+        "**Ver inventário:** Menu da equipe → Ver inventário, ou `/vulpus:inventario <jogador>`. Só leitura, só quem está online. Fica no registro da equipe.\n"
+        "**Detector de farms:** Desempenho → Detector de farms (25+ bichos ou 60+ itens por quadra de 32 blocos) com botão de ir até lá.\n"
+        "**Modo emergência:** TPS abaixo de 12 por 45 s → para o nascimento de bichos e limpa o chão; volta sozinho com TPS acima de 18 por 60 s. Liga e desliga na mão em Desempenho. **Precisa de reinício do servidor para valer** (pack novo).",
+    ),
+    (
         "bump", "Bump reminder", "Como ligar o lembrete de bump em um servidor", "🚀 Bump reminder: como ligar e configurar",
         "**Onde:** Painel da Kiza → Funções → **Bump reminder (DISBOARD)**. Nasce desligado.\n"
         "**Configurar:** escolha o **canal** do lembrete e o **cargo** que será chamado (a Kiza não dá o cargo a ninguém). Personalize o título e a mensagem do lembrete e do agradecimento. Variáveis: `{bump}` (atalho clicável do /bump), `{guild.name}`, `{@user}` e `{proximo}` (hora do próximo bump).\n"
