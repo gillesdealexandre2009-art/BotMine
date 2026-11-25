@@ -17,6 +17,7 @@ PALETA = {
     "W": (255, 255, 255), "w": (214, 218, 228), "g": (146, 152, 166), "G": (76, 80, 92),
     "B": (70, 150, 235), "b": (36, 84, 170), "u": (166, 212, 255),
     "Y": (255, 214, 60), "O": (240, 130, 30), "N": (150, 92, 42), "n": (96, 56, 24),
+    "F": (255, 226, 200), "S": (70, 72, 90),  # pele clara e cabelo (garota do emoji_38)
     "L": (90, 180, 70), "l": (40, 110, 40), "P": (244, 130, 160), "V": (130, 90, 200),
 }
 
@@ -226,3 +227,26 @@ SPRITES = {
 RETOQUES = {
     "1f428": [(4, 7, (40, 30, 30)), (5, 7, (40, 30, 30)), (9, 7, (40, 30, 30)), (10, 7, (40, 30, 30)), (7, 9, (60, 40, 40)), (7, 10, (60, 40, 40))],  # coala
 }
+
+
+def garota() -> Image.Image:
+    """emoji_38 do servidor: o desenho original é um rabisco a lápis sobre fundo branco, que some em 14 px. Aqui uma garota de cabelo curto com ar de deboche."""
+    p = [
+        "....kkkkkk....",
+        "..kkSSSSSSkk..",
+        ".kSSSSSSSSSSk.",
+        "kSSSSSSSSSSSSk",
+        "kSSFFFFFFFFSSk",
+        "kSFkkFFFFkkFSk",
+        "kSFFFFFFFFFFSk",
+        "kSFFFFFkkkkFSk",
+        "kSSFFFFFFFFSSk",
+        ".kSSFFFFFFSSk.",
+        "..kSSSFFSSSk..",
+        "...kkkkkkkk...",
+    ]
+    return _desenho(p, 14)
+
+
+# emojis do servidor desenhados à mão (pelo nome)
+SERVIDOR = {"emoji_38": garota}

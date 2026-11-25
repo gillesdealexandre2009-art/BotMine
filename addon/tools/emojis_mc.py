@@ -24,6 +24,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import emoji_pixel  # noqa: E402
+import emoji_sprites  # noqa: E402
 
 ADDON = Path(__file__).resolve().parent.parent
 CELULA = 16  # folha 256x256 (16x16 células de 16 px). No Bedrock 1 pixel desenhado = 1 unidade de tela: folha maior NÃO deixa o emoji menor, só maior
@@ -89,7 +90,9 @@ def montar(emojis: list[dict], imagens: dict[str, bytes]) -> tuple[Image.Image, 
         img = Image.open(io.BytesIO(imagens[str(e["id"])]))
         img.seek(0)
         img = img.convert("RGBA")
-        if emoji_pixel.desenho_plano(img):
+        if nome in emoji_sprites.SERVIDOR:
+            img = emoji_sprites.SERVIDOR[nome]()  # desenhado à mão (o original é rabisco que não sobrevive a 14 px)
+        elif emoji_pixel.desenho_plano(img):
             img = emoji_pixel.pixelar(img)  # carinhas e ícones chapados: pixel art no estilo dos glyphs de referência
         else:
             img.thumbnail((TAM, TAM), Image.LANCZOS)  # foto ou arte cheia de detalhe: pixelar piora, então segue como estava

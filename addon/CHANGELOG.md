@@ -18,6 +18,8 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 😺 **Emoji do nome:** quem tem o selo Kitsune escolhe um emoji que aparece **antes do nome**, no chat, sobre a cabeça e no placar (ex.: `🐱 Kope`). Fica em **Visual Kitsune → Emoji do nome** (grupos: carinhas, gestos, corações, bichos, comida, jogos e os emojis do servidor). A staff que reseta o visual de alguém também tira o emoji.
 
+🖼️ **:emoji_38::** o desenho original era um rabisco a lápis sobre fundo branco e virava um borrão; agora é uma garota de cabelo curto desenhada à mão. A conversão automática do servidor passou a aceitar desenhos feitos à mão por nome (`emoji_sprites.SERVIDOR`).
+
 🎨 **As 71 carinhas foram desenhadas à mão por peças** (rosto redondo com contorno e brilho; olhos, sobrancelhas, boca e detalhes de cada expressão como padrões pequenos), então os olhos não se misturam nem derretem. Macacos (4), dado, alvo, chave, 100, raiva, microfone, violão e festa também foram desenhados à mão; os demais passam pela conversão para pixel art (`tools/emoji_pixel.py`, corpo de 13 px). Coala ganhou olhos.
 
 ## 25/11/2026: emojis redesenhados em pixel art
