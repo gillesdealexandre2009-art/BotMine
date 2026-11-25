@@ -75,7 +75,7 @@
         "anchor_from": "right_middle",
         "anchor_to": "right_middle",
         "offset": [
-            -58,
+            -38,
             0
         ],
         "property_bag": {
@@ -186,13 +186,13 @@
         "toggle_name": "vulpus_painel_alternar",
         "toggle_default_state": true,
         "size": [
-            40,
-            72
+            30,
+            52
         ],
         "anchor_from": "right_middle",
         "anchor_to": "right_middle",
         "offset": [
-            -14,
+            -6,
             0
         ],
         "layer": 60,
@@ -244,10 +244,10 @@
                                 "type": "image",
                                 "texture": "textures/vulpus/ui/alavanca_trilho",
                                 "size": [
-                                    8,
-                                    14
+                                    14,
+                                    26
                                 ],
-                                "alpha": 0.7,
+                                "alpha": 0.85,
                                 "layer": 1,
                                 "anims": [
                                     "@vulpus_hud.anim_trilho_aparece"
@@ -265,15 +265,15 @@
                                 "type": "image",
                                 "texture": "textures/vulpus/ui/alavanca_manopla_on",
                                 "size": [
-                                    6,
-                                    6
+                                    10,
+                                    10
                                 ],
                                 "layer": 2,
                                 "anchor_from": "center",
                                 "anchor_to": "center",
                                 "offset": [
                                     0,
-                                    -4
+                                    -7
                                 ],
                                 "alpha": 1.0,
                                 "anims": [
@@ -317,10 +317,10 @@
                                 "type": "image",
                                 "texture": "textures/vulpus/ui/alavanca_trilho",
                                 "size": [
-                                    8,
-                                    14
+                                    14,
+                                    26
                                 ],
-                                "alpha": 0.7,
+                                "alpha": 0.85,
                                 "layer": 1,
                                 "anims": [
                                     "@vulpus_hud.anim_trilho_aparece"
@@ -338,15 +338,15 @@
                                 "type": "image",
                                 "texture": "textures/vulpus/ui/alavanca_manopla_off",
                                 "size": [
-                                    6,
-                                    6
+                                    10,
+                                    10
                                 ],
                                 "layer": 2,
                                 "anchor_from": "center",
                                 "anchor_to": "center",
                                 "offset": [
                                     0,
-                                    4
+                                    7
                                 ],
                                 "alpha": 1.0,
                                 "anims": [
@@ -370,11 +370,11 @@
         "duration": 0.18,
         "from": [
             0,
-            4
+            7
         ],
         "to": [
             0,
-            -4
+            -7
         ]
     },
     "anim_manopla_desce": {
@@ -383,11 +383,11 @@
         "duration": 0.18,
         "from": [
             0,
-            -4
+            -7
         ],
         "to": [
             0,
-            4
+            7
         ]
     },
     "anim_manopla_aparece": {
@@ -402,6 +402,6 @@
         "easing": "out_sine",
         "duration": 0.22,
         "from": 0.25,
-        "to": 0.7
+        "to": 0.85
     }
 }
