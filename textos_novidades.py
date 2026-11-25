@@ -4,11 +4,19 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.37.0"
+VERSAO_INFO = "1.38.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "instagram", "Canal do Instagram", "Como configurar e moderar", "📸 Canal do Instagram: configurar e moderar",
+        "**Configurar:** `/setup` → canais → **Instagram** (ou crie um canal com \"instagram\" no nome) e rode `/instagram configurar` para publicar e fixar as regras. Deixe o canal **sem permissão de enviar mensagens para @everyone**: a Kiza posta por `/instagram postar`.\n"
+        "**Como o membro usa:** `/instagram vincular @usuario` (um @ por pessoa; o mesmo @ não liga em duas pessoas) e `/instagram postar` com a imagem (PNG, JPG, WEBP ou GIF, até 8 MB), legenda opcional e link do post (só instagram.com). `/instagram perfil` mostra os posts.\n"
+        "**Moderação:** botões em cada post: ❤️ curtir, 🚩 denunciar (uma por pessoa) e 🗑️ remover (autor ou equipe). Ao chegar em **3 denúncias** (ajuste `instagram_denuncias`) a Kiza apaga o post e manda a **imagem para o log de moderação**, para a equipe decidir a sanção. Remoção pela equipe também fica no log.\n"
+        "**Limites** (em `/ajustes`): `instagram_max_dia` (5), `instagram_intervalo_min` (10), `instagram_limpar_canal` (apaga mensagem solta de quem não é da equipe) e `instagram_ligado`.\n"
+        "**Atenção:** a Kiza **não confere** se o @ é da pessoa e **não detecta** conteúdo adulto sozinha: quem protege o canal é a regra, as denúncias e a equipe.",
+    ),
     (
         "staff_mc", "Staff no Minecraft", "Mute, ver inventário, farms e emergência", "🛡️ Ferramentas novas da equipe no Minecraft",
         "**Silenciar:** Menu da equipe → Silenciar, ou `/vulpus:silenciar <nick> <30m|2h|1d> <motivo>`; `/vulpus:dessilenciar <nick>`. Sempre com prazo e motivo, vale offline e depois de reiniciar. Só Admin e Dono silenciam equipe. Precisa do pack **Vulpus Chat** ligado.\n"

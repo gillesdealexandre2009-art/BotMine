@@ -1834,3 +1834,46 @@ CREATE INDEX idx_jornada_compras ON jornada_compras (guild_id, user_id);
 """,
 ))
 
+
+MIGRACOES.append((
+    55,
+    """
+-- CANAL DO INSTAGRAM: cada pessoa liga o @ do próprio perfil (um @ por pessoa, e um @ só pode estar ligado a uma pessoa por servidor);
+-- os posts são mensagens da Kiza no canal; curtida e denúncia valem uma por pessoa
+CREATE TABLE instagram_vinculos (
+    guild_id  INTEGER NOT NULL,
+    user_id   INTEGER NOT NULL,
+    usuario   TEXT    NOT NULL,
+    criado_em INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+CREATE UNIQUE INDEX idx_instagram_usuario ON instagram_vinculos (guild_id, usuario);
+CREATE TABLE instagram_posts (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id    INTEGER NOT NULL,
+    user_id     INTEGER NOT NULL,
+    usuario     TEXT    NOT NULL DEFAULT '',
+    legenda     TEXT    NOT NULL DEFAULT '',
+    link        TEXT    NOT NULL DEFAULT '',
+    canal_id    INTEGER NOT NULL DEFAULT 0,
+    mensagem_id INTEGER NOT NULL DEFAULT 0,
+    estado      TEXT    NOT NULL DEFAULT 'ativo' CHECK (estado IN ('ativo', 'removido')),
+    removido_por INTEGER NOT NULL DEFAULT 0,
+    motivo      TEXT    NOT NULL DEFAULT '',
+    criado_em   INTEGER NOT NULL
+);
+CREATE INDEX idx_instagram_posts ON instagram_posts (guild_id, user_id, id DESC);
+CREATE TABLE instagram_curtidas (
+    post_id   INTEGER NOT NULL,
+    user_id   INTEGER NOT NULL,
+    criado_em INTEGER NOT NULL,
+    PRIMARY KEY (post_id, user_id)
+);
+CREATE TABLE instagram_denuncias (
+    post_id   INTEGER NOT NULL,
+    user_id   INTEGER NOT NULL,
+    criado_em INTEGER NOT NULL,
+    PRIMARY KEY (post_id, user_id)
+);
+""",
+))

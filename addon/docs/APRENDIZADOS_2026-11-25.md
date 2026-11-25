@@ -71,3 +71,11 @@ Jukebox Vulpus de 2 blocos (fila, playlists, favoritos, repetir, aleatório, alc
 - Eras (20 semanas) só começam quando o dono apertar o botão; Backrooms e Hunter dormindo no Arcade; figurinhas Épica/Lendária do site; provedores de IA (OpenAI, Gemini, Groq) "em breve" no painel da Kiza.
 - SAAS-57 Ponto RH: falta token/URL UAZAPI, aplicar a migration (não aplicada), workflow n8n, trocar senhas expostas. Tudo local, sem commit.
 - Revogar as chaves `ptlc_` usadas nesta conversa.
+
+## 9. Canal do Instagram (bot v1.38.0, 25/11/2026)
+
+- Enquete aprovada pelos membros (9 votos a 0). Código: `cogs/instagram.py`, `database/instagram.py` (migration 55), `textos_instagram.py`, `tests/test_instagram.py`.
+- Comandos: `/instagram vincular|desvincular|perfil|postar|configurar`. A Kiza **não confere** se o @ é da pessoa (sem API do Instagram) e **não detecta** conteúdo adulto: protege a regra, a denúncia (3 pessoas diferentes tiram o post, imagem vai para o log de moderação) e a equipe.
+- Canal: função "instagram" do `/setup` (ou canal com "instagram" no nome); recomendar tirar `Enviar mensagens` de @everyone. Ajustes em `/ajustes`: `instagram_*`.
+- Pendente: o dono criar o canal, configurar no `/setup` e rodar `/instagram configurar`; testar no Discord de verdade (só foi testado com testes automáticos).
+- Vagas: `MC_MAX_JOGADORES` agora 12 (se existir a variável no Railway com 10, ela vence). Site mostra `online/maximo` (0/12).

@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.37.0"
+VERSAO = "1.38.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -127,6 +127,7 @@ COGS_PADRAO = [
     "parcerias",
     "paginas",
     "novidades",
+    "instagram",
 ]
 _desativados = {c.strip() for c in os.getenv("COGS_DESATIVADOS", "").split(",") if c.strip()}
 COGS = [c for c in COGS_PADRAO if c not in _desativados]
@@ -207,6 +208,7 @@ CANAIS_CONFIG = {
     "logs_gerais": "Logs gerais",
     "sugestoes": "Sugestões",
     "enquetes": "Enquetes do servidor (só Kitsunes votam; o resultado vale como sugestão)",
+    "instagram": "Instagram (posts dos membros; só quem ligou o perfil posta)",
     "pings": "Pings (painel para escolher quais avisos receber; cada ping rende Caudas e XP extras no /daily)",
     "aviso_status": "Aviso fixo (ex.: \"em construção\", status de um addon futuro)",
     "infos": "Infos (fórum ou texto: apresentação do servidor)",
@@ -260,6 +262,7 @@ CANAIS_POR_NOME = {
     "doacoes": "doac",
     "enquetes": "enquetes",
     "pings": "pings",
+    "instagram": "instagram",
     "parcerias": "parceria",
     "pedir_parceria": "pedir",
     "requisitos": "requisit",
@@ -404,6 +407,11 @@ AJUSTES = {
     "bump_lembrete": (1, 0, 1, "1 = avisa quando dá para dar /bump de novo"),
     "bump_premio": (30, 0, 100000, "Caudas para quem der /bump no DISBOARD"),
     "bump_xp_pct": (50, 0, 500, "Bônus de XP (%) de quem deu o último bump, por 2h — 50 = 1,5x"),
+    "instagram_ligado": (1, 0, 1, "1 = canal do Instagram ligado (/instagram postar)"),
+    "instagram_intervalo_min": (10, 0, 1440, "Minutos mínimos entre dois posts da mesma pessoa no canal do Instagram (0 = sem intervalo)"),
+    "instagram_max_dia": (5, 1, 50, "Posts por pessoa por dia no canal do Instagram"),
+    "instagram_denuncias": (3, 1, 20, "Denúncias de pessoas diferentes que tiram um post do canal do Instagram até a equipe analisar"),
+    "instagram_limpar_canal": (1, 0, 1, "1 = apaga mensagens soltas de quem não é da equipe no canal do Instagram (só vale post feito por /instagram postar)"),
     "vitrine_auto": (1, 0, 1, "1 = a Kiza atualiza sozinha os painéis fixos (infos, Kitsune, lore, comandos, dúvidas, changelog, pings) quando o conteúdo muda"),
     "ping_ligado": (1, 0, 1, "1 = bônus de pings no /daily ligado (Discord e Minecraft)"),
     "ping_daily_caudas": (10, 0, 1000, "Caudas extras no /daily (Discord e Minecraft) por CADA ping ligado; soma"),

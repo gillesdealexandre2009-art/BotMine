@@ -671,6 +671,7 @@ COMANDOS_CAMPOS = [
         "`/daily`: resgate diário (a sequência aumenta o valor e **cada ping ligado soma +{ping_caudas} e +{ping_xp} XP**)\n"
         "`/saldo` `/pagar`: sua carteira",
     ),
+    ("📸 Instagram", "`/instagram vincular @usuario`: liga o seu perfil\n`/instagram postar`: manda uma imagem para o canal do Instagram (sem conteúdo adulto, violento ou ofensivo)\n`/instagram perfil`: perfil e posts de alguém"),
     ("🔔 Pings", "Escolha seus avisos em {pings}. Cada um rende bônus no daily do Discord e do Minecraft, e acumula.\n`/pings meus`: o que você tem ligado"),
     (
         "🎂 Aniversário",
@@ -788,6 +789,16 @@ DUVIDAS_CAMPOS = [
 
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
+    (
+        "1.38.0",
+        "Canal do Instagram e vagas 0/12",
+        [
+            "📸 **Canal do Instagram:** a galera mostra os próprios posts (do servidor, do Minecraft ou de qualquer coisa legal). `/instagram vincular @seu_usuario` liga o seu perfil e `/instagram postar` manda a imagem para o canal, com legenda e link do post se quiser",
+            "❤️ **Curtir e denunciar:** cada post vem com botões. 3 denúncias de pessoas diferentes tiram o post do canal até a equipe analisar, e quem postou (ou a equipe) pode apagar com o 🗑️",
+            "🚫 **Nada de conteúdo adulto, violento ou ofensivo.** Quem postar isso sofre sanção disciplinar. A Kiza não confere se o @ é seu: ele só aparece como link",
+            "🎮 **0/12:** o painel do servidor e o site agora mostram as vagas como **0/12** (antes era o máximo de 10)",
+        ],
+    ),
     (
         "1.37.0",
         "Bump reminder da Kiza para qualquer servidor",

@@ -55,11 +55,15 @@ def test_vitrines_e_bypass_do_dono():
 
 def test_botao_do_painel_lateral_e_o_proprio_toggle():
     hud = json.loads((RP / "ui/vulpus/vulpus_hud.json").read_text(encoding="utf-8"))
-    grupo = hud["sidebar"]["controls"][0]["grupo_botao"]
-    assert "vulpus_painel_estado@vulpus_hud.botao_painel" in grupo["controls"][0]  # o nome do controle é o que o binding lê
-    botao = hud["botao_painel"]  # interruptor à mão: o tipo que reagiu ao toque no celular (o molde do jogo não foi confirmado na tela de jogo)
+    controles = hud["sidebar"]["controls"]
+    assert "vulpus_painel_estado@vulpus_hud.botao_painel" in controles[0]  # o nome do controle é o que o binding lê
+    botao = hud["botao_painel"]  # toggle com todos os estados (sem os de hover a alavanca sumia depois do toque); funciona com duplo toque
     assert botao["type"] == "toggle" and botao["toggle_default_state"] is True and botao["focus_enabled"] is False and botao["default_focus_precedence"] == 10
-    assert grupo["bindings"][0]["source_control_name"] == "vulpus_painel_estado"
+    for estado in ("checked", "unchecked", "checked_hover", "unchecked_hover", "checked_locked", "unchecked_locked"):
+        assert botao[f"{estado}_control"] in {list(c)[0] for c in botao["controls"]}
+    b = hud["conteudo_painel"]["bindings"][0]  # um salto só: o conteúdo liga no #toggle_state do próprio interruptor
+    assert b["source_control_name"] == "vulpus_painel_estado" and b["source_property_name"] == "#toggle_state" and b["target_property_name"] == "#visible"
+    assert not any(k.startswith(("tb_", "van_", "grade_", "diag_", "ideia_")) for k in hud)  # nenhum botão de teste esquecido
 
 
 def test_cor_de_mensagem_em_gradiente_do_booster_miku_e_bocchi():
