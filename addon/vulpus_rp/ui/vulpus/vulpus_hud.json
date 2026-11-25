@@ -35,6 +35,12 @@
       },
       {
         "conteudo_painel@vulpus_hud.conteudo_painel": {}
+      },
+      {
+        "diag_b@vulpus_hud.diag_b": {}
+      },
+      {
+        "diag_c@vulpus_hud.diag_c": {}
       }
     ]
   },
@@ -223,7 +229,7 @@
     "anchor_to": "right_middle",
     "offset": [
       -4,
-      -72
+      -126
     ],
     "layer": 40
   },
@@ -237,5 +243,171 @@
     "anchor_from": "center",
     "anchor_to": "center",
     "layer": 41
+  },
+  "diag_b": {
+    "type": "toggle",
+    "toggle_name": "vulpus_diag_b",
+    "toggle_default_state": true,
+    "size": [
+      22,
+      22
+    ],
+    "anchor_from": "right_middle",
+    "anchor_to": "right_middle",
+    "offset": [
+      -4,
+      -100
+    ],
+    "layer": 60,
+    "consume_hover_events": false,
+    "focus_enabled": false,
+    "default_focus_precedence": 10,
+    "checked_control": "ligado",
+    "unchecked_control": "desligado",
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.menu_select",
+        "mapping_type": "pressed"
+      }
+    ],
+    "controls": [
+      {
+        "ligado": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [
+            0.2,
+            0.8,
+            0.3
+          ],
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "controls": [
+            {
+              "l": {
+                "type": "label",
+                "text": "B",
+                "layer": 5,
+                "shadow": true,
+                "anchor_from": "center",
+                "anchor_to": "center"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "desligado": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [
+            0.85,
+            0.2,
+            0.2
+          ],
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "controls": [
+            {
+              "l": {
+                "type": "label",
+                "text": "B",
+                "layer": 5,
+                "shadow": true,
+                "anchor_from": "center",
+                "anchor_to": "center"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "diag_c": {
+    "type": "button",
+    "size": [
+      22,
+      22
+    ],
+    "anchor_from": "right_middle",
+    "anchor_to": "right_middle",
+    "offset": [
+      -4,
+      -74
+    ],
+    "layer": 60,
+    "focus_enabled": false,
+    "default_focus_precedence": 10,
+    "default_control": "normal",
+    "hover_control": "normal",
+    "pressed_control": "apertado",
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.menu_select",
+        "mapping_type": "pressed"
+      }
+    ],
+    "controls": [
+      {
+        "normal": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [
+            0.2,
+            0.5,
+            0.95
+          ],
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "controls": [
+            {
+              "l": {
+                "type": "label",
+                "text": "C",
+                "layer": 5,
+                "shadow": true,
+                "anchor_from": "center",
+                "anchor_to": "center"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "apertado": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [
+            1.0,
+            0.85,
+            0.1
+          ],
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "controls": [
+            {
+              "l": {
+                "type": "label",
+                "text": "C",
+                "layer": 5,
+                "shadow": true,
+                "anchor_from": "center",
+                "anchor_to": "center"
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }
