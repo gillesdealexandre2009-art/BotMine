@@ -13,6 +13,12 @@
             },
             {
                 "conteudo_painel@vulpus_hud.conteudo_painel": {}
+            },
+            {
+                "diag_b_inst@vulpus_hud.diag_b": {}
+            },
+            {
+                "diag_c_inst@vulpus_hud.diag_c": {}
             }
         ]
     },
@@ -196,7 +202,80 @@
             37
         ],
         "layer": 60,
-        "consume_hover_events": false,
+        "consume_hover_events": true,
+        "focus_enabled": false,
+        "default_focus_precedence": 10,
+        "sound_name": "random.click",
+        "sound_volume": 0.6,
+        "sound_pitch": 1.4,
+        "checked_control": "ligado",
+        "unchecked_control": "desligado",
+        "button_mappings": [
+            {
+                "from_button_id": "button.menu_select",
+                "to_button_id": "button.menu_select",
+                "mapping_type": "pressed",
+                "button_up_right_of_first_refusal": true
+            }
+        ],
+        "controls": [
+            {
+                "ligado": {
+                    "type": "image",
+                    "texture": "textures/vulpus/ui/botao_sol",
+                    "size": [
+                        "100%",
+                        "100%"
+                    ],
+                    "alpha": 1.0,
+                    "anims": [
+                        "@vulpus_hud.anim_alavanca_fade"
+                    ]
+                }
+            },
+            {
+                "desligado": {
+                    "type": "image",
+                    "texture": "textures/vulpus/ui/botao_lua",
+                    "size": [
+                        "100%",
+                        "100%"
+                    ],
+                    "alpha": 1.0,
+                    "anims": [
+                        "@vulpus_hud.anim_alavanca_fade"
+                    ]
+                }
+            }
+        ],
+        "checked_hover_control": "ligado",
+        "checked_locked_control": "ligado",
+        "unchecked_hover_control": "desligado",
+        "unchecked_locked_control": "desligado"
+    },
+    "anim_alavanca_fade": {
+        "anim_type": "alpha",
+        "easing": "out_sine",
+        "duration": 0.2,
+        "from": 0.4,
+        "to": 1.0
+    },
+    "diag_b": {
+        "type": "toggle",
+        "toggle_name": "vulpus_diag_b",
+        "toggle_default_state": true,
+        "size": [
+            20,
+            20
+        ],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right",
+        "offset": [
+            -5,
+            61
+        ],
+        "layer": 200,
+        "consume_hover_events": true,
         "focus_enabled": false,
         "default_focus_precedence": 10,
         "sound_name": "random.click",
@@ -246,11 +325,71 @@
         "unchecked_hover_control": "desligado",
         "unchecked_locked_control": "desligado"
     },
-    "anim_alavanca_fade": {
-        "anim_type": "alpha",
-        "easing": "out_sine",
-        "duration": 0.2,
-        "from": 0.4,
-        "to": 1.0
+    "diag_c": {
+        "type": "toggle",
+        "toggle_name": "vulpus_diag_c",
+        "toggle_default_state": true,
+        "size": [
+            20,
+            20
+        ],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right",
+        "offset": [
+            -5,
+            85
+        ],
+        "layer": 60,
+        "consume_hover_events": true,
+        "focus_enabled": true,
+        "default_focus_precedence": 10,
+        "sound_name": "random.click",
+        "sound_volume": 0.6,
+        "sound_pitch": 1.4,
+        "checked_control": "ligado",
+        "unchecked_control": "desligado",
+        "button_mappings": [
+            {
+                "from_button_id": "button.menu_select",
+                "to_button_id": "button.menu_select",
+                "mapping_type": "pressed",
+                "button_up_right_of_first_refusal": true
+            }
+        ],
+        "controls": [
+            {
+                "ligado": {
+                    "type": "image",
+                    "texture": "textures/vulpus/ui/botao_sol",
+                    "size": [
+                        "100%",
+                        "100%"
+                    ],
+                    "alpha": 1.0,
+                    "anims": [
+                        "@vulpus_hud.anim_alavanca_fade"
+                    ]
+                }
+            },
+            {
+                "desligado": {
+                    "type": "image",
+                    "texture": "textures/vulpus/ui/botao_lua",
+                    "size": [
+                        "100%",
+                        "100%"
+                    ],
+                    "alpha": 1.0,
+                    "anims": [
+                        "@vulpus_hud.anim_alavanca_fade"
+                    ]
+                }
+            }
+        ],
+        "checked_hover_control": "ligado",
+        "checked_locked_control": "ligado",
+        "unchecked_hover_control": "desligado",
+        "unchecked_locked_control": "desligado",
+        "hover_enabled": true
     }
 }
