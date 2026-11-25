@@ -7,7 +7,55 @@
         "operation": "insert_back",
         "value": [
           {
-            "vulpus_emoji@vulpus_emoji.raiz": {}
+            "vulpus_emoji@vulpus_emoji.raiz": {
+              "variables": [
+                {
+                  "requires": "$touch",
+                  "$botao": "vulpus_emoji.botao_emoji_touch"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "chat_bottom_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "replace",
+        "control_name": "text_box",
+        "value": [
+          {
+            "text_box@chat.text_edit_box": {
+              "ignored": "$touch"
+            }
+          },
+          {
+            "text_box": {
+              "ignored": "(not $touch)",
+              "type": "stack_panel",
+              "orientation": "horizontal",
+              "size": [
+                "fill",
+                "100%c"
+              ],
+              "controls": [
+                {
+                  "_text_box@chat.text_edit_box": {}
+                },
+                {
+                  "0": {
+                    "type": "panel",
+                    "size": [
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ]
+            }
           }
         ]
       }

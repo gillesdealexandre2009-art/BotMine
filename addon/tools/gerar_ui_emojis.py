@@ -70,8 +70,47 @@ def texturas() -> None:
 
 
 # ------------------------------------------------------------------ interface
-def botao_emoji(glyph_var: str = "$emoji_code") -> dict:
-    """Um emoji: uma caixa de texto ligada à caixa de mensagem do chat; ao tocar, junta o emoji ao que está escrito."""
+# Redesenhada depois de estudar dois addons de emoji prontos (Emojis! V-3.1 e Emoji-In-Chat). O que mudou e por quê:
+#  * No CELULAR o botão é outro: toque mapeado para `button.keyboard_toggle` (o mapeamento que o addon de referência usa no toque), senão o
+#    toque na caixa de texto abre o teclado e o botão fica "preso" apertado depois de soltar o dedo.
+#  * Nenhum estado visual de "apertado" nas células: a caixa de texto fica selecionada depois do toque, e o estado apertado ficava aceso.
+#  * O painel é compacto (5 colunas x 4 linhas, células de 22) e nasce no canto de CIMA, longe do teclado do celular. Antes eram 9 abas de 17
+#    numa fileira só (mais largas que o painel).
+#  * Abas são as categorias (carinhas, gestos, comida...); dentro de cada uma, páginas numeradas pequenas.
+#  * No chat, a caixa de texto do celular ganha o mesmo arranjo do addon de referência (chat_bottom_panel).
+COLUNAS = 5
+LINHAS = 4
+POR_PAGINA = COLUNAS * LINHAS
+CEL = 22
+DELE = 2
+TOPO_ABAS = 6
+ALT_ABA = 17
+ALT_PAG = 15
+LARG = COLUNAS * (CEL + DELE) + 12
+Y_PAGINAS = TOPO_ABAS + ALT_ABA + 3
+Y_GRADE = Y_PAGINAS + ALT_PAG + 3
+ALT = Y_GRADE + LINHAS * (CEL + DELE) + 6
+
+
+def categorias() -> list[tuple[str, list[str]]]:
+    """(nome, emojis) na ordem do painel: os padrão por grupo e, por último, os do servidor."""
+    padrao = json.loads((ADDON / "tools/emojis_padrao.json").read_text(encoding="utf-8"))
+    ordem: dict[str, list[str]] = {}
+    for t in padrao:
+        ordem.setdefault(t["grupo"], []).append(t["glyph"])
+    js = (ADDON / "vulpus_bp/scripts/emojis.js").read_text(encoding="utf-8")
+    servidor = [chr(int(h, 16)) for h in re.findall(r'"\\u([0-9A-Fa-f]{4})",\n', js.split("export const EMOJIS")[1].split("});")[0])]
+    out = list(ordem.items())
+    if servidor:
+        out.append(("Vulpus", servidor))
+    return out
+
+
+def botao_emoji_base(touch: bool) -> dict:
+    """Um emoji: caixa de texto ligada à caixa de mensagem do chat; ao tocar, junta o emoji ao que está escrito."""
+    toque = {"from_button_id": "button.menu_select", "to_button_id": "button.keyboard_toggle", "handle_select": True, "handle_deselect": False, "mapping_type": "pressed"}
+    selecionar = {"from_button_id": "button.menu_select", "to_button_id": "button.menu_select", "handle_select": True, "handle_deselect": False, "consume_event": False, "mapping_type": "pressed"}
+    soltar = {"from_button_id": "button.menu_select", "to_button_id": "button.menu_select", "handle_select": False, "handle_deselect": True, "mapping_type": "global", "consume_event": False}
     return {
         "type": "edit_box",
         "text_box_name": "#message_text_box",
@@ -83,19 +122,15 @@ def botao_emoji(glyph_var: str = "$emoji_code") -> dict:
         "text_control": "text_control",
         "default_control": "normal",
         "hover_control": "hover",
-        "pressed_control": "press",
+        "pressed_control": "normal",  # sem visual de apertado: a caixa fica selecionada depois do toque e o botão parecia preso
         "size": [CEL, CEL],
         "$emoji_code|default": "",
         "$rotulo|default": "",
-        "button_mappings": [
-            {"from_button_id": "button.menu_select", "to_button_id": "button.menu_select", "handle_select": True, "handle_deselect": False, "consume_event": False, "mapping_type": "pressed"},
-            {"from_button_id": "button.menu_select", "to_button_id": "button.menu_select", "handle_select": False, "handle_deselect": True, "mapping_type": "global", "consume_event": False},
-        ],
+        "button_mappings": [toque, soltar] if touch else [selecionar, soltar],
         "layer": 3,
         "controls": [
             {"normal": {"type": "image", "texture": "textures/vulpus/ui/emoji_cel"}},
             {"hover": {"type": "image", "texture": "textures/vulpus/ui/emoji_cel_hover"}},
-            {"press": {"type": "image", "texture": "textures/vulpus/ui/emoji_cel_press"}},
             {"figura": {"type": "label", "text": "$rotulo", "layer": 4, "shadow": False, "localize": False, "size": ["100%", "100%"], "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"}},
             {
                 "text_control": {
@@ -111,33 +146,16 @@ def botao_emoji(glyph_var: str = "$emoji_code") -> dict:
     }
 
 
-def pagina(idx: int, itens: list[str], largura: int) -> dict:
-    """Uma página: grade de tamanho fixo no canto do painel; só aparece quando a aba dela está marcada."""
-    linhas = []
-    for r in range(0, len(itens), COLUNAS):
-        celulas = []
-        for c, g in enumerate(itens[r : r + COLUNAS]):
-            celulas.append({f"e{r + c}@vulpus_emoji.botao_emoji": {"$emoji_code": g, "$rotulo": g, "offset": [c * (CEL + DELE), 0], "anchor_from": "top_left", "anchor_to": "top_left"}})
-        linhas.append({f"linha{r // COLUNAS}": {"type": "panel", "size": [COLUNAS * (CEL + DELE), CEL + DELE], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, (r // COLUNAS) * (CEL + DELE)], "controls": celulas}})
+def botao_emoji() -> dict:
+    return botao_emoji_base(False)
+
+
+def botao_emoji_touch() -> dict:
+    return botao_emoji_base(True)
+
+
+def estilo_botao() -> dict:
     return {
-        f"pagina_{idx}": {
-            "type": "panel",
-            "size": [COLUNAS * (CEL + DELE), LINHAS * (CEL + DELE)],
-            "anchor_from": "top_left",
-            "anchor_to": "top_left",
-            "offset": [6, 30],
-            "controls": linhas,
-            "bindings": [{"binding_type": "view", "source_control_name": "grupo_abas", "resolve_sibling_scope": True, "source_property_name": f"#p{idx}", "target_property_name": "#visible"}],
-        }
-    }
-
-
-def interface() -> dict:
-    todos = emojis()
-    paginas = [todos[i : i + POR_PAGINA] for i in range(0, len(todos), POR_PAGINA)]
-    largura = COLUNAS * (CEL + DELE) + 12
-    altura = LINHAS * (CEL + DELE) + 40 + CEL + 10
-    estilo_botao = {
         "$default_texture": "textures/vulpus/ui/emoji_botao",
         "$hover_texture": "textures/vulpus/ui/emoji_botao_hover",
         "$pressed_texture": "textures/vulpus/ui/emoji_botao_press",
@@ -149,34 +167,98 @@ def interface() -> dict:
         "$default_checked_text_color": "$light_toggle_hover_text_color",
         "$hover_checked_text_color": "$light_toggle_hover_text_color",
     }
+
+
+def grade(cat: int, pag: int, itens: list[str]) -> dict:
+    """Uma página: grade fixa de COLUNAS x LINHAS; só aparece quando a página dela está marcada na categoria ativa."""
+    celulas = []
+    for n, g in enumerate(itens):
+        r, c = divmod(n, COLUNAS)
+        celulas.append({f"e{n}@$botao": {"$emoji_code": g, "$rotulo": g, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [c * (CEL + DELE), r * (CEL + DELE)]}})
+    return {
+        f"pagina_{pag}": {
+            "type": "panel",
+            "size": [COLUNAS * (CEL + DELE), LINHAS * (CEL + DELE)],
+            "anchor_from": "top_left",
+            "anchor_to": "top_left",
+            "offset": [6, Y_GRADE],
+            "controls": celulas,
+            "bindings": [{"binding_type": "view", "source_control_name": f"grupo_pag{cat}", "resolve_sibling_scope": True, "source_property_name": f"#q{pag}", "target_property_name": "#visible"}],
+        }
+    }
+
+
+def categoria(cat: int, itens: list[str]) -> dict:
+    paginas = [itens[i : i + POR_PAGINA] for i in range(0, len(itens), POR_PAGINA)]
+    botoes_pag = []
+    for j in range(len(paginas)):
+        botoes_pag.append({
+            f"pg{j}@vulpus_emoji.alternador_texto": {
+                **estilo_botao(),
+                "$button_text": str(j + 1),
+                "$toggle_name": f"vulpus_emoji_pg{cat}",
+                "$radio_toggle_group": True,
+                "$toggle_group_forced_index": j,
+                "$toggle_default_state": j == 0,
+                "$toggle_view_binding_name": f"vulpus_emoji_c{cat}_p{j}",
+                "size": [18, ALT_PAG],
+            }
+        })
+    grupo_pag = {
+        "grupo_pag%d" % cat: {
+            "type": "panel",
+            "size": [LARG, ALT_PAG],
+            "anchor_from": "top_left",
+            "anchor_to": "top_left",
+            "offset": [6, Y_PAGINAS],
+            "property_bag": {f"#q{j}": j == 0 for j in range(len(paginas))},
+            "controls": [{"pags": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", ALT_PAG], "anchor_from": "top_left", "anchor_to": "top_left", "controls": botoes_pag}}],
+            "bindings": [{"binding_type": "view", "source_control_name": f"vulpus_emoji_c{cat}_p{j}", "source_property_name": "#toggle_state", "target_property_name": f"#q{j}"} for j in range(len(paginas))],
+        }
+    }
+    return {
+        f"cat{cat}": {
+            "type": "panel",
+            "size": ["100%", "100%"],
+            "bindings": [{"binding_type": "view", "source_control_name": "grupo_abas", "resolve_sibling_scope": True, "source_property_name": f"#c{cat}", "target_property_name": "#visible"}],
+            "controls": [
+                grupo_pag,
+                # Botão de comando: insere /vulpus:hud na caixa de mensagem (é só enviar). Esconde ou mostra o placar lateral em QUALQUER aparelho.
+                {"ocultar@$botao": {"size": [52, ALT_PAG], "$emoji_code": "/vulpus:hud", "$rotulo": "Painel", "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-4, Y_PAGINAS]}},
+                *[{k: v} for p in (grade(cat, j, pg) for j, pg in enumerate(paginas)) for k, v in p.items()],
+            ],
+        }
+    }
+
+
+def interface() -> dict:
+    cats = categorias()
     abas = []
-    for i, pg in enumerate(paginas):
+    for i, (_nome, itens) in enumerate(cats):
         abas.append({
             f"aba{i}@vulpus_emoji.alternador_icone": {
-                **estilo_botao,
+                **estilo_botao(),
                 "$button_content": "vulpus_emoji.aba_icone",
-                "$aba_glyph": pg[0],
-                "$toggle_name": "vulpus_emoji_pagina",
+                "$aba_glyph": itens[0],
+                "$toggle_name": "vulpus_emoji_cat",
                 "$radio_toggle_group": True,
                 "$toggle_group_forced_index": i,
                 "$toggle_default_state": i == 0,
-                "$toggle_view_binding_name": f"vulpus_emoji_p{i}",
-                "size": [17, 17],
+                "$toggle_view_binding_name": f"vulpus_emoji_cat{i}",
+                "size": [ALT_ABA, ALT_ABA],
             }
         })
     d: dict = {"namespace": "vulpus_emoji"}
-    d["alternador@common_toggles.light_text_toggle"] = {}
+    d["alternador_texto@common_toggles.light_text_toggle"] = {}
     d["alternador_icone@common_toggles.light_content_toggle"] = {}
-    # o emoji da aba, centralizado (como label de texto ele virava "...", por ser mais largo que o botão)
-    d["aba_icone"] = {"type": "label", "text": "$aba_glyph", "localize": False, "shadow": False, "layer": 5, "size": [17, 17], "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"}
+    d["aba_icone"] = {"type": "label", "text": "$aba_glyph", "localize": False, "shadow": False, "layer": 5, "size": [ALT_ABA, ALT_ABA], "text_alignment": "center", "anchor_from": "center", "anchor_to": "center"}
     d["botao_emoji"] = botao_emoji()
-    # Botão de comando: insere /vulpus:hud na caixa de mensagem (é só enviar). Esconde ou mostra o placar lateral em QUALQUER aparelho,
-    # inclusive no PC, onde o mouse não alcança a tela de jogo.
-    d["botao_ocultar_painel@vulpus_emoji.botao_emoji"] = {"size": [96, CEL], "$emoji_code": "/vulpus:hud", "$rotulo": "Ocultar painel", "anchor_from": "bottom_left", "anchor_to": "bottom_left", "offset": [6, -6]}
+    d["botao_emoji_touch@vulpus_emoji.botao_emoji"] = {"button_mappings": botao_emoji_touch()["button_mappings"]}
     d["raiz"] = {
         "type": "panel",
         "size": ["100%", "100%"],
         "layer": 30,
+        "$botao|default": "vulpus_emoji.botao_emoji",
         "controls": [
             {"painel@vulpus_emoji.painel": {}},
             {
@@ -191,41 +273,39 @@ def interface() -> dict:
         ],
     }
     d["botao_abrir@common_toggles.light_text_toggle"] = {
-        **estilo_botao,
-        "$button_text": "",
+        **estilo_botao(),
+        "$button_text": cats[0][1][0],
         "$toggle_name": "vulpus_emoji_abrir",
         "$toggle_view_binding_name": "vulpus_emoji_estado",
         "size": [24, 24],
-        "anchor_from": "bottom_right",
-        "anchor_to": "bottom_right",
-        "offset": [-4, -30],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right",
+        "offset": [-5, 28],
     }
     grupo_abas = {
         "grupo_abas": {
             "type": "panel",
-            "size": [largura, 24],
+            "size": [LARG, ALT_ABA + 6],
             "anchor_from": "top_left",
             "anchor_to": "top_left",
             "layer": 2,
-            "property_bag": {f"#p{i}": i == 0 for i in range(len(paginas))},
-            "controls": [{"abas": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", 17], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-4, 4], "controls": abas}}],
-            "bindings": [{"binding_type": "view", "source_control_name": f"vulpus_emoji_p{i}", "source_property_name": "#toggle_state", "target_property_name": f"#p{i}"} for i in range(len(paginas))],
+            "property_bag": {f"#c{i}": i == 0 for i in range(len(cats))},
+            "controls": [{"abas": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", ALT_ABA], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [6, TOPO_ABAS], "controls": abas}}],
+            "bindings": [{"binding_type": "view", "source_control_name": f"vulpus_emoji_cat{i}", "source_property_name": "#toggle_state", "target_property_name": f"#c{i}"} for i in range(len(cats))],
         }
     }
     d["painel"] = {
         "type": "panel",
-        "size": [largura, altura],
-        "anchor_from": "bottom_right",
-        "anchor_to": "bottom_right",
-        "offset": [-4, -58],
+        "size": [LARG, ALT],
+        "anchor_from": "top_right",
+        "anchor_to": "top_right",
+        "offset": [-5, 56],
         "layer": 30,
         "bindings": [{"binding_type": "view", "source_control_name": "grupo_abrir", "resolve_sibling_scope": True, "source_property_name": "#aberto", "target_property_name": "#visible"}],
         "controls": [
             {"fundo": {"type": "image", "texture": "textures/vulpus/ui/painel", "alpha": 0.95, "layer": 1}},
-            {"titulo": {"type": "label", "text": "Emojis", "shadow": True, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [8, 8], "layer": 2}},
             grupo_abas,
-            {"ocultar@vulpus_emoji.botao_ocultar_painel": {}},
-            *[{k: v} for p in (pagina(i, pg, largura) for i, pg in enumerate(paginas)) for k, v in p.items()],
+            *[{k: v} for c in (categoria(i, itens) for i, (_n, itens) in enumerate(cats)) for k, v in c.items()],
         ],
     }
     return d
@@ -234,7 +314,23 @@ def interface() -> dict:
 def chat_screen() -> dict:
     return {
         "namespace": "chat",
-        "chat_screen_content": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"vulpus_emoji@vulpus_emoji.raiz": {}}]}]},
+        "chat_screen_content": {
+            "modifications": [{
+                "array_name": "controls", "operation": "insert_back",
+                "value": [{"vulpus_emoji@vulpus_emoji.raiz": {"variables": [{"requires": "$touch", "$botao": "vulpus_emoji.botao_emoji_touch"}]}}],
+            }]
+        },
+        # arranjo da caixa de texto no celular (o mesmo do addon de referência): sem ele o toque nos emojis não mexia direito no texto
+        "chat_bottom_panel": {
+            "modifications": [{
+                "array_name": "controls", "operation": "replace", "control_name": "text_box",
+                "value": [
+                    {"text_box@chat.text_edit_box": {"ignored": "$touch"}},
+                    {"text_box": {"ignored": "(not $touch)", "type": "stack_panel", "orientation": "horizontal", "size": ["fill", "100%c"],
+                                  "controls": [{"_text_box@chat.text_edit_box": {}}, {"0": {"type": "panel", "size": [0, 0]}}]}},
+                ],
+            }]
+        },
     }
 
 
@@ -248,8 +344,9 @@ def main() -> None:
         if f not in d["ui_defs"]:
             d["ui_defs"].append(f)
     escrever_json(p, d)
-    n = len(emojis())
-    print(f"interface de emojis pronta: {n} emojis em {-(-n // POR_PAGINA)} páginas")
+    cats = categorias()
+    total = sum(len(i) for _n, i in cats)
+    print(f"interface de emojis pronta: {total} emojis em {len(cats)} categorias ({ALT}x{LARG} unidades)")
 
 
 if __name__ == "__main__":

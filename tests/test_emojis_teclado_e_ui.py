@@ -51,7 +51,9 @@ def test_interface_do_chat_e_do_painel_lateral():
     defs = json.loads((ui / "_ui_defs.json").read_text(encoding="utf-8"))["ui_defs"]
     assert "ui/vulpus/vulpus_emoji.json" in defs
     chat = json.loads((ui / "chat_screen.json").read_text(encoding="utf-8"))
-    assert chat["chat_screen_content"]["modifications"][0]["value"] == [{"vulpus_emoji@vulpus_emoji.raiz": {}}]
+    entrada = chat["chat_screen_content"]["modifications"][0]["value"][0]["vulpus_emoji@vulpus_emoji.raiz"]
+    assert entrada["variables"] == [{"requires": "$touch", "$botao": "vulpus_emoji.botao_emoji_touch"}]  # no celular o botão é o do toque
+    assert chat["chat_bottom_panel"]["modifications"][0]["control_name"] == "text_box"
     emoji = json.loads((ui / "vulpus/vulpus_emoji.json").read_text(encoding="utf-8"))
     textos = re.findall(r'"\$emoji_code": "(.)"', json.dumps(emoji, ensure_ascii=False))
     assert len(textos) >= 270 and len(set(textos)) == len(textos)  # padrão + servidor, sem repetir
@@ -60,7 +62,11 @@ def test_interface_do_chat_e_do_painel_lateral():
     assert hud["botao_painel@common_toggles.light_content_toggle"]["$toggle_default_state"] is True  # molde do jogo (expõe #toggle_state)
     mapeamentos = emoji["botao_emoji"]["button_mappings"]
     assert not any(m["from_button_id"] == "button.menu_ok" for m in mapeamentos)  # um toque, uma seleção (antes saíam dois emojis)
-    assert emoji["botao_ocultar_painel@vulpus_emoji.botao_emoji"]["$emoji_code"] == "/vulpus:hud"  # esconde o painel pelo chat, em qualquer aparelho
+    toque = emoji["botao_emoji_touch@vulpus_emoji.botao_emoji"]["button_mappings"]
+    assert toque[0]["to_button_id"] == "button.keyboard_toggle" and toque[0]["handle_select"] is True  # toque: o mapeamento do addon de referência
+    assert emoji["botao_emoji"]["pressed_control"] == "normal"  # sem visual de "preso" depois de soltar o dedo
+    assert '"$emoji_code": "/vulpus:hud"' in json.dumps(emoji, ensure_ascii=False)  # esconde o painel pelo chat, em qualquer aparelho
+    assert emoji["painel"]["size"][0] <= 140 and emoji["painel"]["size"][1] <= 160  # painel compacto (antes 152x169+ e abas largas demais)
     assert hud["conteudo_painel"]["bindings"][0]["source_control_name"] == "grupo_botao"
     for tex in ("emoji_botao", "emoji_cel", "painel_on", "painel_off"):
         assert (RP / f"textures/vulpus/ui/{tex}.png").exists()

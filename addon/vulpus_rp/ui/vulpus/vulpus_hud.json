@@ -216,26 +216,26 @@
     "$toggle_view_binding_name": "vulpus_painel_estado",
     "$toggle_default_state": true,
     "size": [
-      22,
-      22
+      26,
+      26
     ],
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "right_middle",
+    "anchor_to": "right_middle",
     "offset": [
       -4,
-      38
+      -72
     ],
-    "layer": 25
+    "layer": 40
   },
   "icone_painel": {
     "type": "image",
     "texture": "textures/vulpus/ui/painel_on",
     "size": [
-      14,
-      14
+      16,
+      16
     ],
     "anchor_from": "center",
     "anchor_to": "center",
-    "layer": 26
+    "layer": 41
   }
 }

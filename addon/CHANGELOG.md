@@ -14,6 +14,16 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 25/11/2026: painel de emojis refeito para o celular
+
+😀 **Painel de emojis compacto** (132x146, antes 152x169 com abas largas demais): categorias (carinhas, gestos, comida...) com páginas numeradas pequenas, 5 colunas x 4 linhas de células de 22. Abre no canto de CIMA, longe do teclado do celular.
+
+👆 **Toque no celular:** o botão do emoji usa o mapeamento de toque do addon de referência (`button.keyboard_toggle`) e não tem mais visual de "apertado", então não fica preso depois de soltar o dedo. A caixa de texto do chat no celular ganhou o mesmo arranjo do addon de referência.
+
+📟 **Botão de esconder o painel:** saiu da faixa dos botões de toque do canto de cima (eles roubavam o toque) e foi para o meio da direita, maior (26). O botão **Painel** do painel de emojis continua escrevendo `/vulpus:hud`.
+
+---
+
 ## 23/11/2026: Jukebox no modo lobby
 
 🎶 **Modo lobby** da Jukebox Vulpus (só o dono liga, pelo menu da jukebox): toca todas as músicas em loop quando há gente por perto, com alcance e aleatório ajustáveis. Quem não é o dono só vê o que está tocando. O estado fica salvo e volta depois de reiniciar.
