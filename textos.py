@@ -672,7 +672,7 @@ COMANDOS_CAMPOS = [
         "`/saldo` `/pagar`: sua carteira",
     ),
     ("🪪 Perfil", "`/perfil`: o seu cartão com Caudas, nível, tempo de jogo, Instagram, frase e mortes\n`/perfilconfig`: escolha a sua frase e o que aparece no cartão"),
-    ("📸 Instagram", "`/instagram vincular @usuario`: pede para ligar o seu perfil (a equipe aprova)\n`/instagram postar`: manda uma imagem para o canal do Instagram (sem conteúdo adulto, violento ou ofensivo)\n`/instagram perfil`: perfil e posts de alguém"),
+    ("📸 Instagram", "`/instagram conectar`: conecta o seu Instagram (Business/Creator) e a Kiza reposta os seus posts novos sozinha\n`/instagram vincular @usuario`: pede para ligar o seu perfil (a equipe aprova)\n`/instagram postar`: manda uma imagem para o canal do Instagram (sem conteúdo adulto, violento ou ofensivo)\n`/instagram perfil`: perfil e posts de alguém"),
     ("🔔 Pings", "Escolha seus avisos em {pings}. Cada um rende bônus no daily do Discord e do Minecraft, e acumula.\n`/pings meus`: o que você tem ligado"),
     (
         "🎂 Aniversário",
@@ -790,6 +790,15 @@ DUVIDAS_CAMPOS = [
 
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
+    (
+        "1.40.0",
+        "Instagram automático",
+        [
+            "📸 **Instagram automático:** conecte a sua conta **Business ou Creator** com `/instagram conectar` (login oficial do Instagram) e a Kiza **reposta sozinha, no canal do Instagram, os seus posts novos**, com curtir e denunciar. Fotos viram a imagem; vídeos e reels viram a capa com o link",
+            "🔐 **Seguro:** quem autoriza no Instagram prova que o perfil é seu (sem código na bio nem aprovação). A Kiza só lê as suas fotos e vídeos, guarda o acesso cifrado e renova sozinha. Você pausa com `/instagram auto` e desconecta com `/instagram desconectar`",
+            "✋ **Quem não tem conta Business/Creator** continua com o `/instagram vincular` + `/instagram postar`, com a aprovação da equipe",
+        ],
+    ),
     (
         "1.39.0",
         "/perfil com tudo, /perfilconfig e Instagram com aprovação",

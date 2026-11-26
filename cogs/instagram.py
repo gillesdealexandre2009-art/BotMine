@@ -11,18 +11,24 @@ from __future__ import annotations
 
 import io
 import logging
+import os
+import asyncio
 import re
 import secrets
+import sqlite3
 import time
 from typing import TYPE_CHECKING, Optional
 from urllib.parse import urlparse
 
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 import config
 import textos_instagram as T
+from site_api import url_painel
+from utils import cofre
+from utils import instagram_api as API
 from utils.helpers import canal_da_funcao, embed, enviar_log, publicar_ou_editar, responder, truncar
 from utils.permissoes import checar_membro, exigir_nivel, nivel_do_membro
 
@@ -182,15 +188,24 @@ def view_post(post_id: int, curtidas: int) -> discord.ui.View:
     return view
 
 
-def embed_post(post_id: int, autor: discord.abc.User, usuario: str, legenda: str, link: str, nome_arquivo: str) -> discord.Embed:
+def embed_post(post_id: int, autor: discord.abc.User, usuario: str, legenda: str, link: str, nome_arquivo: str, extra: str = "") -> discord.Embed:
     e = discord.Embed(description=legenda or None, color=COR)
     e.set_author(name=T.POST_PERFIL.format(usuario=usuario), url=link_do_perfil(usuario), icon_url=autor.display_avatar.url)
-    e.set_image(url=f"attachment://{nome_arquivo}")
+    if nome_arquivo:
+        e.set_image(url=f"attachment://{nome_arquivo}")
     e.add_field(name="Por", value=autor.mention, inline=True)
     if link:
         e.add_field(name="Post no Instagram", value=f"[Abrir]({link})", inline=True)
+    if extra:
+        e.add_field(name="\u200b", value=extra, inline=False)
     e.set_footer(text=T.POST_RODAPE.format(id=post_id))
     return e
+
+
+def extra_da_midia(m: dict) -> str:
+    """Aviso do tipo da mídia (vídeo e álbum só mostram a capa)."""
+    tipo = str(m.get("media_type", "")).upper()
+    return T.POST_VIDEO if tipo == "VIDEO" else T.POST_ALBUM if tipo == "CAROUSEL_ALBUM" else ""
 
 
 # ------------------------------------------------------------------ cog
@@ -199,9 +214,18 @@ class Instagram(commands.Cog):
 
     def __init__(self, bot: "Kiza") -> None:
         self.bot = bot
+        self.http = API.Http()
+        self._avisou_parou: set[tuple[int, int]] = set()
 
     async def cog_load(self) -> None:
         self.bot.add_dynamic_items(BotaoInsta, BotaoPedido)
+        self.olhar.start()
+        self.renovar.start()
+
+    async def cog_unload(self) -> None:
+        self.olhar.cancel()
+        self.renovar.cancel()
+        await self.http.fechar()
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return await checar_membro(interaction)
@@ -268,6 +292,200 @@ class Instagram(commands.Cog):
                 await membro.send((T.DM_APROVADO if acao == "aprovar" else T.DM_RECUSADO).format(usuario=usuario))
             except discord.HTTPException:
                 pass
+
+    # ------------------------------------------------------------------ conexão oficial (posts automáticos)
+    @staticmethod
+    def app_configurado() -> bool:
+        return bool(os.getenv("INSTAGRAM_APP_ID", "").strip() and os.getenv("INSTAGRAM_APP_SECRET", "").strip() and cofre.disponivel())
+
+    @grupo.command(name="conectar", description="Conecta o seu Instagram (Business ou Creator) para a Kiza repostar os seus posts novos aqui.")
+    async def conectar(self, interaction: discord.Interaction) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        if not self.app_configurado():
+            return await responder(interaction, T.AUTO_DESLIGADO_SERVIDOR)
+        if not await self.bot.banco.ajuste(guild.id, "instagram_ligado"):
+            return await responder(interaction, T.DESLIGADO)
+        if await canal_da_funcao(self.bot, guild, "instagram") is None:
+            return await responder(interaction, T.SEM_CANAL)
+        state = secrets.token_urlsafe(24)
+        await self.bot.banco.insta_oauth_criar(state, guild.id, interaction.user.id)
+        view = discord.ui.View(timeout=None)
+        view.add_item(discord.ui.Button(label=T.BOTAO_CONECTAR, style=discord.ButtonStyle.link, url=f"{url_painel()}/instagram/entrar?s={state}"))
+        await responder(interaction, embed=embed(T.PERFIL_TITULO.format(nome="Instagram"), T.CONECTAR_CORPO, COR), view=view)
+
+    async def conectar_conta(self, guild_id: int, user_id: int, codigo: str) -> tuple[bool, str]:
+        """Termina a conexão depois do login no Instagram. Devolve (deu certo, mensagem para a pessoa). Nunca levanta."""
+        banco = self.bot.banco
+        id_app, segredo = os.getenv("INSTAGRAM_APP_ID", "").strip(), os.getenv("INSTAGRAM_APP_SECRET", "").strip()
+        try:
+            curto, _uid = await API.trocar_codigo(self.http, id_app, segredo, f"{url_painel()}/instagram/callback", codigo)
+            longo, expira_s = await API.token_longo(self.http, segredo, curto)
+            p = await API.perfil(self.http, longo)
+            if not API.conta_profissional(p["tipo"]):
+                return False, T.CONTA_PESSOAL
+            recentes = await API.midias(self.http, longo, p["user_id"], 12)
+        except API.ErroInstagram as e:
+            if e.expirado or e.status in (400, 401, 403):
+                msg = e.motivo
+                if "personal" in msg.lower() or "professional" in msg.lower():
+                    return False, T.CONTA_PESSOAL
+            log.warning("Falha ao conectar o Instagram: %s (status %s)", e.motivo, e.status)
+            return False, T.ERRO_CONECTAR.format(motivo=e.motivo[:80])
+        except (OSError, asyncio.TimeoutError):
+            return False, T.ERRO_CONECTAR.format(motivo="o Instagram não respondeu")
+        ultimo = max([API.timestamp_s(m.get("timestamp")) for m in recentes] + [int(time.time())])  # o que já existia não é repostado
+        try:
+            r = await banco.insta_conta_conectar(guild_id, user_id, p["user_id"], p["usuario"], p["tipo"], cofre.cifrar(longo), int(time.time()) + expira_s, ultimo)
+        except cofre.CofreIndisponivel:
+            return False, T.AUTO_DESLIGADO_SERVIDOR
+        if r == "ig_em_uso":
+            return False, T.IG_EM_USO
+        if r == "em_uso":
+            return False, T.ARROBA_EM_USO
+        guild = self.bot.get_guild(guild_id)
+        canal = await canal_da_funcao(self.bot, guild, "instagram") if guild else None
+        return True, T.CONECTADO_OK.format(usuario=p["usuario"], canal=canal.mention if canal else "#instagram")
+
+    @grupo.command(name="desconectar", description="Desconecta o seu Instagram (a Kiza apaga o acesso e para de repostar).")
+    async def desconectar(self, interaction: discord.Interaction) -> None:
+        assert interaction.guild is not None
+        if not await self.bot.banco.insta_conta_desconectar(interaction.guild.id, interaction.user.id):
+            return await responder(interaction, T.SEM_CONTA)
+        await responder(interaction, T.DESCONECTADO)
+
+    @grupo.command(name="auto", description="Liga ou pausa o repost automático dos seus posts.")
+    @app_commands.describe(estado="Ligar ou pausar")
+    @app_commands.choices(estado=[app_commands.Choice(name="ligar", value="ligar"), app_commands.Choice(name="pausar", value="pausar")])
+    async def auto(self, interaction: discord.Interaction, estado: app_commands.Choice[str]) -> None:
+        assert interaction.guild is not None
+        if not await self.bot.banco.insta_conta_auto(interaction.guild.id, interaction.user.id, estado.value == "ligar"):
+            return await responder(interaction, T.SEM_CONTA)
+        await responder(interaction, T.AUTO_LIGADO if estado.value == "ligar" else T.AUTO_PAUSADO)
+
+    @grupo.command(name="conta", description="Mostra se o seu Instagram está conectado e como está o repost automático.")
+    async def conta(self, interaction: discord.Interaction) -> None:
+        assert interaction.guild is not None
+        c = await self.bot.banco.insta_conta(interaction.guild.id, interaction.user.id)
+        if c is None:
+            return await responder(interaction, T.SEM_CONTA)
+        erro = T.CONTA_ERRO.format(erro=c["erro"] or "sem acesso") if c["falhas"] >= 3 else ""
+        corpo = T.CONTA_CORPO.format(usuario=c["usuario"], tipo=(c["tipo"] or "profissional").title(), auto=T.CONTA_AUTO_SIM if c["auto"] else T.CONTA_AUTO_NAO, expira=c["token_expira"], erro=erro)
+        await responder(interaction, embed=embed(T.CONTA_TITULO, corpo, COR))
+
+    # ------------------------------------------------------------------ repost automático
+    @tasks.loop(minutes=10)
+    async def olhar(self) -> None:
+        """Olha as contas conectadas e reposta os posts novos (poucos por vez; erro de uma conta não atrapalha as outras)."""
+        try:
+            casa = {g.id for g in self.bot.guilds}
+            for conta in await self.bot.banco.insta_contas_para_olhar():
+                if conta["guild_id"] not in casa:
+                    continue
+                try:
+                    await self.olhar_conta(conta)
+                except Exception:
+                    log.exception("Falha ao olhar o Instagram de %s", conta["usuario"])
+                await asyncio.sleep(2)  # sem rajada de chamadas
+        except Exception:
+            log.exception("Falha no laço do Instagram")
+
+    @olhar.before_loop
+    async def _antes_olhar(self) -> None:
+        await self.bot.wait_until_ready()
+
+    async def olhar_conta(self, conta: dict) -> None:
+        banco = self.bot.banco
+        guild = self.bot.get_guild(conta["guild_id"])
+        if guild is None or not await banco.ajuste(guild.id, "instagram_ligado"):
+            return
+        canal = await canal_da_funcao(self.bot, guild, "instagram")
+        membro = guild.get_member(conta["user_id"])
+        if canal is None or membro is None:
+            return
+        token = cofre.decifrar(conta["token"]) if cofre.disponivel() else None
+        if token is None:
+            return await self.falhou(conta, "o acesso guardado não pôde ser lido", definitiva=True)
+        if API.token_vencido(conta["token_expira"], int(time.time())):
+            return await self.falhou(conta, "o acesso venceu", definitiva=True)
+        try:
+            lista = await API.midias(self.http, token, conta["ig_user_id"], 12)
+        except API.ErroInstagram as e:
+            return await self.falhou(conta, e.motivo, definitiva=e.expirado)
+        except (OSError, asyncio.TimeoutError):
+            return await self.falhou(conta, "o Instagram não respondeu")
+        ja = await banco.insta_midias_ja_postadas(guild.id, [str(m["id"]) for m in lista if m.get("id")])
+        novas = API.midias_novas(lista, conta["ultimo_ts"], ja, 3)
+        for m in novas:
+            await self.repostar(guild, canal, membro, conta, m)
+        if not novas:
+            await banco.insta_conta_ultimo(guild.id, conta["user_id"], conta["ultimo_ts"])  # zera as falhas: está tudo bem
+
+    async def repostar(self, guild: discord.Guild, canal: discord.TextChannel, membro: discord.Member, conta: dict, m: dict) -> None:
+        banco = self.bot.banco
+        if not canal.permissions_for(guild.me).send_messages or not canal.permissions_for(guild.me).attach_files:
+            return
+        link = validar_link(str(m.get("permalink", ""))) or ""
+        legenda = limpar_legenda(str(m.get("caption", "")))
+        try:
+            post_id = await banco.insta_post_criar(guild.id, membro.id, conta["usuario"], legenda, link, str(m["id"]))
+        except sqlite3.IntegrityError:
+            return  # já repostada (duas rodadas ao mesmo tempo)
+        dados = await self.http.baixar(API.imagem_da_midia(m)) if API.imagem_da_midia(m) else None
+        nome = f"post_{post_id}.jpg" if dados else ""
+        try:
+            msg = await canal.send(
+                embed=embed_post(post_id, membro, conta["usuario"], legenda, link, nome, extra_da_midia(m)),
+                file=discord.File(io.BytesIO(dados), filename=nome) if dados else discord.utils.MISSING,
+                view=view_post(post_id, 0),
+                allowed_mentions=discord.AllowedMentions.none(),
+            )
+        except discord.HTTPException:
+            log.warning("Não consegui repostar o post #%s do Instagram", post_id, exc_info=True)
+            await banco.insta_post_estado(post_id, "removido", 0, "falha no envio")
+            return
+        await banco.insta_post_mensagem(post_id, canal.id, msg.id)
+        await banco.insta_conta_ultimo(guild.id, membro.id, int(m.get("_ts", 0)))
+
+    async def falhou(self, conta: dict, motivo: str, definitiva: bool = False) -> None:
+        """Conta a falha; quando a conta pausa (3 seguidas ou token vencido/revogado), avisa a pessoa UMA vez para conectar de novo."""
+        total = await self.bot.banco.insta_conta_falhou(conta["guild_id"], conta["user_id"], motivo, definitiva)
+        chave = (conta["guild_id"], conta["user_id"])
+        if total >= 3 and chave not in self._avisou_parou:
+            self._avisou_parou.add(chave)
+            guild = self.bot.get_guild(conta["guild_id"])
+            membro = guild.get_member(conta["user_id"]) if guild else None
+            if membro is not None:
+                try:
+                    await membro.send(T.DM_PAROU.format(usuario=conta["usuario"], motivo=motivo[:80]))
+                except discord.HTTPException:
+                    pass
+
+    @tasks.loop(hours=6)
+    async def renovar(self) -> None:
+        """Renova o acesso (60 dias) das contas que estão perto de vencer."""
+        try:
+            agora_s = int(time.time())
+            for conta in await self.bot.banco.insta_contas_para_renovar(agora_s + API.SEGUNDOS_RENOVAR_ANTES):
+                if not API.precisa_renovar(conta["token_expira"], conta["token_renovado"], agora_s):
+                    continue
+                token = cofre.decifrar(conta["token"]) if cofre.disponivel() else None
+                if token is None:
+                    continue
+                try:
+                    novo, expira_s = await API.renovar(self.http, token)
+                    await self.bot.banco.insta_conta_token(conta["guild_id"], conta["user_id"], cofre.cifrar(novo), agora_s + expira_s)
+                except API.ErroInstagram as e:
+                    await self.falhou(conta, e.motivo, definitiva=e.expirado)
+                except (OSError, asyncio.TimeoutError, cofre.CofreIndisponivel):
+                    pass  # tenta de novo na próxima volta
+                await asyncio.sleep(2)
+        except Exception:
+            log.exception("Falha ao renovar os acessos do Instagram")
+
+    @renovar.before_loop
+    async def _antes_renovar(self) -> None:
+        await self.bot.wait_until_ready()
 
     @grupo.command(name="remover_vinculo", description="(Equipe) Remove o vínculo do Instagram de alguém.")
     @exigir_nivel(config.NIVEL_STAFF)

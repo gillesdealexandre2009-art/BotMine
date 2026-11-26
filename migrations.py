@@ -1924,3 +1924,37 @@ CREATE TABLE mc_mortes (
 );
 """,
 ))
+
+MIGRACOES.append((
+    59,
+    """
+-- INSTAGRAM AUTOMÁTICO (login oficial do Instagram): a pessoa autoriza e a Kiza reposta os posts novos dela no canal.
+-- O token fica CIFRADO (cofre). `ultimo_ts` = o post mais novo já visto (ao conectar, o que já existia NÃO é repostado).
+CREATE TABLE instagram_contas (
+    guild_id       INTEGER NOT NULL,
+    user_id        INTEGER NOT NULL,
+    ig_user_id     TEXT    NOT NULL,
+    usuario        TEXT    NOT NULL,
+    tipo           TEXT    NOT NULL DEFAULT '',
+    token          TEXT    NOT NULL,
+    token_expira   INTEGER NOT NULL,
+    token_renovado INTEGER NOT NULL,
+    auto           INTEGER NOT NULL DEFAULT 1 CHECK (auto IN (0, 1)),
+    ultimo_ts      INTEGER NOT NULL DEFAULT 0,
+    falhas         INTEGER NOT NULL DEFAULT 0,
+    erro           TEXT    NOT NULL DEFAULT '',
+    conectada_em   INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+CREATE UNIQUE INDEX idx_instagram_conta_ig ON instagram_contas (guild_id, ig_user_id);
+-- pedidos de conexão em andamento (o state do OAuth, de uso único e curto)
+CREATE TABLE instagram_oauth (
+    state     TEXT    PRIMARY KEY,
+    guild_id  INTEGER NOT NULL,
+    user_id   INTEGER NOT NULL,
+    criado_em INTEGER NOT NULL
+);
+ALTER TABLE instagram_posts ADD COLUMN ig_media_id TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX idx_instagram_media ON instagram_posts (guild_id, ig_media_id) WHERE ig_media_id <> '';
+""",
+))

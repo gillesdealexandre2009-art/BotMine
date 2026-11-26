@@ -4,24 +4,25 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.39.0"
+VERSAO_INFO = "1.40.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "instagram_auto", "Instagram automático", "Como ligar o app do Instagram (Meta)", "📸 Instagram automático: ligar o app da Meta",
+        "**O que é:** a pessoa usa `/instagram conectar`, autoriza no Instagram e a Kiza passa a repostar sozinha os posts novos dela no canal (a cada ~10 min). Só contas **Business ou Creator**. Conta pessoal comum continua pelo `/instagram vincular` + `/instagram postar`.\n"
+        "**Para ligar (uma vez, você ou o dono):** siga `docs/INSTAGRAM_APP.md`: criar o app em developers.facebook.com (tipo Business, produto **Instagram › API setup with Instagram login**), cadastrar a URL de retorno `<PAINEL_URL>/instagram/callback`, e pôr no **Railway**: `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` e `KIZA_COFRE_CHAVE` (a mesma chave Fernet do cofre de IA). Sem isso o `/instagram conectar` avisa que não está ativo.\n"
+        "**Modo desenvolvimento x aberto:** enquanto o app está em desenvolvimento, só conecta quem for **Instagram Tester** do app (você cadastra no painel da Meta). Para qualquer membro conectar, o app precisa de **Advanced Access** (revisão da Meta: política de privacidade, vídeo mostrando o uso). O arquivo traz os textos prontos.\n"
+        "**Segurança:** o acesso fica cifrado, a Kiza só lê (escopo `instagram_business_basic`), renova a cada 60 dias sozinha e avisa a pessoa no privado se parar de funcionar. Quem conectar não repõe o que já tinha postado antes. Moderação igual à do canal (denunciar, remover, log).\n"
+        "**Ainda sem teste com conta de verdade:** a primeira conexão, o formato exato das respostas e a legenda (a Meta não deixa claro se vem nesse tipo de login). O código aceita os dois formatos.",
+    ),
     (
         "perfil", "/perfil e /perfilconfig", "Cartão completo, frase, mortes e privacidade", "🪪 /perfil completo e /perfilconfig",
         "**O que o /perfil mostra agora:** Caudas, nível, XP, sequência (como antes) **mais** tudo do `/info` (tempo de jogo, maior sessão, call, posição nos placares), o **Instagram aprovado**, a **frase** da pessoa e as **mortes em geral** (total do jogo + causa mais comum). Duelos, dupla e PvP seguem.\n"
         "**/perfilconfig:** `bio` (até 100 letras; links, convites e menções são removidos), `limpar_bio`, `instagram` e `jogo` (mostrar/ocultar). A equipe apaga a frase de alguém com `/perfilconfig limpar_bio:True membro:@pessoa`.\n"
         "**Privacidade:** quem desligou o perfil público no site fica com o tempo de jogo escondido para os outros (só a própria pessoa vê). Quem não ligou a conta do Minecraft vê a dica de `/minecraft vincular`.\n"
         "**Mortes:** o jogo manda o total junto de cada evento de morte; o bot guarda o total e a contagem por causa. Aparece depois da **próxima morte** de cada jogador e **precisa do reinício do servidor de Minecraft** (BP novo).",
-    ),
-    (
-        "instagram_aprova", "Aprovar Instagram", "Como a equipe aprova o vínculo", "📸 Instagram: aprovar o vínculo (anti-golpe)",
-        "**Fluxo:** a pessoa usa `/instagram vincular @usuario` e recebe um **código** (ex.: `VULPUS-7K3QXD`) para colocar na **bio do Instagram**. O pedido cai no **canal de logs de moderação** com os botões **Aprovar** e **Recusar**.\n"
-        "**Como conferir:** abra o link do perfil, veja se o **código está na bio** e se o perfil combina com a pessoa (cuidado com perfil de famoso). Aprove só então. A pessoa recebe um aviso no privado.\n"
-        "**Regras:** só o **@ aprovado** vale para postar e aparece no `/perfil`. O mesmo @ não pode ficar aprovado para duas pessoas. Trocar de @ pede nova aprovação. Para tirar alguém: `/instagram remover_vinculo`.\n"
-        "**Postar direto do Instagram:** não existe. O Instagram só libera isso pela API oficial, para contas **Business ou Creator** e com app aprovado pela Meta. Por enquanto o post é pelo `/instagram postar`.",
     ),
     (
         "end_menu", "Menu do End", "Oficina da torre, matadores e armadura", "🗼 Menu do End: oficina da torre, matadores e armadura",
@@ -44,7 +45,8 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**Como o membro usa:** `/instagram vincular @usuario` (um @ por pessoa; o mesmo @ não liga em duas pessoas) e `/instagram postar` com a imagem (PNG, JPG, WEBP ou GIF, até 8 MB), legenda opcional e link do post (só instagram.com). `/instagram perfil` mostra os posts.\n"
         "**Moderação:** botões em cada post: ❤️ curtir, 🚩 denunciar (uma por pessoa) e 🗑️ remover (autor ou equipe). Ao chegar em **3 denúncias** (ajuste `instagram_denuncias`) a Kiza apaga o post e manda a **imagem para o log de moderação**, para a equipe decidir a sanção. Remoção pela equipe também fica no log.\n"
         "**Limites** (em `/ajustes`): `instagram_max_dia` (5), `instagram_intervalo_min` (10), `instagram_limpar_canal` (apaga mensagem solta de quem não é da equipe) e `instagram_ligado`.\n"
-        "**Atenção:** a Kiza **não confere** se o @ é da pessoa e **não detecta** conteúdo adulto sozinha: quem protege o canal é a regra, as denúncias e a equipe.",
+        "**Aprovar o vínculo (manual):** `/instagram vincular` gera um **código** para a pessoa pôr na **bio do Instagram** e o pedido cai no **canal de logs de moderação** com **Aprovar** e **Recusar**. Confira se o código está na bio e se o perfil combina com a pessoa (cuidado com perfil de famoso). Só o @ aprovado posta e aparece no `/perfil`; o mesmo @ não fica aprovado para duas pessoas. Tirar alguém: `/instagram remover_vinculo`. Quem conecta pelo **Instagram automático** (`/instagram conectar`) já vem aprovado.\n"
+        "**Atenção:** a Kiza **não detecta** conteúdo adulto sozinha: quem protege o canal é a regra, as denúncias e a equipe.",
     ),
     (
         "staff_mc", "Staff no Minecraft", "Mute, ver inventário, farms e emergência", "🛡️ Ferramentas novas da equipe no Minecraft",
