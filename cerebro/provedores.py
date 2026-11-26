@@ -39,10 +39,10 @@ class Provedor:
 
 
 PROVEDORES: Mapping[str, Provedor] = {
-    "google": Provedor("google", "https://generativelanguage.googleapis.com/v1beta/openai", "GOOGLE_API_KEY", ("AIza", "AQ."), "gemma-4-31b-it", 12),
+    "google": Provedor("google", "https://generativelanguage.googleapis.com/v1beta/openai", "GOOGLE_API_KEY", ("AIza", "AQ."), "gemini-3.1-flash-lite", 12),
     "nvidia": Provedor("nvidia", "https://integrate.api.nvidia.com/v1", "NVIDIA_API_KEY", ("nvapi-",), "nvidia/nemotron-3-ultra-550b-a55b", 20),
     "groq": Provedor("groq", "https://api.groq.com/openai/v1", "GROQ_API_KEY", ("gsk_",), "openai/gpt-oss-120b", 25),
-    "openrouter": Provedor("openrouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", ("sk-or-",), "google/gemma-4-31b-it:free", 15),
+    "openrouter": Provedor("openrouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", ("sk-or-",), "nvidia/nemotron-3-ultra-550b-a55b:free", 15),
     "vercel": Provedor("vercel", "https://ai-gateway.vercel.sh/v1", "VERCEL_AI_GATEWAY_KEY", ("vck_",), "", 30, gratis=False),
 }
 ORDEM_PADRAO = ("google", "nvidia", "groq", "openrouter", "vercel")  # grátis primeiro; o que gasta crédito por último

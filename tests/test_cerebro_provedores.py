@@ -43,7 +43,7 @@ def test_resposta_boa_vem_do_primeiro_e_registra_uso():
     r = P.Roteador(P.montar_cadeia(ENV), ENV, postar=postar)
     resp = rodar(r)
     assert resp.texto == "tudo certo" and resp.provedor == "google" and resp.entrada == 5 and resp.saida == 2
-    assert vistos == [("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemma-4-31b-it")]
+    assert vistos == [("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "gemini-3.1-flash-lite")]
     assert r.contagem["google"]["ok"] == 1
 
 
