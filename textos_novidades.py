@@ -10,6 +10,12 @@ SITE = "https://site-production-f47b.up.railway.app"
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
     (
+        "obras_hud", "Masmorra e painel lateral", "Refazer a masmorra e o botão sol/lua", "⚔️ Refazer a masmorra e o botão do placar",
+        "**Refazer a masmorra (Dono):** Menu da equipe → **Obras** → **Refazer a masmorra (6 andares, no mesmo lugar)**. Devolve o terreno da masmorra antiga pela cópia de segurança e constrói os 6 andares novos a partir do mesmo canto. **Não use \"Marcar o centro\"** (já está marcado), **tire todo mundo da masmorra** antes e faça com poucos online. Acompanhe em Obras → Andamento. Se disser que há masmorra \"sem cópia de segurança\", chame quem mantém o jogo antes de continuar. **Precisa de reinício do servidor** para o botão aparecer.\n"
+        "**Botão sol/lua do placar:** no canto de cima, à direita, do placar; funciona com **duplo toque** (limite do jogo na tela de jogo). Com 1 toque só: botão **Ocultar painel** do chat ou `/vulpus:hud`.\n"
+        "**Vagas 0/12:** o painel de IP, o `/online` e o site mostram as vagas como 0/12 (variável `MC_MAX_JOGADORES` no Railway, se existir, vence o padrão 12).",
+    ),
+    (
         "instagram", "Canal do Instagram", "Como configurar e moderar", "📸 Canal do Instagram: configurar e moderar",
         "**Configurar:** `/setup` → canais → **Instagram** (ou crie um canal com \"instagram\" no nome) e rode `/instagram configurar` para publicar e fixar as regras. Deixe o canal **sem permissão de enviar mensagens para @everyone**: a Kiza posta por `/instagram postar`.\n"
         "**Como o membro usa:** `/instagram vincular @usuario` (um @ por pessoa; o mesmo @ não liga em duas pessoas) e `/instagram postar` com a imagem (PNG, JPG, WEBP ou GIF, até 8 MB), legenda opcional e link do post (só instagram.com). `/instagram perfil` mostra os posts.\n"

@@ -1282,6 +1282,13 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_26_painel_lateral",
+        "📟 Minecraft · 26/11/2026: botão sol e lua para esconder o placar",
+        "🌞 **Botão do placar:** no canto de cima, à direita, do placar da tela agora tem um botão quadrado. **Sol** = placar à mostra, **lua** = escondido. **Toque duas vezes** para alternar: o Minecraft só seleciona um botão da tela de jogo no primeiro toque (vale para qualquer botão nessa tela).\n\n"
+        "⌨️ Se preferir, o botão **Ocultar painel** do chat (um toque só) e o comando `/vulpus:hud` continuam funcionando.\n\n"
+        "🎮 O placar passou para o canto de cima, à direita, para o botão ficar sempre no canto dele.",
+    ),
+    (
         "mc_2026_11_25_staff_mute_inv_farms",
         "🛡️ Minecraft · 25/11/2026: ferramentas novas para a equipe",
         "🔇 **Silenciar (mute):** a equipe silencia alguém no chat **com prazo e motivo** (`/vulpus:silenciar nick 30m motivo`). Vale offline e depois de reiniciar, e nada vai ao Discord.\n\n"
