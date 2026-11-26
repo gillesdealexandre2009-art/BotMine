@@ -4,6 +4,13 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 26/11/2026: jukebox do lobby com volume igual em todo o raio
+
+🎧 No **modo lobby**, a música toca **sem direção e com o mesmo volume** para todo mundo dentro do raio (perto 40, normal 80, longe 130 blocos): virar, andar ou se afastar não deixa mais baixa ou só de um lado. Volume de fundo confortável (0,45), começa quando a pessoa entra no raio e para quando sai, e muda de faixa junto com a lista.
+🔧 Por baixo: cada disco ganhou um som irmão `vulpus.lobby.musica_<chave>` (`is3D: false`, categoria música) no resource pack. Jukeboxes comuns não mudaram (som posicional).
+
+---
+
 ## 26/11/2026: música mais baixinha, entrada suave e neblina curta na Introdução
 
 🔉 **Música bem mais baixa:** de 0,3 para **0,14** do volume do arquivo (por baixo da voz da Kiza, sem atrapalhar). Continua constante o tempo todo.

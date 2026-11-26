@@ -1,1000 +1,2216 @@
 {
+
   "format_version": "1.14.0",
+
   "sound_definitions": {
+
     "vulpus.p_sino_vila_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sino_vila_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sino_vila_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sino_vila_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_passaro_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_passaro_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_passaro_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_passaro_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_passaro_3": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_passaro_3",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sino_feira_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sino_feira_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sino_feira_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sino_feira_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_pop_bolha_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_pop_bolha_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_pop_bolha_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_pop_bolha_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_ding_suave": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_ding_suave",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_victory_victory": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_victory_victory",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.p_gota_agua_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_gota_agua_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_gota_agua_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_gota_agua_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_gota_agua_3": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_gota_agua_3",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_dark_ambience_ambience_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_dark_ambience_ambience_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_dark_ambience_ambience_5": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_dark_ambience_ambience_5",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_ghost_breath_ghostbreath": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_ghost_breath_ghostbreath",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_vento_rajada_3": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_vento_rajada_3",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_vento_rajada_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_vento_rajada_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_rangido_madeira_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_rangido_madeira_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sussurro_curto_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sussurro_curto_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sussurro_curto_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sussurro_curto_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sussurro_curto_3": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sussurro_curto_3",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_rangido_madeira_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_rangido_madeira_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_rangido_madeira_3": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_rangido_madeira_3",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_passos_distantes_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_passos_distantes_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_passos_distantes_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_passos_distantes_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_dark_ambience_ambience_4": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_dark_ambience_ambience_4",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_lampada_falhando_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_lampada_falhando_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_lampada_falhando_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_lampada_falhando_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sino_suave_3": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sino_suave_3",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sino_suave_4": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sino_suave_4",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sino_suave_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sino_suave_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_sino_suave_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_sino_suave_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_apito_de_trem_distante": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_apito_de_trem_distante",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_apito_de_trem_distante_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_apito_de_trem_distante_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_apito_de_trem_distante_3": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_apito_de_trem_distante_3",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_buzina_dois_toques": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_buzina_dois_toques",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_clack_vagao_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_clack_vagao_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_clack_vagao_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_clack_vagao_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_flauta_distante_1": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_flauta_distante_1",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_flauta_distante_2": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_flauta_distante_2",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.p_flauta_distante_3": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/p_flauta_distante_3",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 40,
+
       "min_distance": 2
+
     },
+
     "vulpus.ligacao": {
+
       "category": "neutral",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/ligacao",
+
           "volume": 1,
+
           "is3D": false,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.era_04": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_04",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_01": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_01",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_02": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_02",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_03": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_03",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_05": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_05",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_06": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_06",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_07": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_07",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_08": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_08",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_09": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_09",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_10": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_10",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_11": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_11",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_12": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_12",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_13": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_13",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_14": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_14",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_15": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_15",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_16": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_16",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_17": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_17",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_18": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_18",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_19": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_19",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.era_20": {
+
       "category": "ambient",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/era_20",
+
           "volume": 1,
+
           "load_on_low_memory": true
+
         }
+
       ],
+
       "max_distance": 64,
+
       "min_distance": 48
+
     },
+
     "vulpus.intro.musica_mare": {
+
       "category": "music",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/intro_mare",
+
           "stream": true,
+
           "is3D": false,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.intro.musica_chuva_arroz": {
+
       "category": "music",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_laco_ambar",
+
           "stream": true,
+
           "is3D": false,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.intro.musica_sobre_nos": {
+
       "category": "music",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_ecos_cidade",
+
           "stream": true,
+
           "is3D": false,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.intro.kiza_vulpus": {
+
       "category": "neutral",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/intro_kiza_vulpus",
+
           "volume": 1,
+
           "is3D": false,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.intro.kiza_vulpus_alt": {
+
       "category": "neutral",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/intro_kiza_vulpus_alt",
+
           "volume": 1,
+
           "is3D": false,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.intro.kiza_boas_vindas": {
+
       "category": "neutral",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/intro_kiza_boas_vindas",
+
           "volume": 1,
+
           "is3D": false,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.intro.kiza_regras": {
+
       "category": "neutral",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/intro_kiza_regras",
+
           "volume": 1,
+
           "is3D": false,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.intro.kiza_procurado": {
+
       "category": "neutral",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/intro_kiza_procurado",
+
           "volume": 1,
+
           "is3D": false,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.intro.kiza_vincular": {
+
       "category": "neutral",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/intro_kiza_vincular",
+
           "volume": 1,
+
           "is3D": false,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.intro.kiza_prontinho": {
+
       "category": "neutral",
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/intro_kiza_prontinho",
+
           "volume": 1,
+
           "is3D": false,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.musica_laco_ambar": {
+
       "category": "record",
+
       "max_distance": 160,
+
       "min_distance": 12,
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_laco_ambar",
+
           "stream": true,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.musica_ecos_cidade": {
+
       "category": "record",
+
       "max_distance": 160,
+
       "min_distance": 12,
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_ecos_cidade",
+
           "stream": true,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.musica_canto_aguas": {
+
       "category": "record",
+
       "max_distance": 160,
+
       "min_distance": 12,
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_canto_aguas",
+
           "stream": true,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.musica_brisa_timida": {
+
       "category": "record",
+
       "max_distance": 160,
+
       "min_distance": 12,
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_brisa_timida",
+
           "stream": true,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.musica_ultima_danca": {
+
       "category": "record",
+
       "max_distance": 160,
+
       "min_distance": 12,
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_ultima_danca",
+
           "stream": true,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.musica_pedido_onix": {
+
       "category": "record",
+
       "max_distance": 160,
+
       "min_distance": 12,
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_pedido_onix",
+
           "stream": true,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.musica_flor_rasa": {
+
       "category": "record",
+
       "max_distance": 160,
+
       "min_distance": 12,
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_flor_rasa",
+
           "stream": true,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.musica_dama_cristal": {
+
       "category": "record",
+
       "max_distance": 160,
+
       "min_distance": 12,
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_dama_cristal",
+
           "stream": true,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
     },
+
     "vulpus.musica_baka_neon": {
+
       "category": "record",
+
       "max_distance": 160,
+
       "min_distance": 12,
+
       "sounds": [
+
         {
+
           "name": "sounds/vulpus/disco_baka_neon",
+
           "stream": true,
+
           "volume": 1.0,
+
           "load_on_low_memory": true
+
         }
+
       ]
+
+    },
+
+    "vulpus.lobby.musica_laco_ambar": {
+
+      "category": "music",
+
+      "sounds": [
+
+        {
+
+          "name": "sounds/vulpus/disco_laco_ambar",
+
+          "stream": true,
+
+          "is3D": false,
+
+          "volume": 1.0,
+
+          "load_on_low_memory": true
+
+        }
+
+      ]
+
+    },
+
+    "vulpus.lobby.musica_ecos_cidade": {
+
+      "category": "music",
+
+      "sounds": [
+
+        {
+
+          "name": "sounds/vulpus/disco_ecos_cidade",
+
+          "stream": true,
+
+          "is3D": false,
+
+          "volume": 1.0,
+
+          "load_on_low_memory": true
+
+        }
+
+      ]
+
+    },
+
+    "vulpus.lobby.musica_canto_aguas": {
+
+      "category": "music",
+
+      "sounds": [
+
+        {
+
+          "name": "sounds/vulpus/disco_canto_aguas",
+
+          "stream": true,
+
+          "is3D": false,
+
+          "volume": 1.0,
+
+          "load_on_low_memory": true
+
+        }
+
+      ]
+
+    },
+
+    "vulpus.lobby.musica_brisa_timida": {
+
+      "category": "music",
+
+      "sounds": [
+
+        {
+
+          "name": "sounds/vulpus/disco_brisa_timida",
+
+          "stream": true,
+
+          "is3D": false,
+
+          "volume": 1.0,
+
+          "load_on_low_memory": true
+
+        }
+
+      ]
+
+    },
+
+    "vulpus.lobby.musica_ultima_danca": {
+
+      "category": "music",
+
+      "sounds": [
+
+        {
+
+          "name": "sounds/vulpus/disco_ultima_danca",
+
+          "stream": true,
+
+          "is3D": false,
+
+          "volume": 1.0,
+
+          "load_on_low_memory": true
+
+        }
+
+      ]
+
+    },
+
+    "vulpus.lobby.musica_pedido_onix": {
+
+      "category": "music",
+
+      "sounds": [
+
+        {
+
+          "name": "sounds/vulpus/disco_pedido_onix",
+
+          "stream": true,
+
+          "is3D": false,
+
+          "volume": 1.0,
+
+          "load_on_low_memory": true
+
+        }
+
+      ]
+
+    },
+
+    "vulpus.lobby.musica_flor_rasa": {
+
+      "category": "music",
+
+      "sounds": [
+
+        {
+
+          "name": "sounds/vulpus/disco_flor_rasa",
+
+          "stream": true,
+
+          "is3D": false,
+
+          "volume": 1.0,
+
+          "load_on_low_memory": true
+
+        }
+
+      ]
+
+    },
+
+    "vulpus.lobby.musica_dama_cristal": {
+
+      "category": "music",
+
+      "sounds": [
+
+        {
+
+          "name": "sounds/vulpus/disco_dama_cristal",
+
+          "stream": true,
+
+          "is3D": false,
+
+          "volume": 1.0,
+
+          "load_on_low_memory": true
+
+        }
+
+      ]
+
+    },
+
+    "vulpus.lobby.musica_baka_neon": {
+
+      "category": "music",
+
+      "sounds": [
+
+        {
+
+          "name": "sounds/vulpus/disco_baka_neon",
+
+          "stream": true,
+
+          "is3D": false,
+
+          "volume": 1.0,
+
+          "load_on_low_memory": true
+
+        }
+
+      ]
+
     }
+
   }
+
 }
+

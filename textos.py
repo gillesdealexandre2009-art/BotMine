@@ -1310,6 +1310,12 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_26_jukebox_lobby_volume",
+        "🎵 Minecraft · 26/11/2026: música do lobby com volume igual em todo canto",
+        "🎧 Na **jukebox do lobby**, a música agora toca **no mesmo volume e sem direção** para todo mundo dentro do raio: virar, andar ou se afastar não deixa mais o som baixo ou só de um lado. É um volume confortável, de fundo, e a música começa quando você entra no raio e para quando sai.\n\n"
+        "📦 As jukeboxes comuns (fora do modo lobby) continuam tocando de um ponto, com som que enfraquece com a distância.",
+    ),
+    (
         "mc_2026_11_26_introducao",
         "🎬 Minecraft · 26/11/2026: a Introdução ficou mais gostosa",
         "🎵 Quem entra pela primeira vez na Vulpus agora ouve **música de fundo** durante a introdução, num volume confortável por baixo da voz da Kiza.\n\n"

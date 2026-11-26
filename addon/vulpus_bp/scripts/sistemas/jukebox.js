@@ -1,7 +1,7 @@
 // @ts-check
 // Jukebox Vulpus: bloco de 2 alturas (vulpus:jukebox_baixo + vulpus:jukebox_topo) que toca as músicas que a pessoa liberou
 // derrotando os guardiões da masmorra. Fila, repetir, aleatório, favoritas e playlists por pessoa. As regras ficam em jukebox_regras.js.
-// A música toca para quem está perto do bloco (playSound na posição). O estado das jukeboxes vive só na memória: reiniciar o servidor para a música.
+// A música toca para quem está perto do bloco (playSound na posição; no modo lobby, som sem posição e com volume igual para todos no raio). O estado das jukeboxes vive só na memória: reiniciar o servidor para a música.
 import { BlockPermutation, ItemStack, system, world } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
 import { lerMundo, salvarMundo } from "../core/db.js";
@@ -44,16 +44,68 @@ function liberadas(p) {
 }
 
 // ---------------------------------------------------------------- som
-/** O alcance vem do volume: no Bedrock o volume do playSound multiplica o raio audível (1 = ~16 blocos). @param {{ dim: Dimension, x: number, y: number, z: number, juke: R.Juke }} e @param {string} chave */
+/** Volume da música no modo lobby (fundo confortável, igual em todo o raio). */
+export const VOLUME_LOBBY = 0.45;
+/** Som sem posição (is3D false) da mesma faixa: não pende para um lado nem enfraquece com a distância. @param {string} som */
+export const somLobby = (som) => som.replace("vulpus.musica_", "vulpus.lobby.musica_");
+
+/** Quem está ouvindo cada jukebox de lobby agora: chave da jukebox -> (id da pessoa -> faixa). */
+/** @type {Map<string, Map<string, string>>} */
+const ouvintes = new Map();
+
+/** Para o som de lobby de uma pessoa (se ela ainda está no jogo). @param {Dimension} dim @param {string} id @param {string} chave */
+function pararLobbyDe(dim, id, chave) {
+  const f = faixa(chave);
+  if (!f) return;
+  try {
+    for (const p of world.getAllPlayers()) if (p.id === id) p.runCommand(`stopsound @s ${somLobby(f.som)}`);
+  } catch {}
+}
+
+/** Põe todos que estão no raio ouvindo a faixa atual (ou nada) e tira quem saiu. Começa para quem entra e para quem sai. @param {string} k @param {{ dim: Dimension, x: number, y: number, z: number, juke: R.Juke }} e */
+function sincronizarLobby(k, e) {
+  const chave = e.juke.tocando?.chave ?? "";
+  const f = chave ? faixa(chave) : undefined;
+  const mapa = ouvintes.get(k) ?? new Map();
+  ouvintes.set(k, mapa);
+  const perto = f ? e.dim.getPlayers({ location: { x: e.x, y: e.y, z: e.z }, maxDistance: R.alcance(e.juke) }) : [];
+  const ids = new Set(perto.map((p) => p.id));
+  for (const [id, ch] of [...mapa]) {
+    if (!ids.has(id) || ch !== chave) {
+      pararLobbyDe(e.dim, id, ch);
+      mapa.delete(id);
+    }
+  }
+  if (!f) return;
+  for (const p of perto) {
+    if (mapa.get(p.id) === chave) continue;
+    try {
+      p.playSound(somLobby(f.som), { volume: VOLUME_LOBBY });
+      mapa.set(p.id, chave);
+    } catch {}
+  }
+}
+
+/** @param {{ dim: Dimension, x: number, y: number, z: number, juke: R.Juke }} e @param {string} chave */
 function tocarSom(e, chave) {
   const f = faixa(chave);
   if (!f) return;
+  if (e.juke.lobby) {
+    sincronizarLobby(chaveDe(e.dim, e), e); // lobby: volume igual para todos no raio, sem direção
+    return;
+  }
+  // O alcance vem do volume: no Bedrock o volume do playSound multiplica o raio audível (1 = ~16 blocos).
   e.dim.playSound(f.som, { x: e.x + 0.5, y: e.y + 1, z: e.z + 0.5 }, { volume: Math.max(1, R.alcance(e.juke) / 16) });
 }
 /** @param {{ dim: Dimension, x: number, y: number, z: number }} e @param {string} chave */
 function pararSom(e, chave) {
   const f = faixa(chave);
   if (!f) return;
+  const mapa = ouvintes.get(chaveDe(e.dim, e));
+  if (mapa) {
+    for (const [id, ch] of [...mapa]) pararLobbyDe(e.dim, id, ch);
+    mapa.clear();
+  }
   for (const p of e.dim.getPlayers({ location: { x: e.x, y: e.y, z: e.z }, maxDistance: Math.max(...Object.values(R.NIVEIS_VOLUME)) + 32 })) {
     try {
       p.runCommand(`stopsound @s ${f.som}`);
@@ -416,6 +468,7 @@ world.afterEvents.playerBreakBlock.subscribe((ev) => {
     if (e) {
       if (e.juke.tocando) pararSom(e, e.juke.tocando.chave);
       jukes.delete(k);
+      ouvintes.delete(k);
     }
   } catch (e) {
     registrarErro("Jukebox: quebrar", e);
@@ -442,6 +495,7 @@ system.runInterval(() => {
         }
         if (!bloco) continue;
       }
+      if (e.juke.lobby) sincronizarLobby(k, e); // entra/sai gente: o som acompanha o raio
       if (!e.juke.tocando) {
         if (e.juke.lobby && e.dim.getPlayers({ location: { x: e.x, y: e.y, z: e.z }, maxDistance: R.alcance(e.juke) }).length) {
           const rl = R.reabastecerLobby(e.juke, DISCOS.map((d) => d.chave), agora, duracaoMs);

@@ -165,3 +165,14 @@ def test_lobby_so_o_dono_controla_e_o_estado_persiste():
     s = (BP / "scripts" / "sistemas" / "jukebox.js").read_text(encoding="utf-8")
     assert "ehDono(p)" in s and "LOBBY_AVISO" in s and "vulpus:jukebox_lobby" in s and "salvarLobby()" in s
     assert "system.run(() =>" in s  # a leitura do estado salvo espera o primeiro tick (propriedade do mundo não lê no carregamento)
+
+
+def test_lobby_toca_sem_direcao_e_com_volume_igual_no_raio():
+    sons = json.loads((RP / "sounds" / "sound_definitions.json").read_text(encoding="utf-8"))["sound_definitions"]
+    for k in [k for k in sons if k.startswith("vulpus.musica_")]:
+        irmao = sons["vulpus.lobby.musica_" + k[len("vulpus.musica_"):]]
+        assert irmao["category"] == "music" and irmao["sounds"][0]["is3D"] is False
+        assert irmao["sounds"][0]["name"] == sons[k]["sounds"][0]["name"]  # mesmo arquivo, sem copiar áudio
+    s = (BP / "scripts" / "sistemas" / "jukebox.js").read_text(encoding="utf-8")
+    assert "sincronizarLobby" in s and "VOLUME_LOBBY" in s and "p.playSound(somLobby(f.som), { volume: VOLUME_LOBBY })" in s
+    assert "if (e.juke.lobby) sincronizarLobby(k, e)" in s  # acompanha quem entra e sai do raio
