@@ -86,3 +86,46 @@ class DuelosAbatesMixin:
     async def abates_de(self, guild_id: int, nome: str) -> Optional[Any]:
         norm = " ".join(str(nome).casefold().split())
         return await self._um("SELECT * FROM mc_abates WHERE guild_id = ? AND nome_norm = ?", (guild_id, norm))  # type: ignore[attr-defined]
+
+    # ------------------------------------------------------------------ mortes em geral (qualquer causa)
+    async def mc_morte_registrar(self, guild_id: int, nome: str, total_jogo: int, causa: str) -> None:
+        """Uma morte do jogador. `total_jogo` é o total que o JOGO guarda dele (vale o maior entre ele e a contagem daqui + 1: nunca volta atrás)."""
+        import json
+
+        norm = " ".join(str(nome).casefold().split())
+        causa = (causa or "outro")[:20]
+        async with self._tx() as conn:  # type: ignore[attr-defined]
+            linha = await self._fetchone(conn, "SELECT total, causas FROM mc_mortes WHERE guild_id = ? AND nome_norm = ?", (guild_id, norm))  # type: ignore[attr-defined]
+            try:
+                causas = json.loads(linha["causas"]) if linha else {}
+            except ValueError:
+                causas = {}
+            if not isinstance(causas, dict):
+                causas = {}
+            causas[causa] = int(causas.get(causa, 0)) + 1
+            if len(causas) > 24:  # poucas causas existem; isto é só proteção contra lixo
+                causas = dict(sorted(causas.items(), key=lambda kv: -kv[1])[:24])
+            total = max(int(total_jogo), (int(linha["total"]) + 1) if linha else 1)
+            await conn.execute(
+                "INSERT INTO mc_mortes (guild_id, nome_norm, nome, total, causas, ultima_causa, ultima_em) VALUES (?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT (guild_id, nome_norm) DO UPDATE SET nome = excluded.nome, total = excluded.total, causas = excluded.causas, "
+                "ultima_causa = excluded.ultima_causa, ultima_em = excluded.ultima_em",
+                (guild_id, norm, str(nome)[:40], total, json.dumps(causas, ensure_ascii=False), causa, agora()),
+            )
+
+    async def mc_mortes_de(self, guild_id: int, nome: str) -> Optional[dict[str, Any]]:
+        """{total, comum (causa mais frequente), comum_n, ultima, ultima_em} ou None se o jogador ainda não tem morte registrada."""
+        import json
+
+        norm = " ".join(str(nome).casefold().split())
+        linha = await self._um("SELECT * FROM mc_mortes WHERE guild_id = ? AND nome_norm = ?", (guild_id, norm))  # type: ignore[attr-defined]
+        if not linha:
+            return None
+        try:
+            causas = json.loads(linha["causas"])
+        except ValueError:
+            causas = {}
+        comum, comum_n = ("", 0)
+        if isinstance(causas, dict) and causas:
+            comum, comum_n = max(causas.items(), key=lambda kv: (kv[1], kv[0]))
+        return {"total": int(linha["total"]), "comum": str(comum), "comum_n": int(comum_n), "ultima": str(linha["ultima_causa"]), "ultima_em": int(linha["ultima_em"])}

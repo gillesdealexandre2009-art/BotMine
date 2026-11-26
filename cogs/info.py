@@ -108,6 +108,22 @@ def montar_embed(nome: str, dados: dict, voce: bool = True) -> discord.Embed:
     return e
 
 
+def resumo_para_perfil(dados: dict) -> Optional[dict]:
+    """O que o cartão do /perfil mostra do jogo (os mesmos números do /info), já formatado. None se não há tempo de jogo registrado."""
+    if dados["vinculo"] is None or dados["tempo"] is None:
+        return None
+    pos = {chave: f"#{p} de {q}" for chave, (p, q, _f) in dados["posicoes"].items()}
+    return {
+        "nick": dados["nick"],
+        "total": formatar_duracao(dados["total_s"]),
+        "maior": formatar_duracao(dados["maior_s"]),
+        "call": formatar_duracao(dados["voz_min"] * 60) if dados["voz_min"] > 0 else None,
+        "agora": formatar_duracao(dados["sessao_s"]) if dados["online"] else None,
+        "visto": None if dados["online"] else tempo_relativo(dados["visto_em"]),
+        "posicoes": pos,
+    }
+
+
 def montar_imagem(nome: str, dados: dict, voce: bool, avatar: Optional[bytes]) -> bytes:
     """O painel de imagem do /info (utils/painel.py) a partir do que `coletar` devolveu."""
     quem = "você" if voce else "essa pessoa"

@@ -7,27 +7,49 @@ from .util import agora
 
 
 class InstagramMixin:
-    # ------------------------------------------------------------------ perfil vinculado
-    async def insta_vincular(self, guild_id: int, user_id: int, usuario: str) -> str:
-        """Liga (ou troca) o @ do Instagram de uma pessoa. 'ok' ou 'em_uso' (outra pessoa já ligou esse @ neste servidor)."""
+    # ------------------------------------------------------------------ perfil vinculado (com aprovação da equipe)
+    async def insta_pedir(self, guild_id: int, user_id: int, usuario: str, codigo: str) -> None:
+        """Abre um pedido de vínculo (sempre PENDENTE, até trocando de @: o novo @ precisa de nova aprovação). Não trava o @ de ninguém."""
+        await self._exec(  # type: ignore[attr-defined]
+            "INSERT INTO instagram_vinculos (guild_id, user_id, usuario, criado_em, estado, codigo, decidido_por) VALUES (?, ?, ?, ?, 'pendente', ?, 0) "
+            "ON CONFLICT (guild_id, user_id) DO UPDATE SET usuario = excluded.usuario, criado_em = excluded.criado_em, estado = 'pendente', "
+            "codigo = excluded.codigo, decidido_por = 0",
+            (guild_id, user_id, usuario, agora(), codigo),
+        )
+
+    async def insta_vinculo(self, guild_id: int, user_id: int) -> Optional[dict[str, Any]]:
+        """{usuario, estado ('pendente' ou 'aprovado'), codigo} ou None."""
+        linha = await self._um(  # type: ignore[attr-defined]
+            "SELECT usuario, estado, codigo FROM instagram_vinculos WHERE guild_id = ? AND user_id = ?", (guild_id, user_id)
+        )
+        return dict(linha) if linha else None
+
+    async def insta_decidir(self, guild_id: int, user_id: int, aprovar: bool, por: int) -> str:
+        """A equipe decide um pedido. 'ok', 'sem_pedido' (não há pedido pendente) ou 'em_uso' (outra pessoa já tem esse @ aprovado)."""
         async with self._tx() as conn:  # type: ignore[attr-defined]
+            pedido = await self._fetchone(  # type: ignore[attr-defined]
+                conn, "SELECT usuario FROM instagram_vinculos WHERE guild_id = ? AND user_id = ? AND estado = 'pendente'", (guild_id, user_id)
+            )
+            if not pedido:
+                return "sem_pedido"
+            if not aprovar:
+                await conn.execute("DELETE FROM instagram_vinculos WHERE guild_id = ? AND user_id = ?", (guild_id, user_id))
+                return "ok"
             outro = await self._fetchone(  # type: ignore[attr-defined]
-                conn, "SELECT user_id FROM instagram_vinculos WHERE guild_id = ? AND usuario = ? AND user_id <> ?", (guild_id, usuario, user_id)
+                conn, "SELECT user_id FROM instagram_vinculos WHERE guild_id = ? AND usuario = ? AND estado = 'aprovado' AND user_id <> ?",
+                (guild_id, pedido["usuario"], user_id),
             )
             if outro:
                 return "em_uso"
-            await conn.execute(
-                "INSERT INTO instagram_vinculos (guild_id, user_id, usuario, criado_em) VALUES (?, ?, ?, ?) "
-                "ON CONFLICT (guild_id, user_id) DO UPDATE SET usuario = excluded.usuario, criado_em = excluded.criado_em",
-                (guild_id, user_id, usuario, agora()),
-            )
+            await conn.execute("UPDATE instagram_vinculos SET estado = 'aprovado', decidido_por = ? WHERE guild_id = ? AND user_id = ?", (por, guild_id, user_id))
         return "ok"
 
     async def insta_desvincular(self, guild_id: int, user_id: int) -> bool:
         return (await self._exec("DELETE FROM instagram_vinculos WHERE guild_id = ? AND user_id = ?", (guild_id, user_id))) > 0  # type: ignore[attr-defined]
 
     async def insta_usuario(self, guild_id: int, user_id: int) -> Optional[str]:
-        linha = await self._um("SELECT usuario FROM instagram_vinculos WHERE guild_id = ? AND user_id = ?", (guild_id, user_id))  # type: ignore[attr-defined]
+        """O @ APROVADO da pessoa (ou None: sem vínculo ou ainda pendente). É o único que vale para postar."""
+        linha = await self._um("SELECT usuario FROM instagram_vinculos WHERE guild_id = ? AND user_id = ? AND estado = 'aprovado'", (guild_id, user_id))  # type: ignore[attr-defined]
         return str(linha["usuario"]) if linha else None
 
     # ------------------------------------------------------------------ posts

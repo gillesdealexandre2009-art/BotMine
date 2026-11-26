@@ -358,7 +358,40 @@ def _plaqueta(img: Image.Image, caixa, semente, icone_nome, rotulo, valor, frac:
     if frac is not None:
         barra(img, (x0 + 8, y1 - 26, x1 - 4, y1 - 8), frac)
     if nota:
-        escrever(d, (x1 - 4, y1 - 38), nota, fonte(22, 500), TINTA_SUAVE, "rm")
+        if frac is None:  # sem barra: a nota vai embaixo do valor (não encosta em valores compridos)
+            escrever(d, (tx, y0 + 38 + oy + 70), nota, fonte(24, 500), TINTA_SUAVE, "la")
+        else:
+            escrever(d, (x1 - 4, y1 - 38), nota, fonte(22, 500), TINTA_SUAVE, "rm")
+
+
+def _chip_instagram(img: Image.Image, usuario: str, caixa: tuple[int, int, int, int]) -> None:
+    """Etiqueta rosa do Instagram (câmera desenhada + @usuário + visto de aprovado pela equipe)."""
+    x0, y0, x1, y1 = caixa
+    w, h = x1 - x0, y1 - y0
+    base_ = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    grad = np.zeros((h, w, 4), dtype=np.uint8)
+    t = np.linspace(0, 1, w, dtype=np.float32)[None, :].repeat(h, 0)
+    grad[..., 0] = (225 + 30 * (1 - t)).clip(0, 255)
+    grad[..., 1] = (48 + 90 * t).clip(0, 255)
+    grad[..., 2] = (108 + 70 * t * (1 - t) * 4).clip(0, 255)
+    grad[..., 3] = 255
+    grad_img = Image.fromarray(grad, "RGBA")
+    mascara = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mascara).rounded_rectangle((0, 0, w - 1, h - 1), radius=h // 2, fill=255)
+    base_.paste(grad_img, (0, 0), mascara)
+    sombra(img, mascara, (x0, y0), (3, 6), 6, 110)
+    img.alpha_composite(base_, (x0, y0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=h // 2, outline=(255, 235, 215, 220), width=3)
+    # câmera: quadrado arredondado, lente e ponto do flash
+    cx, cy, r = x0 + 40, (y0 + y1) // 2, 17
+    d.rounded_rectangle((cx - r, cy - r, cx + r, cy + r), radius=8, outline=(255, 255, 255, 255), width=4)
+    d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), outline=(255, 255, 255, 255), width=4)
+    d.ellipse((cx + 8, cy - 14, cx + 13, cy - 9), fill=(255, 255, 255, 255))
+    escrever(d, (x0 + 74, cy), "@" + limpar(usuario, 30), fonte(32, 600), (255, 255, 255, 255), "lm", 2, (110, 20, 60, 255))
+    tx = x1 - 38
+    d.ellipse((tx - 15, cy - 15, tx + 15, cy + 15), fill=(255, 255, 255, 235))
+    d.line((tx - 7, cy + 1, tx - 2, cy + 7, tx + 8, cy - 6), fill=(190, 40, 100, 255), width=5)
 
 
 def perfil(
@@ -376,6 +409,11 @@ def perfil(
     kitsune: bool = False,
     xp_nivel: Optional[tuple[int, int]] = None,  # (xp dentro do nível, xp que o nível pede)
     moeda: str = "Caudas",
+    bio: Optional[str] = None,  # frase que a pessoa escolheu em /perfilconfig
+    instagram: Optional[str] = None,  # @ já APROVADO pela equipe (sem o @)
+    jogo: Optional[dict[str, Any]] = None,  # tempo de jogo: {nick, total, maior, agora, visto, call, posicoes: {total|maior|call: "#12 de 87"}}
+    jogo_msg: Optional[str] = None,  # no lugar do jogo, uma frase (ex.: "ligue a conta com /minecraft vincular")
+    mortes: Optional[str] = None,  # canto das mortes em geral, já formatado (ex.: "37 mortes · mais comum: queda (12)")
 ) -> bytes:
     W, H = 1672, 941
     img = base(W, H, "toca", 0.55)
@@ -396,6 +434,24 @@ def perfil(
         medalhao(img, "kitsune_mask", (505, 231), 50)
         tx = 545
     escrever(d, (tx, 231), titulo, ft, CREME, "lm", 3, CONTORNO)
+    # Instagram aprovado: etiqueta ao lado do título (ou logo abaixo dele, se não couber)
+    chip_abaixo, larg_chip = False, 0
+    if instagram:
+        larg_chip = int(d.textlength("@" + limpar(instagram, 30), font=fonte(32, 600))) + 74 + 70
+        cx0 = 470 + larg + 60 + 26
+        chip_abaixo = cx0 + larg_chip > W - 130
+        _chip_instagram(img, instagram, (470, 276, 470 + larg_chip, 338) if chip_abaixo else (cx0, 200, cx0 + larg_chip, 262))
+    # frase do perfil (a que a pessoa escolheu em /perfilconfig), numa tábua na linha de baixo
+    frase = limpar(bio, 110) if bio else ""
+    if frase:
+        bx0 = 470 + (larg_chip + 22 if chip_abaixo else 0)
+        tabua(img, (bx0, 276, 1620, 338), 12)
+        d = ImageDraw.Draw(img)
+        maxw = 1620 - bx0 - 60
+        f_bio = ajustar(d, "“" + frase + "”", maxw, 30, 18, 500)
+        while len(frase) > 3 and d.textlength("“" + frase + "”", font=f_bio) > maxw:
+            frase = frase[:-2].rstrip() + "…"  # não cabe: corta e põe reticências
+        escrever(d, (bx0 + 30, 307), "“" + frase + "”", f_bio, CREME, "lm", 3, CONTORNO)
     # estatísticas
     xp_txt = numero(xp_total)
     frac = None
@@ -403,16 +459,31 @@ def perfil(
     if xp_nivel and xp_nivel[1] > 0:
         frac = xp_nivel[0] / xp_nivel[1]
         nota = f"{numero(xp_nivel[0])} / {numero(xp_nivel[1])}"
-    _plaqueta(img, (70, 420, 450, 640), 3, "cauda_coin", moeda, numero(saldo))
-    _plaqueta(img, (470, 420, 850, 640), 4, "rank_badge", "Nível", str(max(0, int(nivel))), frac, nota)
-    _plaqueta(img, (870, 420, 1250, 640), 5, "star_token", "XP total", xp_txt)
+    _plaqueta(img, (70, 372, 450, 552), 3, "cauda_coin", moeda, numero(saldo))
+    _plaqueta(img, (470, 372, 850, 552), 4, "rank_badge", "Nível", str(max(0, int(nivel))), frac, nota)
+    _plaqueta(img, (870, 372, 1250, 552), 5, "star_token", "XP total", xp_txt)
     s = max(0, int(sequencia))
-    _plaqueta(img, (1270, 420, 1650, 640), 6, "campfire", "Sequência", f"{s} {'dia' if s == 1 else 'dias'}")
+    _plaqueta(img, (1270, 372, 1650, 552), 6, "campfire", "Sequência", f"{s} {'dia' if s == 1 else 'dias'}")
+    # no Minecraft (o que o /info mostra): tempo de jogo, maior sessão, call e posição nos placares
+    if jogo:
+        pos = jogo.get("posicoes") or {}
+        nick = limpar(jogo.get("nick", ""), 14)
+        _plaqueta(img, (70, 568, 450, 752), 7, "star_token", f"Jogo · {nick}" if nick else "Tempo de jogo", str(jogo.get("total") or "0s"), nota=str(pos.get("total", "")))
+        _plaqueta(img, (470, 568, 850, 752), 9, "rank_badge", "Maior sessão", str(jogo.get("maior") or "0s"), nota=str(pos.get("maior", "")))
+        _plaqueta(img, (870, 568, 1250, 752), 10, "lantern_emblem", "Na call", str(jogo.get("call") or "nenhum tempo"), nota=str(pos.get("call", "")))
+        agora_ = jogo.get("agora")
+        _plaqueta(img, (1270, 568, 1650, 752), 11, "campfire", "Online agora" if agora_ else "Visto por último", str(agora_ or jogo.get("visto") or "sem registro"))
+    else:
+        x0, y0, x1, y1 = folha(img, (70, 568, 1650, 752), 7)
+        medalhao(img, "compass", (x0 + 56, (y0 + y1) // 2), 100)
+        d = ImageDraw.Draw(img)
+        msg_ = limpar(jogo_msg or "Sem tempo de jogo por aqui.", 110)
+        escrever(d, (x0 + 130, (y0 + y1) // 2), msg_, ajustar(d, msg_, x1 - x0 - 150, 36, 20, 500), TINTA, "lm")
     # detalhes da toca
-    x0, y0, x1, y1 = folha(img, (70, 668, 1650, 890), 8)
+    x0, y0, x1, y1 = folha(img, (70, 770, 1650, 908), 8)
     d = ImageDraw.Draw(img)
-    escrever(d, (x0 + 4, y0 + 2), "NA TOCA", fonte(28, 600), LARANJA, "la")
-    d.line((x0 + 150, y0 + 17, x1 - 4, y0 + 17), fill=(150, 105, 55, 170), width=3)
+    escrever(d, (x0 + 4, y0 + 0), "NA TOCA", fonte(26, 600), LARANJA, "la")
+    d.line((x0 + 140, y0 + 14, x1 - 4, y0 + 14), fill=(150, 105, 55, 170), width=3)
     if duelo:
         div = limpar(duelo.get("divisao", ""), 14) or "Sem divisão"
         linha_duelo = f"{div} · {max(0, int(duelo.get('elo', 0)))} ELO · {max(0, int(duelo.get('v', 0)))}V/{max(0, int(duelo.get('d', 0)))}D"
@@ -420,11 +491,18 @@ def perfil(
         linha_duelo = "sem partidas registradas"
     linha_dupla = limpar(dupla, 30) if dupla else "ainda sem par"
     linha_pvp = f"{max(0, int(pvp.get('kills', 0)))} abates · {max(0, int(pvp.get('mortes', 0)))} mortes" if pvp is not None else "sem registros"
-    colunas = ((x0 + 4, "compass", "Duelos", linha_duelo), (x0 + 540, "badge_kitsune", "Dupla de toca", linha_dupla), (x0 + 1010, "fox_tail", "PvP", linha_pvp))
-    for cx, ic, rot, val in colunas:
-        medalhao(img, ic, (cx + 30, y0 + 98), 64)
-        escrever(d, (cx + 76, y0 + 62), rot, fonte(23, 500), TINTA_SUAVE, "la")
-        escrever(d, (cx + 76, y0 + 90), val, ajustar(d, val, 440, 30, 18, 600), TINTA, "la")
+    linha_mortes = limpar(mortes, 60) if mortes else "sem mortes registradas"
+    # quatro cantinhos: duelos, dupla, PvP e mortes em geral (qualquer causa)
+    colunas = (
+        (x0 + 4, "compass", "Duelos", linha_duelo, 380),
+        (x0 + 420, "badge_kitsune", "Dupla de toca", linha_dupla, 230),
+        (x0 + 700, "fox_tail", "PvP", linha_pvp, 330),
+        (x0 + 1070, "caveira", "Mortes", linha_mortes, 450),
+    )
+    for cx, ic, rot, val, larg_col in colunas:
+        medalhao(img, ic, (cx + 28, y0 + 82), 56)
+        escrever(d, (cx + 70, y0 + 52), rot, fonte(21, 500), TINTA_SUAVE, "la")
+        escrever(d, (cx + 70, y0 + 76), val, ajustar(d, val, larg_col - 70, 28, 16, 600), TINTA, "la")
     trilho(img, H - 22, 22)
     return png(img)
 

@@ -1877,3 +1877,50 @@ CREATE TABLE instagram_denuncias (
 );
 """,
 ))
+
+MIGRACOES.append((
+    56,
+    """
+-- INSTAGRAM: o vínculo agora precisa de APROVAÇÃO da equipe (a pessoa coloca um código na bio e a equipe confere), para ninguém assumir o @ de outra pessoa.
+-- O @ só é exclusivo entre os APROVADOS (um pedido pendente não trava o @ de ninguém).
+ALTER TABLE instagram_vinculos ADD COLUMN estado TEXT NOT NULL DEFAULT 'pendente';
+ALTER TABLE instagram_vinculos ADD COLUMN codigo TEXT NOT NULL DEFAULT '';
+ALTER TABLE instagram_vinculos ADD COLUMN decidido_por INTEGER NOT NULL DEFAULT 0;
+DROP INDEX idx_instagram_usuario;
+CREATE UNIQUE INDEX idx_instagram_usuario ON instagram_vinculos (guild_id, usuario) WHERE estado = 'aprovado';
+""",
+))
+
+MIGRACOES.append((
+    57,
+    """
+-- /perfilconfig: o que cada pessoa quer mostrar no cartão do /perfil (frase, Instagram aprovado, tempo de jogo)
+CREATE TABLE perfil_config (
+    guild_id          INTEGER NOT NULL,
+    user_id           INTEGER NOT NULL,
+    bio               TEXT    NOT NULL DEFAULT '',
+    mostrar_instagram INTEGER NOT NULL DEFAULT 1 CHECK (mostrar_instagram IN (0, 1)),
+    mostrar_jogo      INTEGER NOT NULL DEFAULT 1 CHECK (mostrar_jogo IN (0, 1)),
+    atualizado_em     INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))
+
+MIGRACOES.append((
+    58,
+    """
+-- MORTES EM GERAL de cada jogador (o /perfil mostra). O JOGO é a fonte da verdade: cada evento de morte traz o total que o jogo guarda do jogador;
+-- aqui se guarda esse total e a contagem por causa (JSON). Quem ainda não morreu desde esta versão fica sem registro.
+CREATE TABLE mc_mortes (
+    guild_id   INTEGER NOT NULL,
+    nome_norm  TEXT    NOT NULL,
+    nome       TEXT    NOT NULL,
+    total      INTEGER NOT NULL DEFAULT 0,
+    causas     TEXT    NOT NULL DEFAULT '{}',
+    ultima_causa TEXT  NOT NULL DEFAULT '',
+    ultima_em  INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, nome_norm)
+);
+""",
+))

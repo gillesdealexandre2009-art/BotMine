@@ -9,7 +9,7 @@ import { visiveis } from "../core/jogadores.js";
 import { chamar, ponteViva } from "../core/ponte_cliente.js";
 import { travados } from "../core/ponte_estado.js";
 import { nomeDimensao, registrarErro } from "../core/util.js";
-import { config } from "../core/db.js";
+import { config, dadosJogador } from "../core/db.js";
 import { listar as selosComPrazo } from "./kitsune_tempo.js";
 import { todosClas } from "./cla_dados.js";
 import { guerrasAtuais } from "./cla_guerra.js";
@@ -101,7 +101,15 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     }
     const dim = vitima.dimension.id;
     if (dim !== "minecraft:overworld") ev.local = nomeDimensao(dim);
-    emitir("morte", ev);
+    // no tick seguinte: a contagem de mortes do jogador (voltar.js) já subiu e o total vai junto, para o /perfil do Discord mostrar o mesmo número do jogo
+    system.run(() => {
+      try {
+        ev.mortes = dadosJogador(vitima).mortes;
+      } catch {
+        // sem o total: o bot conta sozinho
+      }
+      emitir("morte", ev);
+    });
     if (!matador || matador.id === vitima.id || nosMinigames(matador)) return;
     if (antes >= 3) emitir("streak_fim", { nome: matador.name, vitima: vitima.name, n: antes });
     const n = (sequencias.get(matador.id) ?? 0) + 1;

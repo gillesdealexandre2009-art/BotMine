@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 26/11/2026: o jogo manda o total de mortes para o Discord
+
+💀 Cada aviso de morte agora leva o **total de mortes do jogador** (o mesmo número que o jogo guarda), para o `/perfil` do Discord mostrar o cantinho de **mortes em geral**. Nada muda para quem joga. Aparece no perfil a partir da próxima morte de cada pessoa.
+
+---
+
 ## 26/11/2026: menu do End (oficina da torre), Fôlego do Fim e armadura pronta
 
 🗼 **Menu do End (equipe):** Menu da equipe → **End: torres, dragão e armadura**. Tudo do End num lugar só. O **Dono** tem:

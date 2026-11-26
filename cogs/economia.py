@@ -12,6 +12,9 @@ from discord.ext import commands
 
 import config
 import textos
+import textos_perfil as TP
+from cogs.info import coletar as coletar_info
+from cogs.info import resumo_para_perfil
 from utils.cartao_perfil import renderizar_cartao_perfil
 from utils.helpers import formatar_moeda, formatar_numero, hoje_e_ontem, nivel_por_xp, rank_do_nivel, responder
 from utils.permissoes import checar_membro, eh_kitsune, eh_membro, exigir_nivel
@@ -126,6 +129,17 @@ class Economia(commands.Cog):
             parceiro = interaction.guild.get_member(int(perfil["casado_com"]))
             dupla = parceiro.display_name if parceiro is not None else "Membro da toca"
 
+        # o que a pessoa escolheu mostrar (/perfilconfig), o Instagram aprovado pela equipe e o tempo de jogo (o que o /info mostra)
+        cfg = await self.bot.banco.perfil_config_obter(interaction.guild.id, alvo.id)
+        vinc_insta = await self.bot.banco.insta_vinculo(interaction.guild.id, alvo.id)
+        instagram = vinc_insta["usuario"] if vinc_insta and vinc_insta["estado"] == "aprovado" and cfg["mostrar_instagram"] else None
+        jogo, jogo_msg = await self._jogo_do_perfil(interaction, alvo, cfg["mostrar_jogo"])
+        mortes = None
+        if vinculo is not None:  # mortes em geral (qualquer causa), do jogo
+            m = await self.bot.banco.mc_mortes_de(interaction.guild.id, str(vinculo["mc_nome"]))
+            if m is not None:
+                mortes = TP.linha_mortes(m["total"], m["comum"], m["comum_n"])
+
         try:
             avatar_bytes = await alvo.display_avatar.with_static_format("png").with_size(512).read()
         except (discord.HTTPException, OSError, asyncio.TimeoutError):
@@ -147,11 +161,36 @@ class Economia(commands.Cog):
             kitsune=kitsune,
             xp_nivel=(dentro, necessario),
             moeda=config.MOEDA_NOME,
+            bio=cfg["bio"] or None,
+            instagram=instagram,
+            jogo=jogo,
+            jogo_msg=jogo_msg,
+            mortes=mortes,
         )
         arquivo = discord.File(BytesIO(png), filename="perfil-kiza.png")
         cartao = discord.Embed(color=config.COR_PRINCIPAL)
         cartao.set_image(url="attachment://perfil-kiza.png")
         await interaction.followup.send(embed=cartao, file=arquivo)
+
+    async def _jogo_do_perfil(self, interaction: discord.Interaction, alvo: discord.Member, mostrar: int) -> tuple[Optional[dict], Optional[str]]:
+        """(jogo, mensagem no lugar dele). Respeita a escolha da pessoa e a privacidade do site (quem é privado só se vê por inteiro)."""
+        assert interaction.guild is not None
+        voce = alvo.id == interaction.user.id
+        if not mostrar:
+            return None, TP.JOGO_OCULTO.format(nome=alvo.display_name)
+        try:
+            dados = await coletar_info(self.bot.banco, interaction.guild.id, alvo.id)
+        except Exception:  # o cartão nunca deixa de sair por causa disso
+            log.exception("Não consegui juntar o tempo de jogo para o /perfil")
+            return None, None
+        if dados["privado"] and not voce:
+            return None, TP.JOGO_PRIVADO.format(nome=alvo.display_name)
+        if dados["vinculo"] is None:
+            return None, TP.JOGO_SEM_VINCULO_VOCE if voce else TP.JOGO_SEM_VINCULO_ELE.format(nome=alvo.display_name)
+        resumo = resumo_para_perfil(dados)
+        if resumo is None:
+            return None, TP.JOGO_SEM_TEMPO.format(nick=dados["nick"])
+        return resumo, None
 
     # ------------------------------------------------------------------ pagar
     @app_commands.command(name="pagar", description="Envie moedas para outra pessoa.")

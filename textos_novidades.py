@@ -4,11 +4,25 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.38.0"
+VERSAO_INFO = "1.39.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "perfil", "/perfil e /perfilconfig", "Cartão completo, frase, mortes e privacidade", "🪪 /perfil completo e /perfilconfig",
+        "**O que o /perfil mostra agora:** Caudas, nível, XP, sequência (como antes) **mais** tudo do `/info` (tempo de jogo, maior sessão, call, posição nos placares), o **Instagram aprovado**, a **frase** da pessoa e as **mortes em geral** (total do jogo + causa mais comum). Duelos, dupla e PvP seguem.\n"
+        "**/perfilconfig:** `bio` (até 100 letras; links, convites e menções são removidos), `limpar_bio`, `instagram` e `jogo` (mostrar/ocultar). A equipe apaga a frase de alguém com `/perfilconfig limpar_bio:True membro:@pessoa`.\n"
+        "**Privacidade:** quem desligou o perfil público no site fica com o tempo de jogo escondido para os outros (só a própria pessoa vê). Quem não ligou a conta do Minecraft vê a dica de `/minecraft vincular`.\n"
+        "**Mortes:** o jogo manda o total junto de cada evento de morte; o bot guarda o total e a contagem por causa. Aparece depois da **próxima morte** de cada jogador e **precisa do reinício do servidor de Minecraft** (BP novo).",
+    ),
+    (
+        "instagram_aprova", "Aprovar Instagram", "Como a equipe aprova o vínculo", "📸 Instagram: aprovar o vínculo (anti-golpe)",
+        "**Fluxo:** a pessoa usa `/instagram vincular @usuario` e recebe um **código** (ex.: `VULPUS-7K3QXD`) para colocar na **bio do Instagram**. O pedido cai no **canal de logs de moderação** com os botões **Aprovar** e **Recusar**.\n"
+        "**Como conferir:** abra o link do perfil, veja se o **código está na bio** e se o perfil combina com a pessoa (cuidado com perfil de famoso). Aprove só então. A pessoa recebe um aviso no privado.\n"
+        "**Regras:** só o **@ aprovado** vale para postar e aparece no `/perfil`. O mesmo @ não pode ficar aprovado para duas pessoas. Trocar de @ pede nova aprovação. Para tirar alguém: `/instagram remover_vinculo`.\n"
+        "**Postar direto do Instagram:** não existe. O Instagram só libera isso pela API oficial, para contas **Business ou Creator** e com app aprovado pela Meta. Por enquanto o post é pelo `/instagram postar`.",
+    ),
     (
         "end_menu", "Menu do End", "Oficina da torre, matadores e armadura", "🗼 Menu do End: oficina da torre, matadores e armadura",
         "**Onde:** Menu da equipe → **End: torres, dragão e armadura**.\n"

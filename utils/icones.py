@@ -254,7 +254,20 @@ def pinheiro():
     return im
 
 
-ICONES = [moeda, nivel, estrela, fogueira, bussola, pergaminho, lampiao, cauda, raposa, mascara, presente, ouro, prata, bronze, coroa, pinheiro]
+def caveira():
+    im, d = _novo()
+    _poli(d, [(166, 296), (346, 296), (336, 440), (176, 440)], CREME)  # mandíbula
+    _elipse(d, (86, 40, 426, 340), CREME)  # crânio
+    d.ellipse((146, 166, 232, 252), fill=TINTA)  # olhos
+    d.ellipse((280, 166, 366, 252), fill=TINTA)
+    d.polygon([(256, 262), (232, 312), (280, 312)], fill=TINTA)  # nariz
+    for x in (216, 256, 296):  # dentes
+        d.line((x, 372, x, 436), fill=TINTA, width=9)
+    d.line((176, 372, 336, 372), fill=TINTA, width=9)
+    return im
+
+
+ICONES = [caveira, moeda, nivel, estrela, fogueira, bussola, pergaminho, lampiao, cauda, raposa, mascara, presente, ouro, prata, bronze, coroa, pinheiro]
 
 
 @functools.lru_cache(maxsize=64)

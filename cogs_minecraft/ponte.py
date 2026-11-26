@@ -126,6 +126,7 @@ def validar_evento(bruto: Any) -> Optional[dict[str, Any]]:
         ev["matador_tipo"] = tipo if tipo in {"jogador", "mob"} else ""
         ev["matador"] = txt("matador")
         ev["local"] = txt("local")
+        ev["mortes"] = num("mortes", 10_000_000)  # total de mortes que o jogo guarda do jogador (0 = o jogo não mandou)
     elif t == "streak":
         ev["n"] = num("n", 10_000)
         if ev["n"] < 2:
@@ -944,6 +945,11 @@ class Ponte(commands.Cog):
                 if await self._sessao_modo_staff(gid, ev):  # uma mensagem por sessão, editada (não uma por entrada, visita e saída)
                     enviados += 1
                 continue
+            if ev["t"] == "morte":
+                try:
+                    await self.bot.banco.mc_morte_registrar(gid, ev["nome"], int(ev.get("mortes", 0)), str(ev.get("causa", "outro")))
+                except Exception:  # contar a morte nunca impede o aviso no chat
+                    log.exception("Não consegui registrar a morte de %s", ev.get("nome"))
             ctx = await self.contexto_de(gid, ev["nome"], com_perfil=ev["t"] == "entrada") if "nome" in ev else Contexto()
             if ev["t"] == "msg" and await self._falar_como_jogador(gid, ev, ctx):
                 enviados += 1

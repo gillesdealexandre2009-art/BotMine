@@ -671,7 +671,8 @@ COMANDOS_CAMPOS = [
         "`/daily`: resgate diário (a sequência aumenta o valor e **cada ping ligado soma +{ping_caudas} e +{ping_xp} XP**)\n"
         "`/saldo` `/pagar`: sua carteira",
     ),
-    ("📸 Instagram", "`/instagram vincular @usuario`: liga o seu perfil\n`/instagram postar`: manda uma imagem para o canal do Instagram (sem conteúdo adulto, violento ou ofensivo)\n`/instagram perfil`: perfil e posts de alguém"),
+    ("🪪 Perfil", "`/perfil`: o seu cartão com Caudas, nível, tempo de jogo, Instagram, frase e mortes\n`/perfilconfig`: escolha a sua frase e o que aparece no cartão"),
+    ("📸 Instagram", "`/instagram vincular @usuario`: pede para ligar o seu perfil (a equipe aprova)\n`/instagram postar`: manda uma imagem para o canal do Instagram (sem conteúdo adulto, violento ou ofensivo)\n`/instagram perfil`: perfil e posts de alguém"),
     ("🔔 Pings", "Escolha seus avisos em {pings}. Cada um rende bônus no daily do Discord e do Minecraft, e acumula.\n`/pings meus`: o que você tem ligado"),
     (
         "🎂 Aniversário",
@@ -789,6 +790,16 @@ DUVIDAS_CAMPOS = [
 
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
+    (
+        "1.39.0",
+        "/perfil com tudo, /perfilconfig e Instagram com aprovação",
+        [
+            "🪪 **/perfil completo:** o cartão agora mostra também **tudo do /info**: tempo de jogo, maior sessão, tempo em call e a posição nos placares. Ganhou o seu **Instagram**, uma **frase sua** e um cantinho de **mortes em geral** (qualquer causa, com a causa mais comum)",
+            "⚙️ **/perfilconfig:** você escolhe a frase do cartão (até 100 letras, sem links nem menções) e se quer **mostrar ou ocultar** o Instagram e o tempo de jogo. Quem é privado no site continua privado no cartão dos outros",
+            "📸 **Instagram com aprovação:** para ninguém assumir o @ de um famoso, o `/instagram vincular` agora gera um **código para colocar na bio** e a **equipe aprova** depois de conferir. Só depois de aprovado dá para postar, e o @ aprovado aparece no `/perfil` (com um ✅)",
+            "💀 **Mortes:** o jogo passa a mandar o total de mortes de cada jogador; o número aparece no `/perfil` a partir da próxima morte de cada um (precisa do reinício do servidor de Minecraft)",
+        ],
+    ),
     (
         "1.38.0",
         "Canal do Instagram e vagas 0/12",

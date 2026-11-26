@@ -83,22 +83,38 @@ def test_botoes_e_custom_ids():
 
 
 # ------------------------------------------------------------------ banco
-def test_vinculo_unico_por_pessoa_e_por_arroba(tmp_path):
+def test_vinculo_so_vale_depois_da_aprovacao_e_o_arroba_e_unico_entre_aprovados(tmp_path):
     async def c():
         b = Banco(str(tmp_path / "t.db"))
         await b.conectar()
         try:
-            assert await b.insta_vincular(G, U, "fulano") == "ok"
-            assert await b.insta_vincular(G, V, "fulano") == "em_uso"  # outra pessoa não pega o mesmo @
-            assert await b.insta_vincular(G, U, "fulano") == "ok"  # a mesma pessoa pode repetir
-            assert await b.insta_vincular(G, U, "novo") == "ok" and await b.insta_usuario(G, U) == "novo"  # troca
-            assert await b.insta_vincular(G, V, "fulano") == "ok"  # o @ antigo ficou livre
-            assert await b.insta_vincular(2, U, "fulano") == "ok"  # outro servidor é outro mundo
-            assert await b.insta_desvincular(G, U) is True and await b.insta_desvincular(G, U) is False and await b.insta_usuario(G, U) is None
+            await b.insta_pedir(G, U, "famoso", "VULPUS-AAAAAA")
+            assert await b.insta_usuario(G, U) is None  # pendente: não vale para postar nem aparece no perfil
+            v = await b.insta_vinculo(G, U)
+            assert v is not None and v["estado"] == "pendente" and v["codigo"] == "VULPUS-AAAAAA"
+            await b.insta_pedir(G, V, "famoso", "VULPUS-BBBBBB")  # o pedido de outra pessoa NÃO trava o @ de ninguém
+            assert await b.insta_decidir(G, 99, True, 7) == "sem_pedido"
+            assert await b.insta_decidir(G, V, True, 7) == "ok"  # a equipe aprovou o V (o código estava na bio dele)
+            assert await b.insta_usuario(G, V) == "famoso"
+            assert await b.insta_decidir(G, U, True, 7) == "em_uso"  # o U ficou pendente e não pode roubar o @ já aprovado
+            assert await b.insta_decidir(G, U, False, 7) == "ok" and await b.insta_vinculo(G, U) is None  # recusado: o pedido some
+            assert await b.insta_decidir(G, V, True, 7) == "sem_pedido"  # já decidido
+            await b.insta_pedir(G, V, "outro", "VULPUS-CCCCCC")  # trocar de @ volta a exigir aprovação
+            assert await b.insta_usuario(G, V) is None and (await b.insta_vinculo(G, V))["estado"] == "pendente"  # type: ignore[index]
+            assert await b.insta_decidir(G, V, True, 7) == "ok" and await b.insta_usuario(G, V) == "outro"
+            await b.insta_pedir(2, U, "famoso", "VULPUS-DDDDDD")  # outro servidor é outro mundo
+            assert await b.insta_decidir(2, U, True, 7) == "ok"
+            assert await b.insta_desvincular(G, V) is True and await b.insta_desvincular(G, V) is False and await b.insta_usuario(G, V) is None
         finally:
             await b.fechar()
 
     rodar(c)
+
+
+def test_codigo_da_bio():
+    cods = {ig.gerar_codigo() for _ in range(200)}
+    assert len(cods) == 200  # não repete
+    assert all(c.startswith("VULPUS-") and len(c) == 13 and not set(c[7:]) & set("0O1IL") for c in cods)
 
 
 def test_post_curtida_denuncia_e_estado(tmp_path):

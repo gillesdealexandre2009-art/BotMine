@@ -427,7 +427,7 @@ def test_validar_evento_limpa_e_recusa():
     assert validar_evento({"t": "streak", "nome": "x", "n": 1}) is None  # sequência de 1 não é sequência
     assert validar_evento({"t": "cla_criado", "cla_tag": "", "cla_nome": "x"}) is None
     ev = validar_evento({"t": "morte", "nome": "§cRaposa\n", "causa": "Cai Do Alto!", "matador_tipo": "?", "matador": "§4Zumbi", "local": "A" * 100})
-    assert ev == {"t": "morte", "nome": "Raposa", "causa": "outro", "matador_tipo": "", "matador": "Zumbi", "local": "A" * 40}
+    assert ev == {"t": "morte", "nome": "Raposa", "causa": "outro", "matador_tipo": "", "matador": "Zumbi", "local": "A" * 40, "mortes": 0}
     ev = validar_evento({"t": "saida", "nome": "Ana", "sessao": 10**12})
     assert ev["sessao"] == 0  # além do teto vira 0, nunca estoura
     ev = validar_evento({"t": "guerra_fim", "a": "VUL", "b": "RAP", "pa": -5, "pb": "x", "premio": True})

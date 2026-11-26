@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import logging
 import re
+import secrets
 import time
 from typing import TYPE_CHECKING, Optional
 from urllib.parse import urlparse
@@ -116,6 +117,14 @@ def deve_retirar(denuncias: int, limite: int) -> bool:
     return denuncias >= max(1, limite)
 
 
+_ALFABETO_CODIGO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # sem 0/O, 1/I/L: fácil de copiar para a bio
+
+
+def gerar_codigo() -> str:
+    """Código aleatório para a bio (ex.: VULPUS-7K3QXD). Só quem recebeu sabe qual é."""
+    return "VULPUS-" + "".join(secrets.choice(_ALFABETO_CODIGO) for _ in range(6))
+
+
 # ------------------------------------------------------------------ botões (sobrevivem a reinício)
 class BotaoInsta(discord.ui.DynamicItem[discord.ui.Button], template=r"kiza:insta:(?P<acao>curtir|denunciar|remover):(?P<id>[0-9]+)"):
     def __init__(self, acao: str, post_id: int, rotulo: str = "", emoji: Optional[str] = None, estilo: discord.ButtonStyle = discord.ButtonStyle.secondary) -> None:
@@ -131,6 +140,38 @@ class BotaoInsta(discord.ui.DynamicItem[discord.ui.Button], template=r"kiza:inst
         cog = interaction.client.get_cog("Instagram")  # type: ignore[attr-defined]
         if cog is not None:
             await cog.botao(interaction, self.acao, self.post_id)
+
+
+class BotaoPedido(discord.ui.DynamicItem[discord.ui.Button], template=r"kiza:instv:(?P<acao>aprovar|recusar):(?P<uid>[0-9]+)"):
+    """Aprovar ou recusar um pedido de vínculo (só a equipe)."""
+
+    def __init__(self, acao: str, user_id: int) -> None:
+        super().__init__(
+            discord.ui.Button(
+                label="Aprovar" if acao == "aprovar" else "Recusar",
+                emoji="✅" if acao == "aprovar" else "❌",
+                style=discord.ButtonStyle.success if acao == "aprovar" else discord.ButtonStyle.danger,
+                custom_id=f"kiza:instv:{acao}:{user_id}",
+            )
+        )
+        self.acao = acao
+        self.user_id = user_id
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: discord.ui.Button, match) -> "BotaoPedido":  # type: ignore[override]
+        return cls(match["acao"], int(match["uid"]))
+
+    async def callback(self, interaction: discord.Interaction) -> None:
+        cog = interaction.client.get_cog("Instagram")  # type: ignore[attr-defined]
+        if cog is not None:
+            await cog.decidir(interaction, self.acao, self.user_id)
+
+
+def view_pedido(user_id: int) -> discord.ui.View:
+    view = discord.ui.View(timeout=None)
+    view.add_item(BotaoPedido("aprovar", user_id))
+    view.add_item(BotaoPedido("recusar", user_id))
+    return view
 
 
 def view_post(post_id: int, curtidas: int) -> discord.ui.View:
@@ -160,23 +201,83 @@ class Instagram(commands.Cog):
         self.bot = bot
 
     async def cog_load(self) -> None:
-        self.bot.add_dynamic_items(BotaoInsta)
+        self.bot.add_dynamic_items(BotaoInsta, BotaoPedido)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return await checar_membro(interaction)
 
     # ------------------------------------------------------------------ comandos
-    @grupo.command(name="vincular", description="Liga o @ do seu Instagram (ou cole o link do perfil).")
+    @grupo.command(name="vincular", description="Pede para ligar o @ do seu Instagram (a equipe confere e aprova).")
     @app_commands.describe(usuario="Seu @ ou o link do seu perfil")
     async def vincular(self, interaction: discord.Interaction, usuario: str) -> None:
         guild = interaction.guild
-        assert guild is not None
+        assert guild is not None and isinstance(interaction.user, discord.Member)
+        banco = self.bot.banco
         limpo = normalizar_usuario(usuario)
         if limpo is None:
             return await responder(interaction, T.USUARIO_INVALIDO)
-        if await self.bot.banco.insta_vincular(guild.id, interaction.user.id, limpo) == "em_uso":
-            return await responder(interaction, T.USUARIO_EM_USO)
-        await responder(interaction, T.VINCULADO.format(usuario=limpo, link=link_do_perfil(limpo)))
+        atual = await banco.insta_vinculo(guild.id, interaction.user.id)
+        if atual and atual["estado"] == "aprovado" and atual["usuario"] == limpo:
+            return await responder(interaction, T.JA_APROVADO)
+        canal = await self.canal_equipe(guild)
+        if canal is None:
+            return await responder(interaction, T.SEM_CANAL_EQUIPE)
+        codigo = gerar_codigo()
+        await banco.insta_pedir(guild.id, interaction.user.id, limpo, codigo)
+        corpo = T.PEDIDO_CORPO.format(pessoa=interaction.user.mention, pessoa_id=interaction.user.id, usuario=limpo, link=link_do_perfil(limpo), codigo=codigo)
+        try:
+            await canal.send(embed=embed(T.PEDIDO_TITULO, corpo, COR), view=view_pedido(interaction.user.id), allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException:
+            log.warning("Não consegui mandar o pedido de vínculo do Instagram para a equipe", exc_info=True)
+            await banco.insta_desvincular(guild.id, interaction.user.id)
+            return await responder(interaction, T.SEM_CANAL_EQUIPE)
+        await responder(interaction, T.PEDIDO_ENVIADO.format(usuario=limpo, link=link_do_perfil(limpo), codigo=codigo))
+
+    async def canal_equipe(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
+        """Onde a equipe recebe os pedidos: o canal de logs de moderação do /setup."""
+        canal_id = await self.bot.banco.get_config_int(guild.id, "canal_logs_mod")
+        canal = guild.get_channel(canal_id) if canal_id else None
+        if isinstance(canal, discord.TextChannel) and canal.permissions_for(guild.me).send_messages:
+            return canal
+        return None
+
+    async def decidir(self, interaction: discord.Interaction, acao: str, user_id: int) -> None:
+        guild = interaction.guild
+        if guild is None or not isinstance(interaction.user, discord.Member):
+            return
+        if await nivel_do_membro(self.bot, interaction.user) < config.NIVEL_STAFF:
+            return await responder(interaction, T.PEDIDO_SEM_PODER)
+        banco = self.bot.banco
+        vinculo = await banco.insta_vinculo(guild.id, user_id)
+        r = await banco.insta_decidir(guild.id, user_id, acao == "aprovar", interaction.user.id)
+        if r == "sem_pedido":
+            return await responder(interaction, T.PEDIDO_SUMIU)
+        if r == "em_uso":
+            return await responder(interaction, T.PEDIDO_EM_USO)
+        rotulo = (T.PEDIDO_APROVADO if acao == "aprovar" else T.PEDIDO_RECUSADO).format(staff=interaction.user.display_name)
+        try:
+            e = interaction.message.embeds[0] if interaction.message and interaction.message.embeds else embed(T.PEDIDO_TITULO, "", COR)
+            e.add_field(name="Decisão", value=rotulo, inline=False)
+            await interaction.response.edit_message(embed=e, view=None)
+        except discord.HTTPException:
+            await responder(interaction, rotulo)
+        usuario = vinculo["usuario"] if vinculo else "?"
+        membro = guild.get_member(user_id)
+        if membro is not None:
+            try:
+                await membro.send((T.DM_APROVADO if acao == "aprovar" else T.DM_RECUSADO).format(usuario=usuario))
+            except discord.HTTPException:
+                pass
+
+    @grupo.command(name="remover_vinculo", description="(Equipe) Remove o vínculo do Instagram de alguém.")
+    @exigir_nivel(config.NIVEL_STAFF)
+    @app_commands.describe(membro="De quem")
+    async def remover_vinculo(self, interaction: discord.Interaction, membro: discord.Member) -> None:
+        assert interaction.guild is not None
+        if await self.bot.banco.insta_desvincular(interaction.guild.id, membro.id):
+            await responder(interaction, T.REMOVIDO_VINCULO.format(pessoa=membro.mention))
+        else:
+            await responder(interaction, T.SEM_VINCULO_ALVO.format(pessoa=membro.mention))
 
     @grupo.command(name="desvincular", description="Desliga o seu perfil do Instagram.")
     async def desvincular(self, interaction: discord.Interaction) -> None:
@@ -215,6 +316,9 @@ class Instagram(commands.Cog):
             return await responder(interaction, T.SEM_PERMISSAO_CANAL)
         usuario = await banco.insta_usuario(guild.id, interaction.user.id)
         if usuario is None:
+            pendente = await banco.insta_vinculo(guild.id, interaction.user.id)
+            if pendente:
+                return await responder(interaction, T.SEM_APROVACAO.format(usuario=pendente["usuario"], codigo=pendente["codigo"]))
             return await responder(interaction, T.NAO_VINCULADO)
         erro = checar_anexo(imagem.content_type, imagem.size)
         if erro:
