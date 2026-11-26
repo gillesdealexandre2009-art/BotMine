@@ -192,3 +192,11 @@ export const CONFIRMAR_SALA = (tam, lado) => `Construir a Sala dos Portais na ca
 export const SALA_PRONTA = "§aSala dos Portais pronta! O Portão Kitsune já leva ao andar 1.";
 export const SEM_COPIA_SALA = "Não há cópia de uma sala anterior para devolver.";
 export const CONFIRMAR_DESFAZER_SALA = "Devolver o que havia na caixa antes da última sala? Se não houver outra sala, o portal da masmorra deixa de existir até você construir uma nova.";
+
+/** @param {number} rodada @param {number} n @param {number} total */
+export const REPARANDO = (rodada, n, total) => `Reparando o que não carregou (rodada ${rodada}): trecho ${n} de ${total}`;
+export const REPARO_OK = "§aO que não tinha carregado foi refeito.";
+/** @param {number} total @param {number} chunks @param {string[]} exemplos */
+export const REPARO_RESTOU = (total, chunks, exemplos) =>
+  `§c${total} bloco(s) em ${chunks} trecho(s) ainda ficaram sem colocar${exemplos.length ? ` (ex.: ${exemplos.join(" | ")})` : ""}. §7Vá até lá, espere carregar e rode a obra de novo; ou libere áreas de carga que não use.`;
+export const LEVADO_PARA_CARREGAR = "§7Levei você até o trecho para o jogo carregar o entorno (queda lenta por 1 min).";

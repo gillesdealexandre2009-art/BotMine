@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 26/11/2026: as obras refazem sozinhas o que não carregou
+
+🧱 **Obras (masmorra e montanha):** quando um trecho do mundo não estava carregado, os blocos daquele trecho ficavam de fora (o jogo pulava sem avisar). Agora a obra **anota o que faltou e refaz no fim**: carrega um trecho de cada vez (uma área de carga de 1 chunk, bem menos recusada que a janela grande) e escreve de novo, em até 3 rodadas. Se o jogo recusar até isso, **leva quem está construindo até o trecho** (queda lenta por 1 minuto) para o jogo carregar o entorno. O que ainda sobrar é avisado, com as coordenadas de exemplo. A barra de ação mostra "Reparando o que não carregou". Para a masmorra que já está construída: rode **Refazer a masmorra** de novo (devolve o terreno e constrói com o reparo ligado).
+
+---
+
 ## 26/11/2026: o jogo manda o total de mortes para o Discord
 
 💀 Cada aviso de morte agora leva o **total de mortes do jogador** (o mesmo número que o jogo guarda), para o `/perfil` do Discord mostrar o cantinho de **mortes em geral**. Nada muda para quem joga. Aparece no perfil a partir da próxima morte de cada pessoa.

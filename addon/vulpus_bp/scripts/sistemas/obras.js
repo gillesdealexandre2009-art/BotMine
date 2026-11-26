@@ -22,6 +22,7 @@ import { ANDARES, andar as andarGravado } from "./masm_estado.js";
 import { definirDimensao, iniciarAndares, portaisDosAndares, SEGURAR_PORTAL_MS } from "./masm_jogo.js";
 import { gerarMontanha, PADRAO_MONTANHA } from "./obras_montanha.js";
 import { construirSalaNaCaixa, problemaDaCaixa } from "./obras_sala_caixa.js";
+import { caixaDoChunk, dividirPorChunk, resumirPendentes } from "./obras_reparo.js";
 import { PincelMundo } from "./obras_pincel.js";
 import { menuRuas } from "./obras_ruas_menu.js";
 import { atualizarPortais, ligarViagens } from "./obras_viagem.js";
@@ -50,6 +51,8 @@ const ORCAMENTO_MS = 12;
 /** Ticks esperando uma área carregar antes de seguir sem ela. */
 const ESPERA_AREA = 400;
 const NOME_AREA = "vulpus_obra";
+/** Rodadas de reparo do que ficou sem escrever (cada uma recarrega só os chunks que faltaram). */
+const RODADAS_REPARO = 3;
 const DIMENSAO_PADRAO = "minecraft:overworld";
 
 /** @param {unknown} v @param {number} min @param {number} max @param {number} padrao */
@@ -192,12 +195,41 @@ ligarViagens(portaisAtivos);
  * @property {boolean} tentouCirculo  já tentou a área de carga em círculo
  * @property {boolean} comAreaAtiva
  * @property {number} ultimoAviso  tick do último aviso na barra
+ * @property {boolean} reparo  está na fase de refazer o que não carregou
+ * @property {boolean} tentouLevar  já levou quem constrói até o trecho (uma vez por trecho)
+ * @property {boolean} [reparoFeito]  algum trecho foi refeito
  * @property {PincelMundo} pincel
  * @property {(valor: any) => void} aoTerminar
  */
 
 /** @type {Trabalho | null} */
 let trabalho = null;
+
+/**
+ * Roda o gerador da obra e, no fim, REFAZ o que não deu para escrever por falta de chunk carregado: agrupa por chunk (16x16), pede o chunk (área de
+ * carga pequena; se o jogo recusar, leva quem está construindo até lá) e escreve de novo. Até RODADAS_REPARO rodadas; o que sobrar é avisado.
+ * @param {Trabalho} t @param {Generator<any, any, any>} original
+ */
+function* comReparo(t, original) {
+  const resultado = yield* original;
+  for (let rodada = 1; rodada <= RODADAS_REPARO && t.pincel.pendentes.length > 0; rodada++) {
+    const grupos = dividirPorChunk(t.pincel.pendentes);
+    t.pincel.pendentes = [];
+    t.reparo = true;
+    let feitos = 0;
+    for (const g of grupos.values()) {
+      t.progresso = { f: 0.99, t: textos.REPARANDO(rodada, ++feitos, grupos.size) };
+      yield { area: caixaDoChunk(g.cx, g.cz) };
+      for (const op of g.ops) {
+        if (op.k === "set") t.pincel.set(op.x, op.y, op.z, op.tipo, op.estados);
+        else t.pincel.fill(op.x1, op.y1, op.z1, op.x2, op.y2, op.z2, op.tipo, op.soAr, op.estados);
+      }
+      yield;
+    }
+  }
+  t.reparo = false;
+  return resultado;
+}
 
 export function trabalhoAtual() {
   return trabalho ? { nome: trabalho.nome, pct: Math.floor(trabalho.progresso.f * 100), etapa: trabalho.progresso.t, seg: Math.floor((Date.now() - trabalho.inicio) / 1000) } : null;
@@ -248,11 +280,11 @@ export function iniciarObra(jogador, nome, dim, fabricar, aoTerminar) {
     nome, dim, pincel, aoTerminar,
     gen: /** @type {any} */ (null),
     jogador: jogador.id, inicio: Date.now(), progresso: { f: 0, t: "Começando" }, estado: "rodando", area: null,
-    limite: 0, cancelar: false, puladas: 0, tentouCirculo: false, comAreaAtiva: false, ultimoAviso: -999,
+    limite: 0, cancelar: false, puladas: 0, tentouCirculo: false, comAreaAtiva: false, ultimoAviso: -999, reparo: false, tentouLevar: false,
   };
-  t.gen = fabricar(pincel, (f, txt) => {
+  t.gen = comReparo(t, fabricar(pincel, (f, txt) => {
     t.progresso = { f: Math.max(0, Math.min(1, f)), t: txt };
-  });
+  }));
   trabalho = t;
   msg(jogador, textos.COMECOU(nome));
   return true;
@@ -282,7 +314,30 @@ function terminar(t, erroTexto) {
   if (incompleta) {
     if (quem) erro(quem, textos.INCOMPLETA(t.nome, t.puladas, t.pincel.semChao));
   } else if (quem) ok(quem, textos.TERMINOU(t.nome, seg, t.pincel.falhas, t.pincel.primeiraFalha));
+  if (t.pincel.pendentes.length > 0 || t.pincel.descartadas > 0) {
+    const r = resumirPendentes(t.pincel.pendentes);
+    if (quem) erro(quem, textos.REPARO_RESTOU(r.total + t.pincel.descartadas, r.chunks, r.exemplos));
+    console.warn(`[Vulpus][Obras] ${t.nome}: ${r.total} operação(ões) em ${r.chunks} chunk(s) NÃO foram refeitas (${t.pincel.descartadas} sem registro). Ex.: ${r.exemplos.join(' | ')}`);
+  } else if (t.reparoFeito && quem) {
+    ok(quem, textos.REPARO_OK);
+  }
   console.warn(`[Vulpus][Obras] ${t.nome} pronta em ${seg}s, ${t.pincel.ops} operações, ${t.pincel.falhas} falha(s), ${t.puladas} área(s) puladas, ${t.pincel.semChao} coluna(s) sem terreno${t.pincel.primeiraFalha ? ` (${t.pincel.primeiraFalha})` : ""}`);
+}
+
+/** Leva quem está construindo até o meio da área (bem acima, com queda lenta) para o jogo carregar o entorno. @param {Trabalho} t */
+function levarAte(t) {
+  try {
+    const a = t.area;
+    const quem = world.getAllPlayers().find((p) => p.id === t.jogador);
+    if (!a || !quem) return false;
+    quem.teleport({ x: (a.x1 + a.x2) / 2 + 0.5, y: 140, z: (a.z1 + a.z2) / 2 + 0.5 }, { dimension: t.dim });
+    quem.addEffect("slow_falling", 20 * 60, { amplifier: 0, showParticles: false });
+    msg(quem, textos.LEVADO_PARA_CARREGAR);
+    return true;
+  } catch (e) {
+    registrarErro("Obras: levar até o trecho", e);
+    return false;
+  }
 }
 
 /** Um passo do orçamento do tick. @param {Trabalho} t */
@@ -298,9 +353,19 @@ function passo(t) {
   }
   const agora = system.currentTick;
   if (t.estado === "esperando" && t.area) {
-    if (carregada(t.dim, t.area)) t.estado = "rodando";
-    else if (agora >= t.limite) {
+    if (carregada(t.dim, t.area)) {
+      t.estado = "rodando";
+      t.tentouLevar = false;
+      if (t.reparo) t.reparoFeito = true;
+    } else if (agora >= t.limite) {
+      if (t.reparo && !t.tentouLevar && levarAte(t)) {
+        // o jogo não carregou nem com a área de carga: quem está construindo vai até o chunk (a presença dele carrega o entorno)
+        t.tentouLevar = true;
+        t.limite = agora + ESPERA_AREA;
+        return;
+      }
       t.puladas++;
+      t.tentouLevar = false;
       t.estado = "rodando";
     } else {
       t.progresso = { f: t.progresso.f, t: textos.ESPERANDO_CARGA };

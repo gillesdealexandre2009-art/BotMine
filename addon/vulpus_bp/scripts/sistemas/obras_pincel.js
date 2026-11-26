@@ -2,6 +2,7 @@
 // "Pincel" das obras: a única parte que escreve blocos no mundo. Os geradores (montanha, masmorra) só falam com ele,
 // então dá para testá-los com PincelMemoria sem o jogo.
 import { BlockPermutation, BlockTypes, BlockVolume } from "@minecraft/server";
+import { chunksDoVolume, MAX_PENDENTES } from "./obras_reparo.js";
 
 /** @typedef {import("@minecraft/server").Dimension} Dimension */
 /** @typedef {Record<string, string | number | boolean>} Estados */
@@ -42,12 +43,33 @@ export class PincelMundo {
     this.primeiraFalha = "";
     /** @type {Map<string, BlockPermutation>} */
     this.perms = new Map();
+    /** O que não deu para escrever porque o trecho não estava carregado: a obra refaz no fim (ver obras_reparo.js). @type {import("./obras_reparo.js").Op[]} */
+    this.pendentes = [];
+    /** Quantas operações passaram do limite guardado (ficam sem reparo). */
+    this.descartadas = 0;
+  }
+
+  /** @param {import("./obras_reparo.js").Op} op */
+  anotar(op) {
+    if (this.pendentes.length < MAX_PENDENTES) this.pendentes.push(op);
+    else this.descartadas++;
+  }
+
+  /** Todos os chunks do volume estão carregados? @param {{ x1: number, z1: number, x2: number, z2: number }} v */
+  carregado(v) {
+    try {
+      return chunksDoVolume(v).every(({ cx, cz }) => this.dim.isChunkLoaded({ x: cx * 16, y: 64, z: cz * 16 }));
+    } catch {
+      return true; // se não dá nem para perguntar, deixa o jogo decidir (a falha de um set é anotada)
+    }
   }
 
   fill(x1, y1, z1, x2, y2, z2, tipo, soAr = false, estados = undefined) {
     const ya = Math.max(Y_MIN, Math.min(y1, y2)), yb = Math.min(Y_MAX, Math.max(y1, y2));
     if (ya > yb) return;
     this.ops++;
+    // o jogo PULA, sem avisar, o pedaço do preenchimento que cai em chunk descarregado: anota para refazer
+    if (!this.carregado({ x1, z1, x2, z2 })) this.anotar({ k: "fill", x1, y1, z1, x2, y2, z2, tipo, soAr, estados });
     try {
       const vol = new BlockVolume({ x: Math.min(x1, x2), y: ya, z: Math.min(z1, z2) }, { x: Math.max(x1, x2), y: yb, z: Math.max(z1, z2) });
       /** @type {any} */
@@ -100,6 +122,11 @@ export class PincelMundo {
       this.dim.setBlockPermutation({ x, y, z }, perm);
     } catch (e) {
       this.falha(`set ${tipo}`, e);
+      try {
+        if (!this.dim.isChunkLoaded({ x, y: 64, z })) this.anotar({ k: "set", x, y, z, tipo, estados });
+      } catch {
+        // sem como saber: fica como falha comum
+      }
     }
   }
 
