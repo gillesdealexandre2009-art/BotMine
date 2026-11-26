@@ -13,6 +13,7 @@ import { ehStaff } from "../core/permissoes.js";
 import { registrarBloqueioTeleporte, teleportar } from "../core/teleporte.js";
 import { erro, formatarCoords, msg, registrarErro, som } from "../core/util.js";
 import { SO_DONO } from "../textos/dono.js";
+import { DISCOS } from "../textos/discos_catalogo.js";
 import * as textos from "../textos/intro.js";
 import { localSpawn } from "./spawn.js";
 import { emMinigame } from "./mg_estado.js";
@@ -318,12 +319,31 @@ function pararMusica(p) {
   if (!e) return;
   musicas.delete(p.id);
   if (e.timer !== undefined) system.clearRun(e.timer);
+  pararTodosOsSons(p);
+}
+
+/** Corta qualquer música que ainda esteja tocando para a pessoa (a da introdução e a da jukebox do lobby): na saída e na chegada da introdução. @param {Player} p */
+function pararTodosOsSons(p) {
   for (const f of textos.MUSICAS) {
     try {
       p.runCommand(`stopsound @s ${f.som}`);
     } catch {
       // sem som tocando ou jogador saindo: tudo bem
     }
+  }
+  for (const d of DISCOS) {
+    for (const id of [d.som, d.som.replace("vulpus.musica_", "vulpus.lobby.musica_")]) {
+      try {
+        p.runCommand(`stopsound @s ${id}`);
+      } catch {
+        // idem
+      }
+    }
+  }
+  try {
+    p.runCommand("stopsound @s"); // garantia: tira tudo que sobrou (a próxima fala ou música começa depois)
+  } catch {
+    // idem
   }
 }
 /** @type {((p: Player) => void)[]} o que acontece quando alguém termina a introdução (a chegada completa vem de boas_vindas.js) */
@@ -637,6 +657,7 @@ system.runInterval(() => {
         if (sairDaIntro(p) && faltava) notificarLiberacao(p);
         continue;
       }
+      if (!musicas.has(p.id)) pararTodosOsSons(p); // a música do lobby (jukebox) não segue para dentro da introdução
       iniciarMusica(p); // quem está fazendo a introdução (de verdade ou no teste definitivo) ouve a música de fundo desde a chegada
       colocarAventura(p); // confere a cada ciclo (quem voltou no meio da introdução, por exemplo)
       tocarGatilho(p, "chegada");

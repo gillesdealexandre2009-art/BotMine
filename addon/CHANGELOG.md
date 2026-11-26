@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 26/11/2026: a música não segue mais para a Introdução
+
+🔇 Ao entrar na Introdução (e ao sair dela, inclusive pelo Testar definitivo), o jogo **corta qualquer música que ainda estivesse tocando**: a da jukebox do lobby não continua tocando por cima da música da introdução nem depois que a pessoa vai para o spawn.
+
+---
+
 ## 26/11/2026: jukebox do lobby com volume igual em todo o raio
 
 🎧 No **modo lobby**, a música toca **sem direção e com o mesmo volume** para todo mundo dentro do raio (perto 40, normal 80, longe 130 blocos): virar, andar ou se afastar não deixa mais baixa ou só de um lado. Volume de fundo confortável (0,45), começa quando a pessoa entra no raio e para quando sai, e muda de faixa junto com a lista.
