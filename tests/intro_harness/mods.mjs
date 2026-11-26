@@ -7,6 +7,7 @@ export const salvarMundo = (c, v) => { if (v === undefined) delete T.mundo[c]; e
 export const ehDono = (p) => !!p?.dono;
 export const ehStaff = (p) => !!p?.dono;
 export const anel = () => { T.aneis++; return true; };
+export const emitir = () => { T.aneis++; return true; };
 export const teleportar = (p, alvo) => { p.teleport(alvo, { dimension: dims[alvo.d] }); return true; };
 export const erro = (p, t) => T.msgs.push([p.name, "erro", t]);
 export const msg = (p, t) => T.msgs.push([p.name, "msg", t]);

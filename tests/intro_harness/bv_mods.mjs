@@ -7,6 +7,7 @@ export const dadosJogador = dados;
 export const editarJogador = (p, fn) => { fn(dados(p)); return dados(p); };
 export const config = () => ({ kitBoasVindas: true, boasVindasLigada: true, boasVindasSeg: 60, boasVindasMax: 3, boasVindasCaudas: 5 });
 export const anel = () => true;
+export const emitir = () => true;
 export const nuvem = () => true;
 export const online = () => T.jogadores;
 export const TAG_CHEGADA_PENDENTE = "vulpus:chegada_pendente";

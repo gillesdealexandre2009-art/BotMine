@@ -4,6 +4,14 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 26/11/2026: menu da Introdução com botões (círculo ou caixa de dois cantos)
+
+🎬 **Introdução (Dono):** Painel de Dono › **Introdução (construir e configurar)** abre um menu com botões. **Ir para a Introdução** / **Voltar ao spawn**, **Ponto 1**, **Ponto 2** e **Saída** (cada um mostra o que está marcado), **Testar o fluxo**, **Ver a situação** e **Ligar/Desligar**.
+📍 **Cada zona de dois jeitos:** **círculo** (onde você está, com raio de 1 a 8, perguntado num campo) ou **caixa de dois cantos**: **Canto 1: aqui**, vá ao canto oposto e **Canto 2: aqui**, ou **Digitar as coordenadas** (`x y z` e `x2 y2 z2`, com vírgula ou espaço). Também tem **Ir até o meio da zona** e **Apagar esta zona**.
+✨ As zonas aparecem para o Dono como chamas no chão (anel para o círculo, contorno e pilares nos cantos para a caixa). Zonas antigas (círculo) continuam valendo. Os comandos `/vulpus:intro ...` seguem funcionando.
+
+---
+
 ## 26/11/2026: as obras refazem sozinhas o que não carregou
 
 🧱 **Obras (masmorra e montanha):** quando um trecho do mundo não estava carregado, os blocos daquele trecho ficavam de fora (o jogo pulava sem avisar). Agora a obra **anota o que faltou e refaz no fim**: carrega um trecho de cada vez (uma área de carga de 1 chunk, bem menos recusada que a janela grande) e escreve de novo, em até 3 rodadas. Se o jogo recusar até isso, **leva quem está construindo até o trecho** (queda lenta por 1 minuto) para o jogo carregar o entorno. O que ainda sobrar é avisado, com as coordenadas de exemplo. A barra de ação mostra "Reparando o que não carregou". Para a masmorra que já está construída: rode **Refazer a masmorra** de novo (devolve o terreno e constrói com o reparo ligado).

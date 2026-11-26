@@ -8,7 +8,7 @@ import { registrarBloqueioComando, registrarComando } from "../core/comandos.js"
 import { adiarVinculoSe } from "../core/ponte_estado.js";
 import { dadosJogador, lerMundo, salvarMundo } from "../core/db.js";
 import { ehDono } from "../core/dono.js";
-import { anel } from "../core/efeitos.js";
+import { emitir } from "../core/efeitos.js";
 import { ehStaff } from "../core/permissoes.js";
 import { registrarBloqueioTeleporte, teleportar } from "../core/teleporte.js";
 import { erro, formatarCoords, msg, registrarErro, som } from "../core/util.js";
@@ -16,6 +16,7 @@ import { SO_DONO } from "../textos/dono.js";
 import * as textos from "../textos/intro.js";
 import { localSpawn } from "./spawn.js";
 import { emMinigame } from "./mg_estado.js";
+import * as Z from "./intro_zonas.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
@@ -250,7 +251,9 @@ const TAG_AVENTURA = "vulpus:intro_aventura";
 const CHAVE_LIGADA = "vulpus:intro:ligada";
 /** Zonas marcadas pelo dono: onde a Kiza fala (ponto1, ponto2) e onde a introdução termina (saida). */
 const CHAVES_ZONA = Object.freeze({ ponto1: "vulpus:intro:ponto1", ponto2: "vulpus:intro:ponto2", saida: "vulpus:intro:saida" });
-const RAIO_PADRAO = Object.freeze({ ponto1: 4, ponto2: 4, saida: 2 });
+export const RAIO_PADRAO = Object.freeze({ ponto1: 4, ponto2: 4, saida: 2 });
+/** Nome de cada zona para as mensagens. */
+export const NOMES_ZONA = Object.freeze({ ponto1: "Ponto 1", ponto2: "Ponto 2", saida: "Saída" });
 /** Passou disto abaixo do chão (queda no vazio): volta para a chegada. */
 const QUEDA_MAXIMA = 40;
 const PASSO_FLUXO = 10;
@@ -269,11 +272,11 @@ export function aoLiberarIntro(fn) {
   ouvintesLiberar.push(fn);
 }
 
-/** @typedef {{ x: number, y: number, z: number, r: number }} Zona */
-/** @param {keyof typeof CHAVES_ZONA} nome @returns {Zona | undefined} */
+/** @typedef {import("./intro_zonas.js").Zona} Zona */
+/** @typedef {keyof typeof CHAVES_ZONA} NomeZona */
+/** A zona marcada (círculo de centro e raio, ou caixa de dois cantos) ou undefined. @param {NomeZona} nome @returns {Zona | undefined} */
 export function zonaIntro(nome) {
-  const z = lerMundo(CHAVES_ZONA[nome], null);
-  return z && [z.x, z.y, z.z, z.r].every(Number.isFinite) ? z : undefined;
+  return Z.lerZona(lerMundo(CHAVES_ZONA[nome], null));
 }
 export const saidaIntro = () => zonaIntro("saida");
 
@@ -293,7 +296,7 @@ export const introFeita = (p) => {
 const dono = (p) => ehDono(p) || ehStaff(p);
 
 /** @param {Player} p @param {Zona} z */
-const dentroDaZona = (p, z) => Math.hypot(p.location.x - z.x, p.location.z - z.z) <= z.r && Math.abs(p.location.y - z.y) <= 4;
+const dentroDaZona = (p, z) => Z.dentroDaZona(p.location, z);
 
 /**
  * A pessoa ainda vai fazer (ou está fazendo) a introdução? Enquanto for verdade, o vínculo não a trava (tela preta): ela liga a conta só
@@ -464,7 +467,7 @@ system.runInterval(() => {
         // dono e staff constroem à vontade; as zonas aparecem como rodas de chamas no chão; no teste, as falas tocam
         if (system.currentTick % 20 === 0) {
           for (const [z, cor] of /** @type {[Zona | undefined, typeof COR_SAIDA][]} */ ([[saida, COR_SAIDA], [p1, COR_PONTO], [p2, COR_PONTO]])) {
-            if (z) anel(d, { x: z.x, y: z.y, z: z.z }, { raio: z.r, n: 20, y: 0.1 }, "minecraft:colored_flame_particle", cor);
+            if (z) for (const pt of Z.pontosDoContorno(z)) emitir(d, "minecraft:colored_flame_particle", pt, cor[0]);
           }
         }
         if (emTeste.has(p.id)) {
@@ -513,7 +516,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
 
 // ------------------------------------------------------------------------------------ comando do dono
 /** @param {Zona | undefined} z */
-const textoZona = (z) => (z ? `${formatarCoords(z)}, raio ${z.r}` : null);
+const textoZona = (z) => Z.descreverZona(z, formatarCoords);
 
 /** @param {Player} p */
 function statusIntro(p) {
@@ -527,16 +530,76 @@ function statusIntro(p) {
   }));
 }
 
-/** Marca uma zona onde o dono está. @param {Player} p @param {keyof typeof CHAVES_ZONA} nome @param {number | undefined} raio */
-function marcarZona(p, nome, raio) {
+/** Marca um CÍRCULO onde o dono está. @param {Player} p @param {NomeZona} nome @param {number | undefined} raio */
+export function marcarZona(p, nome, raio) {
   if (!naIntro(p)) return erro(p, textos.SO_NA_INTRO);
   const r = raio === undefined ? RAIO_PADRAO[nome] : raio;
-  if (!Number.isInteger(r) || r < 1 || r > 8) return erro(p, textos.SAIDA_RAIO);
+  if (!Z.raioValido(r)) return erro(p, textos.SAIDA_RAIO);
   const l = p.location;
   const z = { x: Math.round(l.x * 2) / 2, y: Math.round(l.y * 2) / 2, z: Math.round(l.z * 2) / 2, r };
   salvarMundo(CHAVES_ZONA[nome], z);
   return msg(p, nome === "saida" ? textos.SAIDA_MARCADA(formatarCoords(z), r) : textos.PONTO_MARCADO(nome === "ponto1" ? 1 : 2, formatarCoords(z), r));
 }
+
+/** Marca uma CAIXA de dois cantos (em qualquer lugar: dá para digitar as coordenadas). @param {Player} p @param {NomeZona} nome @param {{ x: number, y: number, z: number }} a @param {{ x: number, y: number, z: number }} b */
+export function marcarCaixa(p, nome, a, b) {
+  const caixa = Z.normalizarCaixa(a, b);
+  const problema = Z.problemaDaCaixa(caixa);
+  if (problema) return erro(p, `§c${problema}`);
+  salvarMundo(CHAVES_ZONA[nome], caixa);
+  return msg(p, textos.CAIXA_MARCADA(NOMES_ZONA[nome], Z.descreverZona(caixa, formatarCoords) ?? ""));
+}
+
+/** Apaga uma zona. @param {Player} p @param {NomeZona} nome */
+export function apagarZona(p, nome) {
+  if (!zonaIntro(nome)) return erro(p, textos.ZONA_NAO_EXISTE(NOMES_ZONA[nome]));
+  salvarMundo(CHAVES_ZONA[nome], undefined);
+  return msg(p, textos.ZONA_APAGADA(NOMES_ZONA[nome]));
+}
+
+/** Leva o dono até o meio de uma zona (para conferir). @param {Player} p @param {NomeZona} nome */
+export function irParaZona(p, nome) {
+  const z = zonaIntro(nome);
+  if (!z) return erro(p, textos.ZONA_NAO_EXISTE(NOMES_ZONA[nome]));
+  const dim = dimIntro();
+  if (!dim) return erro(p, textos.SEM_DIMENSAO);
+  const c = Z.centroDaZona(z);
+  try {
+    p.teleport({ x: c.x, y: c.y + 0.5, z: c.z }, { dimension: dim });
+  } catch (e) {
+    registrarErro("Introdução: ir até a zona", e);
+  }
+}
+
+/** Liga o fluxo (precisa da dimensão e da saída). @param {Player} p */
+export function ligarIntro(p) {
+  /** @type {string[]} */
+  const faltas = [];
+  if (!dimIntro()) faltas.push(textos.FALTA_DIMENSAO);
+  if (!saidaIntro()) faltas.push(textos.FALTA_SAIDA);
+  if (faltas.length) return erro(p, textos.NAO_PODE_LIGAR(faltas));
+  salvarMundo(CHAVE_LIGADA, true);
+  return msg(p, textos.LIGADA);
+}
+
+/** @param {Player} p */
+export function desligarIntro(p) {
+  salvarMundo(CHAVE_LIGADA, false);
+  return msg(p, textos.DESLIGADA);
+}
+
+/** Começa o teste (as falas tocam, nada é gravado). @param {Player} p */
+export function testarIntro(p) {
+  if (!naIntro(p)) return erro(p, textos.SO_NA_INTRO);
+  if (!saidaIntro()) return erro(p, textos.TESTE_SEM_SAIDA);
+  emTeste.add(p.id);
+  tocados.delete(p.id);
+  saindo.delete(p.id);
+  return msg(p, textos.TESTE_COMECOU);
+}
+
+export const introEstaLigada = () => lerMundo(CHAVE_LIGADA, false) === true;
+export { statusIntro };
 
 registrarComando(
   {
@@ -555,30 +618,16 @@ registrarComando(
         return naIntro(p) ? sairDaIntro(p) : irParaIntro(p);
       case "status":
         return statusIntro(p);
-      case "ligar": {
-        /** @type {string[]} */
-        const faltas = [];
-        if (!dimIntro()) faltas.push(textos.FALTA_DIMENSAO);
-        if (!saidaIntro()) faltas.push(textos.FALTA_SAIDA);
-        if (faltas.length) return erro(p, textos.NAO_PODE_LIGAR(faltas));
-        salvarMundo(CHAVE_LIGADA, true);
-        return msg(p, textos.LIGADA);
-      }
+      case "ligar":
+        return ligarIntro(p);
       case "desligar":
-        salvarMundo(CHAVE_LIGADA, false);
-        return msg(p, textos.DESLIGADA);
+        return desligarIntro(p);
       case "saida":
       case "ponto1":
       case "ponto2":
         return marcarZona(p, a, raio);
-      case "testar": {
-        if (!naIntro(p)) return erro(p, textos.SO_NA_INTRO);
-        if (!saidaIntro()) return erro(p, textos.TESTE_SEM_SAIDA);
-        emTeste.add(p.id);
-        tocados.delete(p.id);
-        saindo.delete(p.id);
-        return msg(p, textos.TESTE_COMECOU);
-      }
+      case "testar":
+        return testarIntro(p);
       default:
         return erro(p, textos.ACAO_INVALIDA);
     }

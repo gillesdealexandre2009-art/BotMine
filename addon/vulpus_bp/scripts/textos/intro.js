@@ -3,7 +3,7 @@
 
 export const NOME_DESTINO = "Introdução";
 export const CMD_INTRO = "Dono: vai para a dimensão da Introdução (se já estiver lá, volta ao spawn)";
-export const BOTAO_PAINEL = "Construir a Introdução";
+export const BOTAO_PAINEL = "Introdução (construir e configurar)";
 export const SEM_DIMENSAO = "A dimensão da Introdução não está disponível neste mundo (veja o console do servidor).";
 export const EM_MINIGAME = "Saia do minigame antes de ir para a Introdução.";
 /** @param {string} coords */
@@ -77,3 +77,40 @@ export const STATUS = (e) =>
     `${e.saida ? "§a✔" : "§c✖"} §7Saída marcada (fala do vínculo; é obrigatória)${e.saida ? ` (${e.saida})` : ": use /vulpus:intro saida"}`,
     `${e.ligada ? "§a✔" : "§e…"} §7Fluxo ${e.ligada ? "LIGADO" : "desligado (/vulpus:intro ligar quando estiver pronto)"}`,
   ].join("\n");
+
+// ---- menu da Introdução
+/** @param {string} nome @param {string} onde */
+export const CAIXA_MARCADA = (nome, onde) => `§a${nome} marcado: §e${onde}§a. §7Faça §f/vulpus:intro testar §7para ver.`;
+/** @param {string} nome */
+export const ZONA_NAO_EXISTE = (nome) => `§c${nome} ainda não foi marcado.`;
+/** @param {string} nome */
+export const ZONA_APAGADA = (nome) => `§7${nome} apagado.`;
+export const MENU_TITULO = "Introdução";
+export const MENU_CORPO = "§7Marque onde a Kiza fala e onde a introdução termina. Cada zona pode ser um §fcírculo§7 (onde você está + raio) ou uma §fcaixa§7 (dois cantos, ou digitando as coordenadas).";
+export const BOTAO_IR = "Ir para a Introdução";
+export const BOTAO_SAIR = "Voltar ao spawn";
+export const BOTAO_TESTAR = "Testar o fluxo (nada é gravado)";
+export const BOTAO_LIGAR = "Ligar a Introdução";
+export const BOTAO_DESLIGAR = "Desligar a Introdução";
+export const BOTAO_STATUS = "Ver a situação (checklist)";
+/** @param {string} nome @param {string | null} onde */
+export const BOTAO_ZONA = (nome, onde) => `${nome}: ${onde ? "§a✔ " + onde : "§e… marcar"}`;
+export const ZONA_TITULO = (/** @type {string} */ nome) => `Introdução · ${nome}`;
+/** @param {string} nome @param {string | null} onde @param {string} fala */
+export const ZONA_CORPO = (nome, onde, fala) => `§7${fala}\n\n§fAgora: §7${onde ?? "não marcado"}`;
+export const FALA_PONTO1 = "Aqui a Kiza fala: \"Essa aqui é a Vulpus…\" (a casa das 4 janelas).";
+export const FALA_PONTO2 = "Aqui a Kiza fala das regras e do procurado (depois da pedra).";
+export const FALA_SAIDA = "Fim do caminho: a Kiza fala do vínculo e a pessoa é liberada para o spawn. É obrigatória para ligar.";
+export const BOTAO_CIRCULO = "Marcar um círculo onde estou";
+export const BOTAO_CANTO1 = "Canto 1 da caixa: aqui";
+export const BOTAO_CANTO2 = "Canto 2 da caixa: aqui";
+export const BOTAO_DIGITAR = "Digitar as coordenadas (x y z e x2 y2 z2)";
+export const BOTAO_IR_ZONA = "Ir até o meio da zona";
+export const BOTAO_APAGAR_ZONA = "Apagar esta zona";
+export const ROTULO_RAIO = "Raio (1 a 8 blocos)";
+export const ROTULO_CANTO1 = "Canto 1 (x y z)";
+export const ROTULO_CANTO2 = "Canto 2 (x2 y2 z2)";
+export const COORD_INVALIDA = "§cNão entendi as coordenadas. Use três números por canto, por exemplo: 10 64 -20";
+export const CANTO1_GUARDADO = (/** @type {string} */ onde) => `§aCanto 1 guardado em §e${onde}§a. §7Vá ao canto oposto e toque em §fCanto 2 da caixa: aqui§7.`;
+export const SEM_CANTO1 = "§cMarque primeiro o canto 1 (e esteja na Introdução).";
+export const SO_NA_DIM = "§cEntre na Introdução antes (botão Ir para a Introdução).";
