@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Mapping, Optional
@@ -23,6 +24,7 @@ from typing import Any, Awaitable, Callable, Mapping, Optional
 log = logging.getLogger("kiza.cerebro.provedores")
 
 TIMEOUT_S = 30.0
+RE_PENSAMENTO = re.compile(r"<(thought|thinking|think|reasoning)>.*?(</\1>|$)\s*", re.IGNORECASE | re.DOTALL)  # Gemma e outros devolvem o pensamento no texto
 
 
 @dataclass(frozen=True)
@@ -39,7 +41,7 @@ class Provedor:
 PROVEDORES: Mapping[str, Provedor] = {
     "google": Provedor("google", "https://generativelanguage.googleapis.com/v1beta/openai", "GOOGLE_API_KEY", ("AIza", "AQ."), "gemma-4-31b-it", 12),
     "nvidia": Provedor("nvidia", "https://integrate.api.nvidia.com/v1", "NVIDIA_API_KEY", ("nvapi-",), "nvidia/nemotron-3-ultra-550b-a55b", 20),
-    "groq": Provedor("groq", "https://api.groq.com/openai/v1", "GROQ_API_KEY", ("gsk_",), "", 25),
+    "groq": Provedor("groq", "https://api.groq.com/openai/v1", "GROQ_API_KEY", ("gsk_",), "openai/gpt-oss-120b", 25),
     "openrouter": Provedor("openrouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", ("sk-or-",), "google/gemma-4-31b-it:free", 15),
     "vercel": Provedor("vercel", "https://ai-gateway.vercel.sh/v1", "VERCEL_AI_GATEWAY_KEY", ("vck_",), "", 30, gratis=False),
 }
@@ -156,7 +158,7 @@ def _extrair(provedor: str, modelo: str, status: int, cab: Mapping[str, str], da
         raise ErroProvedor("resposta", "sem choices/message/content") from e
     if isinstance(texto, list):  # alguns provedores devolvem partes
         texto = "".join(p.get("text", "") for p in texto if isinstance(p, dict))
-    texto = (texto or "").strip()
+    texto = RE_PENSAMENTO.sub("", texto or "").strip()
     if not texto:
         raise ErroProvedor("vazio")
     uso = dados.get("usage") or {}

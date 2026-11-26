@@ -28,8 +28,8 @@ def test_cadeia_so_com_chave_gratis_primeiro_e_principal_manda():
     assert c[0].provedor == "nvidia" and c[0].modelo == "outro-modelo" and [p.provedor for p in c].count("nvidia") == 1
     c = P.montar_cadeia({**ENV, "GROQ_API_KEY": "gsk_FAKE", "CEREBRO_FALLBACKS": "groq:llama-x"})
     assert ("groq", "llama-x") in [(p.provedor, p.modelo) for p in c]
-    # Groq e Vercel sem modelo definido não entram (não há padrão)
-    assert "groq" not in [p.provedor for p in P.montar_cadeia({**ENV, "GROQ_API_KEY": "gsk_FAKE"})]
+    # Vercel sem modelo definido não entra (não há padrão); Groq entra com o padrão
+    assert "vercel" not in [p.provedor for p in P.montar_cadeia({**ENV, "VERCEL_AI_GATEWAY_KEY": "vck_FAKE"})]
     assert P.montar_cadeia({}) == []
 
 
@@ -108,3 +108,17 @@ def test_disjuntor_abre_depois_de_falhas_seguidas_e_fecha_com_o_tempo():
     assert d.aberto
     t[0] = 101.0
     assert not d.aberto
+
+
+def test_pensamento_que_vaza_no_texto_e_removido():
+    async def postar(url, cab, corpo):
+        return ok("<thought>o usuário disse oi, vou responder</thought>\noi! tudo bem?")
+
+    env = {"GOOGLE_API_KEY": "AIzaFAKE"}
+    assert rodar(P.Roteador(P.montar_cadeia(env), env, postar=postar)).texto == "oi! tudo bem?"
+
+    async def so_pensou(url, cab, corpo):
+        return ok("<thought>ainda pensando e o limite de tokens acabou")
+
+    r = P.Roteador(P.montar_cadeia(env), env, postar=so_pensou)
+    assert rodar(r) is None and r.contagem["google"]["vazio"] == 1  # nada de pensamento cru para o chat
