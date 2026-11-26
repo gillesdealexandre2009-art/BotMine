@@ -41,12 +41,12 @@ export const FALAS = Object.freeze({
 export const ROTEIRO = Object.freeze({
   chegada: ["boas_vindas"],
   ponto1: ["vulpus"],
-  ponto2: ["regras", "procurado"],
+  ponto2: ["procurado", "regras"],
   saida: ["vincular"],
 });
 /** Respiro entre uma fala e a seguinte, e antes da primeira fala da chegada e do fim (ticks; 20 = 1 s). */
-export const PAUSA_ENTRE_FALAS = 16;
-export const ATRASO_CHEGADA = 40;
+export const PAUSA_ENTRE_FALAS = 30;
+export const ATRASO_CHEGADA = 60;
 export const ATRASO_FIM = 20;
 
 /** @param {string} nome */
@@ -114,3 +114,27 @@ export const COORD_INVALIDA = "§cNão entendi as coordenadas. Use três número
 export const CANTO1_GUARDADO = (/** @type {string} */ onde) => `§aCanto 1 guardado em §e${onde}§a. §7Vá ao canto oposto e toque em §fCanto 2 da caixa: aqui§7.`;
 export const SEM_CANTO1 = "§cMarque primeiro o canto 1 (e esteja na Introdução).";
 export const SO_NA_DIM = "§cEntre na Introdução antes (botão Ir para a Introdução).";
+
+// ---- música de fundo (as músicas que o servidor já tem, em loop: Maré, a da chuva de arroz e Sobre Nós 2)
+/**
+ * Toca uma depois da outra e volta ao começo; `seg` é a duração do arquivo (para emendar). Os sons ficam em sound_definitions.json
+ * (`vulpus.intro.musica_*`, sem 3D: o volume é o mesmo em qualquer lugar da Introdução).
+ * "Chuva de arroz": a faixa que a equipe indicou não está no servidor; por enquanto toca Aliança (Tribalistas). Para trocar, é só mudar o `som` e a `seg`.
+ */
+export const MUSICAS = Object.freeze([
+  { som: "vulpus.intro.musica_mare", seg: 230.77, nome: "Taka - Maré" },
+  { som: "vulpus.intro.musica_chuva_arroz", seg: 251.01, nome: "Aliança (no lugar da Chuva de Arroz)" },
+  { som: "vulpus.intro.musica_sobre_nos", seg: 481.72, nome: "Poesia Acústica #2 - Sobre Nós" },
+]);
+/** Volume constante da música (as falas da Kiza ficam em 1): confortável por baixo da voz. */
+export const VOLUME_MUSICA = 0.3;
+/** Respiro entre uma música e a seguinte (segundos). */
+export const PAUSA_MUSICA_S = 1.5;
+
+// ---- teste definitivo
+export const BOTAO_DEFINITIVO = "Testar DEFINITIVO (como jogador novo)";
+export const DEFINITIVO_COMECOU = "§eTeste DEFINITIVO: você é tratado como um jogador novo (teletransporte, modo aventura, comandos bloqueados, música e falas). Para parar a qualquer hora: §f/vulpus:intro parar§e. Nada é gravado.";
+export const DEFINITIVO_PARADO = "§7Teste definitivo encerrado. Você voltou ao spawn e ao seu modo de jogo.";
+export const DEFINITIVO_FIM = "§aTeste definitivo completo: um jogador novo teria visto a tela do código do vínculo agora (nada foi gravado nem entregue).";
+export const DEFINITIVO_JA = "§cVocê já está num teste definitivo. Use §f/vulpus:intro parar§c.";
+export const DEFINITIVO_NAO = "§7Você não está num teste definitivo.";

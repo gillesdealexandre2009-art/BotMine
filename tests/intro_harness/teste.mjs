@@ -15,7 +15,7 @@ cmd(novo, "ligar"); ok(ult("Novo", "erro").includes("SO_DONO") && !T.mundo["vulp
 cmd(dono, "ligar"); ok(ult("Dono", "erro").includes("Ainda não dá para ligar") && ult("Dono", "erro").includes("saída"), "ligar sem saída marcada recusa e diz o que falta");
 cmd(dono, "saida"); ok(ult("Dono", "erro").includes("Entre na dimensão"), "marcar zona fora da dimensão recusa");
 noIntro(dono, 6.5); cmd(dono, "ponto1", 3); ok(!!T.mundo["vulpus:intro:ponto1"] && ult("Dono", "msg").includes("Ponto 1"), "ponto 1 marcado");
-noIntro(dono, 9.5); cmd(dono, "ponto2", 3); ok(!!T.mundo["vulpus:intro:ponto2"] && ult("Dono", "msg").includes("Ponto 2"), "ponto 2 marcado");
+noIntro(dono, 18.5); cmd(dono, "ponto2", 2); ok(!!T.mundo["vulpus:intro:ponto2"] && ult("Dono", "msg").includes("Ponto 2"), "ponto 2 marcado");
 noIntro(dono, 12.5); cmd(dono, "saida", 20); ok(ult("Dono", "erro").includes("raio"), "raio inválido recusa");
 cmd(dono, "saida", 1); ok(!!T.mundo["vulpus:intro:saida"] && ult("Dono", "msg").includes("Saída marcada"), "saída marcada");
 cmd(dono, "status"); ok(ult("Dono", "msg").includes("Ponto 1") && ult("Dono", "msg").includes("Saída marcada"), "status lista pontos e saída");
@@ -43,18 +43,19 @@ cmd(novo, ""); ok(novo.dimension.id === "vulpus:intro", "jogador novo não conse
 
 // fala de chegada: depois de ~2 s, uma vez só
 avancar(30); ok(tocou("Novo", ID("boas_vindas")) === 0, "a fala de chegada não toca antes do respiro");
-avancar(40); ok(tocou("Novo", ID("boas_vindas")) === 1, "a Kiza fala a chegada (áudio) depois do respiro");
+avancar(50); ok(tocou("Novo", ID("boas_vindas")) === 1, "a Kiza fala a chegada (áudio) depois do respiro");
 ok(T.msgs.some((m) => m[0] === "Novo" && m[2]?.includes("Eu sou a Kiza")), "a legenda da fala vai para o chat");
 avancar(400); ok(tocou("Novo", ID("boas_vindas")) === 1, "a fala de chegada não repete");
 
 // ponto 1: a casa
 noIntro(novo, 6.5); avancar(12); ok(tocou("Novo", ID("vulpus")) === 1, "ponto 1: fala 'Essa aqui é a Vulpus'");
 noIntro(novo, 0.5); avancar(12); noIntro(novo, 6.5); avancar(12); ok(tocou("Novo", ID("vulpus")) === 1, "ponto 1: sair e voltar não repete");
-// ponto 2: regras e depois procurado, em sequência
-noIntro(novo, 9.5); avancar(12);
-ok(tocou("Novo", ID("regras")) === 1 && tocou("Novo", ID("procurado")) === 0, "ponto 2: toca primeiro as regras");
-avancar(150); ok(tocou("Novo", ID("procurado")) === 0, "ponto 2: o procurado espera o áudio das regras acabar");
-avancar(60); ok(tocou("Novo", ID("procurado")) === 1, "ponto 2: depois toca o procurado");
+// ponto 2: o procurado primeiro e as regras por último ("antes de você ir, dá uma lida nas regras"), com um respiro entre elas
+noIntro(novo, 18.5); avancar(12);
+ok(tocou("Novo", ID("procurado")) === 1 && tocou("Novo", ID("regras")) === 0, "ponto 2: toca primeiro o procurado");
+avancar(150); ok(tocou("Novo", ID("regras")) === 0, "ponto 2: as regras esperam o áudio do procurado acabar");
+avancar(40); ok(tocou("Novo", ID("regras")) === 0, "ponto 2: ...e o respiro entre as falas (mais de 1 s depois do áudio)");
+avancar(40); ok(tocou("Novo", ID("regras")) === 1, "ponto 2: depois toca as regras");
 // queda e longe
 novo.location = { x: 0, y: 20, z: 0 }; avancar(12); ok(novo.location.y === 100, "quem cai no vazio volta para a chegada");
 noIntro(novo, 0.5); avancar(30); ok(novo.dimension.id === "vulpus:intro", "longe da saída continua na introdução");
@@ -86,12 +87,62 @@ ok(intro.iniciarIntro(jogador("Novo4")) === false, "desligado de novo: ninguém 
 // teste do dono: toca as falas, não grava nem tira da dimensão
 cmd(dono, "ligar"); noIntro(dono, 0.5);
 cmd(dono, "testar"); ok(ult("Dono", "msg").includes("Teste"), "teste começa");
-avancar(70); ok(tocou("Dono", ID("boas_vindas")) === 1, "teste: o dono ouve a fala de chegada");
+avancar(80); ok(tocou("Dono", ID("boas_vindas")) === 1, "teste: o dono ouve a fala de chegada");
 noIntro(dono, 6.5); avancar(12); ok(tocou("Dono", ID("vulpus")) === 1, "teste: o dono ouve o ponto 1");
 noIntro(dono, 12.5); avancar(12); ok(tocou("Dono", ID("vincular")) === 1, "teste: o dono ouve a fala do vínculo");
 avancar(300);
 ok(ult("Dono", "msg").includes("levado ao spawn") && !dono.hasTag("vulpus:intro_feita") && dono.dimension.id === "vulpus:intro", "teste do dono mostra o fim sem gravar nem tirar da dimensão");
 ok(T.aneis > 0, "as zonas aparecem como rodas de chamas para o dono");
+
+// ---------------------------------------------------------------- música de fundo: Maré -> chuva de arroz -> Sobre Nós 2 -> volta, volume constante
+const MUS = (x) => "vulpus.intro.musica_" + x;
+ok(tocou("Novo", MUS("mare")) === 1, "a música de fundo começa com a Maré quando o jogador chega");
+const volumes = T.sonsTocados.filter((s) => s[0] === "Novo" && s[1].startsWith("vulpus.intro.musica_")).map((s) => s[2]?.volume);
+ok(volumes.length > 0 && volumes.every((v) => v === 0.3), "a música toca sempre no mesmo volume (0,3, abaixo das falas)");
+ok(tocou("Dono", MUS("mare")) === 1, "no teste do dono a música também toca (e o dono construindo, sem teste, fica em silêncio)");
+ok(T.sonsTocados.filter((s) => s[0] === "Dono" && s[1] === MUS("mare")).length === 1, "a música não é tocada de novo a cada ciclo do fluxo");
+
+// ---------------------------------------------------------------- teste DEFINITIVO: o dono é tratado como jogador novo
+const hooks = []; intro.aoTesteDefinitivo((p) => hooks.push(p.name));
+const dono2 = jogador("Dono2", { dono: true }); dono2.modo = "creative";
+const semSaida = T.mundo["vulpus:intro:saida"]; delete T.mundo["vulpus:intro:saida"];
+cmd(dono2, "definitivo"); ok(ult("Dono2", "erro").includes("Marque a saída") && dono2.dimension.id === "minecraft:overworld", "teste definitivo recusa sem a saída marcada");
+T.mundo["vulpus:intro:saida"] = semSaida;
+cmd(dono2, "definitivo");
+ok(dono2.dimension.id === "vulpus:intro" && dono2.location.y === 100, "definitivo: o dono é levado à chegada (teletransporte de verdade)");
+ok(dono2.modo === "adventure" && dono2.hasTag("vulpus:intro_aventura"), "definitivo: fica em modo aventura como um jogador novo");
+ok(T.blqCmd[0](dono2, "spawn")?.includes("Termine a introdução") && T.blqTp[0](dono2)?.includes("Termine a introdução"), "definitivo: comandos e teleportes bloqueados (sem privilégio de dono)");
+ok(T.blqCmd[0](dono2, "intro") === undefined, "definitivo: só o /vulpus:intro (parar) passa pelo bloqueio");
+cmd(dono2, "definitivo"); ok(ult("Dono2", "erro").includes("já está num teste definitivo"), "não começa dois testes definitivos juntos");
+avancar(80); ok(tocou("Dono2", ID("boas_vindas")) === 1 && tocou("Dono2", MUS("mare")) === 1, "definitivo: ouve a chegada e a música de fundo, mesmo com a introdução ligada ou não");
+noIntro(dono2, 6.5); avancar(12); noIntro(dono2, 18.5); avancar(12);
+ok(tocou("Dono2", ID("procurado")) === 1, "definitivo: o ponto 2 também toca o procurado primeiro");
+dono2.location = { x: 0, y: 20, z: 0 }; avancar(12); ok(dono2.location.y === 100 && dono2.dimension.id === "vulpus:intro", "definitivo: cair no vazio volta para a chegada (como jogador novo)");
+noIntro(dono2, 12.5); avancar(12); ok(tocou("Dono2", ID("vincular")) === 1 && dono2.dimension.id === "vulpus:intro", "definitivo: fala do vínculo e só então sai");
+avancar(300);
+ok(dono2.dimension.id === "minecraft:overworld" && dono2.location.x === 100.5, "definitivo: no fim vai ao spawn (como na vida real)");
+ok(dono2.modo === "creative" && !dono2.hasTag("vulpus:intro_aventura"), "definitivo: o modo de jogo de antes volta igual (criativo)");
+ok(!dono2.hasTag("vulpus:intro_feita"), "definitivo: nada é gravado (a tag de quem fez a introdução não é posta)");
+avancar(20); ok(hooks.includes("Dono2"), "definitivo: a chegada completa simulada é chamada");
+avancar(120); ok(tocou("Dono2", ID("prontinho")) === 1, "definitivo: o 'Prontinho' toca no fim");
+avancar(320); ok(ult("Dono2", "msg").includes("Teste definitivo completo"), "definitivo: avisa que o jogador novo veria a tela do código agora");
+ok(T.cmds.some((c) => c[0] === "Dono2" && c[1].startsWith("stopsound @s vulpus.intro.musica_")), "definitivo: a música é cortada ao sair");
+avancar(5000); ok(T.sonsTocados.filter((s) => s[0] === "Dono2" && s[1].startsWith("vulpus.intro.musica_")).length === 1, "depois de sair a música não volta (o loop parou)");
+// parar no meio
+cmd(dono2, "definitivo"); avancar(15); cmd(dono2, "parar");
+ok(dono2.dimension.id === "minecraft:overworld" && dono2.modo === "creative" && ult("Dono2", "msg").includes("encerrado"), "definitivo: /vulpus:intro parar volta ao spawn e ao modo de antes");
+cmd(dono2, "parar"); ok(ult("Dono2", "erro").includes("não está num teste definitivo"), "parar fora do teste avisa");
+
+// ---------------------------------------------------------------- o loop das três músicas
+const lp = jogador("Loop"); lp.primeira = Date.now(); intro.iniciarIntro(lp); avancar(15);
+const faixas = () => T.sonsTocados.filter((s) => s[0] === "Loop" && s[1].startsWith("vulpus.intro.musica_")).map((s) => s[1].replace("vulpus.intro.musica_", ""));
+ok(faixas().join() === "mare", "loop: começa pela Maré");
+avancar(Math.round((230.77 + 1.5) * 20)); ok(faixas().join() === "mare,chuva_arroz", "loop: acabou a Maré, toca a da chuva de arroz");
+avancar(Math.round((251.01 + 1.5) * 20)); ok(faixas().join() === "mare,chuva_arroz,sobre_nos", "loop: acabou a segunda, toca a Sobre Nós 2");
+avancar(Math.round((481.72 + 1.5) * 20)); ok(faixas().join() === "mare,chuva_arroz,sobre_nos,mare", "loop: acabou a terceira, volta para a Maré");
+lp.location = { x: 0, y: 70, z: 0 }; lp.dimension = dims["minecraft:overworld"]; avancar(15);
+avancar(Math.round((230.77 + 1.5) * 20)); ok(faixas().length === 4, "loop: quem saiu da dimensão não ouve mais nada");
+
 // o servidor caiu com a pessoa em aventura fora da introdução: ao entrar, o modo volta
 const preso = jogador("Preso"); preso.addTag("vulpus:intro_aventura"); preso.modo = "adventure";
 T.spawnIntro({ player: preso }); avancar(25);

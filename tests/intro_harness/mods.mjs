@@ -14,7 +14,7 @@ export const msg = (p, t) => T.msgs.push([p.name, "msg", t]);
 export const ok = msg;
 export const formatarCoords = (c) => `${Math.round(c.x)}, ${Math.round(c.y)}, ${Math.round(c.z)}`;
 export const registrarErro = (n, e) => T.erros.push(n + ": " + e);
-export const som = (p, id) => { T.sons++; T.sonsTocados.push([p.name, id]); };
+export const som = (p, id, o) => { T.sons++; T.sonsTocados.push([p.name, id, o]); };
 export const adiarVinculoSe = (f) => T.adiadores.push(f);
 export const dadosJogador = (p) => ({ primeira: p.primeira ?? 0 });
 export const SO_DONO = "SO_DONO";

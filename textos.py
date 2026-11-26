@@ -1302,6 +1302,12 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_26_introducao",
+        "🎬 Minecraft · 26/11/2026: a Introdução ficou mais gostosa",
+        "🎵 Quem entra pela primeira vez na Vulpus agora ouve **música de fundo** durante a introdução, num volume confortável por baixo da voz da Kiza.\n\n"
+        "🗣️ A Kiza fala com um **respiro maior** entre as frases, e as dicas ficaram na ordem certa (primeiro o aviso do procurado, por último as regras).",
+    ),
+    (
         "mc_2026_11_26_folego_do_fim",
         "🐉 Minecraft · 26/11/2026: Fôlego do Fim na Armadura do Dragão",
         "🛡️ O conjunto completo da **Armadura do Dragão** ganhou o **Fôlego do Fim**: no **End**, o **sopro do dragão** e os golpes de **Endermen e Endermites** são devolvidos logo depois de levados. Junto com a Rede do Vazio e a Queda do Dragão, o conjunto fica completo.\n\n"

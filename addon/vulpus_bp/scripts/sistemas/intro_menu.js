@@ -9,7 +9,7 @@ import { SO_DONO } from "../textos/dono.js";
 import * as textos from "../textos/intro.js";
 import {
   NOMES_ZONA, RAIO_PADRAO, apagarZona, desligarIntro, introEstaLigada, irParaIntro, irParaZona, ligarIntro, marcarCaixa, marcarZona, naIntro, sairDaIntro, statusIntro,
-  testarIntro, zonaIntro,
+  testarDefinitivo, testarIntro, zonaIntro,
 } from "./intro_dimensao.js";
 import * as Z from "./intro_zonas.js";
 
@@ -115,6 +115,9 @@ export async function menuIntro(player, voltar) {
   }
   lista.botao(textos.BOTAO_TESTAR, ICONES.tempo, async (p) => {
     if (soDono(p)) testarIntro(p);
+  });
+  lista.botao(textos.BOTAO_DEFINITIVO, ICONES.jogador, async (p) => {
+    if (soDono(p)) testarDefinitivo(p);
   });
   lista.botao(textos.BOTAO_STATUS, ICONES.historico, eVolta((p) => statusIntro(p)));
   lista.botao(introEstaLigada() ? textos.BOTAO_DESLIGAR : textos.BOTAO_LIGAR, introEstaLigada() ? ICONES.nao : ICONES.sim, eVolta((p) => (introEstaLigada() ? desligarIntro(p) : ligarIntro(p))));

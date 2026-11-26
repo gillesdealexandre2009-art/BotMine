@@ -13,7 +13,7 @@ import { diaBrasilia, erro, msg, ok, registrarErro, som } from "../core/util.js"
 import * as textos from "../textos/boas_vindas.js";
 import * as textosNovato from "../textos/novato.js";
 import { adicionarCaudas } from "./caudas.js";
-import { aoLiberarIntro, falaProntinho, iniciarIntro, naIntro } from "./intro_dimensao.js";
+import { aoLiberarIntro, aoTesteDefinitivo, falaProntinho, iniciarIntro, naIntro } from "./intro_dimensao.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {"entregue" | "tinha" | "cheio"} ResultadoItem */
@@ -231,6 +231,8 @@ function aguardarVinculo(player, fn) {
 }
 // com a introdução, a espera só começa quando a pessoa sai dela
 aoLiberarIntro((p) => aguardarVinculo(p, concluirChegada));
+// o teste DEFINITIVO do dono termina mostrando a chegada completa de mentira (sem entregar kit, pagar nem avisar o servidor)
+aoTesteDefinitivo((p) => simularChegada(p));
 
 /**
  * Entrada no mundo: registra as datas, saúda e confere o item.

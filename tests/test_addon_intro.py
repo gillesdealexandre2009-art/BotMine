@@ -36,3 +36,24 @@ def test_toda_fala_da_kiza_tem_som_registrado_e_arquivo():
         assert som in definicoes, f"{som} não está em sound_definitions.json"
         for item in definicoes[som]["sounds"]:
             assert (addon / "vulpus_rp" / f"{item['name']}.ogg").is_file(), f"falta o arquivo de {som}: {item['name']}.ogg"
+
+
+def test_musicas_de_fundo_tem_som_arquivo_e_duracao_certa():
+    """Cada faixa de MUSICAS (textos/intro.js): evento em sound_definitions.json sem 3D (volume igual em qualquer lugar), arquivo existente e `seg` igual à duração real."""
+    import json
+    import re
+
+    addon = AQUI.parent / "addon"
+    textos = (addon / "vulpus_bp/scripts/textos/intro.js").read_text(encoding="utf-8")
+    faixas = re.findall(r'som: "(vulpus\.intro\.musica_[a-z_]+)", seg: ([0-9.]+)', textos)
+    assert [f[0] for f in faixas] == ["vulpus.intro.musica_mare", "vulpus.intro.musica_chuva_arroz", "vulpus.intro.musica_sobre_nos"], faixas
+    definicoes = json.loads((addon / "vulpus_rp/sounds/sound_definitions.json").read_text(encoding="utf-8"))["sound_definitions"]
+    for som, seg in faixas:
+        d = definicoes[som]
+        assert d["category"] == "music" and all(s.get("is3D") is False and s.get("stream") is True for s in d["sounds"]), som
+        arquivo = addon / "vulpus_rp" / f"{d['sounds'][0]['name']}.ogg"
+        assert arquivo.is_file(), arquivo
+        if shutil.which("ffprobe"):
+            real = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(arquivo)], capture_output=True, text=True).stdout.strip())
+            assert abs(real - float(seg)) < 0.1, f"{som}: o arquivo tem {real:.2f} s e o código diz {seg}"
+    assert "VOLUME_MUSICA = 0.3" in textos

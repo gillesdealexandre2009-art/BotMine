@@ -173,7 +173,9 @@ export function irParaIntro(player) {
 
 /** Volta ao spawn do servidor. @param {Player} player */
 export function sairDaIntro(player) {
+  if (emDefinitivo.has(player.id)) return pararDefinitivo(player);
   if (!naIntro(player)) return false;
+  pararMusica(player);
   const ok = mandarParaSpawn(player);
   if (ok) msg(player, textos.SAIU);
   return ok;
@@ -264,6 +266,61 @@ const tocados = new Map();
 const saindo = new Set();
 /** @type {Set<string>} donos/staff fazendo o teste (as falas tocam, mas nada é gravado e ninguém sai da dimensão) */
 const emTeste = new Set();
+/** @type {Set<string>} dono fazendo o TESTE DEFINITIVO: tratado como jogador novo (leva ao spawn no fim; nada é gravado) */
+const emDefinitivo = new Set();
+/** @type {Map<string, string>} modo de jogo de antes do teste definitivo (volta igual no fim) */
+const modoAntes = new Map();
+/** @type {((p: Player) => void)[]} o que acontece quando o teste definitivo termina (boas_vindas.js mostra a chegada completa simulada) */
+const ouvintesTeste = [];
+/** Dono livre = pode construir à vontade; no teste definitivo ele é tratado como jogador novo. @param {Player} p */
+const donoLivre = (p) => (ehDono(p) || ehStaff(p)) && !emDefinitivo.has(p.id);
+
+/** @param {(p: Player) => void} fn */
+export function aoTesteDefinitivo(fn) {
+  ouvintesTeste.push(fn);
+}
+
+// ---- música de fundo: as músicas do servidor em loop, volume constante, da chegada até sair
+/** @type {Map<string, { i: number, timer: number | undefined }>} */
+const musicas = new Map();
+
+/** @param {Player} p @param {{ i: number, timer: number | undefined }} e */
+function tocarFaixa(p, e) {
+  if (musicas.get(p.id) !== e) return;
+  if (!p.isValid) {
+    musicas.delete(p.id);
+    return;
+  }
+  const f = textos.MUSICAS[e.i % textos.MUSICAS.length];
+  som(p, f.som, { volume: textos.VOLUME_MUSICA, pitch: 1 });
+  e.timer = system.runTimeout(() => {
+    e.i++;
+    tocarFaixa(p, e);
+  }, Math.round((f.seg + textos.PAUSA_MUSICA_S) * 20));
+}
+
+/** Começa a música (sempre pela primeira); não faz nada se já está tocando. @param {Player} p */
+function iniciarMusica(p) {
+  if (musicas.has(p.id)) return;
+  const e = { i: 0, timer: /** @type {number | undefined} */ (undefined) };
+  musicas.set(p.id, e);
+  tocarFaixa(p, e);
+}
+
+/** Para a música dessa pessoa (corta o que estiver tocando). @param {Player} p */
+function pararMusica(p) {
+  const e = musicas.get(p.id);
+  if (!e) return;
+  musicas.delete(p.id);
+  if (e.timer !== undefined) system.clearRun(e.timer);
+  for (const f of textos.MUSICAS) {
+    try {
+      p.runCommand(`stopsound @s ${f.som}`);
+    } catch {
+      // sem som tocando ou jogador saindo: tudo bem
+    }
+  }
+}
 /** @type {((p: Player) => void)[]} o que acontece quando alguém termina a introdução (a chegada completa vem de boas_vindas.js) */
 const ouvintesLiberar = [];
 
@@ -413,6 +470,7 @@ function notificarLiberacao(player) {
 function liberarDaIntro(player) {
   try {
     player.addTag(TAG_INTRO_FEITA);
+    pararMusica(player);
     tocados.delete(player.id);
     saindo.delete(player.id);
     restaurarModo(player);
@@ -422,6 +480,83 @@ function liberarDaIntro(player) {
   } catch (e) {
     registrarErro("Introdução: liberar", e);
   }
+}
+
+/** Limpa tudo do teste definitivo e devolve o modo de jogo de antes. @param {Player} p */
+function limparDefinitivo(p) {
+  const modo = modoAntes.get(p.id);
+  emDefinitivo.delete(p.id);
+  modoAntes.delete(p.id);
+  tocados.delete(p.id);
+  saindo.delete(p.id);
+  pararMusica(p);
+  try {
+    if (p.hasTag(TAG_AVENTURA)) p.removeTag(TAG_AVENTURA);
+    if (modo !== undefined) p.setGameMode(/** @type {any} */ (modo));
+  } catch (e) {
+    registrarErro("Introdução: fim do teste definitivo", e);
+  }
+}
+
+/**
+ * TESTE DEFINITIVO (Dono): faz a introdução inteira como um jogador novo (teletransporte, modo aventura, comandos e teleportes bloqueados, música e
+ * falas, e no fim vai ao spawn). Nada é gravado e nada é entregue. Para sair antes: /vulpus:intro parar.
+ * @param {Player} p
+ */
+export function testarDefinitivo(p) {
+  if (!ehDono(p)) return erro(p, SO_DONO);
+  if (emDefinitivo.has(p.id)) return erro(p, textos.DEFINITIVO_JA);
+  const dim = dimIntro();
+  if (!dim) return erro(p, textos.SEM_DIMENSAO);
+  if (!saidaIntro()) return erro(p, textos.TESTE_SEM_SAIDA);
+  if (emMinigame(p)) return erro(p, textos.EM_MINIGAME);
+  modoAntes.set(p.id, String(p.getGameMode()));
+  emDefinitivo.add(p.id);
+  emTeste.delete(p.id);
+  tocados.delete(p.id);
+  saindo.delete(p.id);
+  prepararChao(dim);
+  const ok = teleportar(p, chegadaIntro(), { nome: textos.NOME_DESTINO, semEspera: true, tema: "spawn", salvarVoltar: false });
+  if (!ok) {
+    emDefinitivo.delete(p.id);
+    modoAntes.delete(p.id);
+    return;
+  }
+  colocarAventura(p);
+  msg(p, textos.DEFINITIVO_COMECOU);
+}
+
+/** Encerra o teste definitivo antes do fim. @param {Player} p @returns {boolean} */
+export function pararDefinitivo(p) {
+  if (!emDefinitivo.has(p.id)) {
+    erro(p, textos.DEFINITIVO_NAO);
+    return false;
+  }
+  limparDefinitivo(p);
+  const ok = mandarParaSpawn(p);
+  msg(p, textos.DEFINITIVO_PARADO);
+  return ok;
+}
+
+/** O teste definitivo chegou ao fim: como na vida real (spawn, "Boa!", chegada completa e o "Prontinho"), sem gravar nem entregar nada. @param {Player} p */
+function finalizarDefinitivo(p) {
+  limparDefinitivo(p);
+  if (!mandarParaSpawn(p)) return;
+  msg(p, textos.LIBERADO(p.name));
+  system.runTimeout(() => {
+    if (!p.isValid) return;
+    for (const fn of ouvintesTeste) {
+      try {
+        fn(p);
+      } catch (e) {
+        registrarErro("Introdução: chegada simulada", e);
+      }
+    }
+    tocarFalas(p, ["prontinho"], { exigirNaIntro: false, atraso: 60 });
+    system.runTimeout(() => {
+      if (p.isValid) msg(p, textos.DEFINITIVO_FIM);
+    }, 300);
+  }, 10);
 }
 
 /**
@@ -440,13 +575,14 @@ function iniciarSaida(player) {
       msg(player, textos.TESTE_FIM);
       return;
     }
+    if (emDefinitivo.has(player.id)) return finalizarDefinitivo(player);
     liberarDaIntro(player);
   }, t + textos.ATRASO_FIM);
 }
 
 // quem está fazendo a introdução não usa comando nem teleporte para pular (o dono e a staff são livres)
-registrarBloqueioComando((p) => (naIntro(p) && !dono(p) ? textos.BLOQUEIO : undefined));
-registrarBloqueioTeleporte((p) => (naIntro(p) && !dono(p) ? textos.BLOQUEIO : undefined));
+registrarBloqueioComando((p, nome) => (naIntro(p) && !donoLivre(p) && !(emDefinitivo.has(p.id) && nome === "intro") ? textos.BLOQUEIO : undefined));
+registrarBloqueioTeleporte((p) => (naIntro(p) && !donoLivre(p) ? textos.BLOQUEIO : undefined));
 
 /** Cor das rodas de chamas que o dono vê no chão: dourada na saída, azul nos pontos. */
 const COR_SAIDA = [{ red: 1, green: 0.78, blue: 0.22 }];
@@ -462,8 +598,19 @@ system.runInterval(() => {
     const ligada = introLigada();
     const saida = saidaIntro();
     const p1 = zonaIntro("ponto1"), p2 = zonaIntro("ponto2");
+    // quem saiu da dimensão sem passar pelas funções de saída (desconectou, teleporte por fora) perde a música
+    for (const id of [...musicas.keys()]) {
+      if (jogadores.some((p) => p.id === id)) continue;
+      const fora = world.getAllPlayers().find((q) => q.id === id);
+      if (fora) pararMusica(fora);
+      else musicas.delete(id);
+    }
     for (const p of jogadores) {
-      if (dono(p)) {
+      if (donoLivre(p)) {
+        if (p.hasTag(TAG_AVENTURA)) restaurarModo(p); // sobrou do teste definitivo (fechou o jogo no meio)
+        // música: o dono construindo fica em silêncio; no teste simples ela toca
+        if (emTeste.has(p.id)) iniciarMusica(p);
+        else pararMusica(p);
         // dono e staff constroem à vontade; as zonas aparecem como rodas de chamas no chão; no teste, as falas tocam
         if (system.currentTick % 20 === 0) {
           for (const [z, cor] of /** @type {[Zona | undefined, typeof COR_SAIDA][]} */ ([[saida, COR_SAIDA], [p1, COR_PONTO], [p2, COR_PONTO]])) {
@@ -478,13 +625,14 @@ system.runInterval(() => {
         }
         continue;
       }
-      if (!ligada || introFeita(p)) {
+      if (!emDefinitivo.has(p.id) && (!ligada || introFeita(p))) {
         // desligaram com gente dentro, ou quem já terminou voltou por algum caminho; quem não tinha terminado ainda precisa da chegada completa
         const faltava = !introFeita(p);
         restaurarModo(p);
         if (sairDaIntro(p) && faltava) notificarLiberacao(p);
         continue;
       }
+      iniciarMusica(p); // quem está fazendo a introdução (de verdade ou no teste definitivo) ouve a música de fundo desde a chegada
       colocarAventura(p); // confere a cada ciclo (quem voltou no meio da introdução, por exemplo)
       tocarGatilho(p, "chegada");
       if (p.location.y < Y_CHAO - QUEDA_MAXIMA) {
@@ -512,6 +660,11 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   tocados.delete(playerId);
   saindo.delete(playerId);
   emTeste.delete(playerId);
+  emDefinitivo.delete(playerId);
+  modoAntes.delete(playerId);
+  const m = musicas.get(playerId);
+  if (m?.timer !== undefined) system.clearRun(m.timer);
+  musicas.delete(playerId);
 });
 
 // ------------------------------------------------------------------------------------ comando do dono
@@ -615,7 +768,11 @@ registrarComando(
     const a = acao === undefined ? "" : String(acao).trim().toLowerCase();
     switch (a) {
       case "":
-        return naIntro(p) ? sairDaIntro(p) : irParaIntro(p);
+        return naIntro(p) || emDefinitivo.has(p.id) ? sairDaIntro(p) : irParaIntro(p);
+      case "definitivo":
+        return testarDefinitivo(p);
+      case "parar":
+        return pararDefinitivo(p);
       case "status":
         return statusIntro(p);
       case "ligar":

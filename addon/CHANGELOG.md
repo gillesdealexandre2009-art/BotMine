@@ -4,6 +4,15 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 26/11/2026: Introdução com música, falas mais calmas e Testar definitivo
+
+🎵 **Música de fundo na Introdução:** do primeiro passo até sair, toca **Taka - Maré**; quando acaba, a da **chuva de arroz**; depois **Sobre Nós 2**; e volta ao começo. Volume **constante e confortável** (por baixo das falas da Kiza), na faixa de música do jogo, sem som 3D (não muda se a pessoa anda). *Por enquanto a "chuva de arroz" toca a **Aliança (Tribalistas)**: a faixa certa não está no servidor.*
+🗣️ **Ponto 2 corrigido:** agora a Kiza fala **primeiro o aviso do procurado e por último as regras** ("antes de você ir, dá uma lida nas regras…"). Antes estava invertido.
+⏱️ **Mais respiro:** 1,5 s entre uma fala e outra (eram 0,8 s) e a primeira fala espera 3 s para a música entrar.
+🧪 **Testar DEFINITIVO** (menu da Introdução › botão novo, ou `/vulpus:intro definitivo`): o Dono faz a introdução **como um jogador novo de verdade**: teletransporte, modo aventura, comandos e teleportes bloqueados, música, falas por zona, saída para o spawn e a chegada completa de mentira no fim. Nada é gravado nem entregue; o modo de jogo de antes volta igual. Para parar a qualquer hora: `/vulpus:intro parar`.
+
+---
+
 ## 26/11/2026: menu da Introdução com botões (círculo ou caixa de dois cantos)
 
 🎬 **Introdução (Dono):** Painel de Dono › **Introdução (construir e configurar)** abre um menu com botões. **Ir para a Introdução** / **Voltar ao spawn**, **Ponto 1**, **Ponto 2** e **Saída** (cada um mostra o que está marcado), **Testar o fluxo**, **Ver a situação** e **Ligar/Desligar**.

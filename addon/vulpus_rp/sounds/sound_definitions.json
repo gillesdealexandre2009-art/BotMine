@@ -766,6 +766,42 @@
       "max_distance": 64,
       "min_distance": 48
     },
+    "vulpus.intro.musica_mare": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/disco_canto_aguas",
+          "stream": true,
+          "is3D": false,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.intro.musica_chuva_arroz": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/disco_laco_ambar",
+          "stream": true,
+          "is3D": false,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "vulpus.intro.musica_sobre_nos": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/vulpus/disco_ecos_cidade",
+          "stream": true,
+          "is3D": false,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
     "vulpus.intro.kiza_vulpus": {
       "category": "neutral",
       "sounds": [
