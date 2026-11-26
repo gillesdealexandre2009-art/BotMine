@@ -33,6 +33,7 @@ export const BOTAO_MASMORRA_MEDIDAS = "Medidas da masmorra";
 export const BOTAO_VER_LIMITES = "Ver a área no chão";
 export const BOTAO_GERAR_MONTANHA = "Gerar a montanha";
 export const BOTAO_GERAR_MASMORRA = "Gerar a masmorra";
+export const BOTAO_REFAZER_MASMORRA = "Refazer a masmorra (6 andares, no mesmo lugar)";
 export const BOTAO_GERAR_TUDO = "Gerar tudo (montanha e masmorra)";
 export const BOTAO_TELEPORTES = "Teleportes da obra";
 export const BOTAO_ANDAMENTO = "Andamento";

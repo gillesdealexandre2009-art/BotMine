@@ -994,6 +994,8 @@ export async function menuObras(player, voltar) {
     .botao(textos.BOTAO_CENTRO, ICONES.spawn, eVolta((p) => marcarCentro(p)))
     .botao(textos.BOTAO_VER_LIMITES, ICONES.buscar, eVolta((p) => verLimites(p)));
   if (ehDono(player)) lista.botao(textos.BOTAO_SALA, ICONES.nova, (p) => menuSala(p, aqui));
+  // Só o Dono: refaz a masmorra de 6 andares no MESMO lugar (devolve o terreno guardado e constrói de novo; pede confirmação).
+  if (ehDono(player)) lista.botao(textos.BOTAO_REFAZER_MASMORRA, ICONES.nova, eVolta((p) => gerar(p, "masmorra")));
   lista.botao(textosRuas.BOTAO_RUAS, ICONES.casas, (p) => menuRuas(p, aqui));
   // Gerar, desfazer, medidas e esquecer ficam fora do menu: a montanha e a masmorra estão prontas e ninguém mexe nelas por aqui.
   lista

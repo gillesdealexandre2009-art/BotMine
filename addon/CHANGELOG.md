@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 26/11/2026: botão para refazer a masmorra (Dono)
+
+⚔️ **Masmorra nova no mesmo lugar:** no menu da equipe → **Obras**, o Dono agora tem o botão **Refazer a masmorra (6 andares, no mesmo lugar)**. Ele devolve o terreno da masmorra antiga (pela cópia de segurança guardada) e constrói os 6 andares novos a partir do mesmo canto de antes. Pede confirmação, roda aos poucos e dá para acompanhar ou cancelar em **Andamento**. Não use **Marcar o centro**: o centro já está marcado. Tire todo mundo da masmorra antes.
+
+---
+
 ## 25/11/2026: botão do painel lateral virou um botão quadrado sol e lua
 
 📟 **Painel lateral:** o botão agora é um **quadrado de 28x28 no canto de cima, à direita, do próprio placar**. **Sol** laranja = placar à mostra; **lua** azulada = escondido. **Toque DUAS vezes** (duplo toque) para alternar: o Minecraft só "seleciona" um botão da tela de jogo no primeiro toque e aperta no segundo; isso é limite do jogo, vale para qualquer botão na tela de jogo. O placar passou para o canto de cima, à direita (fixo), para o botão ficar sempre no canto dele, aberto ou fechado. O `/vulpus:hud` e o botão **Ocultar painel** do chat (um toque só) continuam funcionando.
