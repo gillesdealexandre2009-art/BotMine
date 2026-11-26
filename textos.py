@@ -1282,6 +1282,13 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_26_folego_do_fim",
+        "🐉 Minecraft · 26/11/2026: Fôlego do Fim na Armadura do Dragão",
+        "🛡️ O conjunto completo da **Armadura do Dragão** ganhou o **Fôlego do Fim**: no **End**, o **sopro do dragão** e os golpes de **Endermen e Endermites** são devolvidos logo depois de levados. Junto com a Rede do Vazio e a Queda do Dragão, o conjunto fica completo.\n\n"
+        "⚠️ Não vale em duelo nem minijogo, e um golpe que mataria na hora não é evitado.\n\n"
+        "🗼 A equipe também ganhou um jeito novo de desenhar as torres do End, com a pedra do End do chão sempre preservada.",
+    ),
+    (
         "mc_2026_11_26_painel_lateral",
         "📟 Minecraft · 26/11/2026: botão sol e lua para esconder o placar",
         "🌞 **Botão do placar:** no canto de cima, à direita, do placar da tela agora tem um botão quadrado. **Sol** = placar à mostra, **lua** = escondido. **Toque duas vezes** para alternar: o Minecraft só seleciona um botão da tela de jogo no primeiro toque (vale para qualquer botão nessa tela).\n\n"

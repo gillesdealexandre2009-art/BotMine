@@ -7,12 +7,14 @@
 //    (nunca quebra) e tem recarga. Desligada enquanto houver um Ender Dragon vivo na dimensão (a luta continua difícil para todo mundo).
 //  * QUEDA DO DRAGÃO (qualquer dimensão): caindo rápido, queda lenta (sem dano de queda).
 //  * AURA: partículas do Fim ao correr; rugido e aviso na hora em que o conjunto fica completo.
+//  * FÔLEGO DO FIM (só no End): o sopro do dragão e os golpes de Endermen e Endermites são devolvidos logo depois de levados (regras em dragao_folego_regras.js).
 // O vazio machuca abaixo de (altura mínima da dimensão - 64): o código lê `dimension.heightRange` em vez de fixar o número; confirme no jogo.
-import { EquipmentSlot, GameMode, Player, system } from "@minecraft/server";
+import { EquipmentSlot, GameMode, Player, system, world } from "@minecraft/server";
 import { emitir } from "../core/efeitos.js";
 import { PECAS_DRAGAO, PREFIXO_DRAGAO, donoDe } from "../core/item_dono.js";
 import { online } from "../core/jogadores.js";
 import { registrarErro, som } from "../core/util.js";
+import { folegoCobre, vidaDepois } from "./dragao_folego_regras.js";
 import { emDuelo } from "./duelos.js";
 import { emMinigame } from "./mg_estado.js";
 
@@ -144,7 +146,7 @@ system.runInterval(() => {
       if (completo && !e.tinha) {
         // acabou de completar o conjunto
         som(p, "mob.enderdragon.growl", { volume: 0.7, pitch: 0.9 });
-        p.onScreenDisplay.setActionBar("§5§lConjunto do Dragão completo §r§7· Rede do Vazio e Queda do Dragão");
+        p.onScreenDisplay.setActionBar("§5§lConjunto do Dragão completo §r§7· Rede do Vazio, Queda do Dragão e Fôlego do Fim");
       }
       e.tinha = completo;
       if (!completo || !permitido(p)) {
@@ -160,3 +162,27 @@ system.runInterval(() => {
     registrarErro("Armadura do Dragão: poderes", err);
   }
 }, PASSO);
+
+// FÔLEGO DO FIM: devolve o dano do sopro do dragão e de Endermen/Endermites a quem veste o conjunto completo, no End.
+let ultimoAvisoFolego = -1e9;
+world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
+  try {
+    if (!(hurtEntity instanceof Player) || !hurtEntity.isValid || damage <= 0) return;
+    if (!DIM_VAZIO.includes(hurtEntity.dimension.id)) return;
+    const atacante = damageSource.damagingEntity?.typeId;
+    const dragaoVivo = hurtEntity.dimension.getEntities({ type: "minecraft:ender_dragon" }).length > 0;
+    if (!folegoCobre({ causa: String(damageSource.cause), atacanteTipo: atacante, dragaoVivo })) return;
+    if (!permitido(hurtEntity) || !conjuntoCompleto(hurtEntity)) return;
+    const vida = hurtEntity.getComponent("health");
+    if (!vida) return;
+    vida.setCurrentValue(vidaDepois(vida.currentValue, vida.effectiveMax, damage));
+    const agora = system.currentTick;
+    if (agora - ultimoAvisoFolego > 20 * 6) {
+      ultimoAvisoFolego = agora;
+      hurtEntity.onScreenDisplay.setActionBar("§5Fôlego do Fim §7· a armadura absorveu o golpe");
+      emitir(hurtEntity.dimension, "minecraft:dragon_breath_trail", { x: hurtEntity.location.x, y: hurtEntity.location.y + 1, z: hurtEntity.location.z });
+    }
+  } catch (err) {
+    registrarErro("Armadura do Dragão: Fôlego do Fim", err);
+  }
+});

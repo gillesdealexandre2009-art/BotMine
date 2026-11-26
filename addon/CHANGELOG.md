@@ -4,6 +4,19 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 26/11/2026: menu do End (oficina da torre), Fôlego do Fim e armadura pronta
+
+🗼 **Menu do End (equipe):** Menu da equipe → **End: torres, dragão e armadura**. Tudo do End num lugar só. O **Dono** tem:
+• **Gerar torre para editar (onde estou)**: no End, na altura do chão, monta uma **oficina grande** (41x41 de base e 110 de altura, com contorno em partículas verdes), chão de cimento branco e uma torre padrão de obsidiana no meio. Edite à vontade.
+• **Salvar a torre editada como a nova**: mede o que você construiu, recorta no tamanho certo (largura e comprimento ímpares) e grava. O chão de cimento branco e a pedra do End do chão não entram.
+• **Colocar a torre nas 10 posições** e **ligar/desligar o reparo automático** (os mesmos do comando `/vulpus:torres`).
+• **Enterrar, não apagar:** onde a torre tem ar, a pedra do End do chão **fica**. A torre afunda 3 blocos no chão em vez de abrir um buraco.
+Para todos da equipe: ver os cristais e as 10 posições, os **Matadores de Dragões** (lista; o Dono dá ou tira a tag) e a **Armadura do Dragão** (como funciona; o Dono pega escamas, a Forja do Dragão e o conjunto para testar).
+
+🐉 **Fôlego do Fim (Armadura do Dragão, conjunto completo):** no End, o sopro do dragão e os golpes de Endermen e Endermites são **devolvidos** logo depois de levados. Nunca vale em duelo, minijogo ou espectador. A API do jogo não deixa cancelar o dano antes, então um golpe que mataria na hora não é evitado.
+
+---
+
 ## 26/11/2026: botão para refazer a masmorra (Dono)
 
 ⚔️ **Masmorra nova no mesmo lugar:** no menu da equipe → **Obras**, o Dono agora tem o botão **Refazer a masmorra (6 andares, no mesmo lugar)**. Ele devolve o terreno da masmorra antiga (pela cópia de segurança guardada) e constrói os 6 andares novos a partir do mesmo canto de antes. Pede confirmação, roda aos poucos e dá para acompanhar ou cancelar em **Andamento**. Não use **Marcar o centro**: o centro já está marcado. Tire todo mundo da masmorra antes.

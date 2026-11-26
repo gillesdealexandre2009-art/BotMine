@@ -36,7 +36,9 @@ import { menuModeracao } from "./banimento.js";
 import { menuDuelosStaff } from "./duelos.js";
 import { menuPlacarAbatesStaff } from "./placar_abates.js";
 import { menuDesempenho } from "./desempenho.js";
+import { menuEnd } from "./end_menu.js";
 import { menuVerInventario } from "./inventario_staff.js";
+import * as textosEnd from "../textos/end.js";
 import { menuSilenciar } from "./mute.js";
 import { BOTAO_STAFF as BOTAO_MG_STAFF } from "../textos/mg.js";
 import { BOTAO_STAFF as BOTAO_PETS_STAFF } from "../textos/pets.js";
@@ -605,6 +607,7 @@ export async function menuStaff(player, voltar) {
     )
     .botao(textosModo.TITULO, ICONES.jogador, (p) => menuModoStaff(p, aqui))
     .botao("Moderação: ban e exílio", ICONES.nao, (p) => menuModeracao(p, aqui))
+    .botao(textosEnd.BOTAO_END, ICONES.mundo, (p) => menuEnd(p, aqui))
     .botao("Silenciar (mute)", ICONES.nao, (p) => menuSilenciar(p, aqui))
     .botao("Ver inventário", ICONES.jogador, (p) => menuVerInventario(p, aqui))
     .botao("Duelos (staff)", ICONES.trofeu, (p) => menuDuelosStaff(p, aqui))

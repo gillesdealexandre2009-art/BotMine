@@ -201,3 +201,32 @@ registrarComando(
     return erro(p, "§cUse: /vulpus:torres canto1 | canto2 | salvar | colocar | ligar | desligar | status | centros");
   },
 );
+
+// ───────────────────────────── ganchos para o menu do End (end_menu.js e end_oficina.js)
+export const torres = {
+  ESTRUTURA,
+  DIM_END,
+  fim,
+  /** @returns {ConfigTorre | null} */
+  cfg: () => estado.cfg,
+  /** @param {ConfigTorre} cfg */
+  definirCfg(cfg) {
+    estado.cfg = cfg;
+    guardar();
+  },
+  ativa: () => estado.ativa,
+  /** @param {boolean} ligado */
+  ligar(ligado) {
+    estado.ativa = ligado;
+    guardar();
+  },
+  pendentes: () => faltando.size,
+  /** Coloca a torre salva nas 10 posições e acerta os cristais. Devolve quantas ficaram no lugar. */
+  colocarNas10() {
+    const n = colocarTodas();
+    acertarCristais();
+    return n;
+  },
+  cristais: () => fim().getEntities({ type: CRISTAL }).map((c) => ({ x: Math.floor(c.location.x), y: Math.floor(c.location.y), z: Math.floor(c.location.z) })),
+  centros: CENTROS_PADRAO,
+};

@@ -10,6 +10,15 @@ SITE = "https://site-production-f47b.up.railway.app"
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
     (
+        "end_menu", "Menu do End", "Oficina da torre, matadores e armadura", "🗼 Menu do End: oficina da torre, matadores e armadura",
+        "**Onde:** Menu da equipe → **End: torres, dragão e armadura**.\n"
+        "**Oficina da torre (Dono):** vá ao **End**, fique na **altura do chão** e **longe dos pilares** (mais de 25 blocos). **Gerar torre para editar (onde estou)** monta uma caixa de 41x41x110 com contorno em partículas verdes, chão de **cimento branco** e uma torre padrão de obsidiana (enterrada 3 blocos). Edite à vontade dentro da caixa.\n"
+        "**Salvar a nova:** **Salvar a torre editada como a nova** mede o que você construiu, recorta e grava (o cimento branco e a pedra do End do chão não entram; precisa de largura e comprimento ímpares e até 64x256x64). Depois **Colocar nas 10 posições** e **Ligar o reparo**. O ar da torre **não apaga a pedra do End**: ela se enterra.\n"
+        "**Matadores de Dragões:** lista de quem matou; o Dono dá ou tira a tag. **Armadura do Dragão:** explica a forja e os poderes; o Dono pega 15 escamas, a Forja do Dragão e o conjunto para testar.\n"
+        "**Fôlego do Fim (novo poder do conjunto completo):** no End o sopro do dragão e Endermen/Endermites são devolvidos depois do golpe (nunca em duelo ou minijogo; golpe que mataria na hora não é evitado).\n"
+        "**Ainda sem teste no jogo:** gerar e salvar a oficina, a altura em que a torre assenta nas 10 posições, e se o ar vazio mesmo preserva a pedra do End. **Precisa de reinício do servidor.**",
+    ),
+    (
         "obras_hud", "Masmorra e painel lateral", "Refazer a masmorra e o botão sol/lua", "⚔️ Refazer a masmorra e o botão do placar",
         "**Refazer a masmorra (Dono):** Menu da equipe → **Obras** → **Refazer a masmorra (6 andares, no mesmo lugar)**. Devolve o terreno da masmorra antiga pela cópia de segurança e constrói os 6 andares novos a partir do mesmo canto. **Não use \"Marcar o centro\"** (já está marcado), **tire todo mundo da masmorra** antes e faça com poucos online. Acompanhe em Obras → Andamento. Se disser que há masmorra \"sem cópia de segurança\", chame quem mantém o jogo antes de continuar. **Precisa de reinício do servidor** para o botão aparecer.\n"
         "**Botão sol/lua do placar:** no canto de cima, à direita, do placar; funciona com **duplo toque** (limite do jogo na tela de jogo). Com 1 toque só: botão **Ocultar painel** do chat ou `/vulpus:hud`.\n"
