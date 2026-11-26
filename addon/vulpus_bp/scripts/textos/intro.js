@@ -126,8 +126,8 @@ export const MUSICAS = Object.freeze([
   { som: "vulpus.intro.musica_chuva_arroz", seg: 251.01, nome: "Aliança (no lugar da Chuva de Arroz)" },
   { som: "vulpus.intro.musica_sobre_nos", seg: 481.72, nome: "Poesia Acústica #2 - Sobre Nós" },
 ]);
-/** Volume constante da música (as falas da Kiza ficam em 1): confortável por baixo da voz. */
-export const VOLUME_MUSICA = 0.3;
+/** Volume constante da música (as falas da Kiza ficam em 1): bem baixinho, por baixo da voz (já foi 0,3: atrapalhava). A Maré tem uma entrada suave gravada no próprio arquivo (tools/gerar_musica_intro.py). */
+export const VOLUME_MUSICA = 0.14;
 /** Respiro entre uma música e a seguinte (segundos). */
 export const PAUSA_MUSICA_S = 1.5;
 

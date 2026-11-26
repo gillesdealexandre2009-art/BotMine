@@ -4,6 +4,14 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 26/11/2026: música mais baixinha, entrada suave e neblina curta na Introdução
+
+🔉 **Música bem mais baixa:** de 0,3 para **0,14** do volume do arquivo (por baixo da voz da Kiza, sem atrapalhar). Continua constante o tempo todo.
+🌅 **Entrada suave:** a Maré agora **sobe do silêncio em 6 s** (feito no próprio arquivo `intro_mare.ogg`, gerado por `tools/gerar_musica_intro.py`; o disco do Jukebox não mudou).
+🌫️ **Neblina curta na Introdução:** quem faz a introdução (e o Dono no Testar e no Testar definitivo) vê tudo nítido até **4 blocos** e a neblina fecha por completo em **20 blocos**: não cega, mas não deixa ver além das paredes. O Dono **construindo** continua com a neblina longa de antes, para enxergar a obra. A cor ficou um violeta suave (`#413a58`).
+
+---
+
 ## 26/11/2026: Introdução com música, falas mais calmas e Testar definitivo
 
 🎵 **Música de fundo na Introdução:** do primeiro passo até sair, toca **Taka - Maré**; quando acaba, a da **chuva de arroz**; depois **Sobre Nós 2**; e volta ao começo. Volume **constante e confortável** (por baixo das falas da Kiza), na faixa de música do jogo, sem som 3D (não muda se a pessoa anda). *Por enquanto a "chuva de arroz" toca a **Aliança (Tribalistas)**: a faixa certa não está no servidor.*

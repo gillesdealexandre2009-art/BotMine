@@ -97,6 +97,12 @@ def barra_progresso(atual: int, total: int, tamanho: int = 12) -> str:
     return "▰" * cheio + "▱" * (tamanho - cheio)
 
 
+def formatar_seguro(texto: str, valores: dict[str, Any]) -> str:
+    """Troca só os `{campo}` que existem em `valores` e deixa o resto como está. O `str.format` quebra (KeyError) com qualquer `{outra coisa}` no
+    texto, como as variáveis de mensagem que os changelogs explicam (`{@user}`, `{guild.name}`, `{bump}`); isso travava a publicação do changelog inteiro."""
+    return re.sub(r"\{(\w+)\}", lambda m: str(valores[m.group(1)]) if m.group(1) in valores else m.group(0), texto)
+
+
 def embed(titulo: Optional[str] = None, descricao: Optional[str] = None, cor: Optional[int] = None) -> discord.Embed:
     return discord.Embed(title=titulo, description=descricao, color=config.COR_PRINCIPAL if cor is None else cor)
 

@@ -17,7 +17,7 @@ from discord.ext import commands, tasks
 import config
 import textos
 import textos_parcerias
-from utils.helpers import arquivo_banner, canal_da_funcao, com_banner, embed, formatar_moeda, marcar_ping, publicar_ou_editar, publicar_ou_editar_forum
+from utils.helpers import arquivo_banner, canal_da_funcao, com_banner, embed, formatar_moeda, formatar_seguro, marcar_ping, publicar_ou_editar, publicar_ou_editar_forum
 from utils.permissoes import exigir_nivel
 from utils.pix import reais
 
@@ -272,10 +272,14 @@ class Vitrine(commands.Cog):
         aviso = f"|| {cargo.mention} ||" if cargo else None
         total = len(textos.CHANGELOG)
         for i, (versao, titulo, itens) in enumerate(reversed(textos.CHANGELOG)):
-            e = embed(
-                textos.CHANGELOG_TITULO.format(versao=versao, titulo=titulo),
-                "\n".join(f"• {item.format(**valores)}" for item in itens),
-            )
+            try:
+                e = embed(
+                    textos.CHANGELOG_TITULO.format(versao=versao, titulo=titulo),
+                    "\n".join(f"• {formatar_seguro(item, valores)}" for item in itens),
+                )
+            except Exception:  # uma versão com texto ruim não pode travar as seguintes (foi o que escondeu tudo depois da 1.33.1)
+                log.exception("Erro ao montar o changelog %s", versao)
+                continue
             # banner só na primeira mensagem do canal, para não repetir a mesma imagem em toda versão
             embeds, arquivos = com_banner("changelog", [e]) if i == 0 else ([e], [])
             try:
@@ -287,6 +291,8 @@ class Vitrine(commands.Cog):
             except discord.HTTPException:
                 log.warning("Falha ao publicar changelog %s", versao, exc_info=True)
                 return False, textos.SETUP_ERRO_PUBLICAR
+            except Exception:  # uma versão com problema não pode travar as seguintes (foi o que escondeu tudo depois da 1.33.1)
+                log.exception("Erro ao montar o changelog %s", versao)
         # novidades do Minecraft: vão para o canal de updates do jogo (do /setup, ou o padrão), da mais antiga para a mais nova
         canal_mc = await canal_da_funcao(self.bot, guild, "changelog_mc")
         if canal_mc is None:
@@ -304,6 +310,8 @@ class Vitrine(commands.Cog):
             except discord.HTTPException:
                 log.warning("Falha ao publicar changelog %s", chave, exc_info=True)
                 return False, textos.SETUP_ERRO_PUBLICAR
+            except Exception:
+                log.exception("Erro ao montar o changelog %s", chave)
         if canal_mc.id != canal.id:
             return True, f"{canal.mention} e {canal_mc.mention}"
         return True, canal.mention

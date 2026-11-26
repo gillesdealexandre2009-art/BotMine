@@ -56,4 +56,35 @@ def test_musicas_de_fundo_tem_som_arquivo_e_duracao_certa():
         if shutil.which("ffprobe"):
             real = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(arquivo)], capture_output=True, text=True).stdout.strip())
             assert abs(real - float(seg)) < 0.1, f"{som}: o arquivo tem {real:.2f} s e o código diz {seg}"
-    assert "VOLUME_MUSICA = 0.3" in textos
+    assert "VOLUME_MUSICA = 0.14" in textos  # bem baixinha: a 0,3 atrapalhava a voz
+
+
+def test_mare_tem_entrada_suave_e_a_neblina_nao_cega():
+    """A Maré toca de `intro_mare.ogg` (mesma duração do disco, começando do silêncio); a neblina de quem joga é curta (não deixa ver além das paredes)
+    mas começa a alguns blocos de distância (não cega) e todas as medidas dela são sensatas."""
+    import json
+    import re
+
+    addon = AQUI.parent / "addon"
+    definicoes = json.loads((addon / "vulpus_rp/sounds/sound_definitions.json").read_text(encoding="utf-8"))["sound_definitions"]
+    assert definicoes["vulpus.intro.musica_mare"]["sounds"][0]["name"] == "sounds/vulpus/intro_mare"
+    mare, disco = addon / "vulpus_rp/sounds/vulpus/intro_mare.ogg", addon / "vulpus_rp/sounds/vulpus/disco_canto_aguas.ogg"
+    assert mare.is_file() and disco.is_file()
+    if shutil.which("ffprobe") and shutil.which("ffmpeg"):
+        def dur(a):
+            return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(a)], capture_output=True, text=True).stdout.strip())
+
+        def volume(a, ini, tam):
+            saida = subprocess.run(["ffmpeg", "-nostats", "-ss", str(ini), "-t", str(tam), "-i", str(a), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+            return float(re.search(r"mean_volume: (-?[0-9.]+) dB", saida).group(1))
+
+        assert abs(dur(mare) - dur(disco)) < 0.1, "a música de entrada tem de durar o mesmo que o disco (o loop conta com isso)"
+        assert volume(mare, 0, 2) < volume(mare, 20, 2) - 6, "os 2 primeiros segundos têm de ser bem mais baixos que o resto (entrada suave)"
+    jogo = json.loads((addon / "vulpus_rp/fogs/intro_jogo.json").read_text(encoding="utf-8"))["minecraft:fog_settings"]
+    assert jogo["description"]["identifier"] == "vulpus:nevoa_intro_jogo"
+    ar = jogo["distance"]["air"]
+    assert 3 <= ar["fog_start"] <= 8, "precisa começar a alguns blocos: perto demais cega"
+    assert 14 <= ar["fog_end"] <= 28 and ar["fog_end"] >= ar["fog_start"] + 8, "precisa fechar a poucas dezenas de blocos: longe demais deixa ver além da parede"
+    assert ar["render_distance_type"] == "fixed" and jogo["distance"]["weather"]["fog_end"] == ar["fog_end"]
+    longa = json.loads((addon / "vulpus_rp/fogs/intro.json").read_text(encoding="utf-8"))["minecraft:fog_settings"]["distance"]["air"]
+    assert longa["fog_end"] > ar["fog_end"] * 2, "a neblina do dono construindo continua bem mais longa"

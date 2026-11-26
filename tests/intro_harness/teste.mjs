@@ -98,7 +98,7 @@ ok(T.aneis > 0, "as zonas aparecem como rodas de chamas para o dono");
 const MUS = (x) => "vulpus.intro.musica_" + x;
 ok(tocou("Novo", MUS("mare")) === 1, "a música de fundo começa com a Maré quando o jogador chega");
 const volumes = T.sonsTocados.filter((s) => s[0] === "Novo" && s[1].startsWith("vulpus.intro.musica_")).map((s) => s[2]?.volume);
-ok(volumes.length > 0 && volumes.every((v) => v === 0.3), "a música toca sempre no mesmo volume (0,3, abaixo das falas)");
+ok(volumes.length > 0 && volumes.every((v) => v === 0.14), "a música toca sempre no mesmo volume (0,14: bem baixinha, por baixo das falas)");
 ok(tocou("Dono", MUS("mare")) === 1, "no teste do dono a música também toca (e o dono construindo, sem teste, fica em silêncio)");
 ok(T.sonsTocados.filter((s) => s[0] === "Dono" && s[1] === MUS("mare")).length === 1, "a música não é tocada de novo a cada ciclo do fluxo");
 
@@ -132,6 +132,17 @@ avancar(5000); ok(T.sonsTocados.filter((s) => s[0] === "Dono2" && s[1].startsWit
 cmd(dono2, "definitivo"); avancar(15); cmd(dono2, "parar");
 ok(dono2.dimension.id === "minecraft:overworld" && dono2.modo === "creative" && ult("Dono2", "msg").includes("encerrado"), "definitivo: /vulpus:intro parar volta ao spawn e ao modo de antes");
 cmd(dono2, "parar"); ok(ult("Dono2", "erro").includes("não está num teste definitivo"), "parar fora do teste avisa");
+
+// ---------------------------------------------------------------- neblina: curta para quem faz a introdução, longa para o dono construindo
+const fogs = (nome) => T.cmds.filter((c) => c[0] === nome && c[1].startsWith("fog @s push")).map((c) => c[1].split(" ")[3]);
+avancar(25);
+ok(fogs("Novo").includes("vulpus:nevoa_intro_jogo") && !fogs("Novo").includes("vulpus:nevoa_intro"), "jogador novo: neblina CURTA (não vê além das paredes)");
+const obra = jogador("Obra", { dono: true }); obra.teleport({ x: 0.5, y: 100, z: 0.5 }, { dimension: dims["vulpus:intro"] }); avancar(45);
+ok(fogs("Obra").join() === "vulpus:nevoa_intro", "dono construindo: neblina longa (a de antes), para enxergar a obra");
+cmd(obra, "testar"); avancar(45);
+ok(fogs("Obra").join() === "vulpus:nevoa_intro,vulpus:nevoa_intro_jogo", "dono no teste: troca para a neblina curta (vê o que o jogador vê)");
+ok(T.cmds.filter((c) => c[0] === "Obra" && c[1].startsWith("fog @s remove")).length >= 2, "a neblina antiga sai antes de entrar a nova (não acumula)");
+const antesDoFim = fogs("Obra").length; avancar(100); ok(fogs("Obra").length === antesDoFim, "a neblina não é reenviada a cada ciclo");
 
 // ---------------------------------------------------------------- o loop das três músicas
 const lp = jogador("Loop"); lp.primeira = Date.now(); intro.iniciarIntro(lp); avancar(15);

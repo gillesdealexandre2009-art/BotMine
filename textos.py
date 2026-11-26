@@ -791,6 +791,14 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.40.1",
+        "Os changelogs voltam a aparecer no Discord",
+        [
+            "📰 **Changelogs destravados:** a publicação parava na versão 1.34.0 (os textos que explicam variáveis como `{@user}` e `{guild.name}` davam erro) e por isso **nada depois da 1.33.1 chegava ao canal**, nem as novidades do Minecraft. Corrigido: agora saem **todas** as versões do bot (1.34 a 1.40) e as novidades do Minecraft desde 23/11, e uma versão com problema nunca mais trava as outras",
+            "🎮 Novidades do Minecraft que entram de uma vez: música e neblina da Introdução, Fôlego do Fim, botão sol e lua do placar, ferramentas da equipe (silenciar, inventário, farms), menu do End e oficina da torre, obras que se refazem sozinhas, painel de emojis para o celular e menu da Introdução",
+        ],
+    ),
+    (
         "1.40.0",
         "Instagram automático",
         [
@@ -1305,7 +1313,27 @@ CHANGELOG_MC = [
         "mc_2026_11_26_introducao",
         "🎬 Minecraft · 26/11/2026: a Introdução ficou mais gostosa",
         "🎵 Quem entra pela primeira vez na Vulpus agora ouve **música de fundo** durante a introdução, num volume confortável por baixo da voz da Kiza.\n\n"
-        "🗣️ A Kiza fala com um **respiro maior** entre as frases, e as dicas ficaram na ordem certa (primeiro o aviso do procurado, por último as regras).",
+        "🗣️ A Kiza fala com um **respiro maior** entre as frases, e as dicas ficaram na ordem certa (primeiro o aviso do procurado, por último as regras).\n\n"
+        "🌫️ Uma **neblina** fechada esconde o que fica além das paredes, sem atrapalhar a visão de perto, e a música entra devagar e baixinha.",
+    ),
+    (
+        "mc_2026_11_26_intro_menu_dono",
+        "🎬 Minecraft · 26/11/2026: menu da Introdução e Testar definitivo (Dono)",
+        "🧭 No **Painel de Dono**, a **Introdução** ganhou um menu com botões: ir e voltar, marcar o **Ponto 1**, o **Ponto 2** e a **Saída** como **círculo** (onde você está, com raio) ou como **caixa de dois cantos** (ou digitando `x y z` e `x2 y2 z2`), ir até a zona, apagar, testar, ligar e ver a situação.\n\n"
+        "🧪 O botão **Testar definitivo** faz o Dono viver a introdução **como um jogador novo de verdade**: teletransporte, modo aventura, comandos bloqueados, música, falas e saída para o spawn. Nada é gravado nem entregue. Para parar: `/vulpus:intro parar`.",
+    ),
+    (
+        "mc_2026_11_26_obras_reparo",
+        "🧱 Minecraft · 26/11/2026: as obras refazem sozinhas o que não carregou",
+        "🧱 Nas obras grandes (a **masmorra** e a montanha), quando um trecho do mundo não estava carregado, os blocos dele ficavam de fora. Agora a obra **anota o que faltou e refaz no fim**, trecho por trecho (se preciso, leva quem está construindo até lá), e avisa o que ainda sobrar.\n\n"
+        "⚔️ Para a masmorra que já está pronta, o Dono usa **Refazer a masmorra** (Menu da equipe › Obras): ele devolve o terreno guardado e constrói os **6 andares no mesmo lugar**, agora com o reparo ligado.",
+    ),
+    (
+        "mc_2026_11_26_menu_end",
+        "🗼 Minecraft · 26/11/2026: menu do End e oficina da torre (equipe)",
+        "🗼 Menu da equipe › **End: torres, dragão e armadura** junta tudo do End num lugar só. O **Dono** gera uma **oficina grande** (41x41 de base, 110 de altura, com contorno em partículas) com uma torre padrão, **edita à vontade** e **salva a nova**; depois **coloca nas 10 posições** e liga o reparo.\n\n"
+        "🪨 Onde a torre tem ar, a **pedra do End do chão fica**: a torre se enterra em vez de abrir buraco.\n\n"
+        "🏆 Também tem a lista de **Matadores de Dragões** e a **Armadura do Dragão** (como funciona, e o Dono pega escamas, a Forja e o conjunto para testar).",
     ),
     (
         "mc_2026_11_26_folego_do_fim",
@@ -1333,6 +1361,13 @@ CHANGELOG_MC = [
         "😺 Minecraft · 25/11/2026: emoji antes do nome e emojis redesenhados",
         "😺 Quem tem o selo **Kitsune** agora escolhe um **emoji para ficar antes do nome**, no chat, sobre a cabeça e no placar (ex.: 🐱 Kope). É em **Menu → Visual Kitsune → Emoji do nome**.\n\n"
         "🎨 Os emojis do teclado foram **redesenhados em pixel art**: as carinhas ganharam olhos e bocas desenhados à mão (sem mistura nem derretimento) e os outros emojis têm contorno e cores limpas.",
+    ),
+    (
+        "mc_2026_11_25_painel_emojis",
+        "😀 Minecraft · 25/11/2026: painel de emojis novo para o celular",
+        "📱 O painel de emojis foi **refeito para o celular**: ficou **compacto** (5 colunas por 4 linhas), abre no **canto de cima** (longe do teclado) e organiza tudo em **categorias**: carinhas, gestos, corações, bichos, comida, jogos e os emojis do servidor, com páginas numeradas pequenas.\n\n"
+        "👆 O toque foi arrumado: **um toque, um emoji** (antes podia sair dois), e o botão não fica mais preso apertado depois de soltar o dedo.\n\n"
+        "🎨 Os **237 emojis do teclado** foram redesenhados em **pixel art** no estilo dos glyphs do jogo, e as **71 carinhas** foram montadas peça por peça (olhos, sobrancelhas e boca de cada expressão), sem mistura nem derretimento. O botão **Painel** dentro do painel esconde e mostra o placar do lado.",
     ),
     (
         "mc_2026_11_23_musicas_e_botoes",

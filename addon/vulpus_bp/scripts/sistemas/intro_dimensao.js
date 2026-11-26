@@ -54,7 +54,9 @@ function mandarParaSpawn(player) {
 
 export const DIM_INTRO = "vulpus:intro";
 /** Neblina do resource pack (vulpus_rp/fogs/intro.json) e o nome com que ela é empurrada para a pessoa. */
-const FOG = "vulpus:nevoa_intro";
+/** Neblina de quem faz a introdução (curta: não deixa ver além das paredes, sem cegar) e a do dono construindo (longa, a de antes). */
+const FOG_JOGO = "vulpus:nevoa_intro_jogo";
+const FOG_OBRA = "vulpus:nevoa_intro";
 const FOG_NOME = "vulpus_intro";
 const CHAVE_CHAO = "vulpus:intro:chao";
 /** Ponto de chegada (centro da plataforma, um bloco acima do chão). */
@@ -183,8 +185,10 @@ export function sairDaIntro(player) {
 
 
 // ------------------------------------------------------------------------------------ neblina
-/** @type {Set<string>} quem já está com a neblina da Introdução */
-const comFog = new Set();
+/** @type {Map<string, string>} quem está com a neblina da Introdução e qual (a curta ou a de obra) */
+const comFog = new Map();
+/** Qual neblina a pessoa deve ver agora: o dono construindo vê a longa; todo o resto (jogador, teste simples e teste definitivo) vê a curta. @param {Player} p */
+const fogDe = (p) => (donoLivre(p) && !emTeste.has(p.id) ? FOG_OBRA : FOG_JOGO);
 
 /** @param {Player} player */
 function tirarFog(player) {
@@ -200,18 +204,19 @@ function atualizarFog() {
   const dentro = dim ? dim.getPlayers() : [];
   const ids = new Set(dentro.map((p) => p.id));
   // quem saiu da dimensão perde a neblina
-  for (const id of [...comFog]) {
+  for (const id of [...comFog.keys()]) {
     if (ids.has(id)) continue;
     comFog.delete(id);
     const p = world.getAllPlayers().find((x) => x.id === id);
     if (p) tirarFog(p);
   }
   for (const player of dentro) {
-    if (comFog.has(player.id)) continue;
-    comFog.add(player.id);
+    const fog = fogDe(player);
+    if (comFog.get(player.id) === fog) continue; // já está com a neblina certa (troca quando o dono começa ou termina um teste)
+    comFog.set(player.id, fog);
     tirarFog(player);
     try {
-      player.runCommand(`fog @s push ${FOG} "${FOG_NOME}"`);
+      player.runCommand(`fog @s push ${fog} "${FOG_NOME}"`);
     } catch (e) {
       registrarErro("Intro: neblina", e);
     }
