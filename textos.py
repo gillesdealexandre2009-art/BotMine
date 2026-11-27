@@ -791,6 +791,15 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.40.4",
+        "A Kiza conversa com todo mundo e atende @kiza dentro do Minecraft",
+        [
+            "🦊 **Kiza liberada para todos:** quem não é Kitsune agora também conversa com a Kiza no Discord (menção, resposta a ela ou o nome dela no chat). Quem não é Kitsune usa os provedores gratuitos; os Kitsunes continuam com o cérebro principal quando ele estiver disponível. Os limites por pessoa e por dia valem para todos",
+            "🎮 **@kiza no jogo:** escreva `@kiza` (ou `@Kiza`) no chat do Minecraft e ela responde lá dentro, em até 2 mensagens curtas, com a mesma voz e a mesma memória. A resposta **também aparece no canal do chat do Discord**, para ninguém ficar boiando",
+            "⏱️ Cada jogador tem uma espera de 12 segundos entre chamadas à Kiza no jogo, e valem os mesmos tetos de uso do Discord",
+        ],
+    ),
+    (
         "1.40.3",
         "A Kiza conversa em todo servidor Mega parceiro e lembra de você em toda a rede",
         [

@@ -58,6 +58,8 @@ LIMITE_DELTA = 10_000_000
 LIMITE_EVENTOS = 40
 MAX_TEXTO_JOGO = 240
 MAX_TEXTO_DISCORD = 240
+COOLDOWN_KIZA_JOGO = 12.0  # segundos entre duas chamadas da mesma pessoa à Kiza no chat do jogo
+RE_KIZA_JOGO = re.compile(r"@kiza" + chr(92) + "b", re.IGNORECASE)  # "@kiza" ou "@Kiza" escrito no chat do jogo
 CONTROLE = re.compile(r"[\x00-\x1f\x7f]")
 COR_JOGO = re.compile(r"§.")
 CAUSA_VALIDA = re.compile(r"^[a-z_]{1,20}$")
@@ -329,6 +331,7 @@ class Ponte(commands.Cog):
         self.status: Optional[dict[str, Any]] = None  # último status do servidor (online, max, ts)
         self._ip_publicado: Optional[str] = None  # o que está no painel do ip-e-porta agora (para só editar se mudar)
         self._trocas_contador: list[float] = []  # quando o nome do canal contador foi trocado (monotonic), só as da janela
+        self._kiza_jogo: dict[str, float] = {}  # jogador -> quando chamou a Kiza no chat do jogo (espera entre chamadas)
         self._webhooks: dict[int, discord.Webhook] = {}  # webhook do chat-bridge por servidor (falar como o jogador)
         self._sessoes_modo: dict[tuple[int, str], tuple[embeds.SessaoModoStaff, discord.Message]] = {}  # sessão aberta do modo Staff e a mensagem dela
         self._mexendo: dict[int, float] = {}  # pessoas cujo cargo Kitsune o próprio bot está mudando agora (monotonic até quando)
@@ -488,6 +491,41 @@ class Ponte(commands.Cog):
                 limpo = limpo[:i] + "\u200b" + limpo[i:]
                 achou = re.search(proibida, limpo, flags=re.IGNORECASE)
         return limpo if len(limpo) >= 2 else limpo + "\u200b"
+
+    async def _kiza_no_jogo(self, gid: int, ev: dict[str, Any], ctx: Contexto) -> None:
+        """Alguém escreveu @kiza no chat do jogo: ela responde no jogo (fila do chat-bridge) e a resposta também aparece no canal do Discord."""
+        try:
+            nome = str(ev["nome"])
+            agora = time.monotonic()
+            if agora - self._kiza_jogo.get(nome.casefold(), -1e9) < COOLDOWN_KIZA_JOGO:
+                return
+            self._kiza_jogo[nome.casefold()] = agora
+            if len(self._kiza_jogo) > 500:
+                self._kiza_jogo = {k: v for k, v in self._kiza_jogo.items() if agora - v < 600}
+            cerebro = self.bot.get_cog("Cerebro")
+            guild = self.bot.get_guild(gid)
+            if cerebro is None or guild is None or not await cerebro.ativo(gid):
+                return
+            vinculo = await self.bot.banco.mc_vinculo_por_nome(gid, nome)
+            user_id = int(vinculo["user_id"]) if vinculo is not None else 0
+            if not await cerebro._dentro_do_limite(gid, user_id):  # noqa: SLF001  mesmos tetos do chat do Discord (por dia, por pessoa e gasto)
+                return
+            baloes = await cerebro.responder_no_jogo(guild, user_id, nome, str(ev["texto"]), ctx.kitsune)
+            if not baloes:
+                return
+            for b in baloes:
+                texto = limpar_texto(b, MAX_TEXTO_DISCORD)
+                if texto:
+                    await self.bot.banco.mc_chat_enfileirar(gid, "Kiza", texto)
+            canal = await self.canal_mc(gid, "mc_chat")
+            if canal is not None:
+                await canal.send(
+                    "🦊 **Kiza:** " + "\n".join(discord.utils.escape_mentions(b) for b in baloes), allowed_mentions=discord.AllowedMentions.none()
+                )
+        except discord.HTTPException:
+            log.warning("A Kiza não conseguiu mostrar a resposta do jogo no Discord", exc_info=True)
+        except Exception:
+            log.exception("Erro ao responder @kiza no chat do jogo")
 
     async def _falar_como_jogador(self, guild_id: int, ev: dict[str, Any], ctx: Contexto) -> bool:
         """Posta a mensagem do jogo como se a pessoa tivesse falado: nome do jogador e, se é Kitsune, a foto do Discord dela
@@ -951,6 +989,8 @@ class Ponte(commands.Cog):
                 except Exception:  # contar a morte nunca impede o aviso no chat
                     log.exception("Não consegui registrar a morte de %s", ev.get("nome"))
             ctx = await self.contexto_de(gid, ev["nome"], com_perfil=ev["t"] == "entrada") if "nome" in ev else Contexto()
+            if ev["t"] == "msg" and RE_KIZA_JOGO.search(ev["texto"]):
+                self.bot.loop.create_task(self._kiza_no_jogo(gid, ev, ctx))  # a Kiza responde depois: não atrasa a entrega do chat
             if ev["t"] == "msg" and await self._falar_como_jogador(gid, ev, ctx):
                 enviados += 1
                 continue

@@ -57,6 +57,7 @@ COOLDOWN_NOME = 30.0  # chamada só pelo nome no chat (sem menção): por canal
 COOLDOWN_SO_KITSUNE = 1800.0  # aviso "converso com Kitsune": no máximo 1 a cada 30 min por pessoa
 SIMULTANEAS = 3  # limite de chamadas à API ao mesmo tempo
 GATILHOS_SAUDACAO = ("bom dia", "boa tarde", "boa noite")  # quem cuida disso é a vida.py (frases fixas)
+RE_MENCAO_KIZA = re.compile(r"@kiza" + chr(92) + "b[,:]?", re.IGNORECASE)  # "@kiza" escrito no chat do jogo
 RE_NOME = re.compile(r"\bkiza\b", re.IGNORECASE)
 RE_LEMBRAR = re.compile(r"^\s*#\s*lembrar\s*:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
 RE_SENSIVEL = re.compile(r"\d{7,}|@\w+\.\w+|https?://|senha|cpf|endere[cç]o", re.IGNORECASE)
@@ -395,12 +396,14 @@ class Cerebro(commands.Cog):
 
     async def _chamar_api(
         self, sistema: str, conversa: str, max_tokens: int = 2000, timeout: int = 45, esforco: str = "low", guild_id: int = 0,
-        extra: str = "",
+        extra: str = "", so_gratis: bool = False,
     ) -> Optional[str]:
-        """Uma resposta do modelo: Anthropic primeiro (se tem chave viva) e, se não deu, a cadeia de provedores gratuitos (Cérebro v2). None = frases fixas."""
-        texto = await self._chamar_anthropic(sistema, conversa, max_tokens, timeout, esforco, guild_id, extra)
-        if texto:
-            return texto
+        """Uma resposta do modelo: Anthropic primeiro (se tem chave viva) e, se não deu, a cadeia de provedores gratuitos (Cérebro v2). None = frases fixas.
+        `so_gratis`: pula a Anthropic (paga) e usa só os provedores gratuitos; é o caso de quem não é Kitsune."""
+        if not so_gratis:
+            texto = await self._chamar_anthropic(sistema, conversa, max_tokens, timeout, esforco, guild_id, extra)
+            if texto:
+                return texto
         return await self._chamar_provedores(sistema, conversa, max_tokens, extra, guild_id)
 
     async def _chamar_provedores(self, sistema: str, conversa: str, max_tokens: int, extra: str, guild_id: int) -> Optional[str]:
@@ -531,6 +534,32 @@ class Cerebro(commands.Cog):
                 await banco.lembrar_cerebro(mem, autor.id, fato)
         return baloes[:3] or None
 
+    async def responder_no_jogo(self, guild: discord.Guild, user_id: int, nome: str, texto: str, kitsune: bool = False) -> Optional[list[str]]:
+        """Alguém chamou a Kiza (@kiza) no chat do Minecraft: a mesma Kiza da casa (voz, base e memória), em respostas curtas para o chat do jogo.
+        Quem não é Kitsune usa só os provedores gratuitos. None = sem resposta (o chat do jogo não recebe frase pronta)."""
+        banco = self.bot.banco
+        fatos = await banco.memorias_cerebro(self.guild_memoria(guild.id), user_id) if user_id else []
+        agora = datetime.now(TZ)
+        blocos = [f"Agora: {agora:%d/%m} às {agora:%H:%M} (horário de Brasília).", "Canal: o CHAT DO MINECRAFT do servidor (a mensagem foi escrita dentro do jogo; sua resposta aparece lá e no Discord)."]
+        blocos.append(f"Quem está falando com você: {nome}, jogando agora no servidor." + (" É Kitsune." if kitsune else ""))
+        blocos.append(
+            f"O que você já sabe sobre {nome} (foi a própria pessoa que contou):\n" + "\n".join(f"- {f}" for f in fatos)
+            if fatos else f"Você ainda não sabe nada de especial sobre {nome}."
+        )
+        limpo = RE_MENCAO_KIZA.sub("", texto).strip() or texto
+        blocos.append(f"Mensagem para você agora, de {nome}:\n{nome}: {truncar(limpo.replace(chr(10), ' '), 300)}")
+        blocos.append("É o chat do jogo: responda em NO MÁXIMO 2 balões bem curtos (até 120 caracteres cada), sem emoji além de um, sem formatação. Responda como a Kiza.")
+        extra = conhecimento.bloco_modulos(conhecimento.modulos_para(limpo))
+        bruto = await self._chamar_api(PERSONA, "\n\n".join(blocos), max_tokens=600, esforco="low", guild_id=guild.id, extra=extra, so_gratis=not kitsune)
+        if not bruto:
+            return None
+        baloes, novos = limpar_resposta(bruto)
+        if user_id:
+            for fato in novos[:1]:
+                if fato_aceitavel(fato):
+                    await banco.lembrar_cerebro(self.guild_memoria(guild.id), user_id, fato)
+        return [truncar(b, 180) for b in baloes[:2]] or None
+
     def _guild_padrao(self) -> int:
         guilds = getattr(self.bot, "guilds", None) or []
         return guilds[0].id if guilds else 0
@@ -583,7 +612,8 @@ class Cerebro(commands.Cog):
         tipo = await self._foi_chamada(mensagem)
         if tipo is None:
             return
-        if not await self.pode_conversar(mensagem.author, mensagem.guild):
+        gratis = not await self.pode_conversar(mensagem.author, mensagem.guild)
+        if gratis and self._roteador() is None:  # sem provedor gratuito configurado, quem não é Kitsune fica com as frases prontas (como sempre foi)
             await self._nao_kitsune(mensagem, tipo)
             return
         if humor.foi_grosso(mensagem.content):
@@ -603,7 +633,7 @@ class Cerebro(commands.Cog):
             return
         self._canal_ocupado.add(mensagem.channel.id)
         try:
-            await self._conversar(mensagem, tipo)
+            await self._conversar(mensagem, tipo, gratis)
         except Exception:
             log.exception("Falha inesperada no cérebro")
         finally:
@@ -620,7 +650,7 @@ class Cerebro(commands.Cog):
         await self._falar(mensagem, baloes)
 
     # ------------------------------------------------------------------ conversa
-    async def _conversar(self, mensagem: discord.Message, tipo: str) -> None:
+    async def _conversar(self, mensagem: discord.Message, tipo: str, gratis: bool = False) -> None:
         autor = mensagem.author
         banco = self.bot.banco
         assert isinstance(autor, discord.Member) and mensagem.guild is not None
@@ -659,7 +689,7 @@ class Cerebro(commands.Cog):
             contexto = "\n\n".join(blocos)
             # dúvida de verdade: pensa mais (custa um pouco mais); papo: pensa pouco
             esforco = "medium" if RE_AJUDA.search(mensagem.content) else "low"
-            bruto = await self._com_cache(mensagem, contexto, esforco)
+            bruto = await self._com_cache(mensagem, contexto, esforco, gratis)
 
         if not bruto:
             self.metricas["fallback"] += 1
@@ -673,7 +703,7 @@ class Cerebro(commands.Cog):
         if baloes:
             await self._falar(mensagem, baloes)
 
-    async def _com_cache(self, mensagem: Any, contexto: str, esforco: str = "low") -> Optional[str]:
+    async def _com_cache(self, mensagem: Any, contexto: str, esforco: str = "low", gratis: bool = False) -> Optional[str]:
         """Pergunta de FAQ repetida: reaproveita a resposta por CACHE_TTL. Fora isso, chama a API normalmente."""
         texto = mensagem.clean_content
         chave = humor.chave_cache(texto) if humor.precisa_cache(texto) else None
@@ -684,7 +714,7 @@ class Cerebro(commands.Cog):
                 return achada[1]
         gid = getattr(getattr(mensagem, "guild", None), "id", 0) or 0
         extra = conhecimento.bloco_modulos(conhecimento.modulos_para(texto))
-        bruto = await self._chamar_api(PERSONA, contexto, esforco=esforco, guild_id=gid, extra=extra)
+        bruto = await self._chamar_api(PERSONA, contexto, esforco=esforco, guild_id=gid, extra=extra, so_gratis=gratis)
         if chave and bruto:
             if len(self._cache) >= CACHE_MAX:
                 self._cache.pop(next(iter(self._cache)))
