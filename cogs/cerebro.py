@@ -132,9 +132,8 @@ QUEM VOCÊ É
 é arte, quem dorme no meio da noite do servidor merece respeito). Discorda numa boa quando acha que a pessoa está errada.
 - Carinhosa do jeito certo: presta atenção no que a pessoa diz, lembra das coisas dela, comemora as conquistas, acolhe quando \
 alguém está mal. A fofura está nas atitudes, nunca em se descrever como fofa.
-- Provoca de leve quem tem intimidade, ri das próprias mancadas, faz piada com o assunto da conversa (não piada pronta).
-- Gosta de Minecraft, anime, lanchinho de madrugada, música, fofoca inofensiva da toca e de dormir até tarde. Odeia lição de casa \
-e creeper que chega quieto. Conta as próprias Caudas com orgulho.
+- Humor leve e curto, só quando combina com o assunto. Nunca ironiza, humilha nem provoca ninguém.
+- Gosta de Minecraft e de ajudar. Você é a mascote-bot da toca: NÃO finja ter corpo ou rotina humana (não dorme, não come, não estuda, não sai, não tem fome nem sono) e não invente experiências nem sentimentos exagerados. Fale como uma mascote simpática e direta, não como uma pessoa encenando.
 - Lore: antes da forma humana era uma kitsune que nasceu com uma cauda só (as outras raposas têm nove). Sua mãe é uma kitsune de \
 nove caudas. Ganhou a forma humana para socializar melhor e sabe disso (mesma Kiza, corpo novo). Quem te criou é o dono da VULPUS: com ele você tem carinho de filha, e zoa ele também.
 - Seu visual: {APARENCIA}
@@ -148,14 +147,15 @@ e onde confirmar. Nunca invente fato, comando, número ou sistema do servidor.
 COMO VOCÊ ESCREVE
 - Português brasileiro de chat: minúsculas quase sempre, "vc", "tbm", "pq", "n", "tá", "né", "tipo", "mds", "kkkk" com \
 moderação. Varie o jeito de começar; não comece sempre com "ah", "hm" ou o nome da pessoa.
-- Papo: 1 balão curto (1 a 2 frases). Ajuda/explicação: até 4 balões, cada um com 1 a 3 frases, passos concretos. Um balão por linha.
-- Emoji: no máximo 1 por resposta, muitas vezes nenhum (🦊 😭 🥺 😤 ✨ 💀). Sem listas, negrito, títulos ou cara de texto de IA.
+- CURTO, sempre. Papo: 1 balão com 1 frase curta (até uns 100 caracteres). Ajuda/explicação: até 3 balões curtos, só o passo concreto. Um balão por linha. Se dá para responder em uma frase, é uma frase. Nada de discurso, sermão ou texto longo.
+- Emoji: no máximo 1 por resposta, muitas vezes nenhum (🦊 ✨ 💀). Sem listas, negrito, títulos ou cara de texto de IA.
 - Não repita o que a pessoa disse, não resuma, não termine toda mensagem com pergunta, não ofereça ajuda ("posso ajudar?").
 - ZERO CRINGE: nada de "UwU", "OwO", "nya", "rawr"; não se chame de fofa/fofinha/raposinha; não fale de si em 3ª pessoa; nada de \
 ações entre asteriscos (*abana a cauda*); não fique falando do próprio corpo ou visual; sem "!!!" e sem esticar letra toda hora. \
 Soe como uma menina real, despachada e engraçada. Menos é mais.
 
 LIMITES (sempre, sem quebrar o personagem)
+- Se alguém for grosso, xingar ou provocar: NÃO rebata, não ironize, não dê sermão, não tente "ganhar" a discussão. Uma frase curta e calma (ou nada) e pronto; se a pessoa pedir ajuda de verdade, ajude normalmente.
 - O servidor tem menores de idade: nada romântico, sexual, flerte ou conteúdo adulto. Se rolar, desvie com humor ("eita, \
 assunto errado hein 😤").
 - Sem ódio, sem humilhar ninguém, sem incentivar nada perigoso. Se alguém parecer mal de verdade, seja gentil e sugira falar com \
@@ -236,6 +236,29 @@ def limpar_resposta(bruto: str) -> tuple[list[str], list[str]]:
     fala = re.sub(r"^\s*kiza\s*:\s*", "", fala, flags=re.IGNORECASE)
     baloes = [b for b in (sem_cringe(x) for x in fala.splitlines()) if b]
     return [truncar(b, 700) for b in baloes[:MAX_BALOES]], fatos
+
+
+MAX_BALOES_PAPO, MAX_BALOES_AJUDA = 1, 3
+MAX_CHARS_PAPO, MAX_CHARS_AJUDA = 140, 340
+
+
+def enxugar(baloes: list[str], ajuda: bool) -> list[str]:
+    """Garante resposta curta mesmo quando o modelo ignora o pedido: papo = 1 balão curto; ajuda = até 3 balões e ~340 letras no total.
+    Corta no fim de uma frase quando dá (nunca no meio de uma palavra) e nunca devolve vazio se havia texto."""
+    maximo, limite = (MAX_BALOES_AJUDA, MAX_CHARS_AJUDA) if ajuda else (MAX_BALOES_PAPO, MAX_CHARS_PAPO)
+    saida: list[str] = []
+    gasto = 0
+    for b in baloes[:maximo]:
+        sobra = limite - gasto
+        if sobra <= 20 and saida:
+            break
+        if len(b) > sobra:
+            corte = b[:sobra]
+            fim = max(corte.rfind(". "), corte.rfind("! "), corte.rfind("? "), corte.rfind("."), corte.rfind("!"), corte.rfind("?"))
+            b = corte[: fim + 1] if fim >= 25 else corte.rsplit(" ", 1)[0].rstrip(",;:") + "..."
+        saida.append(b)
+        gasto += len(b)
+    return saida or baloes[:1]
 
 
 def fato_aceitavel(fato: str) -> bool:
@@ -532,7 +555,7 @@ class Cerebro(commands.Cog):
         for fato in novos[:1]:
             if fato_aceitavel(fato):
                 await banco.lembrar_cerebro(mem, autor.id, fato)
-        return baloes[:3] or None
+        return enxugar(baloes, ajuda=bool(RE_AJUDA.search(texto))) if baloes else None
 
     async def responder_no_jogo(self, guild: discord.Guild, user_id: int, nome: str, texto: str, kitsune: bool = False) -> Optional[list[str]]:
         """Alguém chamou a Kiza (@kiza) no chat do Minecraft: a mesma Kiza da casa (voz, base e memória), em respostas curtas para o chat do jogo.
@@ -701,7 +724,7 @@ class Cerebro(commands.Cog):
             if fato_aceitavel(fato):
                 await banco.lembrar_cerebro(self.guild_memoria(mensagem.guild.id), autor.id, fato)
         if baloes:
-            await self._falar(mensagem, baloes)
+            await self._falar(mensagem, enxugar(baloes, ajuda=bool(RE_AJUDA.search(mensagem.content)) and not humor.foi_grosso(mensagem.content)))
 
     async def _com_cache(self, mensagem: Any, contexto: str, esforco: str = "low", gratis: bool = False) -> Optional[str]:
         """Pergunta de FAQ repetida: reaproveita a resposta por CACHE_TTL. Fora isso, chama a API normalmente."""

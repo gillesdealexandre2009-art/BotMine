@@ -113,3 +113,17 @@ def test_sem_nenhuma_chave_continua_desligado(monkeypatch):
     c = novo_cerebro()
     assert not c._tem_cerebro() and "desligado" in c.resumo_status()
     assert asyncio.run(c._chamar_api("S", "oi")) is None
+
+
+def test_enxugar_deixa_a_resposta_curta_mesmo_que_o_modelo_escreva_demais():
+    from cogs.cerebro import PERSONA, enxugar
+
+    longo = ["isso é uma frase bem longa que o modelo escreveu. e mais uma frase sobre o mesmo assunto que não acaba mais. e outra ainda para encher.", "segundo balão", "terceiro"]
+    papo = enxugar(longo, ajuda=False)
+    assert len(papo) == 1 and len(papo[0]) <= 140 and papo[0].endswith(".")  # 1 balão, corta no fim de uma frase
+    ajuda = enxugar(["a" * 200, "b" * 200, "c" * 200, "d" * 200], ajuda=True)
+    assert len(ajuda) <= 3 and sum(len(x) for x in ajuda) <= 345
+    assert enxugar(["oi!"], ajuda=False) == ["oi!"] and enxugar([], ajuda=True) == []
+    # a persona manda ser curta, não fingir ser gente e não rebater provocação
+    assert "CURTO, sempre" in PERSONA and "NÃO finja ter corpo ou rotina humana" in PERSONA and "NÃO rebata" in PERSONA
+    assert "lanchinho de madrugada" not in PERSONA and "dormir até tarde" not in PERSONA and "Provoca de leve" not in PERSONA

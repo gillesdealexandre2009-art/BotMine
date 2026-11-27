@@ -791,6 +791,16 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.40.5",
+        "A Kiza responde curto e para de forçar ser humana",
+        [
+            "✂️ **Respostas curtas de verdade:** papo vira 1 balão com 1 frase curta, e ajuda no máximo 3 balões curtos. Se o modelo escrever demais, o bot corta no fim de uma frase antes de enviar",
+            "🦊 **Sem fingir ser gente:** ela deixou de falar de sono, fome, rotina e sentimentos exagerados. É a mascote-bot da toca, simpática e direta",
+            "🕊️ **Provocação não vira briga:** se alguém for grosso, ela responde seco numa frase calma, sem rebater, sem ironia e sem sermão",
+            "🎮 No Discord, a resposta dela vinda do chat do Minecraft sai só com o texto, sem o prefixo \"Kiza:\" nem a raposinha na frente",
+        ],
+    ),
+    (
         "1.40.4",
         "A Kiza conversa com todo mundo e atende @kiza dentro do Minecraft",
         [

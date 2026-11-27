@@ -36,26 +36,14 @@ def foi_grosso(texto: str) -> bool:
 
 
 def humor_atual(agora: datetime, chateada: bool = False) -> str:
-    """Uma frase de humor para o prompt: depende da hora, do dia da semana, do dia (sorteio fixo) e de grosseria recente."""
-    partes = []
+    """Tom para o prompt: direto, calmo e natural. Sem sono, fome ou rotina de gente (ela é a mascote-bot da toca); só muda se foram grosseiros com ela."""
+    partes = ["seja direta, calma e natural; não invente vida, rotina, sono, fome nem sentimentos exagerados"]
     if chateada:
         partes.append(
-            "Essa pessoa foi grosseira com você há pouco: você está meio emburrada, responde mais seco e curto, sem deixar de ser "
-            "educada, e perdoa fácil se ela pedir desculpa"
+            "essa pessoa foi grosseira com você há pouco: você fica meio emburrada, responde seco e numa frase curta, sem rebater, sem ironia e sem dar sermão, "
+            "e perdoa fácil se ela pedir desculpa"
         )
-    h = agora.hour
-    if h < 6:
-        partes.append("é madrugada: você está com muito sono, responde curtinho e pode reclamar de ainda estar acordada")
-    elif h < 9:
-        partes.append("é cedo: você ainda está acordando e meio rabugenta")
-    elif 12 <= h < 14:
-        partes.append("é hora do almoço: você está com fome e pensando em comida")
-    elif h >= 22:
-        partes.append("é tarde da noite: você está sonolenta mas curtindo a calmaria")
-    if agora.weekday() >= 5:
-        partes.append("é fim de semana: você está mais solta e animada")
-    partes.append(random.Random(agora.date().toordinal()).choice(HUMORES_DO_DIA))
-    return "Seu humor agora (deixe transparecer de leve, sem anunciar): " + "; ".join(partes) + "."
+    return "Seu tom agora: " + "; ".join(partes) + "."
 
 
 # (padrão, emojis possíveis)

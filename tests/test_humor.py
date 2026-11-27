@@ -3,10 +3,13 @@ from datetime import datetime
 from utils import humor
 
 
-def test_humor_madrugada_e_chateada():
-    h = humor.humor_atual(datetime(2026, 10, 10, 3, 0))  # sábado, 3h
-    assert "madrugada" in h and "fim de semana" in h
-    assert "emburrada" in humor.humor_atual(datetime(2026, 10, 7, 15, 0), chateada=True)
+def test_humor_sem_vida_de_gente_e_chateada_calma():
+    h = humor.humor_atual(datetime(2026, 10, 10, 3, 0))  # sábado, 3h da manhã
+    for fingimento in ("sono", "fome", "madrugada", "acordando", "preguiçosa", "implicante"):
+        assert fingimento not in h.replace("sono, fome", "")  # só a ordem de NÃO inventar sono e fome
+    assert "não invente vida" in h
+    bravo = humor.humor_atual(datetime(2026, 10, 7, 15, 0), chateada=True)
+    assert "emburrada" in bravo and "sem rebater" in bravo and "sem dar sermão" in bravo
     assert "emburrada" not in humor.humor_atual(datetime(2026, 10, 7, 15, 0))
 
 
