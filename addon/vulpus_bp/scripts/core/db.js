@@ -501,6 +501,17 @@ export function editarJogador(alvo, fn) {
 }
 
 /**
+ * Apaga as propriedades do mundo que trazem o id de UMA pessoa e esquece o que estava em memória dela (sem regravar). Quem chama escolhe e guarda o backup.
+ * @param {string} id
+ * @param {string[]} chaves  as propriedades a apagar (use as que mostrou/guardou antes)
+ */
+export function apagarDadosDoJogador(id, chaves) {
+  sujos.delete(id);
+  cache.delete(id);
+  for (const chave of chaves) world.setDynamicProperty(chave, undefined);
+}
+
+/**
  * Todos os jogadores com dados salvos, inclusive quem está offline (ranking, staff).
  * @returns {{ id: string, dados: DadosJogador }[]}
  */

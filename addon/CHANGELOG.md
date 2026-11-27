@@ -4,6 +4,13 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 27/11/2026: /vulpus:resetjogador (Dono)
+
+🧹 **Reset de jogador:** `/vulpus:resetjogador "nome"` mostra o que seria apagado de uma pessoa (online ou offline); com `confirmar` no fim, apaga os dados dela no addon (jogo, primeiros passos, jukebox, masmorra e qualquer propriedade do mundo com o id dela) e **grava um backup antes**. Não mexe em inventário, mundo, banimentos, clãs, listas compartilhadas nem na conta do Discord.
+🧪 **Teste de novato para o Dono e a equipe:** quem tem a tag `vulpus:teste_novato` é tratado como jogador comum na introdução e na cela (o reset já põe a tag em quem é da equipe). Para voltar ao normal: `/tag "nome" remove vulpus:teste_novato`.
+
+---
+
 ## 27/11/2026: golpe do andar 2 da masmorra
 
 🧱 **Corrigido:** o bloco temporário do golpe do andar 2 (tremor, colunas, erupção) tinha o nome errado (`red_nether_bricks`, no Bedrock é `red_nether_brick`) e **nenhuma coluna subia**. Apareciam 153 erros no log em um único golpe. Agora as colunas de tijolo vermelho do Nether sobem normalmente.

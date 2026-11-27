@@ -7,6 +7,7 @@ import { BlockVolume, GameMode, system, world } from "@minecraft/server";
 import { registrarBloqueioComando, registrarComando } from "../core/comandos.js";
 import { TAG_CHEGADA_PENDENTE, adiarVinculoSe } from "../core/ponte_estado.js";
 import { dadosJogador, editarJogador, lerMundo, salvarMundo } from "../core/db.js";
+import { TAG_TESTE_NOVATO } from "../core/tutorial_gate.js";
 import { ehDono } from "../core/dono.js";
 import { emitir } from "../core/efeitos.js";
 import { ehStaff } from "../core/permissoes.js";
@@ -375,7 +376,7 @@ export const introFeita = (p) => {
 };
 
 /** @param {Player} p */
-const dono = (p) => ehDono(p) || ehStaff(p);
+const dono = (p) => (ehDono(p) || ehStaff(p)) && !p.hasTag(TAG_TESTE_NOVATO);
 
 /** @param {Player} p @param {Zona} z */
 const dentroDaZona = (p, z) => Z.dentroDaZona(p.location, z);

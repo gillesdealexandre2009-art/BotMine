@@ -6,7 +6,7 @@ import { system, world } from "@minecraft/server";
 import { ITEM_MENU } from "../config.js";
 import { ehDono } from "../core/dono.js";
 import { ehStaff } from "../core/permissoes.js";
-import { esquecerMarcos, fezMarco, marcarFeito, registrarTrancaTutorial } from "../core/tutorial_gate.js";
+import { TAG_TESTE_NOVATO, esquecerMarcos, fezMarco, marcarFeito, registrarTrancaTutorial } from "../core/tutorial_gate.js";
 import { registrarComando } from "../core/comandos.js";
 import { config, dadosJogador, lerMundo, salvarMundo } from "../core/db.js";
 import { Lista } from "../core/forms.js";
@@ -118,7 +118,7 @@ function desde() {
 /** Está trancada na cela do novato (menu só com missões e portal de saída fechado)? Equipe nunca fica. @param {Player} player */
 export function emTutorial(player) {
   try {
-    if (!config().tutorialTrancado || ehStaff(player) || ehDono(player)) return false;
+    if (!config().tutorialTrancado || ((ehStaff(player) || ehDono(player)) && !player.hasTag(TAG_TESTE_NOVATO))) return false;
     const e = estado(player.id);
     if (e.l || e.fim || e.p || !ehNovato(player)) return false;
     return dadosJogador(player).primeira >= desde();
@@ -147,6 +147,14 @@ export function situacao(player) {
   const lista = missoesOrdenadas().map(({ m, i }) => ({ ...m, feita: (e.m & (1 << i)) !== 0 }));
   const proxima = lista.find((x) => !x.feita && x.obrig) ?? lista.find((x) => !x.feita);
   return { lista, proxima, feitas: lista.filter((x) => x.feita).length, total: lista.length, caudas: config().novatoCaudas };
+}
+
+/** Esquece, só na memória, o estado dos primeiros passos de uma pessoa (o reset já apagou o que estava gravado). @param {string} id */
+export function esquecerNovato(id) {
+  cache.delete(id);
+  abriuMenu.delete(id);
+  esquecerMarcos(id);
+  lembrou.delete(id);
 }
 
 /** Zera os primeiros passos e a cela de uma pessoa (o Dono reinicia o progresso de um novato). Não mexe em Caudas nem em itens. @param {Player} player */

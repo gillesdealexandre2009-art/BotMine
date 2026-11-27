@@ -4,6 +4,9 @@
 
 /** @typedef {import("@minecraft/server").Player} Player */
 
+/** Tag que faz o Dono ou alguém da equipe ser tratado como jogador COMUM na introdução e na cela (para testar a chegada de novatos). */
+export const TAG_TESTE_NOVATO = "vulpus:teste_novato";
+
 /** @type {((p: Player) => boolean)[]} */
 const bloqueios = [];
 /** @type {Map<string, Set<string>>} id da pessoa -> feitos avisados nesta sessão ("esq", "feira"...) */

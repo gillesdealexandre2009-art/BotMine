@@ -23,7 +23,7 @@ def test_menu_vira_a_cela_so_para_quem_esta_trancado():
     assert "emTutorial(player)" in m and "abrirCela(player)" in m
     assert m.index("emTutorial(player)") < m.index("new Hub()")  # decide antes de montar o menu inteiro
     n = ler("sistemas/novato.js")
-    assert "if (!config().tutorialTrancado || ehStaff(player) || ehDono(player)) return false;" in n  # equipe nunca fica presa
+    assert "if (!config().tutorialTrancado || ((ehStaff(player) || ehDono(player)) && !player.hasTag(TAG_TESTE_NOVATO))) return false;" in n  # equipe nunca fica presa (só com a tag de teste)
     assert "dadosJogador(player).primeira >= desde()" in n  # quem já jogava não passa pelo tutorial
     assert "registrarTrancaTutorial(emTutorial)" in n
 
@@ -85,3 +85,19 @@ def test_blocos_temporarios_da_masmorra_tem_nome_valido_no_bedrock():
     assert len(ids) == 5 and "minecraft:red_nether_brick" in ids and "minecraft:red_nether_bricks" not in ids
     validos = {"minecraft:packed_mud", "minecraft:red_nether_brick", "minecraft:deepslate_bricks", "minecraft:calcite", "minecraft:crimson_planks"}
     assert set(ids) == validos
+
+
+def test_reset_total_de_um_jogador_com_backup_confirmacao_e_sem_apagar_cargos():
+    r = ler("sistemas/reset_jogador.js")
+    assert 'nome: "resetjogador"' in r and "ehDono(p)" in r and "confirmar" in r
+    assert r.index("guardarBackup(") < r.index("apagarDadosDoJogador(")  # o backup vem antes de apagar
+    assert "id.length < 8" in r  # id curto demais não arrisca apagar o que não é da pessoa
+    assert "chave.includes(id)" in r and "chave !== CHAVE_BACKUP" in r
+    # só as tags da chegada voltam ao começo: nada de cargo, dono ou equipe
+    tags = re.search(r"TAGS_DA_CHEGADA = \[(.*?)\]", r).group(1)
+    assert set(re.findall(r'"([^"]+)"', tags)) == {"vulpus:intro_feita", "vulpus:intro_aventura", "vulpus:chegada_pendente"}
+    assert "TAG_TESTE_NOVATO" in r and "sistemas/reset_jogador.js" in ler("main.js").replace('"./', '"')
+    d = ler("core/db.js")
+    assert "export function apagarDadosDoJogador" in d and "sujos.delete(id)" in d and "cache.delete(id)" in d  # não regrava o que acabou de apagar
+    i = ler("sistemas/intro_dimensao.js")
+    assert "(ehDono(p) || ehStaff(p)) && !p.hasTag(TAG_TESTE_NOVATO)" in i  # com a tag, o Dono/equipe é levado à introdução como jogador comum
