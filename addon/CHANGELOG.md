@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 27/11/2026: /vulpus:limparitem (Dono)
+
+🧽 `/vulpus:limparitem <item> [jogador] [confirmar]`: tira todas as unidades de um item do inventário, da armadura vestida e da mão esquerda dos jogadores **online** (todos ou só um). Sem `confirmar` só conta quem tem. Existe porque o `/clear` do console não aceitou o nome de itens do addon (ex.: `vulpus:dragao_boots`). Não mexe em baús nem em quem está offline.
+
+---
+
 ## 27/11/2026: registro de desempenho no log do servidor
 
 📈 A cada 10 minutos, **só com gente online**, o servidor escreve uma linha no log com o TPS (atual, média e pior de 5 min), os jogadores, as entidades por dimensão e por tipo e os aglomerados que parecem farm. É **só leitura**: não muda nada no jogo. Serve para descobrir de onde vem o lag antes de qualquer otimização.

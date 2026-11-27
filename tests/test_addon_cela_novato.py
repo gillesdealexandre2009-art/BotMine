@@ -101,3 +101,11 @@ def test_reset_total_de_um_jogador_com_backup_confirmacao_e_sem_apagar_cargos():
     assert "export function apagarDadosDoJogador" in d and "sujos.delete(id)" in d and "cache.delete(id)" in d  # não regrava o que acabou de apagar
     i = ler("sistemas/intro_dimensao.js")
     assert "(ehDono(p) || ehStaff(p)) && !p.hasTag(TAG_TESTE_NOVATO)" in i  # com a tag, o Dono/equipe é levado à introdução como jogador comum
+
+
+def test_limparitem_so_do_dono_conta_antes_e_cobre_armadura_e_mao_esquerda():
+    t = ler("sistemas/limpar_item.js")
+    assert 'nome: "limparitem"' in t and "ehDono(p)" in t and "confirmar" in t
+    assert "EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand" in t
+    assert "const n = itemDe(j, id, confirmou)" in t  # sem confirmar: só conta
+    assert "sistemas/limpar_item.js" in ler("main.js").replace('"./', '"')
