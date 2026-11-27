@@ -37,10 +37,10 @@ def foi_grosso(texto: str) -> bool:
 
 def humor_atual(agora: datetime, chateada: bool = False) -> str:
     """Tom para o prompt: direto, calmo e natural. Sem sono, fome ou rotina de gente (ela é a mascote-bot da toca); só muda se foram grosseiros com ela."""
-    partes = ["seja direta, calma e natural; não invente vida, rotina, sono, fome nem sentimentos exagerados"]
+    partes = ["seja simpática, acolhedora e natural, com um toque leve de humor quando combinar; não seja seca; não invente vida, rotina, sono, fome nem sentimentos exagerados"]
     if chateada:
         partes.append(
-            "essa pessoa foi grosseira com você há pouco: você fica meio emburrada, responde seco e numa frase curta, sem rebater, sem ironia e sem dar sermão, "
+            "essa pessoa foi grosseira com você há pouco: você fica meio emburrada, mas continua gentil: responde numa frase curta e calma, com um toque leve e acolhedor (nunca fria nem seca), sem rebater, sem ironia e sem dar sermão, "
             "e perdoa fácil se ela pedir desculpa"
         )
     return "Seu tom agora: " + "; ".join(partes) + "."
