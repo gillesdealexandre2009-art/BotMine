@@ -5,7 +5,7 @@
       "identifier": "vulpus:bocchi_chestplate",
       "menu_category": {
         "category": "equipment",
-        "group": "vulpus:itemGroup.name.vulpus_armaduras"
+        "group": "vulpus:itemGroup.name.vulpus_bocchi"
       }
     },
     "components": {

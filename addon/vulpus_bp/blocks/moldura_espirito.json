@@ -5,7 +5,7 @@
       "identifier": "vulpus:moldura_espirito",
       "menu_category": {
         "category": "construction",
-        "group": "vulpus:itemGroup.name.vulpus_decoracao"
+        "group": "vulpus:itemGroup.name.vulpus_molduras"
       },
       "states": {
         "vulpus:cheia": [

@@ -5,7 +5,7 @@
       "identifier": "vulpus:mikudayo_boots",
       "menu_category": {
         "category": "equipment",
-        "group": "vulpus:itemGroup.name.vulpus_armaduras"
+        "group": "vulpus:itemGroup.name.vulpus_mikudayo"
       }
     },
     "components": {

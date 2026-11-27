@@ -5,7 +5,7 @@
       "identifier": "vulpus:cristal_sword",
       "menu_category": {
         "category": "equipment",
-        "group": "vulpus:itemGroup.name.vulpus_armas"
+        "group": "vulpus:itemGroup.name.vulpus_cristal"
       }
     },
     "components": {

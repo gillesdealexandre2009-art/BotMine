@@ -5,7 +5,7 @@
       "identifier": "vulpus:mikudayo_sword",
       "menu_category": {
         "category": "equipment",
-        "group": "vulpus:itemGroup.name.vulpus_armas"
+        "group": "vulpus:itemGroup.name.vulpus_mikudayo"
       }
     },
     "components": {

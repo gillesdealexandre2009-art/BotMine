@@ -1377,6 +1377,12 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_27_criativo_pastas",
+        "📁 Minecraft · 27/11/2026: inventário criativo organizado em pastas",
+        "📁 Quem usa o **modo criativo** agora encontra os itens da VULPUS em **pastas que abrem e fecham (\"+\")**, cada uma com seu ícone: Luz e Lanternas, Estátuas e Enfeites, Mobília, Jardim e Tapetes, Molduras e Plataformas; uma pasta por coleção de equipamento (Kitsune, Nove Caudas, Cristal Booster, Bocchi, Cavaleiro KNT e MikuDayo); e Discos Musicais, Utilitários e Máquinas do Arcade.\n\n"
+        "🔄 Se as pastas não aparecerem na primeira vez, saia e entre de novo no servidor para o jogo baixar o pacote atualizado.",
+    ),
+    (
         "mc_2026_11_27_exclusivos",
         "🔒 Minecraft · 27/11/2026: equipamento de Kitsune e de Booster só para quem tem direito",
         "🔒 A **coleção Kitsune** e o **Nove Caudas** agora são só de quem tem o **selo Kitsune**, e as armaduras e armas de **Booster** (Cristal, MikuDayo, Bocchi, Cavaleiro KNT) só de quem é **Booster**.\n\n"

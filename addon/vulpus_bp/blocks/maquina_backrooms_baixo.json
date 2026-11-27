@@ -5,7 +5,7 @@
       "identifier": "vulpus:maquina_backrooms_baixo",
       "menu_category": {
         "category": "items",
-        "group": "vulpus:itemGroup.name.vulpus_utilitarios"
+        "group": "vulpus:itemGroup.name.vulpus_arcade"
       },
       "traits": {
         "minecraft:placement_direction": {

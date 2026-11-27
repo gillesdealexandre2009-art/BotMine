@@ -1,0 +1,271 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "construction",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "vulpus:decor_lanterna_papel",
+              "name": "vulpus:itemGroup.name.vulpus_luz"
+            },
+            "items": [
+              "vulpus:decor_candeeiro_raposa",
+              "vulpus:decor_cristal_lua",
+              "vulpus:decor_fogo_fatuo_pote",
+              "vulpus:decor_lampiao_sakura",
+              "vulpus:decor_lanterna_papel",
+              "vulpus:decor_luminaria_lua",
+              "vulpus:decor_poste_praca",
+              "vulpus:decor_toro_pedra"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:decor_estatua_raposa",
+              "name": "vulpus:itemGroup.name.vulpus_esculturas"
+            },
+            "items": [
+              "vulpus:decor_bonsai_sakura",
+              "vulpus:decor_caixa_oferendas",
+              "vulpus:decor_cauda_fofa",
+              "vulpus:decor_dango_prato",
+              "vulpus:decor_espelho_lunar",
+              "vulpus:decor_estatua_raposa",
+              "vulpus:decor_jardineira",
+              "vulpus:decor_pagode_mini",
+              "vulpus:decor_pelucia_kitsune",
+              "vulpus:decor_pergaminho_kitsune",
+              "vulpus:decor_shimenawa",
+              "vulpus:decor_sino_vento",
+              "vulpus:decor_tigela_lotus",
+              "vulpus:decor_torii_mini",
+              "vulpus:decor_vaso_flores"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:decor_banco_jardim",
+              "name": "vulpus:itemGroup.name.vulpus_mobilia"
+            },
+            "items": [
+              "vulpus:decor_almofada_laranja",
+              "vulpus:decor_almofada_lilas",
+              "vulpus:decor_almofada_rosa",
+              "vulpus:decor_banco_jardim",
+              "vulpus:decor_banco_praca",
+              "vulpus:decor_biombo_shoji",
+              "vulpus:decor_mesa_baixa",
+              "vulpus:decor_mesa_piquenique",
+              "vulpus:decor_painel_bambu"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:decor_jardim_zen",
+              "name": "vulpus:itemGroup.name.vulpus_jardim"
+            },
+            "items": [
+              "vulpus:decor_jardim_zen",
+              "vulpus:decor_pedra_jardim",
+              "vulpus:decor_ponte_arco",
+              "vulpus:decor_tapete_ondas",
+              "vulpus:decor_tapete_sakura",
+              "vulpus:decor_tatame"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:moldura_sakura",
+              "name": "vulpus:itemGroup.name.vulpus_molduras"
+            },
+            "items": [
+              "vulpus:moldura_amanhecer",
+              "vulpus:moldura_aurora",
+              "vulpus:moldura_booster",
+              "vulpus:moldura_brasa",
+              "vulpus:moldura_caudas",
+              "vulpus:moldura_ditadora",
+              "vulpus:moldura_espirito",
+              "vulpus:moldura_estelar",
+              "vulpus:moldura_invisivel",
+              "vulpus:moldura_lunar",
+              "vulpus:moldura_mare",
+              "vulpus:moldura_nevasca",
+              "vulpus:moldura_sakura",
+              "vulpus:moldura_sombra",
+              "vulpus:plataforma_booster",
+              "vulpus:plataforma_kitsune"
+            ]
+          }
+        ]
+      },
+      {
+        "category_name": "equipment",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "vulpus:kitsune_helmet",
+              "name": "vulpus:itemGroup.name.vulpus_kitsune"
+            },
+            "items": [
+              "vulpus:kitsune_axe",
+              "vulpus:kitsune_boots",
+              "vulpus:kitsune_chestplate",
+              "vulpus:kitsune_helmet",
+              "vulpus:kitsune_hoe",
+              "vulpus:kitsune_leggings",
+              "vulpus:kitsune_pickaxe",
+              "vulpus:kitsune_shovel",
+              "vulpus:kitsune_spear",
+              "vulpus:kitsune_sword"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:caudas_helmet",
+              "name": "vulpus:itemGroup.name.vulpus_caudas"
+            },
+            "items": [
+              "vulpus:caudas_axe",
+              "vulpus:caudas_boots",
+              "vulpus:caudas_chestplate",
+              "vulpus:caudas_helmet",
+              "vulpus:caudas_hoe",
+              "vulpus:caudas_leggings",
+              "vulpus:caudas_pickaxe",
+              "vulpus:caudas_shovel",
+              "vulpus:caudas_spear",
+              "vulpus:caudas_sword"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:cristal_helmet",
+              "name": "vulpus:itemGroup.name.vulpus_cristal"
+            },
+            "items": [
+              "vulpus:cristal_axe",
+              "vulpus:cristal_boots",
+              "vulpus:cristal_chestplate",
+              "vulpus:cristal_helmet",
+              "vulpus:cristal_hoe",
+              "vulpus:cristal_leggings",
+              "vulpus:cristal_pickaxe",
+              "vulpus:cristal_shovel",
+              "vulpus:cristal_spear",
+              "vulpus:cristal_sword"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:bocchi_helmet",
+              "name": "vulpus:itemGroup.name.vulpus_bocchi"
+            },
+            "items": [
+              "vulpus:bocchi_axe",
+              "vulpus:bocchi_boots",
+              "vulpus:bocchi_chestplate",
+              "vulpus:bocchi_helmet",
+              "vulpus:bocchi_hoe",
+              "vulpus:bocchi_leggings",
+              "vulpus:bocchi_pickaxe",
+              "vulpus:bocchi_shovel",
+              "vulpus:bocchi_spear",
+              "vulpus:bocchi_sword"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:cavaleiro_helmet",
+              "name": "vulpus:itemGroup.name.vulpus_cavaleiro"
+            },
+            "items": [
+              "vulpus:cavaleiro_axe",
+              "vulpus:cavaleiro_boots",
+              "vulpus:cavaleiro_chestplate",
+              "vulpus:cavaleiro_helmet",
+              "vulpus:cavaleiro_hoe",
+              "vulpus:cavaleiro_leggings",
+              "vulpus:cavaleiro_pickaxe",
+              "vulpus:cavaleiro_shovel",
+              "vulpus:cavaleiro_spear",
+              "vulpus:cavaleiro_sword"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:mikudayo_helmet",
+              "name": "vulpus:itemGroup.name.vulpus_mikudayo"
+            },
+            "items": [
+              "vulpus:mikudayo_axe",
+              "vulpus:mikudayo_boots",
+              "vulpus:mikudayo_chestplate",
+              "vulpus:mikudayo_helmet",
+              "vulpus:mikudayo_hoe",
+              "vulpus:mikudayo_leggings",
+              "vulpus:mikudayo_pickaxe",
+              "vulpus:mikudayo_shovel",
+              "vulpus:mikudayo_spear",
+              "vulpus:mikudayo_sword"
+            ]
+          },
+          {
+            "items": [
+              "vulpus:varinha_lamento"
+            ]
+          }
+        ]
+      },
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "vulpus:disco_laco_ambar",
+              "name": "vulpus:itemGroup.name.vulpus_discos"
+            },
+            "items": [
+              "vulpus:disco_baka_neon",
+              "vulpus:disco_brisa_timida",
+              "vulpus:disco_canto_aguas",
+              "vulpus:disco_dama_cristal",
+              "vulpus:disco_ecos_cidade",
+              "vulpus:disco_flor_rasa",
+              "vulpus:disco_laco_ambar",
+              "vulpus:disco_pedido_onix",
+              "vulpus:disco_ultima_danca"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:menu",
+              "name": "vulpus:itemGroup.name.vulpus_utilitarios"
+            },
+            "items": [
+              "vulpus:menu",
+              "vulpus:fornalha_nether",
+              "vulpus:jukebox_baixo"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "vulpus:maquina_skybound_baixo",
+              "name": "vulpus:itemGroup.name.vulpus_arcade"
+            },
+            "items": [
+              "vulpus:maquina_backrooms_baixo",
+              "vulpus:maquina_backrooms_topo",
+              "vulpus:maquina_hunter_baixo",
+              "vulpus:maquina_hunter_topo",
+              "vulpus:maquina_skybound_baixo",
+              "vulpus:maquina_skybound_topo"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

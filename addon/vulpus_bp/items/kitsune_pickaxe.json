@@ -5,7 +5,7 @@
       "identifier": "vulpus:kitsune_pickaxe",
       "menu_category": {
         "category": "equipment",
-        "group": "vulpus:itemGroup.name.vulpus_ferramentas"
+        "group": "vulpus:itemGroup.name.vulpus_kitsune"
       }
     },
     "components": {

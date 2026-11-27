@@ -5,7 +5,7 @@
       "identifier": "vulpus:cavaleiro_axe",
       "menu_category": {
         "category": "equipment",
-        "group": "vulpus:itemGroup.name.vulpus_ferramentas"
+        "group": "vulpus:itemGroup.name.vulpus_cavaleiro"
       }
     },
     "components": {

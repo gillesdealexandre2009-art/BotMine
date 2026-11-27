@@ -4,6 +4,17 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 27/11/2026: inventário criativo organizado em pastas ("+")
+
+📁 O criativo da VULPUS agora tem **14 pastas expansíveis** (as que abrem e fecham com o "+"), cada uma com ícone próprio, em vez de itens soltos:
+🏗️ **Construção:** Luz e Lanternas (8), Estátuas e Enfeites (15), Mobília (9), Jardim e Tapetes (6), Molduras e Plataformas (16).
+⚔️ **Equipamento:** uma pasta por coleção, com armadura, armas e ferramentas juntas (10 peças cada): Kitsune, Nove Caudas, Cristal Booster, Bocchi, Cavaleiro KNT e MikuDayo.
+📦 **Itens:** Discos Musicais (9), Utilitários (3) e Máquinas do Arcade (6).
+🔧 Por baixo: arquivo novo `item_catalog/crafting_item_catalog.json` (o catálogo do criativo) + `menu_category` de cada item e bloco + nomes das pastas nos textos pt_BR e en_US. Gerado por `tools/categorias_criativo.py`. Nenhum identificador mudou.
+🙈 Continuam fora do criativo, de propósito: a Armadura do Dragão, as Escamas, as forjas e os itens de teste.
+
+---
+
 ## 27/11/2026: equipamento exclusivo de Kitsune e de Booster
 
 🔒 **A coleção Kitsune e o upgrade Nove Caudas são só de quem tem o selo Kitsune; as armaduras e armas de Booster (Cristal, MikuDayo, Bocchi, Cavaleiro KNT) são só de quem é Booster.**
