@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 27/11/2026: golpe do andar 2 da masmorra
+
+🧱 **Corrigido:** o bloco temporário do golpe do andar 2 (tremor, colunas, erupção) tinha o nome errado (`red_nether_bricks`, no Bedrock é `red_nether_brick`) e **nenhuma coluna subia**. Apareciam 153 erros no log em um único golpe. Agora as colunas de tijolo vermelho do Nether sobem normalmente.
+
+---
+
 ## 27/11/2026: novato que já tinha entrado antes também faz a introdução + /vulpus:novatoreset
 
 🧭 **Novato fora da introdução:** quem já tinha entrado antes mas ainda não terminou a chegada (fechou o jogo na tela do código, ou entrou antes da introdução ser ligada) agora também é levado para a introdução. Antes só valia para quem entrava pela primeira vez na vida.

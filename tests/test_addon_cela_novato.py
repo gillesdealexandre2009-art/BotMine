@@ -76,3 +76,12 @@ def test_novato_que_ja_tinha_entrado_antes_tambem_e_levado_e_o_motivo_vai_para_o
     assert "naIntro(player) || iniciarIntro(player)" in b
     i = ler("sistemas/intro_dimensao.js")
     assert "não foi levado: o fluxo não está valendo" in i and "o teletransporte foi recusado" in i
+
+
+def test_blocos_temporarios_da_masmorra_tem_nome_valido_no_bedrock():
+    """Erro real do log do servidor (153 vezes em um golpe do andar 2): 'Block type minecraft:red_nether_bricks not found'. No Bedrock o nome é no singular."""
+    t = ler("sistemas/masm_terreno.js")
+    ids = re.findall(r'"(minecraft:[a-z_]+)"', t[t.index("export const BLOCO_DO_ANDAR"):t.index("/** @type {Map<string, Bloco>} */")])
+    assert len(ids) == 5 and "minecraft:red_nether_brick" in ids and "minecraft:red_nether_bricks" not in ids
+    validos = {"minecraft:packed_mud", "minecraft:red_nether_brick", "minecraft:deepslate_bricks", "minecraft:calcite", "minecraft:crimson_planks"}
+    assert set(ids) == validos

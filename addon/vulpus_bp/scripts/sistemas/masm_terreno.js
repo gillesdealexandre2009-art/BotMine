@@ -22,7 +22,7 @@ const SOBRA_MS = 15_000;
 /** Bloco temporário de cada andar (bate com a arquitetura do andar). */
 export const BLOCO_DO_ANDAR = Object.freeze([
   "minecraft:packed_mud",
-  "minecraft:red_nether_bricks",
+  "minecraft:red_nether_brick",
   "minecraft:deepslate_bricks",
   "minecraft:calcite",
   "minecraft:crimson_planks",
