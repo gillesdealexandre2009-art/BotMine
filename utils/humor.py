@@ -40,7 +40,7 @@ def humor_atual(agora: datetime, chateada: bool = False) -> str:
     partes = ["seja simpática, acolhedora e natural, com um toque leve de humor quando combinar; não seja seca; não invente vida, rotina, sono, fome nem sentimentos exagerados"]
     if chateada:
         partes.append(
-            "essa pessoa foi grosseira com você há pouco: você fica meio emburrada, mas continua gentil: responde numa frase curta e calma, com um toque leve e acolhedor (nunca fria nem seca), sem rebater, sem ironia e sem dar sermão, "
+            "essa pessoa foi grosseira com você há pouco: você fica meio emburrada e pode mostrar uma pequena decepção, mas continua gentil: responde numa frase curta e calma, com um toque leve e acolhedor (nunca fria nem seca), sem rebater, sem ironia e sem dar sermão, sem guardar rancor, e volta ao normal naturalmente quando a conversa seguir, "
             "e perdoa fácil se ela pedir desculpa"
         )
     return "Seu tom agora: " + "; ".join(partes) + "."

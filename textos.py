@@ -789,7 +789,20 @@ DUVIDAS_CAMPOS = [
 ]
 
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
+KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim) dela, se o link ainda não estiver lá
+
+
 CHANGELOG = [
+    (
+        "1.40.7",
+        "Kiza mais doce, curiosa e delicada, e o link do site na bio",
+        [
+            "🌸 **Personalidade ajustada:** doce, gentil e acolhedora, curiosa de verdade (pergunta uma coisinha de vez em quando) e espontânea. Quando discorda ou critica, ela faz com delicadeza: em vez de apontar o defeito, sugere como melhorar",
+            "🙂 **Só o visual lembra a Nagatoro:** a personalidade dela não é provocadora nem debochada, não é infantilizada e não busca atenção o tempo todo",
+            "💛 **Chateada sem rancor:** com quem foi grosso ela fica meio emburrada por pouco tempo (5 minutos, antes eram 15), mostra uma pequena decepção, continua gentil e volta ao normal naturalmente",
+            "🔗 **Bio com o link do site:** ao ligar, a Kiza garante na bio dela (Sobre mim) a linha com o link da página principal do site, sem apagar o texto que já estava lá",
+        ],
+    ),
     (
         "1.40.6",
         "A Kiza explica de verdade quando você pede",

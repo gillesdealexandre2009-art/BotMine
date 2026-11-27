@@ -110,3 +110,44 @@ def test_kiza_lembra_a_pessoa_entre_servidores_e_cita_onde_viu(monkeypatch):
             await b.fechar()
 
     asyncio.run(c())
+
+
+# ------------------------------------------------------------------ bio com o link do site
+def _kiza_com_bio(descricao):
+    import config as cfg
+    from main import Kiza
+
+    class Info:
+        def __init__(self, d):
+            self.description = d
+            self.novas = []
+
+        async def edit(self, **kw):
+            self.novas.append(kw["description"])
+
+    info = Info(descricao)
+    kiza = Kiza.__new__(Kiza)
+
+    async def application_info():
+        return info
+
+    kiza.application_info = application_info  # type: ignore[method-assign]
+    return kiza, info, cfg.MC_SITE_URL.rstrip("/")
+
+
+def test_bio_ganha_o_link_do_site_sem_apagar_o_texto():
+    kiza, info, site = _kiza_com_bio("Mascote da VULPUS.")
+    asyncio.run(kiza._bio_com_link_do_site())
+    assert info.novas == [f"Mascote da VULPUS.\nSite: {site}"]
+
+
+def test_bio_vazia_ou_que_ja_tem_o_link_e_respeitada():
+    kiza, info, site = _kiza_com_bio("")
+    asyncio.run(kiza._bio_com_link_do_site())
+    assert info.novas == [f"Site: {site}"]
+    kiza, info, site = _kiza_com_bio(f"oi {site}")
+    asyncio.run(kiza._bio_com_link_do_site())
+    assert info.novas == []  # já tem: não mexe
+    kiza, info, site = _kiza_com_bio("x" * 395)  # sem espaço: o link entra e o total fica em 400
+    asyncio.run(kiza._bio_com_link_do_site())
+    assert len(info.novas[0]) <= 400 and info.novas[0].endswith(f"Site: {site}")

@@ -161,8 +161,28 @@ class Kiza(commands.Bot):
             return
         log.error("Erro em comando de prefixo", exc_info=erro)
 
+    async def _bio_com_link_do_site(self) -> None:
+        """Bio (Sobre mim) da Kiza: garante o link da página principal do site, SEM apagar o texto que já está lá. Roda uma vez por inicialização; falhar só vai para o log."""
+        try:
+            site = config.MC_SITE_URL.rstrip("/")
+            info = await self.application_info()
+            atual = (info.description or "").strip()
+            if site in atual:
+                return
+            linha = textos.KIZA_BIO_SITE.format(site=site)
+            nova = (atual + "\n" + linha).strip() if atual else linha
+            if len(nova) > 400:  # limite do Discord: sem espaço, o link entra no lugar do fim do texto antigo
+                nova = (atual[: 400 - len(linha) - 1].rstrip() + "\n" + linha).strip()
+            await info.edit(description=nova)
+            log.info("Bio da Kiza atualizada com o link do site")
+        except Exception:
+            log.warning("Não consegui pôr o link do site na bio da Kiza (dá para colar a mão no Portal do Desenvolvedor)", exc_info=True)
+
     async def on_ready(self) -> None:
         log.info("Kiza online como %s em %d servidor(es) (%d da casa)", self.user, len(self.todas_guilds), len(self.guilds))
+        if not getattr(self, "_bio_feita", False):  # on_ready pode vir várias vezes: a bio é conferida uma vez por inicialização
+            self._bio_feita = True
+            self.loop.create_task(self._bio_com_link_do_site())
 
     async def close(self) -> None:
         await super().close()

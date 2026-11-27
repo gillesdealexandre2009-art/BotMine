@@ -144,3 +144,13 @@ def test_enxugar_deixa_mais_longo_quando_a_pessoa_pede_para_explicar():
     from cogs.cerebro import PERSONA
 
     assert "EXCEÇÃO: se a pessoa pedir para explicar" in PERSONA and 'nunca diga "não sou enciclopédia"' in PERSONA
+
+
+def test_persona_doce_gentil_curiosa_e_sem_a_provocacao_da_nagatoro():
+    from cogs.cerebro import CHATEADA_S, PERSONA
+
+    for trecho in ("Doce, gentil e acolhedora", "com DELICADEZA", "Curiosa de verdade", "Espontânea", "NÃO é provocadora nem debochada", "companhia agradável e confiável"):
+        assert trecho in PERSONA, trecho
+    assert "humor seco" not in PERSONA and "rápida no gatilho" not in PERSONA
+    assert "Hayase Nagatoro" in PERSONA  # o visual continua o mesmo (não mexi na aparência)
+    assert CHATEADA_S == 300  # chateada por pouco tempo, sem rancor
