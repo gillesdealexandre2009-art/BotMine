@@ -791,6 +791,15 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.40.2",
+        "A Kiza volta a conversar com vários provedores de IA",
+        [
+            "🧠 **Cérebro com reserva:** se a chave da Anthropic faltar, for recusada ou o serviço cair, a Kiza agora responde pelos provedores gratuitos configurados (Google, NVIDIA, Groq, OpenRouter), um depois do outro, em vez de cair só nas frases prontas",
+            "🔀 Cada provedor tem limite de pedidos por minuto e fica de molho um tempo depois de falhar. O `/status` mostra qual está respondendo, o modelo, a latência e quantos pedidos cada um fez",
+            "🔑 Variáveis novas (todas opcionais): `GOOGLE_API_KEY`, `NVIDIA_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`. Quem já usa `CEREBRO_API_KEY` ou `ANTHROPIC_API_KEY` continua igual",
+        ],
+    ),
+    (
         "1.40.1",
         "Os changelogs voltam a aparecer no Discord",
         [

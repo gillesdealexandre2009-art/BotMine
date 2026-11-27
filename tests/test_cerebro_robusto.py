@@ -82,3 +82,34 @@ def test_resposta_fixa_nao_repete_em_sequencia():
     textos._RECENTES.clear()
     vistas = [textos.resposta_fixa("kiza tchau") for _ in range(len(textos.CONVERSA_TCHAU))]
     assert len(set(vistas)) == len(textos.CONVERSA_TCHAU)  # esgota a lista antes de repetir
+
+
+def test_sem_chave_anthropic_responde_pela_cadeia_de_provedores(monkeypatch):
+    """Sem chave da Anthropic (ou com ela recusada) a Kiza responde pelos provedores gratuitos, em vez de cair nas frases fixas."""
+    from cerebro import provedores as P
+
+    monkeypatch.setattr("config.CEREBRO_API_KEY", "")
+    monkeypatch.setattr("config.ANTHROPIC_API_KEY", "")
+    monkeypatch.setenv("GOOGLE_API_KEY", "AIzaFAKE")
+    chamadas = []
+
+    async def postar(url, cab, corpo):
+        chamadas.append(corpo["messages"][0]["content"][:20])
+        return 200, {}, {"choices": [{"message": {"content": "<thought>penso</thought>oi! tudo certo"}}], "usage": {}}
+
+    c = novo_cerebro()
+    c._rot = P.Roteador(P.montar_cadeia({"GOOGLE_API_KEY": "AIzaFAKE"}), {"GOOGLE_API_KEY": "AIzaFAKE"}, postar=postar)
+    assert c._tem_cerebro()
+    assert asyncio.run(c._chamar_api("SISTEMA", "oi", guild_id=0)) == "oi! tudo certo"
+    assert chamadas == ["SISTEMA"] and c.metricas["via_google"] == 1
+    assert "google:gemini-3.1-flash-lite" in c.resumo_status()
+
+
+def test_sem_nenhuma_chave_continua_desligado(monkeypatch):
+    monkeypatch.setattr("config.CEREBRO_API_KEY", "")
+    monkeypatch.setattr("config.ANTHROPIC_API_KEY", "")
+    for v in ("GOOGLE_API_KEY", "NVIDIA_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "VERCEL_AI_GATEWAY_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    c = novo_cerebro()
+    assert not c._tem_cerebro() and "desligado" in c.resumo_status()
+    assert asyncio.run(c._chamar_api("S", "oi")) is None

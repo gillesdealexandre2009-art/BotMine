@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import random
 import re
 import time
@@ -30,6 +31,7 @@ from discord.ext import commands
 
 import config
 import textos
+from cerebro import provedores as provs
 from utils import conhecimento, humor
 from utils.helpers import TZ, canal_da_funcao, responder, sem_acento, truncar
 from utils.views import DonoView
@@ -244,6 +246,7 @@ class Cerebro(commands.Cog):
         self._uso: dict[int, tuple[str, int]] = {}  # guild -> (dia, respostas)
         self._uso_pessoa: dict[tuple[int, int], tuple[str, int]] = {}  # (guild, pessoa) -> (dia, respostas)
         self._gasto: dict[int, tuple[str, float]] = {}  # guild -> (dia, US$ gastos hoje)
+        self._rot: Optional[provs.Roteador] = None  # cadeia de provedores gratuitos (Google, NVIDIA, Groq...): reserva e, sem chave Anthropic, o cérebro todo
         self._chave_morta = False  # chave inválida: para de tentar até reiniciar (evita martelar a API)
 
     async def cog_unload(self) -> None:
@@ -257,9 +260,23 @@ class Cerebro(commands.Cog):
             return ""
         return (config.CEREBRO_API_KEY or config.ANTHROPIC_API_KEY).strip()
 
+    def _roteador(self) -> Optional["provs.Roteador"]:
+        """Cadeia de provedores (variáveis GOOGLE_API_KEY, NVIDIA_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY...). None se não houver nenhuma chave."""
+        if self._rot is None:
+            cadeia = provs.montar_cadeia(os.environ)
+            self._rot = provs.Roteador(cadeia, os.environ) if cadeia else None
+        return self._rot
+
+    def _tem_cerebro(self) -> bool:
+        """Tem como responder: chave Anthropic viva ou algum provedor da cadeia (que não esteja com a chave recusada)."""
+        if self._chave() and not self._chave_morta:
+            return True
+        rot = self._roteador()
+        return bool(rot and any(p.provedor not in rot.chave_morta for p in rot.cadeia))
+
     async def ativo(self, guild_id: int) -> bool:
         """Cérebro ligado e com chave? A vida.py usa isso para não responder duas vezes."""
-        return bool(self._chave()) and not self._chave_morta and await self.bot.banco.ajuste(guild_id, "cerebro") == 1
+        return self._tem_cerebro() and await self.bot.banco.ajuste(guild_id, "cerebro") == 1
 
     async def pode_conversar(self, membro: discord.abc.User, guild: Optional[discord.Guild] = None) -> bool:
         """A Kiza só conversa (com IA) com quem é Kitsune, e com o dono do servidor."""
@@ -276,16 +293,19 @@ class Cerebro(commands.Cog):
 
     def resumo_status(self) -> str:
         """Texto curto para o /status: modelo, contadores, gasto e pausas."""
-        if not self._chave():
+        rot = self._roteador()
+        if not self._tem_cerebro():
             return "desligado (sem chave): só frases prontas"
         m = self.metricas
         gasto = sum(v for d, v in self._gasto.values() if d == self._hoje())
         linhas = [
-            f"{config.CEREBRO_MODELO} (Anthropic) · só Kitsunes",
+            (f"{config.CEREBRO_MODELO} (Anthropic)" if self._chave() and not self._chave_morta else "sem Anthropic") + " · só Kitsunes",
             f"✅ {m['ok']} respostas • 💾 {m['cache']} do cache • 💬 {m['fallback']} frases prontas • 🦊 {m['so_kitsune']} não-Kitsune",
             f"💵 hoje: US$ {gasto:.3f} • ⛔ {m['orcamento']} barradas pelo teto",
             f"⚠️ {m['limite']} limites • {m['erro5xx']} erros 5xx • {m['rede']} falhas de rede",
         ]
+        if rot:
+            linhas.append("🔀 provedores (reserva):\n" + rot.resumo())
         if self._pausado("chat"):
             linhas.append("⏸️ em pausa por limite da API")
         if self._chave_morta:
@@ -358,7 +378,37 @@ class Cerebro(commands.Cog):
         self, sistema: str, conversa: str, max_tokens: int = 2000, timeout: int = 45, esforco: str = "low", guild_id: int = 0,
         extra: str = "",
     ) -> Optional[str]:
-        """Uma resposta do modelo (ou None: sem chave, pausa por limite, recusa, erro). O prompt de sistema fica em cache por 1 h."""
+        """Uma resposta do modelo: Anthropic primeiro (se tem chave viva) e, se não deu, a cadeia de provedores gratuitos (Cérebro v2). None = frases fixas."""
+        texto = await self._chamar_anthropic(sistema, conversa, max_tokens, timeout, esforco, guild_id, extra)
+        if texto:
+            return texto
+        return await self._chamar_provedores(sistema, conversa, max_tokens, extra, guild_id)
+
+    async def _chamar_provedores(self, sistema: str, conversa: str, max_tokens: int, extra: str, guild_id: int) -> Optional[str]:
+        """Cadeia de provedores (Google, NVIDIA, Groq, OpenRouter...): grátis, conta requisições em vez de dólares."""
+        rot = self._roteador()
+        if rot is None or not rot.cadeia:
+            return None
+        gid = guild_id or self._guild_padrao()
+        if gid and not await self._dentro_do_orcamento(gid):
+            self.metricas["orcamento"] += 1
+            return None
+        msgs = [{"role": "system", "content": sistema + (NL2 + extra if extra else "")}, {"role": "user", "content": conversa}]
+        async with self._vaga:
+            resp = await rot.completar(msgs, max_tokens=max(400, min(max_tokens, 1500)), temperatura=0.8)
+        if resp is None:
+            self.metricas["erro5xx"] += 1
+            return None
+        self.metricas["ok"] += 1
+        self.metricas[f"via_{resp.provedor}"] += 1
+        texto = RE_TAG_SOLTA.sub("", RE_PENSAMENTO.sub("", resp.texto)).strip()
+        return texto or None
+
+    async def _chamar_anthropic(
+        self, sistema: str, conversa: str, max_tokens: int = 2000, timeout: int = 45, esforco: str = "low", guild_id: int = 0,
+        extra: str = "",
+    ) -> Optional[str]:
+        """Uma resposta do modelo da Anthropic (ou None: sem chave, pausa por limite, recusa, erro). O prompt de sistema fica em cache por 1 h."""
         if not self._chave() or self._chave_morta or self._pausado("chat"):
             return None
         gid = guild_id or self._guild_padrao()
