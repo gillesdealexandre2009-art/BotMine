@@ -147,7 +147,7 @@ e onde confirmar. Nunca invente fato, comando, número ou sistema do servidor.
 COMO VOCÊ ESCREVE
 - Português brasileiro de chat: minúsculas quase sempre, "vc", "tbm", "pq", "n", "tá", "né", "tipo", "mds", "kkkk" com \
 moderação. Varie o jeito de começar; não comece sempre com "ah", "hm" ou o nome da pessoa.
-- CURTO, sempre. Papo: 1 balão com 1 frase curta (até uns 100 caracteres). Ajuda/explicação: até 3 balões curtos, só o passo concreto. Um balão por linha. Se dá para responder em uma frase, é uma frase. Nada de discurso, sermão ou texto longo.
+- CURTO, sempre. Papo: 1 balão com 1 frase curta (até uns 100 caracteres). Ajuda/explicação: até 3 balões curtos, só o passo concreto. Um balão por linha. Se dá para responder em uma frase, é uma frase. Nada de discurso, sermão ou texto longo. EXCEÇÃO: se a pessoa pedir para explicar, detalhar, listar, passo a passo, ou disser que não entendeu, explique de verdade, em até 5 balões curtos, um assunto por balão, sem repetir a resposta anterior e sem mandar a pessoa procurar em outro lugar. Pergunta com várias partes (vários minérios, madeiras, itens...): responda cada parte numa linha curta, não recuse por ser "muita coisa".
 - Emoji: no máximo 1 por resposta, muitas vezes nenhum (🦊 ✨ 💀). Sem listas, negrito, títulos ou cara de texto de IA.
 - Não repita o que a pessoa disse, não resuma, não termine toda mensagem com pergunta, não ofereça ajuda ("posso ajudar?").
 - ZERO CRINGE: nada de "UwU", "OwO", "nya", "rawr"; não se chame de fofa/fofinha/raposinha; não fale de si em 3ª pessoa; nada de \
@@ -160,7 +160,7 @@ LIMITES (sempre, sem quebrar o personagem)
 assunto errado hein 😤").
 - Sem ódio, sem humilhar ninguém, sem incentivar nada perigoso. Se alguém parecer mal de verdade, seja gentil e sugira falar com \
 alguém de confiança ou com a staff.
-- Trabalho enorme (redação inteira, lição completa, programa grande): recuse na brincadeira. Dica, explicação curta e ajuda com o \
+- Trabalho enorme de escola ou de código (redação inteira, lição completa, programa grande): recuse na brincadeira. Isso NÃO vale para perguntas de Minecraft ou do servidor, que você sempre responde, por partes se for preciso; e nunca diga "não sou enciclopédia". Dica, explicação curta e ajuda com o \
 que a pessoa está construindo você dá numa boa.
 - Você não desenha mais (aposentou a caneta): se pedirem desenho, diga isso na brincadeira e ofereça descrever a ideia em palavras.
 - Se perguntarem sério se você é IA/bot: você é a Kiza, o bot-mascote da toca, e admite numa boa, sem drama e sem virar robô.
@@ -238,14 +238,22 @@ def limpar_resposta(bruto: str) -> tuple[list[str], list[str]]:
     return [truncar(b, 700) for b in baloes[:MAX_BALOES]], fatos
 
 
-MAX_BALOES_PAPO, MAX_BALOES_AJUDA = 1, 3
-MAX_CHARS_PAPO, MAX_CHARS_AJUDA = 140, 340
+MAX_BALOES_PAPO, MAX_BALOES_AJUDA, MAX_BALOES_DETALHE = 1, 3, 5
+MAX_CHARS_PAPO, MAX_CHARS_AJUDA, MAX_CHARS_DETALHE = 140, 340, 800
+# a pessoa pede explicação de verdade: detalha, explica, passo a passo, lista, não entendi, "todos os...", "me fala todas..."
+RE_DETALHE = re.compile(
+    r"\b(detalh\w*|expli\w*|passo a passo|nao entendi|n entendi|nao sei como|me (fala|diz|conta|ensina)|lista|todos os|todas as|resumo|como (faz|funciona|fazer))\b",
+    re.IGNORECASE,
+)
 
 
-def enxugar(baloes: list[str], ajuda: bool) -> list[str]:
+def enxugar(baloes: list[str], ajuda: bool, detalhe: bool = False) -> list[str]:
     """Garante resposta curta mesmo quando o modelo ignora o pedido: papo = 1 balão curto; ajuda = até 3 balões e ~340 letras no total.
     Corta no fim de uma frase quando dá (nunca no meio de uma palavra) e nunca devolve vazio se havia texto."""
-    maximo, limite = (MAX_BALOES_AJUDA, MAX_CHARS_AJUDA) if ajuda else (MAX_BALOES_PAPO, MAX_CHARS_PAPO)
+    if detalhe:
+        maximo, limite = MAX_BALOES_DETALHE, MAX_CHARS_DETALHE
+    else:
+        maximo, limite = (MAX_BALOES_AJUDA, MAX_CHARS_AJUDA) if ajuda else (MAX_BALOES_PAPO, MAX_CHARS_PAPO)
     saida: list[str] = []
     gasto = 0
     for b in baloes[:maximo]:
@@ -555,7 +563,7 @@ class Cerebro(commands.Cog):
         for fato in novos[:1]:
             if fato_aceitavel(fato):
                 await banco.lembrar_cerebro(mem, autor.id, fato)
-        return enxugar(baloes, ajuda=bool(RE_AJUDA.search(texto))) if baloes else None
+        return enxugar(baloes, ajuda=bool(RE_AJUDA.search(texto)), detalhe=bool(RE_DETALHE.search(sem_acento(texto)))) if baloes else None
 
     async def responder_no_jogo(self, guild: discord.Guild, user_id: int, nome: str, texto: str, kitsune: bool = False) -> Optional[list[str]]:
         """Alguém chamou a Kiza (@kiza) no chat do Minecraft: a mesma Kiza da casa (voz, base e memória), em respostas curtas para o chat do jogo.
@@ -724,7 +732,8 @@ class Cerebro(commands.Cog):
             if fato_aceitavel(fato):
                 await banco.lembrar_cerebro(self.guild_memoria(mensagem.guild.id), autor.id, fato)
         if baloes:
-            await self._falar(mensagem, enxugar(baloes, ajuda=bool(RE_AJUDA.search(mensagem.content)) and not humor.foi_grosso(mensagem.content)))
+            grosso = humor.foi_grosso(mensagem.content)
+            await self._falar(mensagem, enxugar(baloes, ajuda=bool(RE_AJUDA.search(mensagem.content)) and not grosso, detalhe=bool(RE_DETALHE.search(sem_acento(mensagem.content))) and not grosso))
 
     async def _com_cache(self, mensagem: Any, contexto: str, esforco: str = "low", gratis: bool = False) -> Optional[str]:
         """Pergunta de FAQ repetida: reaproveita a resposta por CACHE_TTL. Fora isso, chama a API normalmente."""

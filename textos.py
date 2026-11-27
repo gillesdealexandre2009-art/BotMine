@@ -791,6 +791,15 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.40.6",
+        "A Kiza explica de verdade quando você pede",
+        [
+            "📖 **Curta no papo, completa na explicação:** se você pedir para explicar, detalhar, listar, passo a passo ou disser que não entendeu, ela responde com até 5 balões curtos (um assunto por balão), sem repetir a resposta anterior",
+            "🧩 **Perguntas com várias partes** (vários minérios, madeiras, itens...) são respondidas parte por parte, em vez de recusar por ser \"muita coisa\"",
+            "🙅 Ela não diz mais \"não sou enciclopédia\": recusar trabalho gigante vale só para redação, lição e programa grande, nunca para dúvida de Minecraft ou do servidor",
+        ],
+    ),
+    (
         "1.40.5",
         "A Kiza responde curto e para de forçar ser humana",
         [

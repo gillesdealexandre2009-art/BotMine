@@ -127,3 +127,20 @@ def test_enxugar_deixa_a_resposta_curta_mesmo_que_o_modelo_escreva_demais():
     # a persona manda ser curta, não fingir ser gente e não rebater provocação
     assert "CURTO, sempre" in PERSONA and "NÃO finja ter corpo ou rotina humana" in PERSONA and "NÃO rebata" in PERSONA
     assert "lanchinho de madrugada" not in PERSONA and "dormir até tarde" not in PERSONA and "Provoca de leve" not in PERSONA
+
+
+def test_enxugar_deixa_mais_longo_quando_a_pessoa_pede_para_explicar():
+    from cogs.cerebro import RE_DETALHE, enxugar
+    from utils.helpers import sem_acento
+
+    for pedido in ("Não entendi, detalha mais", "me fala todos os minérios do jogo", "explica passo a passo", "me explique isso"):
+        assert RE_DETALHE.search(sem_acento(pedido)), pedido
+    for papo in ("kiza qual seu bioma favorito?", "oi, tudo bem?"):
+        assert not RE_DETALHE.search(sem_acento(papo)), papo
+    baloes = [f"item {i}: " + "x" * 120 for i in range(8)]
+    assert len(enxugar(baloes, ajuda=True)) <= 3
+    longo = enxugar(baloes, ajuda=True, detalhe=True)
+    assert 3 < len(longo) <= 5 and sum(len(b) for b in longo) <= 805
+    from cogs.cerebro import PERSONA
+
+    assert "EXCEÇÃO: se a pessoa pedir para explicar" in PERSONA and 'nunca diga "não sou enciclopédia"' in PERSONA
