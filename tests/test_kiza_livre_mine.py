@@ -120,10 +120,10 @@ def test_arroba_kiza_no_chat_do_jogo_responde_no_jogo_e_no_discord(tmp_path):
             assert r.status == 200
             for _ in range(50):  # a resposta da Kiza sai em segundo plano
                 await asyncio.sleep(0.05)
-                if any("Kiza" in (t or "") for t in canais["mc_chat"].textos):
+                if any("o menu abre" in (t or "") for t in canais["mc_chat"].textos):
                     break
-            discord_texto = [t for t in canais["mc_chat"].textos if t.startswith("🦊 **Kiza:**")]
-            assert discord_texto and "o menu abre com o item" in discord_texto[0]
+            discord_texto = [t for t in canais["mc_chat"].textos if "o menu abre" in t]
+            assert discord_texto and not discord_texto[0].startswith("🦊") and "Kiza:" not in discord_texto[0]  # sai como se fosse ela falando, sem prefixo
             fila = await banco.mc_chat_desde(G, -1, 10)  # o que o jogo vai buscar
             fila = await banco.mc_chat_desde(G, 0, 10)
             assert any(m["nome"] == "Kiza" and "o menu abre" in m["texto"] for m in fila)
@@ -132,7 +132,7 @@ def test_arroba_kiza_no_chat_do_jogo_responde_no_jogo_e_no_discord(tmp_path):
             await cliente.post("/mc/eventos", json={"eventos": [{"t": "msg", "nome": "Raposa", "texto": "oi gente"}]}, headers=AUTH)
             await cliente.post("/mc/eventos", json={"eventos": [{"t": "msg", "nome": "Raposa", "texto": "@kiza de novo"}]}, headers=AUTH)
             await asyncio.sleep(0.3)
-            assert not any(t.startswith("🦊 **Kiza:**") for t in canais["mc_chat"].textos[antes:])  # cooldown de 12 s
+            assert sum("o menu abre" in x for x in canais["mc_chat"].textos) == 1  # cooldown de 12 s: a segunda chamada não gera resposta
         finally:
             await cliente.close()
             await banco.fechar()

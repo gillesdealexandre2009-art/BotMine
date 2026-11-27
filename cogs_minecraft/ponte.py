@@ -520,7 +520,7 @@ class Ponte(commands.Cog):
             canal = await self.canal_mc(gid, "mc_chat")
             if canal is not None:
                 await canal.send(
-                    "🦊 **Kiza:** " + "\n".join(discord.utils.escape_mentions(b) for b in baloes), allowed_mentions=discord.AllowedMentions.none()
+                    "\n".join(discord.utils.escape_mentions(b) for b in baloes), allowed_mentions=discord.AllowedMentions.none()
                 )
         except discord.HTTPException:
             log.warning("A Kiza não conseguiu mostrar a resposta do jogo no Discord", exc_info=True)
