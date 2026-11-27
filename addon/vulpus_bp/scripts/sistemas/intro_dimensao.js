@@ -5,8 +5,8 @@
 // dono marcar a saída (/vulpus:intro saida) e ligar (/vulpus:intro ligar).
 import { BlockVolume, GameMode, system, world } from "@minecraft/server";
 import { registrarBloqueioComando, registrarComando } from "../core/comandos.js";
-import { adiarVinculoSe } from "../core/ponte_estado.js";
-import { dadosJogador, lerMundo, salvarMundo } from "../core/db.js";
+import { TAG_CHEGADA_PENDENTE, adiarVinculoSe } from "../core/ponte_estado.js";
+import { dadosJogador, editarJogador, lerMundo, salvarMundo } from "../core/db.js";
 import { ehDono } from "../core/dono.js";
 import { emitir } from "../core/efeitos.js";
 import { ehStaff } from "../core/permissoes.js";
@@ -422,11 +422,18 @@ function restaurarModo(p) {
  */
 export function iniciarIntro(player) {
   try {
-    if (!introLigada() || introFeita(player) || dono(player)) return false;
+    // o motivo de NÃO levar fica no log do servidor (antes era silencioso e ninguém sabia por que o novato não foi para a introdução)
+    if (!introLigada()) {
+      console.warn(`[Vulpus] Introdução: ${player.name} não foi levado: o fluxo não está valendo (ligada? dimensão? saída marcada?)`);
+      return false;
+    }
+    if (introFeita(player)) return false;
+    if (dono(player)) return false;
     const dim = dimIntro();
     if (!dim) return false;
     prepararChao(dim);
     const ok = teleportar(player, chegadaIntro(), { nome: textos.NOME_DESTINO, semEspera: true, tema: "spawn", salvarVoltar: false });
+    if (!ok) console.warn(`[Vulpus] Introdução: ${player.name} não foi levado: o teletransporte foi recusado (combate, minigame ou espera?)`);
     if (ok) colocarAventura(player);
     return ok;
   } catch (e) {
@@ -489,6 +496,31 @@ function notificarLiberacao(player) {
       }
     }
   }, 10);
+}
+
+/**
+ * Reinicia a introdução de UMA pessoa (o Dono usa quando um novato não passou por ela): volta a ser "recém-chegada" (data da primeira entrada = agora, chegada
+ * pendente, introdução por fazer) e é levada para a introdução. Não mexe em Caudas, itens nem conquistas. @param {Player} player
+ * @returns {boolean} true se foi levada
+ */
+export function reiniciarIntroDe(player) {
+  if (emDefinitivo.has(player.id)) limparDefinitivo(player);
+  pararMusica(player);
+  tocados.delete(player.id);
+  saindo.delete(player.id);
+  emTeste.delete(player.id);
+  for (const tag of [TAG_INTRO_FEITA, TAG_AVENTURA]) {
+    try {
+      if (player.hasTag(tag)) player.removeTag(tag);
+    } catch {
+      // jogador saindo
+    }
+  }
+  editarJogador(player, (j) => {
+    j.primeira = Date.now();
+  });
+  player.addTag(TAG_CHEGADA_PENDENTE);
+  return iniciarIntro(player);
 }
 
 /** Fim da introdução: marca como feita, leva ao spawn (onde o vínculo mostra o código) e avisa quem espera. @param {Player} player */

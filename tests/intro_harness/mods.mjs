@@ -17,6 +17,8 @@ export const registrarErro = (n, e) => T.erros.push(n + ": " + e);
 export const som = (p, id, o) => { T.sons++; T.sonsTocados.push([p.name, id, o]); };
 export const adiarVinculoSe = (f) => T.adiadores.push(f);
 export const dadosJogador = (p) => ({ primeira: p.primeira ?? 0 });
+export const editarJogador = (p, fn) => { const d = { primeira: p.primeira ?? 0 }; fn(d); p.primeira = d.primeira; return d; };
+export const TAG_CHEGADA_PENDENTE = "vulpus:chegada_pendente";
 export const SO_DONO = "SO_DONO";
 export const localSpawn = () => ({ x: 100.5, y: 70, z: 100.5, d: "minecraft:overworld" });
 export const emMinigame = () => false;

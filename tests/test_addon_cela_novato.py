@@ -57,3 +57,22 @@ def test_atalhos_da_equipe_no_painel_de_administracao():
     a = ler("sistemas/menu_admin.js")
     for trecho in ("menuSilenciar", "menuVerInventario", "menuEnd(p, v)"):
         assert trecho in a, trecho
+
+
+def test_dono_reinicia_o_progresso_de_novato_de_uma_pessoa():
+    c = ler("sistemas/tutorial_cela.js")
+    assert 'nome: "novatoreset"' in c and "ehDono(p)" in c and 'tipo: "jogador"' in c
+    assert "reiniciarNovato(alvo)" in c and "reiniciarIntroDe(alvo)" in c
+    i = ler("sistemas/intro_dimensao.js")
+    corpo = i[i.index("export function reiniciarIntroDe"):i.index("/** Fim da introdução: marca como feita")]
+    assert "TAG_INTRO_FEITA" in corpo and "TAG_CHEGADA_PENDENTE" in corpo and "j.primeira = Date.now()" in corpo and "iniciarIntro(player)" in corpo
+    assert "adicionarCaudas" not in corpo and "setBalance" not in corpo  # não mexe em dinheiro nem itens
+    n = ler("sistemas/novato.js")
+    assert "export function reiniciarNovato" in n and "{ m: 0, fim: false, a: false, l: false, p: false }" in n
+
+
+def test_novato_que_ja_tinha_entrado_antes_tambem_e_levado_e_o_motivo_vai_para_o_log():
+    b = ler("sistemas/boas_vindas.js")
+    assert "naIntro(player) || iniciarIntro(player)" in b
+    i = ler("sistemas/intro_dimensao.js")
+    assert "não foi levado: o fluxo não está valendo" in i and "o teletransporte foi recusado" in i

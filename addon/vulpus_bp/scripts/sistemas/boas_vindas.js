@@ -248,8 +248,9 @@ function receber(player) {
   if (primeiraVez) player.addTag(TAG_CHEGADA_PENDENTE);
   else player.onScreenDisplay.setActionBar(textos.BARRA_RETORNO(player.name));
   if (player.hasTag(TAG_CHEGADA_PENDENTE)) {
-    // com a introdução ligada a pessoa vai primeiro para ela (ou continua nela, se fechou o jogo no meio)
-    const naIntroducao = primeiraVez ? iniciarIntro(player) : naIntro(player);
+    // com a introdução ligada a pessoa vai primeiro para ela (ou continua nela, se fechou o jogo no meio). Quem já tinha entrado antes mas
+    // ainda não terminou a chegada (fechou o jogo na tela do código, ou entrou antes da introdução ser ligada) também é levado, não só quem entra pela primeira vez
+    const naIntroducao = naIntro(player) || iniciarIntro(player);
     if (!naIntroducao) aguardarVinculo(player, concluirChegada);
   }
   garantirItem(player);

@@ -149,6 +149,15 @@ export function situacao(player) {
   return { lista, proxima, feitas: lista.filter((x) => x.feita).length, total: lista.length, caudas: config().novatoCaudas };
 }
 
+/** Zera os primeiros passos e a cela de uma pessoa (o Dono reinicia o progresso de um novato). Não mexe em Caudas nem em itens. @param {Player} player */
+export function reiniciarNovato(player) {
+  cache.set(player.id, { m: 0, fim: false, a: false, l: false, p: false });
+  gravar(player.id);
+  abriuMenu.delete(player.id);
+  esquecerMarcos(player.id);
+  lembrou.delete(player.id);
+}
+
 /** Pula o tutorial: abre a cela e termina os primeiros passos, SEM pagar as Caudas das missões. @param {Player} player */
 export function pularTutorial(player) {
   const e = estado(player.id);

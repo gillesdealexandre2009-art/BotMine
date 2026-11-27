@@ -4,6 +4,14 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 27/11/2026: novato que já tinha entrado antes também faz a introdução + /vulpus:novatoreset
+
+🧭 **Novato fora da introdução:** quem já tinha entrado antes mas ainda não terminou a chegada (fechou o jogo na tela do código, ou entrou antes da introdução ser ligada) agora também é levado para a introdução. Antes só valia para quem entrava pela primeira vez na vida.
+📝 Quando um novato não é levado, o **motivo vai para o log do servidor** (fluxo desligado, dimensão ou saída sem marcar, teletransporte recusado).
+🔁 **/vulpus:novatoreset <jogador> (Dono):** reinicia a introdução e os primeiros passos de um jogador online (data de chegada, chegada pendente, missões e cela) e já o leva para a introdução. Não mexe em Caudas nem em itens.
+
+---
+
 ## 27/11/2026: cela do novato, atalhos da equipe e jukebox do lobby
 
 ⛓ **Cela do novato:** quem chega depois desta atualização (e ainda está nos primeiros passos) vê o **Menu do Vulpus virar um painel de missões** em tema de prisão, e o **portal de saída e o /rtp ficam fechados** até cumprir o básico. Quem já jogava não passa por isso, e a equipe nunca fica presa.

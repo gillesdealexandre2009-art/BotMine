@@ -2,13 +2,17 @@
 // A "cela do novato": para quem chegou agora, o Menu do Vulpus vira um painel de missões em tema de prisão (menu.js abre isto no lugar do
 // menu inteiro enquanto a pessoa está trancada). Cada missão leva à parte do jogo onde ela se cumpre; "Pular tutorial" abre a cela na hora, sem Caudas.
 // O portal de saída e o /rtp ficam fechados enquanto a cela estiver trancada (rtp.js, via core/tutorial_gate.js). Quem manda é novato.js.
+import { registrarComando } from "../core/comandos.js";
+import { ehDono } from "../core/dono.js";
 import { Lista, confirmar } from "../core/forms.js";
+import { erro, ok } from "../core/util.js";
 import { barra } from "../glyphs.js";
 import * as textos from "../textos/novato.js";
 import { menuCaudas } from "./caudas.js";
 import { menuCasas } from "./casas.js";
 import { menuCla } from "./clas.js";
-import { emTutorial, pularTutorial, situacao } from "./novato.js";
+import { reiniciarIntroDe } from "./intro_dimensao.js";
+import { emTutorial, pularTutorial, reiniciarNovato, situacao } from "./novato.js";
 import { irSpawn } from "./spawn.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
@@ -44,3 +48,17 @@ export async function abrirCela(player) {
   });
   await lista.abrir(player);
 }
+
+// /vulpus:novatoreset <jogador>: o Dono reinicia o progresso de novato de uma pessoa (introdução, primeiros passos e cela) para ela refazer tudo.
+registrarComando(
+  { nome: "novatoreset", descricao: "(Dono) Reinicia a introdução e os primeiros passos de um jogador online, para ele refazer tudo como novato", parametros: [{ nome: "jogador", tipo: "jogador" }] },
+  (p, args) => {
+    if (!ehDono(p)) return erro(p, "§cSó o Dono pode usar isto.");
+    const alvo = Array.isArray(args[0]) ? args[0][0] : args[0];
+    if (!alvo) return erro(p, "§cNão achei esse jogador online. Use o nome entre aspas, por exemplo: /vulpus:novatoreset \"nome do jogador\"");
+    reiniciarNovato(alvo);
+    const levado = reiniciarIntroDe(alvo);
+    if (levado) ok(p, `§aProgresso de novato de §f${alvo.name}§a reiniciado: ele foi levado para a introdução e depois passa pelos primeiros passos.`);
+    else erro(p, `§eReiniciei o progresso de §f${alvo.name}§e, mas não consegui levar para a introdução (ligada? zonas e saída marcadas? está em minigame?). Veja o log do servidor.`);
+  },
+);
