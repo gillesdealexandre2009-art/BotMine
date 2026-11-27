@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 27/11/2026: registro de desempenho no log do servidor
+
+📈 A cada 10 minutos, **só com gente online**, o servidor escreve uma linha no log com o TPS (atual, média e pior de 5 min), os jogadores, as entidades por dimensão e por tipo e os aglomerados que parecem farm. É **só leitura**: não muda nada no jogo. Serve para descobrir de onde vem o lag antes de qualquer otimização.
+
+---
+
 ## 27/11/2026: /vulpus:resetjogador (Dono)
 
 🧹 **Reset de jogador:** `/vulpus:resetjogador "nome"` mostra o que seria apagado de uma pessoa (online ou offline); com `confirmar` no fim, apaga os dados dela no addon (jogo, primeiros passos, jukebox, masmorra e qualquer propriedade do mundo com o id dela) e **grava um backup antes**. Não mexe em inventário, mundo, banimentos, clãs, listas compartilhadas nem na conta do Discord.

@@ -107,6 +107,18 @@ export function acharFarms() {
   return F.agrupar(entes);
 }
 
+// ------------------------------------------------------------------------------------------------ registro periódico (só leitura)
+const INTERVALO_REGISTRO = 20 * 60 * 10; // 10 min
+system.runInterval(() => {
+  try {
+    const jogadores = world.getAllPlayers().length;
+    if (jogadores === 0) return; // servidor vazio: nada a medir
+    console.log(F.linhaDesempenho({ tps: tps(), jogadores, censo: censo(), aglomerados: acharFarms() }));
+  } catch (e) {
+    registrarErro("Desempenho: registro", e);
+  }
+}, INTERVALO_REGISTRO);
+
 // ------------------------------------------------------------------------------------------------ modo emergência
 const CHAVE_EMERGENCIA = "vulpus:emergencia";
 let estado = F.estadoInicial();

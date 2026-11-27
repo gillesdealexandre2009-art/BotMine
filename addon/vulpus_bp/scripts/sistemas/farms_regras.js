@@ -54,6 +54,24 @@ export function agrupar(entes, opcoes = {}) {
   return saida.sort((a, b) => b.total - a.total).slice(0, opcoes.max ?? 12);
 }
 
+// ------------------------------------------------------------------------------------------------ registro periódico no log
+/**
+ * Uma linha de diagnóstico para o log do servidor (a cada 10 min, só com gente online): TPS, jogadores, entidades por dimensão e por tipo, e os aglomerados
+ * que parecem farm. É só LEITURA: serve para descobrir de onde vem o lag antes de qualquer otimização (ex.: empilhar mobs).
+ * @param {{ tps: { atual: number, media: number, pior: number }, jogadores: number, censo: { total: number, itens: number, porDim: Record<string, number>, top: [string, number][] }, aglomerados: Aglomerado[] }} d
+ * @returns {string}
+ */
+export function linhaDesempenho(d) {
+  const nome = (/** @type {string} */ t) => t.replace("minecraft:", "");
+  const dims = Object.entries(d.censo.porDim).map(([k, v]) => `${k} ${v}`).join(", ");
+  const top = d.censo.top.slice(0, 5).map(([t, n]) => `${nome(t)} ${n}`).join(", ") || "nenhum";
+  const ag = d.aglomerados.slice(0, 3).map((a) => `${nome(a.dim)} (${a.x}, ${a.y}, ${a.z}) ${a.total} ${a.natureza} [${a.tipos.map(([t, n]) => `${nome(t)} ${n}`).join(", ")}]`).join("; ") || "nenhum";
+  return (
+    `[Vulpus] Desempenho: TPS ${d.tps.atual} (média 5min ${d.tps.media}, pior ${d.tps.pior}) · jogadores ${d.jogadores} · entidades ${d.censo.total} ` +
+    `(itens ${d.censo.itens}; ${dims}) · top: ${top} · aglomerados: ${ag}`
+  );
+}
+
 // ------------------------------------------------------------------------------------------------ modo emergência
 /** @typedef {{ ativa: boolean, baixoDesde: number, altoDesde: number, ultimaEntrada: number }} EstadoEmergencia */
 export const CFG_EMERGENCIA = Object.freeze({ entrarAbaixo: 12, tempoEntrarMs: 45_000, sairAcima: 18, tempoSairMs: 60_000, intervaloMinMs: 10 * 60_000 });
