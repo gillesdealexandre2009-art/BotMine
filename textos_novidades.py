@@ -4,7 +4,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.40.2"
+VERSAO_INFO = "1.40.3"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)

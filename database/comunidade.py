@@ -314,6 +314,24 @@ class ComunidadeMixin:
     async def esquecer_cerebro(self, guild_id: int, user_id: int) -> int:
         return await self._exec("DELETE FROM cerebro_memorias WHERE guild_id = ? AND user_id = ?", (guild_id, user_id))
 
+    # ------------------------------------------------------------------ rede da Kiza (onde ela já viu a pessoa)
+    async def registrar_visto(self, user_id: int, guild_id: int, nome: str) -> None:
+        await self._exec(
+            "INSERT INTO cerebro_vistos (user_id, guild_id, nome, ultimo_em) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(user_id, guild_id) DO UPDATE SET nome = excluded.nome, ultimo_em = excluded.ultimo_em",
+            (user_id, guild_id, " ".join(nome.split())[:60], agora()),
+        )
+
+    async def vistos_do_usuario(self, user_id: int, exceto_guild: int = 0, limite: int = 5) -> list[str]:
+        """Nomes dos OUTROS servidores da rede onde a Kiza já falou com a pessoa (mais recentes primeiro)."""
+        linhas = await self._todos(
+            "SELECT nome FROM cerebro_vistos WHERE user_id = ? AND guild_id <> ? ORDER BY ultimo_em DESC LIMIT ?", (user_id, exceto_guild, limite)
+        )
+        return [r["nome"] for r in linhas]
+
+    async def esquecer_vistos(self, user_id: int) -> int:
+        return await self._exec("DELETE FROM cerebro_vistos WHERE user_id = ?", (user_id,))
+
     # ------------------------------------------------------------------ figurinhas
     async def inventario_figurinhas(self, guild_id: int, user_id: int) -> dict[str, int]:
         linhas = await self._todos(

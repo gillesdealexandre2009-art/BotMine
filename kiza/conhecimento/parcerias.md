@@ -3,7 +3,7 @@
 
 ## O que são
 - **Parceria (normal)**: o servidor é registrado como parceiro, ganha a mensagem oficial de apresentação da VULPUS para divulgar e um **post próprio no canal de parcerias** do Discord da VULPUS. Cada comunidade divulga a outra por conta própria. Não há divulgação recorrente da Kiza e o servidor não aparece na lista do site. A Kiza só fica no servidor do parceiro se ele quiser.
-- **Mega Parceria**: tudo da normal, mais: a Kiza **divulga os dois servidores** de vez em quando (a VULPUS no servidor do parceiro e o parceiro na VULPUS), página do servidor no site (/parceiros/), convite próprio da VULPUS com **resumo mensal de quantas pessoas entraram pela parceria** e a Kiza precisa estar no servidor. Há no máximo **20 Mega Parcerias** ao mesmo tempo (a equipe pode mudar esse teto).
+- **Mega Parceria**: tudo da normal, mais: a Kiza **divulga os dois servidores** de vez em quando (a VULPUS no servidor do parceiro e o parceiro na VULPUS), página do servidor no site (/parceiros/), convite próprio da VULPUS com **resumo mensal de quantas pessoas entraram pela parceria** e a Kiza precisa estar no servidor. Há no máximo **20 Mega Parcerias** ao mesmo tempo (a equipe pode mudar esse teto). Nos servidores com Mega Parceria ativa a Kiza também conversa quando chamada (menção ou o nome dela no canal escolhido), com a mesma memória das pessoas; não conhece as regras do servidor parceiro.
 - Quem aprova é **sempre uma pessoa da equipe**. A Kiza nunca aprova sozinha e não usa IA para administrar parcerias: são mensagens prontas e regras fixas.
 
 ## Requisitos (valores padrão; a equipe pode ajustar)

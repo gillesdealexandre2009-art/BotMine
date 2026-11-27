@@ -22,7 +22,7 @@ EVENTOS_LIVRES = frozenset({
 
 # Comandos aceitos fora da casa (nome qualificado do slash command).
 COMANDOS_PENDENTE = frozenset({"parceria vincular", "parceria sair"})
-COMANDOS_PARCEIRO = COMANDOS_PENDENTE | {"parceria canal", "parceria editar", "parceria status", "parceria pausar-kiza"}
+COMANDOS_PARCEIRO = COMANDOS_PENDENTE | {"parceria canal", "parceria editar", "parceria status", "parceria pausar-kiza", "memoria ver", "memoria esquecer"}
 
 _tipos: dict[int, str] = {}
 _carregado = False

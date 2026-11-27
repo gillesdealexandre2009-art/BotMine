@@ -101,6 +101,9 @@ def test_conversa_so_responde_quando_mencionada_com_limite_e_usa_a_ia_do_proprio
             async def kiza_modulo_config(self, g, chave):
                 return {"canal_id": 77}
 
+            async def parceria_mega_ativa(self, g):
+                return False
+
         class IaFalsa:
             def __init__(self):
                 self.resposta = None
@@ -141,6 +144,75 @@ def test_conversa_so_responde_quando_mencionada_com_limite_e_usa_a_ia_do_proprio
         for _ in range(10):  # limite por pessoa: 6 por hora
             await cog.on_message(msg("<@1> oi", [kiza]))
         assert len(respostas) == 6
+
+    asyncio.run(corpo())
+
+
+def test_mega_parceria_ativa_conversa_sozinha_com_a_voz_e_a_memoria_da_kiza():
+    """Mega ativa: responde sem ligar módulo nenhum, pela Kiza de verdade (cogs/cerebro), com teto por dia; parceria normal desligada continua calada."""
+    async def corpo():
+        class Banco:
+            def __init__(self, mega):
+                self.mega = mega
+
+            async def servidor_tipo(self, g):
+                return "parceiro"
+
+            async def kiza_modulo_ligado(self, g, chave):
+                return False  # ninguém ligou nada
+
+            async def kiza_modulo_config(self, g, chave):
+                return {}
+
+            async def parceria_mega_ativa(self, g):
+                return self.mega
+
+        class CerebroFalso:
+            def __init__(self):
+                self.chamadas = []
+                self.saida = ["oi, tudo certo?", "te vi lá na Vulpus"]
+
+            async def responder_na_rede(self, guild, autor, nome, texto):
+                self.chamadas.append((guild.id, autor.id, nome))
+                return self.saida
+
+        class Typing:
+            async def __aenter__(self):
+                return None
+
+            async def __aexit__(self, *a):
+                return False
+
+        kiza = SimpleNamespace(id=1)
+        respostas = []
+
+        async def reply(texto, **kw):
+            respostas.append(texto)
+
+        def msg(texto, autor=10):
+            return SimpleNamespace(guild=SimpleNamespace(id=5, name="Toca"), author=SimpleNamespace(id=autor, bot=False, display_name="Ana", name="ana"), content=texto,
+                                   mentions=[kiza], channel=SimpleNamespace(id=1, typing=lambda: Typing()), reply=reply)
+
+        cerebro = CerebroFalso()
+        bot = SimpleNamespace(banco=Banco(True), user=kiza, get_cog=lambda nome: cerebro if nome == "Cerebro" else None)
+        cog = CS.ConversaServidor(bot, SimpleNamespace(responder=None))
+        await cog.on_message(msg("<@1> oi"))
+        assert respostas == ["oi, tudo certo?" + chr(10) + "te vi lá na Vulpus"] and cerebro.chamadas == [(5, 10, "Ana")]
+        # a IA falhou (None): cai na resposta pronta, sem erro
+        cerebro.saida = None
+        await cog.on_message(msg("<@1> oi", autor=11))
+        assert len(respostas) == 2 and "Ana" in respostas[1]
+        # teto diário do servidor
+        cog._dia_mega[5] = (__import__("time").strftime("%Y-%m-%d"), CS.POR_SERVIDOR_DIA_MEGA)
+        cerebro.saida = ["não deve usar"]
+        antes = len(cerebro.chamadas)
+        await cog.on_message(msg("<@1> oi", autor=12))
+        assert len(cerebro.chamadas) == antes and "não deve usar" not in respostas[-1]
+        # sem Mega e sem módulo ligado: calada
+        bot.banco = Banco(False)
+        n = len(respostas)
+        await cog.on_message(msg("<@1> oi", autor=13))
+        assert len(respostas) == n
 
     asyncio.run(corpo())
 

@@ -169,6 +169,13 @@ class ParceriasMixin:
             "SELECT * FROM parcerias WHERE guild_id = ? AND status IN ('em_analise', 'ativa', 'pausada')", (guild_id,)
         )
 
+    async def parceria_mega_ativa(self, guild_id: int) -> bool:
+        """O servidor tem uma Mega Parceria ATIVA (não pausada nem encerrada)? Só ela libera a Kiza conversar sozinha por lá."""
+        r = await self._um(  # type: ignore[attr-defined]
+            "SELECT 1 AS ok FROM parcerias WHERE guild_id = ? AND modalidade = 'mega' AND status = 'ativa' LIMIT 1", (guild_id,)
+        )
+        return r is not None
+
     async def parceria_do_servidor(self, guild_id: int):
         """A viva, ou a mais recente de qualquer estado."""
         viva = await self.parceria_viva_do_servidor(guild_id)

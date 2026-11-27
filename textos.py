@@ -791,6 +791,16 @@ DUVIDAS_CAMPOS = [
 # (versão, título, novidades). O mais novo primeiro. Cada versão vira uma mensagem própria no changelog.
 CHANGELOG = [
     (
+        "1.40.3",
+        "A Kiza conversa em todo servidor Mega parceiro e lembra de você em toda a rede",
+        [
+            "🤝 **Mega Parceria conversa sozinha:** nos servidores com Mega Parceria **ativa** a Kiza responde quando chamada (menção ou, no canal escolhido, o nome dela), sem o admin precisar ligar nada. Parceria pausada ou normal continua como antes",
+            "🧠 **Mesma Kiza, mesma memória:** o que ela aprende sobre você vale na VULPUS e em todos os servidores Mega parceiros. Ela também pode comentar de leve que já te viu em outro servidor da rede (guarda só o nome do servidor e a data, nada do que foi dito)",
+            "🛡️ Em servidor parceiro ela conversa de visita: não conhece regras nem comandos de lá, não manda link nem convite, não marca ninguém, e tem limite por pessoa, por hora e por dia em cada servidor",
+            "🗑️ `/memoria ver` e `/memoria esquecer` também funcionam nos servidores parceiros; esquecer apaga as lembranças e os \"onde te vi\" de toda a rede",
+        ],
+    ),
+    (
         "1.40.2",
         "A Kiza volta a conversar com vários provedores de IA",
         [

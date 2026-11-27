@@ -1958,3 +1958,18 @@ ALTER TABLE instagram_posts ADD COLUMN ig_media_id TEXT NOT NULL DEFAULT '';
 CREATE UNIQUE INDEX idx_instagram_media ON instagram_posts (guild_id, ig_media_id) WHERE ig_media_id <> '';
 """,
 ))
+
+MIGRACOES.append((
+    60,
+    """
+-- REDE DA KIZA: em quais servidores (a casa e os parceiros Mega) a Kiza já conversou com cada pessoa. Serve só para ela dizer "te vi lá no X".
+-- Guarda só o nome do servidor e a data; nada do que foi dito. /memoria esquecer apaga também isto.
+CREATE TABLE cerebro_vistos (
+    user_id   INTEGER NOT NULL,
+    guild_id  INTEGER NOT NULL,
+    nome      TEXT    NOT NULL,
+    ultimo_em INTEGER NOT NULL,
+    PRIMARY KEY (user_id, guild_id)
+);
+""",
+))
