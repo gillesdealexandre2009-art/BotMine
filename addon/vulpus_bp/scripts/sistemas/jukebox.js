@@ -53,12 +53,17 @@ export const somLobby = (som) => som.replace("vulpus.musica_", "vulpus.lobby.mus
 /** @type {Map<string, Map<string, string>>} */
 const ouvintes = new Map();
 
-/** Para o som de lobby de uma pessoa (se ela ainda está no jogo). @param {Dimension} dim @param {string} id @param {string} chave */
-function pararLobbyDe(dim, id, chave) {
+/** Para o som de lobby de uma pessoa (se ela ainda está no jogo). @param {Dimension} dim @param {string} id @param {string} chave @param {boolean} [saiu] */
+function pararLobbyDe(dim, id, chave, saiu = false) {
   const f = faixa(chave);
   if (!f) return;
   try {
-    for (const p of world.getAllPlayers()) if (p.id === id) p.runCommand(`stopsound @s ${somLobby(f.som)}`);
+    for (const p of world.getAllPlayers()) {
+      if (p.id !== id) continue;
+      p.runCommand(`stopsound @s ${somLobby(f.som)}`);
+      // quem saiu do raio: garantia extra (em alguns clientes o stopsound por nome não corta música em streaming), tira todo som que sobrou
+      if (saiu) p.runCommand("stopsound @s");
+    }
   } catch {}
 }
 
@@ -68,11 +73,11 @@ function sincronizarLobby(k, e) {
   const f = chave ? faixa(chave) : undefined;
   const mapa = ouvintes.get(k) ?? new Map();
   ouvintes.set(k, mapa);
-  const perto = f ? e.dim.getPlayers({ location: { x: e.x, y: e.y, z: e.z }, maxDistance: R.alcance(e.juke) }) : [];
+  const perto = e.dim.getPlayers({ location: { x: e.x, y: e.y, z: e.z }, maxDistance: R.alcance(e.juke) });
   const ids = new Set(perto.map((p) => p.id));
   for (const [id, ch] of [...mapa]) {
     if (!ids.has(id) || ch !== chave) {
-      pararLobbyDe(e.dim, id, ch);
+      pararLobbyDe(e.dim, id, ch, !ids.has(id));
       mapa.delete(id);
     }
   }

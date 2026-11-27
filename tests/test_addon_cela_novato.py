@@ -1,0 +1,59 @@
+"""Cela do novato (tutorial trancado) e atalhos novos do Painel de Administração: fiação e textos do addon (sem rodar o jogo)."""
+import re
+from pathlib import Path
+
+BP = Path(__file__).resolve().parents[1] / "addon" / "vulpus_bp" / "scripts"
+
+
+def ler(rel: str) -> str:
+    return (BP / rel).read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def test_missoes_antigas_mantem_o_bit_e_as_novas_entram_no_fim():
+    t = ler("textos/novato.js")
+    ids = re.findall(r'\{ id: "(\w+)", o: (\d+), obrig: (true|false)', t)
+    assert [i for i, _, _ in ids] == ["menu", "diaria", "casa", "cla", "masmorra", "guardiao", "esq", "feira"]  # os 6 primeiros não mudam de bit
+    ordens = [int(o) for _, o, _ in ids]
+    assert sorted(ordens) == list(range(1, 9))  # ordem na tela sem repetição
+    assert dict((i, ob) for i, _, ob in ids)["guardiao"] == "false"  # a Raposa Mãe é bônus: não segura a cela
+
+
+def test_menu_vira_a_cela_so_para_quem_esta_trancado():
+    m = ler("sistemas/menu.js")
+    assert "emTutorial(player)" in m and "abrirCela(player)" in m
+    assert m.index("emTutorial(player)") < m.index("new Hub()")  # decide antes de montar o menu inteiro
+    n = ler("sistemas/novato.js")
+    assert "if (!config().tutorialTrancado || ehStaff(player) || ehDono(player)) return false;" in n  # equipe nunca fica presa
+    assert "dadosJogador(player).primeira >= desde()" in n  # quem já jogava não passa pelo tutorial
+    assert "registrarTrancaTutorial(emTutorial)" in n
+
+
+def test_pular_nao_paga_caudas_e_libera():
+    n = ler("sistemas/novato.js")
+    corpo = n[n.index("export function pularTutorial"):n.index("/**\n * Confere as missões")]
+    assert "e.p = true" in corpo and "e.l = true" in corpo and "e.fim = true" in corpo
+    assert "adicionarCaudas" not in corpo and "novatoBonus" not in corpo  # pular = sem moedas
+    c = ler("sistemas/tutorial_cela.js")
+    assert "CELA_BOTAO_PULAR" in c and "confirmar(" in c and "pularTutorial(p)" in c
+
+
+def test_saida_do_lobby_fecha_no_portal_e_no_rtp():
+    r = ler("sistemas/rtp.js")
+    assert r.count("trancadaNoTutorial(player)") == 2  # /rtp e o portal de saída
+    assert "CELA_SAIDA_BLOQUEADA" in r
+
+
+def test_missoes_novas_sao_detectadas_e_pagam_100():
+    cfg = ler("config.js")
+    assert "novatoCaudas: 100" in cfg and "tutorialTrancado: true" in cfg
+    assert 'marcarFeito(p, "esq")' in ler("sistemas/mao_esquerda.js")
+    n = ler("sistemas/novato.js")
+    assert 'case "esq":' in n and 'case "feira":' in n and "emMinigame(p)" in n
+    assert "textos.MISSOES.every((m, i) => !m.obrig || e.m & (1 << i))" in n  # a cela abre quando as obrigatórias estão feitas
+    assert "tutorialTrancado" in ler("sistemas/staff.js") and "tutorialTrancado:" in ler("textos/staff.js")
+
+
+def test_atalhos_da_equipe_no_painel_de_administracao():
+    a = ler("sistemas/menu_admin.js")
+    for trecho in ("menuSilenciar", "menuVerInventario", "menuEnd(p, v)"):
+        assert trecho in a, trecho

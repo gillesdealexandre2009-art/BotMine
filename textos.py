@@ -1319,6 +1319,13 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_11_27_cela_novato",
+        "⛓ Minecraft · 27/11/2026: a cela do novato e atalhos novos da equipe",
+        "⛓ Quem chega agora na Vulpus vê o **Menu do Vulpus virar um painel de missões** em tema de prisão, e o **portal de saída fica fechado** até cumprir o básico: abrir o menu, resgatar a diária, marcar a casa, usar o **/esq**, jogar um jogo da **Feira**, entrar num clã e entrar na **Masmorra**. Cada missão rende **100 Caudas**.\n\n"
+        "⏭️ Tem o botão **Pular tutorial** (com confirmação): abre a cela na hora, mas **sem as Caudas**. Quem já joga não passa por isso.\n\n"
+        "🎵 Na **jukebox do lobby**, a música agora é cortada ao sair do raio e a Introdução também corta qualquer música que sobrou.",
+    ),
+    (
         "mc_2026_11_26_jukebox_lobby_volume",
         "🎵 Minecraft · 26/11/2026: música do lobby com volume igual em todo canto",
         "🎧 Na **jukebox do lobby**, a música agora toca **no mesmo volume e sem direção** para todo mundo dentro do raio: virar, andar ou se afastar não deixa mais o som baixo ou só de um lado. É um volume confortável, de fundo, e a música começa quando você entra no raio e para quando sai.\n\n"

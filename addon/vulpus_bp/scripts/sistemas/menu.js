@@ -17,7 +17,8 @@ import { cargoDe, selo } from "./identidade.js";
 import { menuBooster } from "./booster_menu.js";
 import { nomeVisivel, temSelo } from "./kitsune.js";
 import { infoNivel } from "./niveis.js";
-import { marcarMenu, ehNovato } from "./novato.js";
+import { marcarMenu, ehNovato, emTutorial } from "./novato.js";
+import { abrirCela } from "./tutorial_cela.js";
 import { menuAdmin } from "./menu_admin.js";
 import { menuModoStaff } from "./modo_staff.js";
 import { menuTeleportes } from "./menu_teleportes.js";
@@ -72,8 +73,12 @@ export async function abrirMenu(player) {
     await menuModoStaff(player);
     return;
   }
-  const volta = () => abrirMenu(player);
   marcarMenu(player);
+  if (emTutorial(player)) {
+    await abrirCela(player);
+    return;
+  }
+  const volta = () => abrirMenu(player);
   await new Hub()
     .titulo(textos.TITULO)
     .texto(corpo(player))

@@ -8,6 +8,7 @@ import { BlockPermutation, Direction, GameMode, system, world } from "@minecraft
 import { registrarComando } from "../core/comandos.js";
 import { alternarMaoEsq, classificar, lerGuardado, mandarParaEsquerda, maoEsqLigada, nomeDoItem, tirarUm } from "../core/mao_esq.js";
 import { ehStaff } from "../core/permissoes.js";
+import { marcarFeito } from "../core/tutorial_gate.js";
 import { erro, ok, registrarErro, som } from "../core/util.js";
 import * as textos from "../textos/mao_esquerda.js";
 import { bloqueio } from "./cla_terreno.js";
@@ -225,6 +226,8 @@ registrarComando({ nome: "esq", descricao: "Manda a pilha da sua mão para a mã
     return;
   }
   const { ok: certo, texto } = mandarParaEsquerda(p);
-  if (certo) ok(p, texto);
-  else erro(p, texto);
+  if (certo) {
+    ok(p, texto);
+    marcarFeito(p, "esq"); // missão do tutorial (novato.js)
+  } else erro(p, texto);
 });

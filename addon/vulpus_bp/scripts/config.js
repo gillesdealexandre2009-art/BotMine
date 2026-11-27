@@ -185,7 +185,8 @@ export const PADROES = {
   ambienteLobby: true,
   ambienteDensidade: 4,
   novatoLigado: true,
-  novatoCaudas: 20,
+  novatoCaudas: 100,
+  tutorialTrancado: true,
   novatoBonus: 100,
   novatoDias: 14,
   // Primeira entrada: cena de chegada, kit, aviso no chat e bônus para quem cumprimenta (sistemas/boas_vindas.js)

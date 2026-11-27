@@ -4,6 +4,16 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 27/11/2026: cela do novato, atalhos da equipe e jukebox do lobby
+
+⛓ **Cela do novato:** quem chega depois desta atualização (e ainda está nos primeiros passos) vê o **Menu do Vulpus virar um painel de missões** em tema de prisão, e o **portal de saída e o /rtp ficam fechados** até cumprir o básico. Quem já jogava não passa por isso, e a equipe nunca fica presa.
+📋 **Missões (100 Caudas cada):** abrir o menu, resgatar a diária, marcar a casa, usar o **/esq**, jogar um jogo da **Feira**, entrar ou criar um clã e entrar na **Masmorra**. Vencer a Raposa Mãe é um bônus e não segura a cela. Ao cumprir as obrigatórias, a cela abre.
+⏭️ **Pular tutorial:** botão no painel, com confirmação. Abre a cela na hora, **sem as Caudas das missões**. Configuração nova no painel da equipe: **Cela do novato** (liga e desliga).
+🛠 **Painel de Administração:** **Silenciar (mute)** e **Ver inventário** em Pessoas, e **End: torres, dragão e armadura** em Servidor. Estavam num menu antigo que não abria mais; agora estão onde a equipe procura.
+🎵 **Jukebox do lobby:** ao sair do raio, a música é cortada com garantia extra (tira qualquer som que sobrou).
+
+---
+
 ## 26/11/2026: a música não segue mais para a Introdução
 
 🔇 Ao entrar na Introdução (e ao sair dela, inclusive pelo Testar definitivo), o jogo **corta qualquer música que ainda estivesse tocando**: a da jukebox do lobby não continua tocando por cima da música da introdução nem depois que a pessoa vai para o spawn.

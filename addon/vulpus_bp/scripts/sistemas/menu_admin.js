@@ -21,6 +21,10 @@ import { menuDesempenho } from "./desempenho.js";
 import { menuObras } from "./obras.js";
 import { menuFeiraStaff } from "./feira_staff.js";
 import { menuDono } from "./dono.js";
+import { menuEnd } from "./end_menu.js";
+import { menuVerInventario } from "./inventario_staff.js";
+import { menuSilenciar } from "./mute.js";
+import { BOTAO_END } from "../textos/end.js";
 import { garantirItem } from "./boas_vindas.js";
 import { darVarinha, podeUsar as podeUsarVarinha } from "./varinha.js";
 // Exportados de staff.js (veja INTEGRACAO.md, passo 1):
@@ -127,6 +131,8 @@ const areaPessoas = (player, voltar) =>
       { texto: "Modo Staff\n§7observar sem coordenadas", icone: ICONES.jogador, minimo: NIVEL.helper_header, acao: (p, v) => menuModoStaff(p, v) },
       { texto: "Cargos e Kitsune", icone: ICONES.cargos, minimo: NIVEL.staff, acao: (p, v) => menuCargos(p, v) },
       { texto: "Log da equipe", icone: ICONES.historico, minimo: NIVEL.staff_header, acao: (p, v) => menuLogEquipe(p, v) },
+      { texto: "Silenciar (mute)", icone: ICONES.nao, minimo: NIVEL.staff, acao: (p, v) => menuSilenciar(p, v) },
+      { texto: "Ver inventário", icone: ICONES.jogador, minimo: NIVEL.staff, acao: (p, v) => menuVerInventario(p, v) },
     ],
     voltar,
   );
@@ -144,6 +150,7 @@ const areaServidor = (player, voltar) =>
       { texto: "Clãs e guerras", icone: ICONES.cla, minimo: NIVEL.staff, acao: (p, v) => menuClasGuerras(p, v) },
       { texto: "Mundo e locais", icone: ICONES.mundo, minimo: NIVEL.staff, acao: (p, v) => menuMundo(p, v) },
       { texto: "Obras", icone: ICONES.mundo, minimo: NIVEL.staff, acao: (p, v) => menuObras(p, v) },
+      { texto: BOTAO_END, icone: ICONES.mundo, minimo: NIVEL.staff, acao: (p, v) => menuEnd(p, v) },
       { texto: "Duelos", icone: ICONES.trofeu, minimo: NIVEL.staff, acao: (p, v) => menuDuelosStaff(p, v) },
       { texto: "Placar de kills", icone: ICONES.trofeu, minimo: NIVEL.staff, acao: (p, v) => menuPlacarAbatesStaff(p, v) },
     ],

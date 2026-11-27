@@ -7,12 +7,14 @@ import { GameMode, Player, system, world } from "@minecraft/server";
 import { CHAVE_PORTAL } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { config, lerMundo, salvarMundo } from "../core/db.js";
+import { trancadaNoTutorial } from "../core/tutorial_gate.js";
 import * as efeitos from "../core/efeitos.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { emCombate, emEspera, teleportar } from "../core/teleporte.js";
 import { erro, formatarCoords, limitar, ok, registrarErro, som } from "../core/util.js";
 import { barra } from "../glyphs.js";
 import * as textos from "../textos/rtp.js";
+import * as tutorialTextos from "../textos/novato.js";
 import { alguemPerto, online, posicoesOnline } from "../core/jogadores.js";
 
 /** @typedef {import("../core/teleporte.js").Local} Local */
@@ -325,6 +327,10 @@ function levar(player, semEspera) {
  * @param {Player} player
  */
 export function rtp(player) {
+  if (trancadaNoTutorial(player)) {
+    erro(player, tutorialTextos.CELA_SAIDA_BLOQUEADA);
+    return;
+  }
   if (decolando.has(player.id) || ocupado(player.id)) {
     erro(player, textos.JA_PROCURANDO);
     return;
@@ -598,6 +604,12 @@ function conferirPortal() {
     const { x, y, z } = player.location;
     if (Math.hypot(x - p.x, z - p.z) > p.r || Math.abs(y - p.y) > ALTURA_PORTAL) continue;
     if (player.getGameMode() === GameMode.Spectator || emEspera(player)) continue;
+    if (trancadaNoTutorial(player)) {
+      // portal fechado para quem ainda está na cela do novato: avisa e dá um tempo antes de avisar de novo
+      ignorados.set(player.id, agora + TICKS_RECARGA_PORTAL);
+      erro(player, tutorialTextos.CELA_SAIDA_BLOQUEADA);
+      continue;
+    }
     if (emCombate(player)) {
       ignorados.set(player.id, agora + TICKS_RECARGA_PORTAL);
       erro(player, textos.CANCELADO_COMBATE);

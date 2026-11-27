@@ -265,6 +265,7 @@ export const CAMPOS = {
   questXp: "Quests da Yuki: XP por quest (a da masmorra paga 1,5x)",
   questBonus: "Quests da Yuki: bônus em Caudas por entregar as 3 no dia",
   novatoLigado: "Primeiros passos: missões de apresentação para quem chegou agora",
+  tutorialTrancado: "Cela do novato: jogador NOVO fica com o menu só de missões e o portal de saída fechado até cumprir o básico (ou pular, sem Caudas)",
   novatoCaudas: "Primeiros passos: Caudas por missão (paga uma vez por pessoa)",
   novatoBonus: "Primeiros passos: bônus em Caudas ao completar todas (uma vez por pessoa)",
   boasVindasLigada: "Chegada: aviso no chat e bônus para quem cumprimenta quem entra pela primeira vez",
