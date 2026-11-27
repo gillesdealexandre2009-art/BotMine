@@ -4,6 +4,17 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 27/11/2026: equipamento exclusivo de Kitsune e de Booster
+
+🔒 **A coleção Kitsune e o upgrade Nove Caudas são só de quem tem o selo Kitsune; as armaduras e armas de Booster (Cristal, MikuDayo, Bocchi, Cavaleiro KNT) são só de quem é Booster.**
+♻️ Quem estiver com uma dessas peças **sem ter o direito** (nunca teve, o selo ou o boost venceu, ou ganhou de outra pessoa) a vê **voltar a ser Netherite**, no mesmo lugar, com a mesma durabilidade, os mesmos encantamentos e o mesmo nome. A lore que a Forja põe some; a que a própria pessoa escreveu fica.
+👀 Confere a mochila, a barra, a **armadura vestida** e a **mão esquerda**, de 1 em 1 segundo e quando um item entra no inventário. Só converte se a pessoa continuar sem o direito por pelo menos 1 segundo (para não trocar por causa de um instante em que o selo ainda não carregou). Só o Dono fica de fora.
+🛡️ Se uma peça não puder ser copiada com segurança, ela **não é mexida** (nunca some nem fica pela metade) e o motivo vai para o log do servidor. Cada conversão também fica no log, para auditoria.
+🔨 **A Forja Kitsune agora exige o selo Kitsune** (antes qualquer jogador podia usar) para a coleção Kitsune e o Nove Caudas; a troca é recusada sem consumir nada. Booster continua exigindo a tag.
+⚠️ Não alcança baús, barris, shulkers, baú do Fim, itens no chão nem quem está offline: assim que a peça cair no inventário de quem não pode, ela volta a ser Netherite.
+
+---
+
 ## 27/11/2026: /vulpus:limparitem (Dono)
 
 🧽 `/vulpus:limparitem <item> [jogador] [confirmar]`: tira todas as unidades de um item do inventário, da armadura vestida e da mão esquerda dos jogadores **online** (todos ou só um). Sem `confirmar` só conta quem tem. Existe porque o `/clear` do console não aceitou o nome de itens do addon (ex.: `vulpus:dragao_boots`). Não mexe em baús nem em quem está offline.

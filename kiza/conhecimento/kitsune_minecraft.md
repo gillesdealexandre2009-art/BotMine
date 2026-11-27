@@ -34,10 +34,10 @@ Lanterna de Papel 180, Lanterna de Pedra 260, Pote de Fogo-fatuo 320, Candeeiro 
 - Moldura Booster 800: so aparece/compra quem e Booster.
 
 ## Forja Kitsune (bloco no spawn, posto pela equipe)
-- Troca a APARENCIA de equipamento de **Netherite** (capacete, peitoral, calca, botas, espada, machado, picareta, pa, enxada, lanca) pela da colecao Kitsune (samurai-raposa, preta e vermelha). **Nao exige selo Kitsune**: qualquer jogador usa. Custo: so o proprio item (o original e consumido).
-- Mantem durabilidade, encantamentos, nome, lore. Mesmas propriedades da Netherite. **Sem volta** (Kitsune nao vira Netherite).
-- Upgrade **Nove Caudas** (branca e dourada, nove caudas nas costas): na mesma forja, de uma peca Kitsune. Tambem sem exigir selo.
-- Armaduras exclusivas de **Booster** (Cristal Booster, MikuDayo, Bocchi): de uma peca de Netherite; so quem tem a tag Booster (senao a troca e cancelada sem consumir nada).
+- Troca a APARENCIA de equipamento de **Netherite** (capacete, peitoral, calca, botas, espada, machado, picareta, pa, enxada, lanca) pela da colecao Kitsune (samurai-raposa, preta e vermelha). **Exige o selo Kitsune**: sem o selo a opcao nem aparece. Custo: so o proprio item (o original e consumido).
+- Mantem durabilidade, encantamentos, nome, lore. Mesmas propriedades da Netherite. Pela forja nao ha volta, mas **quem nao tem o selo Kitsune (nunca teve, ou o selo acabou) e pego com uma peca Kitsune ou Nove Caudas: ela volta a ser Netherite automaticamente**, com a mesma durabilidade e encantamentos (a varredura roda a cada 1 s no inventario, na armadura vestida e na mao esquerda). So o Dono fica de fora.
+- Upgrade **Nove Caudas** (branca e dourada, nove caudas nas costas): na mesma forja, de uma peca Kitsune. Tambem exige o selo Kitsune.
+- Armaduras exclusivas de **Booster** (Cristal Booster, MikuDayo, Bocchi): de uma peca de Netherite; so quem tem a tag Booster (senao a troca e cancelada sem consumir nada). Se o boost acabar, ou a peca for parar com quem nao e Booster, ela volta a ser Netherite sozinha (e tambem a de Cavaleiro KNT).
 - So pecas no inventario (nao vestidas, nao em bau/shulker). Item muda de lugar na hora = cancela sem consumir. Forja so a equipe quebra. Nao vai ao leilao.
 
 ## Booster (quem impulsiona o servidor do Discord)

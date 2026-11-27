@@ -11,6 +11,7 @@ import "./sistemas/lobby_paineis.js";
 import "./sistemas/novato.js";
 import "./sistemas/reset_jogador.js";
 import "./sistemas/limpar_item.js";
+import "./sistemas/equip_exclusivo.js";
 import "./sistemas/aventura.js";
 import "./sistemas/pets.js";
 import "./sistemas/mg.js";

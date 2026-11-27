@@ -1,7 +1,8 @@
 // @ts-check
 // FORJA KITSUNE: troca a APARÊNCIA de um equipamento de Netherite pela da coleção Kitsune (armadura, armas e ferramentas inspiradas
 // nos samurais). Zero pay-to-win: não custa nada além do próprio item, o item Kitsune tem as mesmas propriedades do original e a troca
-// não tem volta. Qualquer jogador pode usar (nada de Kitsune obrigatório).
+// não tem volta. A coleção Kitsune e o Nove Caudas exigem o selo Kitsune (e as de Booster, a tag Booster): quem não tem o direito não vê a opção, a troca é cancelada
+// sem consumir nada e, se uma peça dessas aparecer com quem não pode, ela volta a ser Netherite (equip_exclusivo.js).
 //
 // Como funciona: o bloco vulpus:forja_kitsune (a equipe coloca com /vulpus:forjakitsune) abre uma lista com os equipamentos de
 // Netherite do inventário. Escolher um mostra a confirmação (de/para). Ao confirmar, o original é trocado, no mesmo slot, pelo item Kitsune.
@@ -25,12 +26,16 @@ import { EnchantmentTypes, ItemStack, Player, system, world } from "@minecraft/s
 import { registrarComando } from "../core/comandos.js";
 import { confirmar, Lista } from "../core/forms.js";
 import { lerMundo, salvarMundo } from "../core/db.js";
+import { ehDono } from "../core/dono.js";
 import { ehStaff } from "../core/permissoes.js";
 import { erro, msg, ok, registrarErro, som } from "../core/util.js";
 import { ICONES, TAG_BOOSTER } from "../config.js";
 import { PECAS_TEMA, SO_BOOSTER, TEMAS_EXTRAS } from "../textos/forja_temas.js";
 import { ENCANTO } from "../textos/leilao.js";
 import * as textos from "../textos/forja_kitsune.js";
+import { SO_KITSUNE } from "../textos/equip_exclusivo.js";
+import { infoDoItem, podeTer } from "./equip_exclusivo_regras.js";
+import { temSelo } from "./kitsune.js";
 
 /** @typedef {import("@minecraft/server").Container} Container */
 /** @typedef {{ dim: string, x: number, y: number, z: number }} PosForja */
@@ -196,15 +201,16 @@ function elegiveis(player) {
   /** @type {Entrada[]} */
   const saida = [];
   if (!container) return saida;
+  const quem = { selo: temSelo(player), booster: player.hasTag(TAG_BOOSTER), dono: ehDono(player) };
   for (let slot = 0; slot < container.size; slot++) {
     const item = container.getItem(slot);
     const receita = item ? RECEITAS[item.typeId] : undefined;
-    if (item && receita && item.amount === 1) {
+    if (item && receita && item.amount === 1 && podeTer("kitsune", quem)) {
       saida.push({ slot, id: item.typeId, peca: receita.peca, destino: receita.destino, assinatura: assinaturaDe(item), nomeOrigem: textos.NOME_NETHERITE(receita.peca), nomeDestino: textos.NOME_KITSUNE(receita.peca), icone: receita.icone, booster: false, lore: textos.LORE_COLECAO });
     }
     // temas extras das armaduras: upgrade Nove Caudas (de uma peça Kitsune) e as duas de Booster (de uma de Netherite)
     for (const extra of TEMAS_EXTRAS) {
-      if (!item || item.amount !== 1 || !item.typeId.startsWith(extra.origem) || (extra.booster && !player.hasTag(TAG_BOOSTER))) continue;
+      if (!item || item.amount !== 1 || !item.typeId.startsWith(extra.origem) || !podeTer(extra.booster ? "booster" : "kitsune", quem)) continue;
       const peca = item.typeId.slice(extra.origem.length);
       if (!PECAS_TEMA.includes(peca)) continue;
       const origem = extra.origem.startsWith("minecraft:") ? textos.NOME_NETHERITE(peca) : textos.NOME_KITSUNE(peca);
@@ -311,8 +317,9 @@ function trocar(player, token, entrada) {
       return;
     }
     sessoes.delete(player.id); // a confirmação vale uma vez só
-    if (entrada.booster && !player.hasTag(TAG_BOOSTER)) {
-      erro(player, SO_BOOSTER);
+    const familia = infoDoItem(entrada.destino)?.familia;
+    if (familia && !podeTer(familia, { selo: temSelo(player), booster: player.hasTag(TAG_BOOSTER), dono: ehDono(player) })) {
+      erro(player, familia === "booster" ? SO_BOOSTER : SO_KITSUNE);
       return;
     }
     const estado = forjaValida(player, sessao.pos);

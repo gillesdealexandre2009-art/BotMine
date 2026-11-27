@@ -16,11 +16,13 @@ def test_forja_tem_o_upgrade_e_as_duas_de_booster():
     assert re.search(r'ARMADURAS = Object\.freeze\(\["helmet", "chestplate", "leggings", "boots"\]\)', TEMAS)  # só armadura
 
 
-def test_booster_e_conferido_de_novo_na_confirmacao():
-    assert "extra.booster && !player.hasTag(TAG_BOOSTER)" in FORJA  # nem aparece na lista
-    assert "entrada.booster && !player.hasTag(TAG_BOOSTER)" in FORJA  # e vale de novo no mesmo tick da troca
+def test_exclusivos_sao_conferidos_na_lista_e_de_novo_na_confirmacao():
+    """Kitsune e Nove Caudas exigem o selo; Booster exige a tag. Vale na lista (nem aparece) e de novo no mesmo tick da troca."""
+    assert 'podeTer(extra.booster ? "booster" : "kitsune", quem)' in FORJA  # nem aparece na lista (Nove Caudas e Booster)
+    assert 'item.amount === 1 && podeTer("kitsune", quem)' in FORJA  # nem a coleção Kitsune, vinda da Netherite
+    assert "const familia = infoDoItem(entrada.destino)?.familia;" in FORJA and "!podeTer(familia," in FORJA  # e vale de novo na confirmação
     trocar = FORJA[FORJA.index("function trocar("):]
-    assert trocar.index("entrada.booster && !player.hasTag(TAG_BOOSTER)") < trocar.index("container.setItem(entrada.slot, novo)")
+    assert trocar.index("!podeTer(familia,") < trocar.index("container.setItem(entrada.slot, novo)")
 
 
 def test_vitrine_de_armaduras_mostra_os_quatro_conjuntos():

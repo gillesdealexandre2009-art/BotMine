@@ -794,6 +794,13 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.40.8",
+        "A Kiza sabe que equipamento Kitsune e Booster é exclusivo",
+        [
+            "🔒 A base de conhecimento da Kiza foi atualizada: a Forja Kitsune e o Nove Caudas **exigem o selo Kitsune**, as armaduras de Booster exigem a tag Booster, e quem não tem o direito vê a peça voltar a ser Netherite sozinha",
+        ],
+    ),
+    (
         "1.40.7",
         "Kiza mais doce, curiosa e delicada, e o link do site na bio",
         [
@@ -1369,6 +1376,13 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_27_exclusivos",
+        "🔒 Minecraft · 27/11/2026: equipamento de Kitsune e de Booster só para quem tem direito",
+        "🔒 A **coleção Kitsune** e o **Nove Caudas** agora são só de quem tem o **selo Kitsune**, e as armaduras e armas de **Booster** (Cristal, MikuDayo, Bocchi, Cavaleiro KNT) só de quem é **Booster**.\n\n"
+        "♻️ Quem estiver usando, segurando ou guardando uma dessas peças sem ter o direito (inclusive se o selo ou o boost acabar) vê a peça **voltar a ser Netherite**, com a mesma durabilidade e os mesmos encantamentos. A conferência é automática e inclui a armadura vestida e a mão esquerda.\n\n"
+        "🔨 A **Forja Kitsune** também passou a exigir o selo Kitsune.",
+    ),
     (
         "mc_2026_11_27_cela_novato",
         "⛓ Minecraft · 27/11/2026: a cela do novato e atalhos novos da equipe",
