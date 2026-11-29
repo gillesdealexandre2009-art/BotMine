@@ -28,7 +28,14 @@ PEDIDO_ENVIADO = (
     "A equipe confere a bio e aprova. Você recebe um aviso no privado (deixe as mensagens diretas abertas). Enquanto isso, **ainda não dá para postar**."
 )
 JA_APROVADO = "Esse @ já está aprovado para você. É só usar `/instagram postar`."
-SEM_CANAL_EQUIPE = "A equipe ainda não configurou o canal de logs de moderação (`/setup`), então não tenho para onde mandar o pedido. Avise a equipe."
+SEM_CANAL_EQUIPE = "A equipe ainda não configurou o canal de logs de moderação (`/setup`) e eu não tenho como avisar a equipe do seu pedido. Avise a equipe (o pedido **não** foi aberto)."
+PEDIDO_JA_ENVIADO = "Você já pediu o vínculo de **@{usuario}** há pouco e a equipe foi avisada. Continue com o código `{codigo}` na bio e espere o aviso no privado (você pode pedir de novo daqui a alguns minutos, com o mesmo código)."
+PEDIDO_AVISO_EQUIPE = "{cargos} novo pedido de vínculo do Instagram para conferir."
+PEDIDO_VELHO = "Esse pedido foi **substituído** por um mais novo (o código mudou). Use `/instagram pendentes` para ver o pedido atual."
+PEDIDO_PROPRIO = "Você não pode aprovar o **seu próprio** pedido. Peça para outra pessoa da equipe."
+SEM_PENDENTES = "Nenhum pedido de vínculo do Instagram esperando a equipe. ✅"
+PENDENTES_CABECALHO = "📸 **{n}** pedido(s) de vínculo esperando a equipe (mais antigos primeiro). Confira o código na bio e use os botões:"
+PEDIDO_CRIADO_EM = "**Pedido feito:** <t:{quando}:R>"
 PEDIDO_TITULO = "📸 Pedido de vínculo do Instagram"
 PEDIDO_CORPO = (
     "**Pessoa:** {pessoa} (`{pessoa_id}`)\n**Perfil:** [@{usuario}]({link})\n**Código que deve estar na bio:** `{codigo}`\n\n"
