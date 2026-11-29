@@ -10,6 +10,11 @@ está na mesma dimensão).
 Quem participa: quem está numa sala de voz da categoria (entrada ou temporárias) e tem a conta ligada (`/minecraft vincular`). Entrar
 na sala de entrada é o "sim"; sair para qualquer outra call, ou `/proximidade pausar`, é o "não". O bot nunca puxa ninguém de fora
 da categoria. Tudo desligável em /ajustes (`prox_ligada`).
+
+Privacidade: a categoria é INVISÍVEL para todo mundo (@everyone sem ver nem conectar). Só vê e entra quem está dentro do jogo agora com a
+conta ligada: a Kiza dá o cargo "🎧 Em jogo" a quem aparece nas posições do jogo e tira de quem sai (o jogo manda a lista de 3 em 3 s, e
+de 15 em 15 s mesmo sem mudança). Quem estiver numa sala da categoria sem estar no jogo é desconectado. Assim ninguém de fora entra na
+call nem vê quem está nela.
 """
 from __future__ import annotations
 
@@ -41,6 +46,10 @@ MAX_PONTOS = 60
 LIMITE_COORD = 30_000_000
 PAUSE_ENTRE_MOVES = 0.4
 VAZIA_ATE_APAGAR = 20.0
+NOME_CARGO = "🎧 Em jogo"
+TTL_EM_JOGO = 45.0  # o jogo repete a lista a cada 15 s; sem notícia por 45 s, ninguém conta como "em jogo"
+GRACA_INICIAL = 60.0  # logo depois de ligar o bot ainda não sabemos quem está no jogo: não tira nem desconecta ninguém
+AVISO_ENTRE_DMS = 600.0
 
 
 @dataclass(frozen=True)
@@ -137,6 +146,26 @@ def planejar(grupos: list[set[int]], atual: dict[int, int], temporarias: set[int
     return alvos
 
 
+def permitidos_validos(info: Optional[tuple[set[int], float]], agora: float, ttl: float, inicio: float, graca: float) -> Optional[set[int]]:
+    """Quem pode estar na call agora. `info` = (quem veio na última lista do jogo, quando chegou).
+
+    None = ainda não dá para saber (bot recém-ligado, sem nenhuma lista): não mexe em ninguém.
+    Conjunto vazio = ninguém (lista velha demais, ou passou a graça sem o jogo falar)."""
+    if info is not None:
+        return set(info[0]) if agora - info[1] <= ttl else set()
+    return None if agora - inicio < graca else set()
+
+
+def plano_acesso(permitidos: set[int], com_cargo: set[int]) -> tuple[set[int], set[int]]:
+    """(quem ganha o cargo, quem perde o cargo)."""
+    return permitidos - com_cargo, com_cargo - permitidos
+
+
+def cobre(atual: discord.PermissionOverwrite, esperado: discord.PermissionOverwrite) -> bool:
+    """O overwrite que existe já tem tudo o que o esperado define (campos que o esperado deixa em branco não importam)."""
+    return all(getattr(atual, nome) == valor for nome, valor in esperado if valor is not None)
+
+
 def validar_pontos(bruto: Any) -> list[tuple[str, str, Ponto]]:
     """Confere o corpo do /mc/prox: [(id do jogador, nome, ponto)]. Entrada estranha vira lista vazia ou é ignorada."""
     if not isinstance(bruto, dict) or not isinstance(bruto.get("pos"), list):
@@ -167,13 +196,21 @@ class Proximidade(commands.Cog):
         self._ultimo_move: dict[int, float] = {}
         self._vazia_desde: dict[int, float] = {}
         self._visto_em: dict[int, float] = {}  # guild -> quando chegou a última posição
+        self._em_jogo: dict[int, tuple[set[int], float]] = {}  # guild -> (ids do Discord de quem está no jogo, quando chegou a lista)
+        self._inicio = time.monotonic()
+        self._trava_acesso = asyncio.Lock()
+        self._avisado: dict[int, float] = {}  # user_id -> quando recebeu o último aviso no privado
+        self._avisou_sem_cargo: set[int] = set()
 
     # ------------------------------------------------------------------ ciclo de vida
     async def cog_load(self) -> None:
+        self._inicio = time.monotonic()
         self.limpar_salas.start()
+        self.vigiar_acesso.start()
 
     async def cog_unload(self) -> None:
         self.limpar_salas.cancel()
+        self.vigiar_acesso.cancel()
 
     # ------------------------------------------------------------------ canais
     async def ids_canais(self, guild_id: int) -> tuple[Optional[int], Optional[int]]:
@@ -192,6 +229,132 @@ class Proximidade(commands.Cog):
     @staticmethod
     def temporarias_de(categoria: Any, entrada: Any) -> list[Any]:
         return [c for c in categoria.voice_channels if c.id != entrada.id and c.name.startswith(PREFIXO_SALA)]
+
+    # ------------------------------------------------------------------ acesso (só quem está no jogo vê e entra)
+    def _permitidos(self, guild_id: int) -> Optional[set[int]]:
+        return permitidos_validos(self._em_jogo.get(guild_id), time.monotonic(), TTL_EM_JOGO, self._inicio, GRACA_INICIAL)
+
+    async def _cargo(self, guild: discord.Guild, criar: bool = True) -> Optional[discord.Role]:
+        """O cargo \"Em jogo\" (cria se faltar). None se não existe e não deu para criar."""
+        banco = self.bot.banco
+        valor = await banco.get_config(guild.id, "prox_cargo")
+        cargo = guild.get_role(int(valor)) if valor and valor.isdigit() else None
+        if cargo is not None or not criar:
+            return cargo
+        cargo = discord.utils.get(guild.roles, name=NOME_CARGO)
+        if cargo is None:
+            try:
+                cargo = await guild.create_role(name=NOME_CARGO, reason="Kiza: quem está no jogo vê a call de proximidade")
+            except discord.HTTPException:
+                log.warning("Não consegui criar o cargo %s", NOME_CARGO, exc_info=True)
+                return None
+        await banco.set_config(guild.id, "prox_cargo", str(cargo.id))
+        return cargo
+
+    @staticmethod
+    def _overwrites(guild: discord.Guild, cargo: discord.Role) -> dict[Any, discord.PermissionOverwrite]:
+        """Categoria privada: ninguém vê nem conecta, menos o cargo \"Em jogo\" e a própria Kiza."""
+        regras: dict[Any, discord.PermissionOverwrite] = {
+            guild.default_role: discord.PermissionOverwrite(view_channel=False, connect=False),
+            cargo: discord.PermissionOverwrite(view_channel=True, connect=True),
+        }
+        if guild.me is not None:
+            regras[guild.me] = discord.PermissionOverwrite(view_channel=True, connect=True)
+        return regras
+
+    async def _garantir_base(self, guild: discord.Guild, categoria: Any, entrada: Any, cargo: discord.Role) -> bool:
+        """Deixa a categoria, a entrada e as salas que já existem privadas (só mexe no que está diferente). False se faltou permissão."""
+        esperado = self._overwrites(guild, cargo)
+        for canal in (categoria, entrada, *self.temporarias_de(categoria, entrada)):
+            for alvo, regra in esperado.items():
+                if cobre(canal.overwrites_for(alvo), regra):
+                    continue
+                try:
+                    await canal.set_permissions(alvo, overwrite=regra, reason="Kiza: call de proximidade só para quem está no jogo")
+                except discord.HTTPException:
+                    log.warning("Não consegui tornar %s privado", canal, exc_info=True)
+                    return False
+        return True
+
+    async def _sincronizar_acesso(self, guild: discord.Guild, categoria: Any, entrada: Any) -> None:
+        """Cargo para quem está no jogo, sem cargo para quem saiu, e desconecta quem está na call sem estar no jogo."""
+        async with self._trava_acesso:
+            permitidos = self._permitidos(guild.id)
+            if permitidos is None:
+                return
+            cargo = await self._cargo(guild)
+            if cargo is None:
+                if guild.id not in self._avisou_sem_cargo:
+                    self._avisou_sem_cargo.add(guild.id)
+                    log.warning("Sem o cargo %s: a call fica visível; só vou desconectar quem não está no jogo (dê 'Gerenciar cargos' à Kiza)", NOME_CARGO)
+            elif await self._garantir_base(guild, categoria, entrada, cargo):
+                self._avisou_sem_cargo.discard(guild.id)
+                conceder, revogar = plano_acesso(permitidos, {m.id for m in cargo.members})
+                for uid in sorted(conceder):
+                    membro = guild.get_member(uid)
+                    if membro is None or membro.bot:
+                        continue
+                    try:
+                        await membro.add_roles(cargo, reason="Kiza: entrou no jogo")
+                    except discord.HTTPException:
+                        log.warning("Não consegui dar o cargo %s a %s", NOME_CARGO, uid, exc_info=True)
+                    await asyncio.sleep(0.2)
+                for uid in sorted(revogar):
+                    membro = guild.get_member(uid)
+                    if membro is None:
+                        continue
+                    try:
+                        await membro.remove_roles(cargo, reason="Kiza: saiu do jogo")
+                    except discord.HTTPException:
+                        log.warning("Não consegui tirar o cargo %s de %s", NOME_CARGO, uid, exc_info=True)
+                    await asyncio.sleep(0.2)
+            for sala in categoria.voice_channels:
+                for membro in list(sala.members):
+                    if not membro.bot and membro.id not in permitidos:
+                        await self._expulsar(membro)
+
+    async def _expulsar(self, membro: discord.Member) -> None:
+        try:
+            await membro.move_to(None, reason="Kiza: a call de proximidade é só para quem está no jogo")
+        except discord.HTTPException:
+            log.warning("Não consegui desconectar %s da call de proximidade", membro.id, exc_info=True)
+            return
+        agora = time.monotonic()
+        if agora - self._avisado.get(membro.id, -1e9) < AVISO_ENTRE_DMS:
+            return
+        self._avisado[membro.id] = agora
+        try:
+            await membro.send(textos.PROX_FORA_DO_JOGO)
+        except discord.HTTPException:
+            pass
+
+    @tasks.loop(seconds=10)
+    async def vigiar_acesso(self) -> None:
+        """Pega quem saiu do jogo (o jogo para de mandar) e arruma servidores que já tinham a categoria aberta."""
+        try:
+            for guild in self.bot.guilds:
+                categoria, entrada = await self.categoria_e_entrada(guild)
+                if categoria is None or entrada is None or not await self.ligada(guild.id):
+                    continue
+                await self._sincronizar_acesso(guild, categoria, entrada)
+        except Exception:
+            log.exception("Erro ao vigiar o acesso à call de proximidade")
+
+    @vigiar_acesso.before_loop
+    async def _antes_de_vigiar(self) -> None:
+        await self.bot.wait_until_ready()
+
+    @commands.Cog.listener()
+    async def on_voice_state_update(self, membro: discord.Member, antes: discord.VoiceState, depois: discord.VoiceState) -> None:
+        """Entrou numa sala da categoria sem estar no jogo (quem tem acesso total, como admin, ignora o bloqueio de ver): desconecta na hora."""
+        if membro.bot or depois.channel is None or depois.channel == antes.channel:
+            return
+        categoria, entrada = await self.categoria_e_entrada(membro.guild)
+        if categoria is None or entrada is None or depois.channel.category_id != categoria.id or not await self.ligada(membro.guild.id):
+            return
+        permitidos = self._permitidos(membro.guild.id)
+        if permitidos is not None and membro.id not in permitidos:
+            await self._expulsar(membro)
 
     # ------------------------------------------------------------------ processamento
     async def ligada(self, guild_id: int) -> bool:
@@ -226,6 +389,15 @@ class Proximidade(commands.Cog):
         espera = await banco.ajuste(guild_id, "prox_espera_seg")
         max_salas = await banco.ajuste(guild_id, "prox_max_salas")
 
+        # quem está no jogo agora (com a conta ligada), esteja ou não numa call: é isso que libera ver e entrar na categoria
+        vinculados: dict[int, Ponto] = {}
+        for mc_id, nome, ponto in pontos:
+            vinculo = await banco.mc_vinculo_de_jogador(guild_id, mc_id, nome)
+            if vinculo is not None:
+                vinculados[int(vinculo["user_id"])] = ponto
+        self._em_jogo[guild_id] = (set(vinculados), time.monotonic())
+        await self._sincronizar_acesso(guild, categoria, entrada)
+
         temporarias = self.temporarias_de(categoria, entrada)
         ids_temporarias = {c.id for c in temporarias}
         em_voz: dict[int, Any] = {}  # user_id -> membro (só quem está numa sala da categoria)
@@ -236,11 +408,7 @@ class Proximidade(commands.Cog):
                 atual[m.id] = sala.id
         # posição de cada pessoa ligada que está na voz da categoria e não pausou
         por_usuario: dict[int, Ponto] = {}
-        for mc_id, nome, ponto in pontos:
-            vinculo = await banco.mc_vinculo_de_jogador(guild_id, mc_id, nome)
-            if vinculo is None:
-                continue
-            uid = int(vinculo["user_id"])
+        for uid, ponto in vinculados.items():
             if uid in em_voz and not await banco.get_config(guild_id, f"prox_pausa_{uid}"):
                 por_usuario[uid] = ponto
         if not por_usuario:
@@ -281,7 +449,7 @@ class Proximidade(commands.Cog):
         n = numero
         while f"{PREFIXO_SALA}{n}" in existentes:
             n += 1
-        return await categoria.create_voice_channel(f"{PREFIXO_SALA}{n}", reason="Kiza: grupo de proximidade")
+        return await categoria.create_voice_channel(f"{PREFIXO_SALA}{n}", overwrites=categoria.overwrites, reason="Kiza: grupo de proximidade")
 
     # ------------------------------------------------------------------ limpeza das salas vazias
     @tasks.loop(seconds=15)
@@ -318,15 +486,25 @@ class Proximidade(commands.Cog):
         await interaction.response.defer(ephemeral=True)
         categoria, entrada = await self.categoria_e_entrada(guild)
         banco = self.bot.banco
+        cargo = await self._cargo(guild)
+        if cargo is None:
+            await interaction.followup.send(textos.PROX_SEM_PERMISSAO, ephemeral=True)
+            return
+        regras = self._overwrites(guild, cargo)
+        fechada = True
         try:
             if categoria is None:
-                categoria = await guild.create_category(NOME_CATEGORIA, reason="Kiza: chat de proximidade")
+                categoria = await guild.create_category(NOME_CATEGORIA, overwrites=regras, reason="Kiza: chat de proximidade")
                 await banco.set_config(guild.id, "prox_categoria", str(categoria.id))
             if entrada is None:
-                entrada = await categoria.create_voice_channel(NOME_ENTRADA, reason="Kiza: chat de proximidade")
+                entrada = await categoria.create_voice_channel(NOME_ENTRADA, overwrites=regras, reason="Kiza: chat de proximidade")
                 await banco.set_config(guild.id, "prox_entrada", str(entrada.id))
+            else:  # já existia (versão antiga, aberta a todos): fecha
+                fechada = await self._garantir_base(guild, categoria, entrada, cargo)
         except discord.HTTPException:
             log.warning("Não consegui criar a categoria de proximidade", exc_info=True)
+            fechada = False
+        if not fechada:
             await interaction.followup.send(textos.PROX_SEM_PERMISSAO, ephemeral=True)
             return
         await interaction.followup.send(textos.PROX_CONFIGURADO.format(entrada=entrada.mention, distancia=await banco.ajuste(guild.id, "prox_entrar")), ephemeral=True)
@@ -359,6 +537,8 @@ class Proximidade(commands.Cog):
             linhas.append(textos.PROX_STATUS_ENTRADA.format(sala=entrada.mention, n=len(entrada.members)))
             for sala in self.temporarias_de(categoria, entrada):
                 linhas.append(textos.PROX_STATUS_SALA.format(sala=sala.mention, quem=", ".join(m.display_name for m in sala.members) or "(vazia)"))
+        permitidos = self._permitidos(guild.id)
+        linhas.append(textos.PROX_STATUS_ACESSO.format(n="ainda sem lista do jogo" if permitidos is None else len(permitidos)))
         visto = self._visto_em.get(guild.id)
         linhas.append(textos.PROX_STATUS_VISTO.format(quando=f"<t:{int(visto)}:R>" if visto else "ainda não chegou posição do jogo"))
         linhas.append(textos.PROX_STATUS_AJUSTES.format(
