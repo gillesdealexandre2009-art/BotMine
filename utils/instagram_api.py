@@ -237,7 +237,8 @@ async def perfil(http: Http, token: str) -> dict[str, str]:
 
 async def midias(http: Http, token: str, ig_user_id: str, limite: int = 12) -> list[dict[str, Any]]:
     """As mídias mais recentes do próprio usuário (mais novas primeiro)."""
-    status, corpo = await http.get(f"{URL_GRAFO}/{VERSAO}/{ig_user_id}/media", {"fields": CAMPOS_MIDIA, "limit": str(max(1, min(limite, 25))), "access_token": token})
+    alvo = ig_user_id or "me"  # sem o id, o próprio token diz de quem são as mídias
+    status, corpo = await http.get(f"{URL_GRAFO}/{VERSAO}/{alvo}/media", {"fields": CAMPOS_MIDIA, "limit": str(max(1, min(limite, 25))), "access_token": token})
     if status != 200 or not isinstance(corpo, dict) or not isinstance(corpo.get("data"), list):
         raise _erro(status, corpo)
     return [m for m in corpo["data"] if isinstance(m, dict)]
