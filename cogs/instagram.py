@@ -29,7 +29,7 @@ import textos_instagram as T
 from site_api import url_painel
 from utils import cofre
 from utils import instagram_api as API
-from utils.helpers import canal_da_funcao, embed, enviar_log, publicar_ou_editar, responder, truncar
+from utils.helpers import CANAL_ESPELHO, canal_da_funcao, embed, enviar_log, publicar_ou_editar, responder, truncar
 from utils.permissoes import checar_membro, exigir_nivel, nivel_do_membro
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -40,6 +40,7 @@ COR = 0xE1306C  # rosa do Instagram
 TAMANHO_MAX = 8 * 1024 * 1024
 TIPOS_IMAGEM = {"image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp", "image/gif": "gif"}
 LEGENDA_MAX = 300
+LEMBRETE_MIN_S = 600  # quem pede de novo o mesmo @ só reenvia o aviso à equipe depois disto
 USUARIO_RE = re.compile(r"^[a-z0-9._]{1,30}$")
 HOSTS = {"instagram.com", "www.instagram.com", "instagr.am", "www.instagr.am"}
 CONVITE_RE = re.compile(r"(?:https?://)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com/invite)/\S+", re.I)
@@ -243,55 +244,107 @@ class Instagram(commands.Cog):
         atual = await banco.insta_vinculo(guild.id, interaction.user.id)
         if atual and atual["estado"] == "aprovado" and atual["usuario"] == limpo:
             return await responder(interaction, T.JA_APROVADO)
+        if await banco.insta_arroba_em_uso(guild.id, limpo, interaction.user.id):
+            return await responder(interaction, T.ARROBA_EM_USO)
         canal = await self.canal_equipe(guild)
         if canal is None:
             return await responder(interaction, T.SEM_CANAL_EQUIPE)
-        codigo = gerar_codigo()
-        await banco.insta_pedir(guild.id, interaction.user.id, limpo, codigo)
+        agora_s = int(time.time())
+        if atual and atual["estado"] == "pendente" and atual["usuario"] == limpo:
+            if agora_s - int(atual["criado_em"]) < LEMBRETE_MIN_S:
+                return await responder(interaction, T.PEDIDO_JA_ENVIADO.format(usuario=limpo, codigo=atual["codigo"]))
+            codigo = atual["codigo"] or gerar_codigo()  # mesmo código: o aviso antigo da equipe continua valendo
+        else:
+            codigo = gerar_codigo()
         corpo = T.PEDIDO_CORPO.format(pessoa=interaction.user.mention, pessoa_id=interaction.user.id, usuario=limpo, link=link_do_perfil(limpo), codigo=codigo)
-        try:
-            await canal.send(embed=embed(T.PEDIDO_TITULO, corpo, COR), view=view_pedido(interaction.user.id), allowed_mentions=discord.AllowedMentions.none())
+        cargos = await self.cargos_da_equipe(guild)
+        aviso = T.PEDIDO_AVISO_EQUIPE.format(cargos=" ".join(c.mention for c in cargos)) if cargos else None
+        try:  # primeiro avisa a equipe; só depois grava o pedido (se o aviso falhar, o vínculo que a pessoa já tinha não se perde)
+            await canal.send(
+                aviso, embed=embed(T.PEDIDO_TITULO, corpo, COR), view=view_pedido(interaction.user.id), allowed_mentions=discord.AllowedMentions(roles=cargos, users=False, everyone=False)
+            )
         except discord.HTTPException:
             log.warning("Não consegui mandar o pedido de vínculo do Instagram para a equipe", exc_info=True)
-            await banco.insta_desvincular(guild.id, interaction.user.id)
             return await responder(interaction, T.SEM_CANAL_EQUIPE)
+        await banco.insta_pedir(guild.id, interaction.user.id, limpo, codigo)
         await responder(interaction, T.PEDIDO_ENVIADO.format(usuario=limpo, link=link_do_perfil(limpo), codigo=codigo))
 
+    async def cargos_da_equipe(self, guild: discord.Guild) -> list[discord.Role]:
+        """Cargos da equipe (nível Staff para cima) que podem ser mencionados, para avisar que há pedido esperando (no máximo 5)."""
+        mapa = await self.bot.banco.mapa_niveis(guild.id)
+        cargos = [guild.get_role(i) for i, n in mapa.items() if n >= config.NIVEL_STAFF]
+        return [c for c in cargos if c is not None and not c.is_default()][:5]
+
     async def canal_equipe(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
-        """Onde a equipe recebe os pedidos: o canal de logs de moderação do /setup."""
-        canal_id = await self.bot.banco.get_config_int(guild.id, "canal_logs_mod")
-        canal = guild.get_channel(canal_id) if canal_id else None
-        if isinstance(canal, discord.TextChannel) and canal.permissions_for(guild.me).send_messages:
-            return canal
+        """Onde a equipe recebe os pedidos: o canal de logs de moderação do /setup (ou, se faltar, o registro de decisões da equipe)."""
+        for chave in ("canal_logs_mod", CANAL_ESPELHO["decisoes"]):
+            canal_id = await self.bot.banco.get_config_int(guild.id, chave)
+            canal = guild.get_channel(canal_id) if canal_id else None
+            if isinstance(canal, discord.TextChannel):
+                perms = canal.permissions_for(guild.me)
+                if perms.view_channel and perms.send_messages and perms.embed_links:
+                    return canal
         return None
+
+    async def _encerrar_pedido(self, interaction: discord.Interaction, texto: str) -> None:
+        """Pedido que não vale mais: tira os botões da mensagem (não dá para clicar de novo) e explica."""
+        try:
+            await interaction.response.edit_message(view=None)
+        except discord.HTTPException:
+            pass
+        await responder(interaction, texto)
 
     async def decidir(self, interaction: discord.Interaction, acao: str, user_id: int) -> None:
         guild = interaction.guild
         if guild is None or not isinstance(interaction.user, discord.Member):
             return
-        if await nivel_do_membro(self.bot, interaction.user) < config.NIVEL_STAFF:
+        nivel = await nivel_do_membro(self.bot, interaction.user)
+        if nivel < config.NIVEL_STAFF:
             return await responder(interaction, T.PEDIDO_SEM_PODER)
         banco = self.bot.banco
         vinculo = await banco.insta_vinculo(guild.id, user_id)
+        if vinculo is None or vinculo["estado"] != "pendente":
+            return await self._encerrar_pedido(interaction, T.PEDIDO_SUMIU)  # decidido por outra pessoa, desligado, ou já aprovado pela conexão oficial
+        mensagem = interaction.message
+        texto_msg = (mensagem.embeds[0].description or "") if mensagem and mensagem.embeds else ""
+        if vinculo["codigo"] and texto_msg and vinculo["codigo"] not in texto_msg:
+            return await self._encerrar_pedido(interaction, T.PEDIDO_VELHO)  # a pessoa pediu outro @ depois: esta mensagem é de um pedido antigo
+        if acao == "aprovar" and user_id == interaction.user.id and nivel < config.NIVEL_ADMIN:
+            return await responder(interaction, T.PEDIDO_PROPRIO)
         r = await banco.insta_decidir(guild.id, user_id, acao == "aprovar", interaction.user.id)
         if r == "sem_pedido":
-            return await responder(interaction, T.PEDIDO_SUMIU)
+            return await self._encerrar_pedido(interaction, T.PEDIDO_SUMIU)
         if r == "em_uso":
             return await responder(interaction, T.PEDIDO_EM_USO)
         rotulo = (T.PEDIDO_APROVADO if acao == "aprovar" else T.PEDIDO_RECUSADO).format(staff=interaction.user.display_name)
         try:
-            e = interaction.message.embeds[0] if interaction.message and interaction.message.embeds else embed(T.PEDIDO_TITULO, "", COR)
+            e = mensagem.embeds[0] if mensagem and mensagem.embeds else embed(T.PEDIDO_TITULO, "", COR)
             e.add_field(name="Decisão", value=rotulo, inline=False)
             await interaction.response.edit_message(embed=e, view=None)
         except discord.HTTPException:
             await responder(interaction, rotulo)
-        usuario = vinculo["usuario"] if vinculo else "?"
+        usuario = vinculo["usuario"]
         membro = guild.get_member(user_id)
         if membro is not None:
             try:
                 await membro.send((T.DM_APROVADO if acao == "aprovar" else T.DM_RECUSADO).format(usuario=usuario))
             except discord.HTTPException:
                 pass
+
+    @grupo.command(name="pendentes", description="(Equipe) Lista os pedidos de vínculo do Instagram esperando aprovação.")
+    @exigir_nivel(config.NIVEL_STAFF)
+    async def pendentes(self, interaction: discord.Interaction) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        lista = await self.bot.banco.insta_pendentes(guild.id, 10)
+        if not lista:
+            return await responder(interaction, T.SEM_PENDENTES)
+        await interaction.response.defer(ephemeral=True)
+        await responder(interaction, T.PENDENTES_CABECALHO.format(n=len(lista)))
+        for p in lista:
+            corpo = T.PEDIDO_CORPO.format(pessoa=f"<@{p['user_id']}>", pessoa_id=p["user_id"], usuario=p["usuario"], link=link_do_perfil(p["usuario"]), codigo=p["codigo"])
+            corpo += "\n" + T.PEDIDO_CRIADO_EM.format(quando=p["criado_em"])
+            await responder(interaction, embed=embed(T.PEDIDO_TITULO, corpo, COR), view=view_pedido(p["user_id"]), allowed_mentions=discord.AllowedMentions.none())
 
     # ------------------------------------------------------------------ conexão oficial (posts automáticos)
     @staticmethod
