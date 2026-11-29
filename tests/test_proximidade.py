@@ -1,6 +1,12 @@
 """Chat de proximidade: agrupamento com histerese, plano de salas e validação do corpo de /mc/prox."""
+import asyncio
+import time
+from types import SimpleNamespace
+
+import discord
+
 import config
-from cogs_minecraft.proximidade import Ponto, agrupar, planejar, validar_pontos
+from cogs_minecraft.proximidade import GRACA_INICIAL, TTL_EM_JOGO, Ponto, Proximidade, agrupar, cobre, permitidos_validos, planejar, plano_acesso, validar_pontos
 
 
 def p(x, z=0.0, d="overworld", livre=True, y=64.0, zona=""):
@@ -108,3 +114,117 @@ def test_changelog_do_minecraft_cabe_no_embed_e_tem_chaves_unicas():
     assert len(chaves) == len(set(chaves)) and chaves
     for _c, titulo, texto in textos.CHANGELOG_MC:
         assert len(titulo) <= 256 and len(texto) <= 4000
+
+
+# ---------------------------------------------------------------- privacidade: só quem está no jogo vê e entra
+
+
+def test_permitidos_validos_graca_ttl_e_lista_do_jogo():
+    # recém-ligado e sem lista: não dá para saber (não mexe em ninguém)
+    assert permitidos_validos(None, 10.0, TTL_EM_JOGO, 0.0, GRACA_INICIAL) is None
+    # passou a graça e o jogo nunca falou: ninguém está no jogo
+    assert permitidos_validos(None, 100.0, TTL_EM_JOGO, 0.0, GRACA_INICIAL) == set()
+    # lista fresca vale; lista velha demais não vale
+    assert permitidos_validos(({1, 2}, 50.0), 60.0, TTL_EM_JOGO, 0.0, GRACA_INICIAL) == {1, 2}
+    assert permitidos_validos(({1, 2}, 50.0), 50.0 + TTL_EM_JOGO + 1, TTL_EM_JOGO, 0.0, GRACA_INICIAL) == set()
+    # lista vazia e fresca (todo mundo saiu do jogo) = ninguém
+    assert permitidos_validos((set(), 50.0), 51.0, TTL_EM_JOGO, 0.0, GRACA_INICIAL) == set()
+
+
+def test_plano_acesso_da_e_tira_o_cargo():
+    assert plano_acesso({1, 2, 3}, {3, 4}) == ({1, 2}, {4})
+    assert plano_acesso(set(), {5}) == (set(), {5})
+    assert plano_acesso({1}, {1}) == (set(), set())
+
+
+def test_cobre_ignora_campos_em_branco_mas_exige_os_definidos():
+    esperado = discord.PermissionOverwrite(view_channel=False, connect=False)
+    assert cobre(discord.PermissionOverwrite(view_channel=False, connect=False, speak=True), esperado)
+    assert not cobre(discord.PermissionOverwrite(view_channel=False), esperado)
+    assert not cobre(discord.PermissionOverwrite(view_channel=True, connect=False), esperado)
+
+
+class _Sala:
+    def __init__(self, id, nome, membros=()):
+        self.id, self.name, self.members = id, nome, list(membros)
+        self.category_id = 10
+        self.regras = {}
+
+    def overwrites_for(self, alvo):
+        return self.regras.get(alvo, discord.PermissionOverwrite())
+
+    async def set_permissions(self, alvo, overwrite=None, reason=None):
+        self.regras[alvo] = overwrite
+
+
+class _Membro:
+    def __init__(self, id, bot=False):
+        self.id, self.bot, self.roles_dados, self.roles_tirados, self.desconectado, self.dms = id, bot, [], [], False, []
+
+    async def add_roles(self, cargo, reason=None):
+        self.roles_dados.append(cargo)
+        cargo.members.append(self)
+
+    async def remove_roles(self, cargo, reason=None):
+        self.roles_tirados.append(cargo)
+        cargo.members.remove(self)
+
+    async def move_to(self, canal, reason=None):
+        assert canal is None
+        self.desconectado = True
+
+    async def send(self, texto):
+        self.dms.append(texto)
+
+
+def _cog_falso(membros):
+    class Cargo:
+        id = 500
+
+        def __init__(self):
+            self.members = []
+
+    cargo = Cargo()
+    entrada = _Sala(1, "🎧 Entrada (fale com quem está perto)", [membros[3]])  # 3 = intruso na call
+    cat = _Sala(10, "cat")
+    categoria = SimpleNamespace(id=10, voice_channels=[entrada], overwrites_for=cat.overwrites_for, set_permissions=cat.set_permissions)
+    eu = object()
+    guild = SimpleNamespace(id=7, me=eu, default_role="everyone", get_role=lambda i: cargo if i == 500 else None, get_member=lambda i: membros.get(i), roles=[cargo])
+    cfg = {"prox_cargo": "500"}
+
+    async def get_config(g, chave):
+        return cfg.get(chave)
+
+    cog = Proximidade.__new__(Proximidade)
+    cog.bot = SimpleNamespace(banco=SimpleNamespace(get_config=get_config))
+    cog._em_jogo, cog._inicio, cog._trava_acesso = {}, time.monotonic() - 1000, asyncio.Lock()
+    cog._avisado, cog._avisou_sem_cargo = {}, set()
+    return cog, guild, categoria, entrada, cargo
+
+
+def test_sincronizar_acesso_fecha_a_categoria_da_cargo_a_quem_joga_e_desconecta_intruso():
+    async def c():
+        membros = {1: _Membro(1), 2: _Membro(2), 3: _Membro(3)}
+        cog, guild, categoria, entrada, cargo = _cog_falso(membros)
+        cargo.members.append(membros[2])  # 2 tinha o cargo mas saiu do jogo
+        cog._em_jogo[7] = ({1}, time.monotonic())  # só o 1 está no jogo agora
+        await cog._sincronizar_acesso(guild, categoria, entrada)
+        # @everyone não vê nem conecta; o cargo vê e conecta; a Kiza também
+        assert categoria.overwrites_for("everyone").view_channel is False and entrada.overwrites_for("everyone").connect is False
+        assert entrada.overwrites_for(cargo).view_channel is True
+        # quem joga ganha o cargo, quem saiu perde
+        assert membros[1].roles_dados == [cargo] and membros[2].roles_tirados == [cargo]
+        # quem está na call sem estar no jogo é desconectado e avisado (uma vez)
+        assert membros[3].desconectado and len(membros[3].dms) == 1
+        assert not membros[1].desconectado
+    asyncio.run(c())
+
+
+def test_sincronizar_acesso_nao_mexe_em_ninguem_logo_depois_de_ligar_o_bot():
+    async def c():
+        intruso = _Membro(3)
+        cog, guild, categoria, entrada, cargo = _cog_falso({1: _Membro(1), 2: _Membro(2), 3: intruso})
+        cog._inicio = time.monotonic()  # acabou de ligar e o jogo ainda não mandou lista
+        await cog._sincronizar_acesso(guild, categoria, entrada)
+        assert not intruso.desconectado and categoria.overwrites_for("everyone").view_channel is None
+    asyncio.run(c())
