@@ -145,3 +145,118 @@ def test_post_curtida_denuncia_e_estado(tmp_path):
             await b.fechar()
 
     rodar(c)
+
+
+# ------------------------------------------------------------------ verificação pela equipe (pendentes, pedido velho, @ em uso)
+def test_banco_lista_pendentes_e_sabe_se_o_arroba_esta_em_uso(tmp_path):
+    async def c():
+        b = Banco(str(tmp_path / "t.db"))
+        await b.conectar()
+        try:
+            await b.insta_pedir(G, U, "ana", "VULPUS-AAAAAA")
+            await b.insta_pedir(G, V, "beto", "VULPUS-BBBBBB")
+            pend = await b.insta_pendentes(G)
+            assert {p["user_id"] for p in pend} == {U, V} and all(p["codigo"] and p["criado_em"] for p in pend)
+            assert await b.insta_pendentes(2) == []  # outro servidor
+            assert await b.insta_arroba_em_uso(G, "ana", V) is False  # pendente não trava o @
+            assert await b.insta_decidir(G, U, True, 7) == "ok"
+            assert await b.insta_arroba_em_uso(G, "ana", V) is True and await b.insta_arroba_em_uso(G, "ana", U) is False
+            assert {p["user_id"] for p in await b.insta_pendentes(G)} == {V}  # decidido sai da lista
+            assert "criado_em" in (await b.insta_vinculo(G, V))  # type: ignore[operator]
+        finally:
+            await b.fechar()
+
+    rodar(c)
+
+
+class _Resp:
+    def __init__(self):
+        self.editado = None
+        self.feito = False
+
+    def is_done(self):
+        return self.feito
+
+    async def edit_message(self, **kw):
+        self.editado, self.feito = kw, True
+
+    async def send_message(self, **kw):
+        self.enviado, self.feito = kw, True
+
+
+class _Seguimento:
+    def __init__(self):
+        self.msgs = []
+
+    async def send(self, **kw):
+        self.msgs.append(kw)
+
+
+def test_decidir_pedido_velho_ou_decidido_tira_os_botoes_e_nao_aprova(tmp_path):
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    import discord
+    from cogs.instagram import Instagram
+
+    async def c():
+        b = Banco(str(tmp_path / "t.db"))
+        await b.conectar()
+        try:
+            await b.insta_pedir(G, U, "ana", "VULPUS-NOVO11")  # o pedido atual tem o código NOVO
+            cog = Instagram.__new__(Instagram)
+            cog.bot = SimpleNamespace(banco=b)
+
+            class Staff(discord.Member):
+                def __init__(self):
+                    pass
+
+                id = 7
+                display_name = "Staff"
+
+            staff = Staff()
+            guild = SimpleNamespace(id=G, get_member=lambda i: None)
+
+            def inter(descricao):
+                msg = SimpleNamespace(embeds=[discord.Embed(description=descricao)])
+                return SimpleNamespace(guild=guild, user=staff, message=msg, response=_Resp(), followup=_Seguimento())
+
+            async def nivel(bot, m):
+                return 2
+
+            with patch("cogs.instagram.nivel_do_membro", nivel):
+                velho = inter("... Código que deve estar na bio: `VULPUS-VELHO0` ...")
+                await cog.decidir(velho, "aprovar", U)
+                assert velho.response.editado == {"view": None}  # botões somem
+                assert await b.insta_usuario(G, U) is None  # NÃO aprovou com base no pedido antigo
+                assert (await b.insta_vinculo(G, U))["estado"] == "pendente"  # type: ignore[index]
+
+                atual = inter("... Código que deve estar na bio: `VULPUS-NOVO11` ...")
+                await cog.decidir(atual, "aprovar", U)
+                assert await b.insta_usuario(G, U) == "ana"  # pedido atual aprova
+
+                de_novo = inter("... `VULPUS-NOVO11` ...")
+                await cog.decidir(de_novo, "aprovar", U)  # já decidido: só tira os botões
+                assert de_novo.response.editado == {"view": None}
+        finally:
+            await b.fechar()
+
+    rodar(c)
+
+
+def test_api_midias_sem_user_id_usa_me():
+    from utils import instagram_api as API
+
+    async def c():
+        vistas = []
+
+        class Rede:
+            async def get(self, url, params):
+                vistas.append(url)
+                return 200, {"data": []}
+
+        await API.midias(Rede(), "tok", "", 5)
+        await API.midias(Rede(), "tok", "123", 5)
+        assert vistas[0].endswith("/me/media") and vistas[1].endswith("/123/media")
+
+    rodar(c)
