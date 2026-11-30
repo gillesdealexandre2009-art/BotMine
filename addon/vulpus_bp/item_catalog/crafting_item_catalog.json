@@ -213,6 +213,19 @@
             ]
           },
           {
+            "group_identifier": {
+              "icon": "vulpus:dragao_helmet",
+              "name": "vulpus:itemGroup.name.vulpus_dragao"
+            },
+            "items": [
+              "vulpus:dragao_boots",
+              "vulpus:dragao_chestplate",
+              "vulpus:dragao_helmet",
+              "vulpus:dragao_leggings",
+              "vulpus:escama_dragao"
+            ]
+          },
+          {
             "items": [
               "vulpus:varinha_lamento"
             ]

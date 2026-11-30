@@ -4,6 +4,12 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 30/11/2026: Armadura do Dragão ganha pasta no criativo e passa a funcionar com /give
+
+🐉 As 4 peças da **Armadura do Dragão** e a **Escama do Dragão** não eram reconhecidas pelo servidor (`/give` dava erro de sintaxe) porque item sem `menu_category` não é registrado. Agora estão na pasta "VULPUS — Armadura do Dragão" (equipamento do criativo). A regra continua: a peça é de quem a forjou/vestiu primeiro.
+
+---
+
 ## 27/11/2026: inventário criativo organizado em pastas ("+")
 
 📁 O criativo da VULPUS agora tem **14 pastas expansíveis** (as que abrem e fecham com o "+"), cada uma com ícone próprio, em vez de itens soltos:

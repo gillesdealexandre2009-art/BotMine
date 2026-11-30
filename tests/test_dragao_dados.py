@@ -17,7 +17,7 @@ def test_pecas_do_dragao_existem_fora_do_criativo_e_com_nome():
     for peca in PECAS:
         item = json.loads((BP / "items" / f"dragao_{peca}.json").read_text(encoding="utf-8"))["minecraft:item"]
         assert item["description"]["identifier"] == f"vulpus:dragao_{peca}"
-        assert "menu_category" not in item["description"], "a armadura é conquistada: fora do menu do criativo"
+        assert item["description"]["menu_category"]["category"] == "equipment", "item sem categoria não é registrado: o servidor dá erro de sintaxe no /give"
         assert (RP / "attachables" / f"dragao_{peca}.json").exists() and (RP / "attachables" / f"dragao_{peca}.player.json").exists()
         assert (RP / "textures" / "vulpus" / "itens" / f"dragao_{peca}.png").exists()
         for idioma in ("pt_BR", "en_US"):

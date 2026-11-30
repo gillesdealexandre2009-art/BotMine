@@ -4,7 +4,7 @@ Faz três coisas (tudo idempotente):
   1. `description.menu_category` de cada item/bloco (categoria + grupo);
   2. o catálogo `vulpus_bp/item_catalog/crafting_item_catalog.json`, que é o que faz o grupo virar uma pasta com ícone que abre e fecha (sem ele os itens ficam soltos);
   3. os nomes dos grupos nos textos (`vulpus_rp/texts/*.lang`).
-Identificadores de item/bloco nunca mudam. Itens de teste, a Armadura do Dragão e as forjas ficam fora do criativo (é de propósito).
+Identificadores de item/bloco nunca mudam. Itens de teste, as forjas ficam fora do criativo (é de propósito).
 O ícone de um grupo é sempre um item/bloco CUSTOM da própria VULPUS (usar item do jogo como ícone quebra a abertura do grupo: bug conhecido do Bedrock, MCPE-189368).
 Uso: python tools/categorias_criativo.py [--escrever]
 """
@@ -36,6 +36,7 @@ GRUPOS = {
     "bocchi": ("equipment", "VULPUS — BOCCHI (BOOSTER)", "bocchi_helmet"),
     "cavaleiro": ("equipment", "VULPUS — CAVALEIRO KNT (BOOSTER)", "cavaleiro_helmet"),
     "mikudayo": ("equipment", "VULPUS — MIKUDAYO (BOOSTER)", "mikudayo_helmet"),
+    "dragao": ("equipment", "VULPUS — ARMADURA DO DRAGÃO", "dragao_helmet"),
     # Itens
     "discos": ("items", "VULPUS — DISCOS MUSICAIS", "disco_laco_ambar"),
     "utilitarios": ("items", "VULPUS — UTILITÁRIOS", "menu"),
@@ -45,7 +46,7 @@ CATEGORIAS = ("construction", "equipment", "items")  # ordem das abas no catálo
 
 COLECOES = ("kitsune", "caudas", "cristal", "bocchi", "cavaleiro", "mikudayo")
 PECAS = ("helmet", "chestplate", "leggings", "boots", "sword", "axe", "pickaxe", "shovel", "hoe", "spear")
-FORA = re.compile(r"^(teste_|dragao_|escama_dragao|forja_|jukebox_topo)")  # itens de teste, Armadura do Dragão e forjas ficam fora do inventário
+FORA = re.compile(r"^(teste_|forja_|jukebox_topo)")  # itens de teste e forjas ficam fora do inventário
 # itens que ficam na aba mas SEM pasta (sozinhos, uma pasta não faria sentido)
 SEM_PASTA = {"varinha_lamento": "equipment"}
 
@@ -69,6 +70,8 @@ def grupo_de(tipo: str, nome: str) -> str | None:
         prefixo, _, peca = nome.partition("_")
         if prefixo in COLECOES and peca in PECAS:
             return prefixo
+        if nome.startswith("dragao_") or nome == "escama_dragao":
+            return "dragao"
         if nome == "menu":
             return "utilitarios"
         return None
