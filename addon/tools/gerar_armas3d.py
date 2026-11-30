@@ -25,6 +25,7 @@ sys.dont_write_bytecode = True
 
 import armas3d_base as B  # noqa: E402
 import armas3d_designs as D  # noqa: E402
+import armas3d_lancas as LA  # noqa: E402
 import armas3d_tridentes as TR  # noqa: E402
 import armaduras_motor as M  # noqa: E402
 import gerar_armaduras as GA  # noqa: E402
@@ -86,12 +87,8 @@ def geometrias(tema: str) -> dict:
 
 
 def cubos_haste(tema: str, tipo: str):
-    """Cubos da lança ou do tridente no quadro da cabeça chata em x-y (a lança é girada 90 graus em y; o tridente já nasce assim)."""
-    if tipo == "trident":
-        return TR.TRIDENTES[tema]()
-    # o enfeite que pendia do pé do cabo (abaixo de y = 9,2) fica de fora: na haste presa à mão ele cairia justo no pulso de quem segura
-    cubos = [c for c in D.cubos(tema, tipo) if c["o"][1] >= 9.0]
-    return [B.girar_y90(c) for c in cubos]
+    """Cubos da lança ou do tridente, já no quadro da cabeça chata em x-y (armas3d_lancas.py e armas3d_tridentes.py)."""
+    return TR.TRIDENTES[tema]() if tipo == "trident" else LA.LANCAS[tema]()
 
 
 def attachable(tema: str, tipo: str) -> dict:

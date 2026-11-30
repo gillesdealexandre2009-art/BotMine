@@ -76,7 +76,7 @@ def test_ferramentas_de_cada_tema_sao_diferentes_entre_si():
     """Nenhum tema repete o desenho de outro: os conjuntos de cubos (sem a cor) têm silhuetas próprias."""
     def silhueta(tema, tipo):
         return json.dumps([[round(v, 2) for v in (*c["o"], *c["s"])] for c in D.cubos(tema, tipo)])
-    for tipo in ("axe", "pickaxe", "shovel", "hoe", "trident"):
+    for tipo in ("axe", "pickaxe", "shovel", "hoe", "spear", "trident"):
         assert len({silhueta(t, tipo) for t in TEMAS}) == len(TEMAS), tipo
 
 

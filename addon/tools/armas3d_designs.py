@@ -363,6 +363,9 @@ def cubos(tema, tipo):
     if tipo == "trident":
         from armas3d_tridentes import TRIDENTES
         return TRIDENTES[tema]()
+    if tipo == "spear":
+        from armas3d_lancas import LANCAS
+        return LANCAS[tema]()
     from armas3d_ferramentas import NOVAS  # import tardio: aquele arquivo importa este
     novo = NOVAS.get((tema, tipo))
     return novo() if novo else CONSTRUTORES[tipo](tema)
