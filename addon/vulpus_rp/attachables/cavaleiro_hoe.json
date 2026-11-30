@@ -15,8 +15,8 @@
         "default": "geometry.vulpus.arma_cavaleiro_hoe"
       },
       "animations": {
-        "empunhar_primeira_pessoa": "animation.vulpus.arma.hoe.primeira_pessoa",
-        "empunhar_terceira_pessoa": "animation.vulpus.arma.hoe.terceira_pessoa"
+        "empunhar_primeira_pessoa": "animation.vulpus.arma.cavaleiro.hoe.primeira_pessoa",
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.cavaleiro.hoe.terceira_pessoa"
       },
       "scripts": {
         "animate": [

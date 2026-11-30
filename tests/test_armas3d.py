@@ -1,4 +1,4 @@
-"""Armas 3D cosméticas (espada, machado, picareta, pá, enxada e lança de 5 temas): mesmos números da Netherite, modelo, attachable, ícone e textos."""
+"""Armas 3D cosméticas (espada, machado, picareta, pá, enxada e lança de 6 temas; o tridente tem os testes em test_addon_modelos_armas.py): mesmos números da Netherite, modelo, attachable, ícone e textos."""
 import json
 from pathlib import Path
 
@@ -6,7 +6,7 @@ import pytest
 
 ADDON = Path(__file__).resolve().parent.parent / "addon"
 BP, RP = ADDON / "vulpus_bp", ADDON / "vulpus_rp"
-TEMAS = ("kitsune", "caudas", "cristal", "mikudayo", "bocchi")
+TEMAS = ("kitsune", "caudas", "cristal", "mikudayo", "bocchi", "cavaleiro")
 TIPOS = ("sword", "axe", "pickaxe", "shovel", "hoe", "spear")
 
 
@@ -28,7 +28,12 @@ def test_item_igual_ao_kitsune_e_tudo_no_lugar(tema, tipo):
     assert att["identifier"] == f"vulpus:{arq(tema, tipo)}"
     geos = {g["description"]["identifier"]: g for g in json.loads((RP / "models/entity" / f"armas3d_{tema}.geo.json").read_text(encoding="utf-8"))["minecraft:geometry"]}
     geo = geos[att["geometry"]["default"]]
-    assert geo["description"]["texture_width"] == 128 and "root_item" in [b["name"] for b in geo["bones"]]
+    assert geo["description"]["texture_width"] == 128
+    if tipo == "spear":  # lança: osso `pole` preso à mão com as poses do tridente do jogo (ver test_addon_modelos_armas.py)
+        assert [b["name"] for b in geo["bones"]] == ["pole"] and att["animations"]["empunhar"] == "controller.animation.vulpus.haste.empunhar"
+        assert (RP / "textures/entity/armas" / f"{tema}.png").exists() and (RP / "textures/vulpus/itens" / f"{arq(tema, tipo)}.png").exists()
+        return
+    assert "root_item" in [b["name"] for b in geo["bones"]]
     ossos = {b["name"]: b for b in geo["bones"]}
     assert {"waist", "body", "rightArm", "item_3p", "root_item"} <= set(ossos)
     assert ossos["rightArm"]["parent"] == "body" and ossos["item_3p"]["parent"] == "rightArm"  # segue o braço do jogador (agachar, balançar)
@@ -38,7 +43,7 @@ def test_item_igual_ao_kitsune_e_tudo_no_lugar(tema, tipo):
     anims = json.loads((RP / "animations/arma3d.animation.json").read_text(encoding="utf-8"))["animations"]
     assert att["animations"]["empunhar_primeira_pessoa"] in anims and att["animations"]["empunhar_terceira_pessoa"] in anims
     esperado = [{"empunhar_primeira_pessoa": "c.is_first_person"}, {"empunhar_terceira_pessoa": "!c.is_first_person"}]
-    assert att["scripts"]["animate"] == esperado + (["hit_controller"] if tipo == "spear" else [])  # só a lança tem a animação do golpe
+    assert att["scripts"]["animate"] == esperado
     # 1ª pessoa: quadro "empunhadura na origem" — o pivô É a mão, então mudar a escala não tira a arma do lugar
     assert ossos["root_item"]["pivot"] == [0, 0, 0] and "rotation" not in ossos["root_item"]
     ys = [c["origin"][1] for c in ossos["root_item"]["cubes"]] + [c["origin"][1] + c["size"][1] for c in ossos["root_item"]["cubes"]]
@@ -47,6 +52,7 @@ def test_item_igual_ao_kitsune_e_tudo_no_lugar(tema, tipo):
     anim = anims[att["animations"]["empunhar_primeira_pessoa"]]["bones"]["root_item"]
     na_tela = (max(ys) - min(ys)) * anim["scale"]
     assert 14 <= na_tela <= 22, f"{tema}/{tipo}: {na_tela:.1f} px na tela"
+    assert att["animations"]["empunhar_primeira_pessoa"] == f"animation.vulpus.arma.{tema}.{tipo}.primeira_pessoa"  # cada tema tem a escala do seu desenho
     for idioma in ("pt_BR", "en_US"):
         assert f"item.vulpus:{arq(tema, tipo)}.name=" in (RP / "texts" / f"{idioma}.lang").read_text(encoding="utf-8-sig")
     tex = json.loads((RP / "textures/item_texture.json").read_text(encoding="utf-8-sig"))["texture_data"]
@@ -88,29 +94,24 @@ def test_machado_e_enxada_estao_com_o_gume_para_a_frente(tema):
         assert centro_z_da_cabeca(tipo, "root_item") < -0.5, f"{tema}/{tipo}: a cabeça está para trás na 1ª pessoa"
         # na 3ª pessoa o modelo é o mesmo, deslocado para a mão: o centro em z acompanha o da 1ª pessoa
         assert centro_z_da_cabeca(tipo, "item_3p") < centro_z_da_cabeca(tipo, "root_item") + 1.5 + 1.0
-    for tipo in ("pickaxe", "shovel", "spear"):
-        assert abs(centro_z_da_cabeca(tipo, "root_item")) < 0.5
+    for tipo in ("pickaxe", "shovel"):
+        if tema in ("cavaleiro", "bocchi") and tipo == "pickaxe":
+            continue  # o martelo de guerra do Cavaleiro (espigão de um lado, martelo do outro) e a picareta-guitarra da Bocchi não são simétricos
+        assert abs(centro_z_da_cabeca(tipo, "root_item")) < 1.6
 
 
-def test_lanca_segue_as_variaveis_do_jogo_e_toca_o_golpe():
-    """O item da lança é cópia da oficial (kinetic_weapon): o jogo calcula o giro de apontar/carregar e o avanço do golpe e a lança precisa USAR essas variáveis,
-    senão fica parada e nunca aponta para ninguém. As outras armas não usam."""
+def test_lanca_toca_o_golpe_e_usa_as_poses_do_jogo():
+    """A lança é do jogo (kinetic_weapon: o jogo calcula o golpe) e usa o osso `pole` com as poses do tridente do jogo; só ela toca a animação do golpe."""
     anims = json.loads((RP / "animations/arma3d.animation.json").read_text(encoding="utf-8"))["animations"]
-    primeira = json.dumps(anims["animation.vulpus.arma.spear.primeira_pessoa"])
-    terceira = json.dumps(anims["animation.vulpus.arma.spear.terceira_pessoa"])
-    assert "fp_melee_spear_use_attachable_rotation_z" in primeira and "fp_melee_spear_attack_attachable_rotation_z" in primeira
-    assert "tp_melee_spear_use_attachable_rotation_z" in terceira and "tp_melee_spear_attack_attachable_position_z" in terceira
-    for tipo in ("sword", "axe", "pickaxe", "shovel", "hoe"):
-        assert "melee_spear" not in json.dumps(anims[f"animation.vulpus.arma.{tipo}.primeira_pessoa"]) + json.dumps(anims[f"animation.vulpus.arma.{tipo}.terceira_pessoa"])
-    golpe = anims["animation.vulpus.arma.spear.hit"]
+    golpe = anims["animation.vulpus.haste.hit"]
     assert golpe["loop"] is False and golpe["override_previous_animation"] is False and golpe["sound_effects"]["0.0"] == {"effect": "hit"}
-    assert set(golpe["bones"]) == {"root_item", "item_3p"}
+    assert set(golpe["bones"]) == {"pole"}
     ctrl = json.loads((RP / "animation_controllers/arma3d_lanca.animation_controllers.json").read_text(encoding="utf-8"))["animation_controllers"]
     estados = ctrl["controller.animation.vulpus.arma.spear.hit"]["states"]
     assert estados["hit"]["animations"] == ["hit"] and "ticks_since_last_kinetic_weapon_hit" in json.dumps(estados["default"])
     for tema in TEMAS:
         att = json.loads((RP / "attachables" / f"{arq(tema, 'spear')}.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"]
-        assert att["animations"]["hit"] == "animation.vulpus.arma.spear.hit" and att["animations"]["hit_controller"] == "controller.animation.vulpus.arma.spear.hit"
+        assert att["animations"]["hit"] == "animation.vulpus.haste.hit" and att["animations"]["hit_controller"] == "controller.animation.vulpus.arma.spear.hit"
         assert att["sound_effects"] == {"hit": "item.spear.hit"} and "hit_controller" in att["scripts"]["animate"]
         sem = json.loads((RP / "attachables" / f"{arq(tema, 'axe')}.json").read_text(encoding="utf-8"))["minecraft:attachable"]["description"]
         assert "hit_controller" not in sem["animations"] and "sound_effects" not in sem

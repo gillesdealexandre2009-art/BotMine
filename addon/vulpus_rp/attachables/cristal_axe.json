@@ -15,8 +15,8 @@
         "default": "geometry.vulpus.arma_cristal_axe"
       },
       "animations": {
-        "empunhar_primeira_pessoa": "animation.vulpus.arma.axe.primeira_pessoa",
-        "empunhar_terceira_pessoa": "animation.vulpus.arma.axe.terceira_pessoa"
+        "empunhar_primeira_pessoa": "animation.vulpus.arma.cristal.axe.primeira_pessoa",
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.cristal.axe.terceira_pessoa"
       },
       "scripts": {
         "animate": [

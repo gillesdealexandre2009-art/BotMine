@@ -15,8 +15,8 @@
         "default": "geometry.vulpus.arma_caudas_shovel"
       },
       "animations": {
-        "empunhar_primeira_pessoa": "animation.vulpus.arma.shovel.primeira_pessoa",
-        "empunhar_terceira_pessoa": "animation.vulpus.arma.shovel.terceira_pessoa"
+        "empunhar_primeira_pessoa": "animation.vulpus.arma.caudas.shovel.primeira_pessoa",
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.caudas.shovel.terceira_pessoa"
       },
       "scripts": {
         "animate": [

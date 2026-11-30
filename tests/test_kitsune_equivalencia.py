@@ -101,6 +101,6 @@ def test_attachables_e_texturas_no_lugar():
 def test_forja_conhece_os_dez_itens():
     js = (BP / "scripts" / "sistemas" / "forja_kitsune.js").read_text(encoding="utf-8")
     textos = (BP / "scripts" / "textos" / "forja_kitsune.js").read_text(encoding="utf-8")
-    assert "`minecraft:netherite_${peca}`" in js and "`vulpus:kitsune_${peca}`" in js  # o mapa é montado por peça: Netherite -> Kitsune
+    assert "origemNetherite(peca)" in js and "`vulpus:kitsune_${peca}`" in js  # o mapa é montado por peça: Netherite (ou o tridente do jogo) -> Kitsune
     for n in TODOS:
         assert f"  {n}: " in textos, n  # cada um dos dez tipos está na lista de peças da Forja (textos/forja_kitsune.js PECAS)

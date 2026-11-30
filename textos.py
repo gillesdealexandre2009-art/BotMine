@@ -794,6 +794,13 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.41.0",
+        "A Kiza conhece as ferramentas novas e os tridentes dos temas",
+        [
+            "🔱 A base de conhecimento da Kiza foi atualizada: cada coleção Kitsune/Booster tem agora um **tridente arremessável** (que sempre volta) e as ferramentas dos temas foram redesenhadas",
+        ],
+    ),
+    (
         "1.40.8",
         "A Kiza sabe que equipamento Kitsune e Booster é exclusivo",
         [
@@ -1376,6 +1383,14 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_11_30_ferramentas_tridentes",
+        "🔱 Minecraft · 30/11/2026: ferramentas novas e um tridente para cada tema",
+        "🛠️ As **ferramentas dos temas** (machado, picareta, pá e enxada) foram refeitas, cada uma com a história do seu tema: torii e rosto de raposa (Kitsune), leque e cauda em espiral (Nove Caudas), cristais (Cristal), colcheia e caixa de som (MikuDayo), palhetas e caixa de papelão (Bocchi) e machado barbudo, martelo de guerra e escudo (Cavaleiro KNT).\n\n"
+        "🔱 Cada coleção ganhou um **tridente arremessável**: segure o botão de usar e solte para arremessar. Ele **sempre volta** para você. Na Forja Kitsune, um tridente do jogo vira Kitsune ou Booster, como as outras peças.\n\n"
+        "✨ A lança passou a usar as poses do tridente do jogo (inclusive a de carregar) e a **briga de textura** (partes que piscavam) foi corrigida em todas as armas e armaduras.\n\n"
+        "🔄 Se algo parecer igual ao de antes, saia e entre de novo no servidor para o jogo baixar o pacote atualizado.",
+    ),
     (
         "mc_2026_11_27_criativo_pastas",
         "📁 Minecraft · 27/11/2026: inventário criativo organizado em pastas",

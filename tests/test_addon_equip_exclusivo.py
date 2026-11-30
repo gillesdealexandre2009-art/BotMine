@@ -30,7 +30,7 @@ def test_todo_item_exclusivo_existe_de_verdade_e_tem_netherite_de_volta():
     temas = ler("textos/forja_temas.js")
     destinos = re.findall(r'destino: "(vulpus:[a-z]+_)"', temas)
     assert set(destinos) == {"vulpus:caudas_", "vulpus:cristal_", "vulpus:bocchi_", "vulpus:cavaleiro_", "vulpus:mikudayo_"}
-    pecas = ["helmet", "chestplate", "leggings", "boots", "sword", "axe", "pickaxe", "shovel", "hoe", "spear"]
+    pecas = ["helmet", "chestplate", "leggings", "boots", "sword", "axe", "pickaxe", "shovel", "hoe", "spear", "trident"]
     for prefixo in ["vulpus:kitsune_", *destinos]:
         for peca in pecas:
             arquivo = BP / "items" / f"{prefixo.split(':')[1]}{peca}.json"

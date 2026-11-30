@@ -38,30 +38,6 @@
     "vulpus_kitsune_spear": {
       "textures": "textures/vulpus/itens/kitsune_spear"
     },
-    "vulpus_teste_machado_a": {
-      "textures": "textures/vulpus/itens/kitsune_axe"
-    },
-    "vulpus_teste_machado_b": {
-      "textures": "textures/vulpus/itens/kitsune_axe"
-    },
-    "vulpus_teste_machado_c": {
-      "textures": "textures/vulpus/itens/kitsune_axe"
-    },
-    "vulpus_teste_machado_d": {
-      "textures": "textures/vulpus/itens/kitsune_axe"
-    },
-    "vulpus_teste_lanca_1": {
-      "textures": "textures/vulpus/itens/kitsune_spear"
-    },
-    "vulpus_teste_lanca_2": {
-      "textures": "textures/vulpus/itens/kitsune_spear"
-    },
-    "vulpus_teste_lanca_3": {
-      "textures": "textures/vulpus/itens/kitsune_spear"
-    },
-    "vulpus_teste_lanca_4": {
-      "textures": "textures/vulpus/itens/kitsune_spear"
-    },
     "vulpus_caudas_helmet": {
       "textures": "textures/vulpus/itens/caudas_helmet"
     },
@@ -253,6 +229,24 @@
     },
     "vulpus_disco_baka_neon": {
       "textures": "textures/vulpus/itens/disco_baka_neon"
+    },
+    "vulpus_kitsune_trident": {
+      "textures": "textures/vulpus/itens/kitsune_trident"
+    },
+    "vulpus_caudas_trident": {
+      "textures": "textures/vulpus/itens/caudas_trident"
+    },
+    "vulpus_cristal_trident": {
+      "textures": "textures/vulpus/itens/cristal_trident"
+    },
+    "vulpus_mikudayo_trident": {
+      "textures": "textures/vulpus/itens/mikudayo_trident"
+    },
+    "vulpus_bocchi_trident": {
+      "textures": "textures/vulpus/itens/bocchi_trident"
+    },
+    "vulpus_cavaleiro_trident": {
+      "textures": "textures/vulpus/itens/cavaleiro_trident"
     }
   }
 }

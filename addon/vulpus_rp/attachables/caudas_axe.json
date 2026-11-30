@@ -15,8 +15,8 @@
         "default": "geometry.vulpus.arma_caudas_axe"
       },
       "animations": {
-        "empunhar_primeira_pessoa": "animation.vulpus.arma.axe.primeira_pessoa",
-        "empunhar_terceira_pessoa": "animation.vulpus.arma.axe.terceira_pessoa"
+        "empunhar_primeira_pessoa": "animation.vulpus.arma.caudas.axe.primeira_pessoa",
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.caudas.axe.terceira_pessoa"
       },
       "scripts": {
         "animate": [

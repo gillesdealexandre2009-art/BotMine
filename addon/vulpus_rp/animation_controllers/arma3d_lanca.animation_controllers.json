@@ -22,6 +22,40 @@
           ]
         }
       }
+    },
+    "controller.animation.vulpus.haste.empunhar": {
+      "initial_state": "primeira_pessoa",
+      "states": {
+        "primeira_pessoa": {
+          "animations": [
+            "primeira_pessoa",
+            {
+              "primeira_pessoa_carregando": "query.main_hand_item_use_duration > 0.0f"
+            },
+            {
+              "primeira_pessoa_tremor": "query.main_hand_item_use_duration > 0.0f"
+            }
+          ],
+          "transitions": [
+            {
+              "terceira_pessoa": "!c.is_first_person"
+            }
+          ]
+        },
+        "terceira_pessoa": {
+          "animations": [
+            "terceira_pessoa",
+            {
+              "terceira_pessoa_carregando": "query.main_hand_item_use_duration > 0.0f || query.has_target"
+            }
+          ],
+          "transitions": [
+            {
+              "primeira_pessoa": "c.is_first_person"
+            }
+          ]
+        }
+      }
     }
   }
 }

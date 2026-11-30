@@ -15,8 +15,8 @@
         "default": "geometry.vulpus.arma_bocchi_shovel"
       },
       "animations": {
-        "empunhar_primeira_pessoa": "animation.vulpus.arma.shovel.primeira_pessoa",
-        "empunhar_terceira_pessoa": "animation.vulpus.arma.shovel.terceira_pessoa"
+        "empunhar_primeira_pessoa": "animation.vulpus.arma.bocchi.shovel.primeira_pessoa",
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.bocchi.shovel.terceira_pessoa"
       },
       "scripts": {
         "animate": [

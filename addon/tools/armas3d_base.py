@@ -20,10 +20,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 
 import armaduras_motor as M  # noqa: E402
+import zfight  # noqa: E402
 import armaduras_temas as T  # noqa: E402
 
 TILE = M.TILE
-NOVOS = ["blade", "edge", "wrap", "glow", "folha", "caule", "verniz"]
+NOVOS = ["blade", "edge", "wrap", "glow", "folha", "caule", "verniz", "papelao"]
 for _m in NOVOS:
     if _m not in M.MATERIAIS:
         M.MATERIAIS.append(_m)
@@ -110,7 +111,19 @@ def tile_verniz(t):
     return _tile(cor)
 
 
-M.PINTORES.update({"verniz": tile_verniz, "blade": tile_lamina, "edge": tile_fio, "wrap": tile_trama, "glow": tile_brilho, "folha": tile_folha, "caule": tile_caule})
+def tile_papelao(t):
+    """Papelão ondulado (a caixa da Bocchi): faixas verticais da onda do miolo e a borda mais escura."""
+    def cor(x, y):
+        c = t[2] if (x // 2) % 2 == 0 else t[1]
+        if x == 0 or x == 15 or y == 0 or y == 15:
+            c = t[0]
+        elif y % 8 == 4 and x % 2 == 0:
+            c = t[3]
+        return c
+    return _tile(cor)
+
+
+M.PINTORES.update({"papelao": tile_papelao, "verniz": tile_verniz, "blade": tile_lamina, "edge": tile_fio, "wrap": tile_trama, "glow": tile_brilho, "folha": tile_folha, "caule": tile_caule})
 
 
 def paleta_arma(tema: str) -> dict:
@@ -124,6 +137,7 @@ def paleta_arma(tema: str) -> dict:
     p["folha"] = base.get("folha", p["cloth"])
     p["verniz"] = base.get("verniz", p["cloth"])
     p["caule"] = base.get("caule", p["pearl"])
+    p["papelao"] = base.get("papelao", p["metal"])
     return p
 
 
@@ -133,7 +147,7 @@ LAMINA = {
     "caudas": {"blade": T.tons("b89a58", "e8d08a", "fbeab0", "ffffff"), "edge": T.tons("e8d08a", "fbeab0", "fff8d8", "ffffff"), "wrap": T.tons("5c0a14", "8a1422", "b82434", "efeadf"), "glow": T.tons("c08a20", "f0c040", "ffe27a", "ffffff")},
     "cristal": {"blade": T.tons("43228a", "7a2aa8", "c040d0", "ffe6fa"), "edge": T.tons("c040d0", "ff8be0", "ffe6fa", "ffffff"), "wrap": T.tons("0e0620", "21124a", "43228a", "7a4ad0"), "glow": T.tons("7a2aa8", "c040d0", "ff8be0", "ffffff")},
     "mikudayo": {"blade": T.tons("0c6a72", "1a9aa2", "6fe3de", "e0fffb"), "edge": T.tons("6fe3de", "b5f7f3", "e0fffb", "ffffff"), "wrap": T.tons("080c10", "0e1418", "18222a", "39c5c8"), "glow": T.tons("0c6a72", "39c5c8", "8cf0ea", "ffffff"), "folha": T.tons("2a7a38", "3fae4c", "6fd070", "b6f0a0"), "caule": T.tons("b8d8a0", "e0f0d0", "f8fff0", "ffffff")},
-    "bocchi": {"verniz": T.tons("f06a98", "ff88b4", "ffb4d0", "ffe6f0"), "blade": T.tons("d870a0", "f4a0c0", "ffd0e0", "ffffff"), "edge": T.tons("f4a0c0", "ffd0e0", "ffffff", "ffffff"), "wrap": T.tons("0a0a0e", "13131a", "2c2c38", "e8e4e8"), "glow": T.tons("2a78c0", "4aa8e8", "8ad4ff", "e0f6ff")},
+    "bocchi": {"papelao": T.tons("9a6a3a", "b98650", "d0a068", "e6bd86"), "verniz": T.tons("f06a98", "ff88b4", "ffb4d0", "ffe6f0"), "blade": T.tons("d870a0", "f4a0c0", "ffd0e0", "ffffff"), "edge": T.tons("f4a0c0", "ffd0e0", "ffffff", "ffffff"), "wrap": T.tons("0a0a0e", "13131a", "2c2c38", "e8e4e8"), "glow": T.tons("2a78c0", "4aa8e8", "8ad4ff", "e0f6ff")},
     "cavaleiro": {"blade": T.tons("707882", "a2aab4", "cfd5dc", "f4f6f8"), "edge": T.tons("c0c6cc", "e4e8ec", "f8fafb", "ffffff"), "wrap": T.tons("2a1a10", "4a2e1c", "6a4428", "8a5c38"), "glow": T.tons("b88c2c", "e0b84a", "fff0a0", "ffffff")},
 }
 
@@ -194,23 +208,62 @@ def geometria_arma_v2(identificador: str, cubos, grip_y: float, espelhar_z: bool
     novos = [_recentrar(c, grip_y, espelhar_z) for c in cubos]
     mx, my, mz = MAO
     da_mao = [_deslocar(c, mx, my, mz) for c in novos]
+    ossos = [
+        {"name": "waist", "pivot": [0, 12, 0], "neverRender": True},
+        {"name": "body", "pivot": [0, 24, 0], "parent": "waist"},
+        {"name": "rightArm", "pivot": [-5, 22, 0], "parent": "body"},
+        {"name": "item_3p", "parent": "rightArm", "pivot": [mx, my, mz], "rotation": [inclinacao, 0, 0], "cubes": [M.cubo_json(c) for c in da_mao]},
+        # 1ª pessoa: quadro "empunhadura na origem" — pivô em (0,0,0), sem rotação de repouso e as peças recentradas na mão. É o quadro para o
+        # qual os valores de empunhar do pacote Kuro no Michi foram feitos (POSE_MAO["1p"]). Como o pivô É a mão, mudar a escala encolhe a arma
+        # SEM tirar a mão do lugar (antes o pivô ficava em y = 24, no meio da lâmina, e diminuir a arma a fazia subir na tela).
+        {"name": "root_item", "pivot": [0, 0, 0], "cubes": [M.cubo_json(c) for c in novos]},
+    ]
+    zfight.separar_por_osso(ossos)  # faces coplanares que brigavam (z-fighting) sobem uns centésimos de pixel
     return {
         "format_version": "1.12.0",
         "minecraft:geometry": [{
             "description": {"identifier": identificador, "texture_width": M.LADO, "texture_height": M.LADO,
                             "visible_bounds_width": 5, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.0, 0]},
-            "bones": [
-                {"name": "waist", "pivot": [0, 12, 0], "neverRender": True},
-                {"name": "body", "pivot": [0, 24, 0], "parent": "waist"},
-                {"name": "rightArm", "pivot": [-5, 22, 0], "parent": "body"},
-                {"name": "item_3p", "parent": "rightArm", "pivot": [mx, my, mz], "rotation": [inclinacao, 0, 0], "cubes": [M.cubo_json(c) for c in da_mao]},
-                # 1ª pessoa: quadro "empunhadura na origem" — pivô em (0,0,0), sem rotação de repouso e as peças recentradas na mão. É o quadro para o
-                # qual os valores de empunhar do pacote Kuro no Michi foram feitos (POSE_MAO["1p"]). Como o pivô É a mão, mudar a escala encolhe a arma
-                # SEM tirar a mão do lugar (antes o pivô ficava em y = 24, no meio da lâmina, e diminuir a arma a fazia subir na tela).
-                {"name": "root_item", "pivot": [0, 0, 0], "cubes": [M.cubo_json(c) for c in novos]},
-            ],
+            "bones": ossos,
         }],
     }
+
+
+# ----------------------------------------------------------------------------- armas de haste (lança e tridente): osso `pole` preso à mão
+# O mesmo esquema do tridente do jogo: um osso `pole` com `binding` no slot da mão. Assim as poses de empunhar (1ª e 3ª pessoa, carregar) são as do
+# próprio jogo e valem sem nenhum ajuste; antes a lança usava um quadro próprio e as variáveis de apontar do jogo giravam para o lado errado.
+DESCE_POLE = 13.0   # o pé do cabo (y = 10 no desenho) vai para y = -3, como o do tridente do jogo
+
+
+def girar_y90(c):
+    """O mesmo cubo com o desenho girado 90 graus em torno do eixo y (x' = z, z' = -x): a lâmina chata da lança passa do plano y-z para o plano x-y, o
+    plano da cabeça do tridente do jogo. Giros de um eixo só continuam valendo (x vira -z e z vira x)."""
+    ox, oy, oz = c["o"]
+    w, h, d = c["s"]
+    r, p = c["r"], c["p"]
+    return {**c, "o": (oz, oy, -(ox + w)), "s": (d, h, w), "r": (r[2], r[1], -r[0]) if r else None, "p": (p[2], p[1], -p[0]) if p else None}
+
+
+def geometria_pole(identificador: str, cubos) -> dict:
+    """Geometria 1.16 de arma de haste: osso `pole` com o binding da mão e pivô em (0, 24, 0) como o tridente do jogo. `cubos` no quadro do desenho."""
+    ossos = [{"name": "pole", "binding": "q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 24, 0],
+              "cubes": [M.cubo_json(_deslocar(c, 0.0, -DESCE_POLE, 0.0)) for c in cubos]}]
+    zfight.separar_por_osso(ossos)
+    return {"description": {"identifier": identificador, "texture_width": M.LADO, "texture_height": M.LADO}, "bones": ossos}
+
+
+def geometria_voando(identificador: str, cubos) -> dict:
+    """O tridente voando: a haste deita no eixo z com a ponta para -z (como a flecha do jogo). Mapa do desenho: z' = -(y - 25,5), y' = z, x' = x
+    (giro de 90 graus em torno de x). Só cubos sem giro."""
+    novos = []
+    for c in cubos:
+        ox, oy, oz = c["o"]
+        w, h, d = c["s"]
+        yc = oy + h / 2 - 25.5
+        novos.append({**c, "o": (ox, oz, -(oy - 25.5 + h)), "s": (w, d, h), "r": None, "p": None})
+    ossos = [{"name": "body", "pivot": [0, 0, 0], "cubes": [M.cubo_json(c) for c in novos]}]
+    zfight.separar_por_osso(ossos)
+    return {"description": {"identifier": identificador, "texture_width": M.LADO, "texture_height": M.LADO}, "bones": ossos}
 
 
 def geometria_arma(identificador: str, cubos, grip_y: float = 0.0, espelhar_z: bool = False) -> dict:

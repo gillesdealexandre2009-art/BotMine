@@ -19,6 +19,8 @@ import random
 import numpy as np
 from PIL import Image
 
+import zfight
+
 LADO = 128
 TILE = 16
 
@@ -357,6 +359,7 @@ def geometria(identificador, cubos):
         if meus:
             osso["cubes"] = meus
         ossos.append(osso)
+    zfight.separar_por_osso(ossos)  # faces coplanares que brigavam (z-fighting) sobem uns centésimos de pixel
     return {
         "description": {"identifier": identificador, "texture_width": LADO, "texture_height": LADO,
                         "visible_bounds_width": 3, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1, 0]},

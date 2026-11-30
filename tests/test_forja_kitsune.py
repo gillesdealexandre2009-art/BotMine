@@ -11,7 +11,7 @@ ADDON = Path(__file__).resolve().parent.parent / "addon"
 BP = ADDON / "vulpus_bp"
 SISTEMA = (BP / "scripts" / "sistemas" / "forja_kitsune.js").read_text(encoding="utf-8")
 TEXTOS = (BP / "scripts" / "textos" / "forja_kitsune.js").read_text(encoding="utf-8")
-PECAS = ["helmet", "chestplate", "leggings", "boots", "sword", "axe", "pickaxe", "shovel", "hoe", "spear"]
+PECAS = ["helmet", "chestplate", "leggings", "boots", "sword", "axe", "pickaxe", "shovel", "hoe", "spear", "trident"]
 
 
 def _funcao(nome: str) -> str:
@@ -21,12 +21,12 @@ def _funcao(nome: str) -> str:
     return m.group(0)
 
 
-def test_os_dez_itens_netherite_para_kitsune():
+def test_os_onze_itens_para_kitsune():
     achadas = re.search(r"export const PECAS = Object\.freeze\(\{(.*?)\}\);", TEXTOS, re.S)
     assert achadas
     assert re.findall(r"(\w+):", achadas.group(1)) == PECAS
     # o mapa é gerado a partir das peças: netherite_<peca> -> vulpus:kitsune_<peca>, e só nessa direção
-    assert "`minecraft:netherite_${peca}`" in SISTEMA and "destino: `vulpus:kitsune_${peca}`" in SISTEMA
+    assert "origemNetherite(peca)" in SISTEMA and "destino: `vulpus:kitsune_${peca}`" in SISTEMA  # netherite_<peca> (e o tridente do jogo para o tridente)
     assert "RECEITAS[item.typeId]" in SISTEMA and "vulpus:kitsune_" not in re.sub(r"destino: `vulpus:kitsune_\$\{peca\}`|`vulpus:kitsune_\$\{peca\}`", "", SISTEMA)
 
 

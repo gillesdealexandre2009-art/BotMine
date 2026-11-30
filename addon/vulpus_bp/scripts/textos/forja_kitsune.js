@@ -79,9 +79,10 @@ export const PECAS = Object.freeze({
   shovel: "Pá",
   hoe: "Enxada",
   spear: "Lança",
+  trident: "Tridente",
 });
 /** @param {string} peca */
-export const NOME_NETHERITE = (peca) => `${PECAS[/** @type {keyof typeof PECAS} */ (peca)] ?? peca} de Netherite`;
+export const NOME_NETHERITE = (peca) => (peca === "trident" ? "Tridente" : `${PECAS[/** @type {keyof typeof PECAS} */ (peca)] ?? peca} de Netherite`);
 /** @param {string} peca */
 export const NOME_KITSUNE = (peca) => `${PECAS[/** @type {keyof typeof PECAS} */ (peca)] ?? peca} Kitsune`;
 

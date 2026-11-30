@@ -28,7 +28,7 @@ def orn_pomo(tema, E, x=0.0, y=10.0, z=0.0):
     c = []
     if tema == "kitsune":
         c += [K(x + 0.85, y - 0.2, z, 0.25, 0.5, 0.5, E["pano"]), K(x + 1.0, y - 1.9, z + 0.1, 0.2, 1.7, 0.45, E["pano"], rot=(0, 0, -10), pivo=(x + 1.0, y - 0.2, z + 0.1)),
-              K(x + 1.1, y - 3.2, z + 0.2, 0.3, 1.0, 0.8, E["acento"], rot=(0, 0, -10), pivo=(x + 1.0, y - 0.2, z + 0.1))]
+              K(x + 1.1, y - 2.9, z + 0.2, 0.3, 1.2, 0.8, E["acento"], rot=(0, 0, -10), pivo=(x + 1.0, y - 0.2, z + 0.1))]
     elif tema == "caudas":
         for i, (dz, ang, comp) in enumerate(((-0.7, 18, 2.4), (0.0, 0, 2.9), (0.7, -18, 2.4))):
             c += [K(x + 0.3, y - comp - 0.1, z + dz, 0.6, comp, 0.6, "fur", rot=(0, 0, ang), pivo=(x + 0.3, y - 0.1, z + dz)),
@@ -341,6 +341,17 @@ def escala_1p(tipo: str) -> float:
     return round(ALVO_1P[tipo] / comprimento(tipo), 3)
 
 
+def escala_1p_tema(tipo: str, tema: str) -> float:
+    """Escala da 1ª pessoa de UM tema: cada arma tem desenho de comprimento próprio, então a escala sai do comprimento DELA (todas ficam no alvo, nenhuma cobre a tela)."""
+    return round(ALVO_1P[tipo] / comprimento(tipo, tema), 3)
+
+
+def escala_3p_tema(tipo: str, tema: str) -> float:
+    """Escala da 3ª pessoa: a base do tipo corrigida pela razão de comprimento em relação ao desenho de referência (Kitsune), entre 0,88 e 1,15 da base."""
+    razao = comprimento(tipo, "kitsune") / comprimento(tipo, tema)
+    return round(ESCALA_MAO[tipo] * min(1.15, max(0.88, razao)), 3)
+
+
 ESCALA_1P = {}  # preenchido no fim do arquivo (depende de CONSTRUTORES e de cubos())
 # inclinação da arma na mão (3ª pessoa), em graus, em relação ao braço abaixado: 90 = horizontal para a frente, 0 = apontando para cima
 INCLINACAO_3P = {"sword": 70, "axe": 68, "pickaxe": 68, "shovel": 68, "hoe": 68, "spear": 62}
@@ -348,7 +359,13 @@ POSE_DO_TIPO = {"sword": "sword", "axe": "tool", "pickaxe": "tool", "shovel": "t
 
 
 def cubos(tema, tipo):
-    return CONSTRUTORES[tipo](tema)
+    """Os cubos da arma: primeiro o desenho próprio de armas3d_ferramentas.py (ferramentas), senão o desenho base deste arquivo."""
+    if tipo == "trident":
+        from armas3d_tridentes import TRIDENTES
+        return TRIDENTES[tema]()
+    from armas3d_ferramentas import NOVAS  # import tardio: aquele arquivo importa este
+    novo = NOVAS.get((tema, tipo))
+    return novo() if novo else CONSTRUTORES[tipo](tema)
 
 
 DESIGNS = {(t, p): (lambda t=t, p=p: cubos(t, p)) for t in TEMAS for p in TIPOS}

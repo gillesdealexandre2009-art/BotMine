@@ -1,0 +1,55 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vulpus:cavaleiro_trident",
+      "menu_category": {
+        "category": "equipment",
+        "group": "vulpus:itemGroup.name.vulpus_cavaleiro"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "vulpus_cavaleiro_trident"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.vulpus:cavaleiro_trident.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:durability": {
+        "max_durability": 250,
+        "damage_chance": {
+          "min": 0,
+          "max": 100
+        }
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "vulpus:cavaleiro_trident",
+              "minecraft:trident"
+            ],
+            "repair_amount": "context.other->query.remaining_durability"
+          }
+        ]
+      },
+      "minecraft:enchantable": {
+        "slot": "sword",
+        "value": 15
+      },
+      "minecraft:hand_equipped": {
+        "value": true
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 72000,
+        "movement_modifier": 0.6
+      },
+      "minecraft:damage": {
+        "value": 9
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 // Equipamento EXCLUSIVO (regras PURAS, sem o jogo): quais itens são de Kitsune e quais são de Booster, em qual Netherite cada um volta e como fica a lore.
 // Tudo sai das mesmas tabelas da Forja (textos/forja_temas.js), então um tema novo entra aqui sozinho.
 import { LORE_COLECAO } from "../textos/forja_kitsune.js";
-import { PECAS_TEMA, TEMAS_EXTRAS } from "../textos/forja_temas.js";
+import { origemNetherite, PECAS_TEMA, TEMAS_EXTRAS } from "../textos/forja_temas.js";
 
 /** @typedef {"kitsune" | "booster"} Familia */
 
@@ -22,7 +22,7 @@ export const infoDoItem = (typeId) => MAPA.get(typeId);
 /** A Netherite em que a peça volta. @param {string} typeId @returns {string | undefined} */
 export function netheriteDe(typeId) {
   const i = MAPA.get(typeId);
-  return i ? `minecraft:netherite_${i.peca}` : undefined;
+  return i ? origemNetherite(i.peca) : undefined;
 }
 
 /** Textos de lore que a Forja põe sozinha (a da coleção Kitsune e a de cada tema). */

@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vulpus:tridente_lancado",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "t0": "textures/entity/armas/kitsune",
+        "t1": "textures/entity/armas/caudas",
+        "t2": "textures/entity/armas/cristal",
+        "t3": "textures/entity/armas/mikudayo",
+        "t4": "textures/entity/armas/bocchi",
+        "t5": "textures/entity/armas/cavaleiro"
+      },
+      "geometry": {
+        "t0": "geometry.vulpus.tridente_lancado_0",
+        "t1": "geometry.vulpus.tridente_lancado_1",
+        "t2": "geometry.vulpus.tridente_lancado_2",
+        "t3": "geometry.vulpus.tridente_lancado_3",
+        "t4": "geometry.vulpus.tridente_lancado_4",
+        "t5": "geometry.vulpus.tridente_lancado_5"
+      },
+      "animations": {
+        "voar": "animation.vulpus.tridente_lancado.voar"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.shake = query.shake_time - query.frame_alpha;",
+          "variable.shake_power = variable.shake > 0.0 ? -Math.sin(variable.shake * 200.0) * variable.shake : 0.0;"
+        ],
+        "animate": [
+          "voar"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vulpus.tridente_lancado"
+      ]
+    }
+  }
+}

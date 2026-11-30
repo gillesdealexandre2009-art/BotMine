@@ -45,7 +45,7 @@ GRUPOS = {
 CATEGORIAS = ("construction", "equipment", "items")  # ordem das abas no catálogo
 
 COLECOES = ("kitsune", "caudas", "cristal", "bocchi", "cavaleiro", "mikudayo")
-PECAS = ("helmet", "chestplate", "leggings", "boots", "sword", "axe", "pickaxe", "shovel", "hoe", "spear")
+PECAS = ("helmet", "chestplate", "leggings", "boots", "sword", "axe", "pickaxe", "shovel", "hoe", "spear", "trident")
 FORA = re.compile(r"^(teste_|forja_|jukebox_topo)")  # itens de teste e forjas ficam fora do inventário
 # itens que ficam na aba mas SEM pasta (sozinhos, uma pasta não faria sentido)
 SEM_PASTA = {"varinha_lamento": "equipment"}

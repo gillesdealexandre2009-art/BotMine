@@ -4,6 +4,28 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 30/11/2026: ferramentas novas, tridentes dos temas, lança na pose do jogo e fim da briga de textura
+
+🛠️ **Ferramentas refeitas com a história de cada tema** (machado, picareta, pá e enxada; o machado-guitarra da Bocchi e a espada-alho-poró da Miku ficam como estão):
+🦊 **Kitsune:** machado de perfil de raposa, picareta que é um torii inteiro, pá com o rosto da raposa e foice de rabo felpudo.
+🌕 **Nove Caudas:** leque de caudas, caudas que se enrolam, pena de cauda e cauda em espiral.
+💎 **Cristal:** aglomerado de cristais, duas ametistas em V, um diamante inteiro e foice de estilhaços.
+🎵 **MikuDayo:** colcheia (a bandeirinha da nota é a lâmina), maria-chiquinhas, caixa de som e onda sonora.
+🎸 **Bocchi:** picareta de braço de guitarra com palhetas, pá de caixa de papelão e foice de cabo de guitarra com plugue.
+🛡️ **Cavaleiro KNT:** machado barbudo, martelo de guerra, pá em forma de escudo e alabarda de gancho.
+
+🔱 **Um tridente por tema (11ª peça de cada coleção):** arremessável como o do jogo (segure o botão de usar, solte depois de meio segundo), com o desenho do tema também voando. Dano 8 no arremesso e 9 corpo a corpo, 250 de durabilidade (os números do tridente do jogo). **O tridente sempre volta** para o inventário (1 de durabilidade a menos); sem espaço, cai aos pés; no criativo não gasta. Na Forja Kitsune, leve um tridente do jogo para virar Kitsune ou Booster; as regras de Kitsune/Booster valem igual às outras peças.
+
+🏹 **Lança e tridente no osso `pole` do jogo:** a lança deixou o esquema próprio e passou a usar as poses do tridente do jogo (na mão, em 1ª e 3ª pessoa, e a pose de carregar ao segurar o botão de usar). Antes as variáveis de apontar do jogo giravam a lança para o lado errado. O enfeite que pendia do pé do cabo da lança saiu (caía no pulso de quem segura).
+
+✨ **Briga de textura (z-fighting) corrigida em todas as armas e armaduras:** faces coplanares que piscavam (dentro de cada peça e entre capacete, peitoral, calça e botas) ganharam uma folga de 0,04 px, invisível a olho nu. Ferramentas de 22 a 144 pares brigando viraram 0; as armaduras Caudas, Cavaleiro, Cristal, Dragão, Kitsune e Bocchi tinham 1 cada.
+📏 **Tamanho na tela garantido por teste:** nada passa de 20 px em 1ª pessoa e a lança/tridente ficam na faixa do tridente do jogo (testes novos conferem tudo, e também que nenhuma peça fica flutuando).
+🧹 Saíram os 8 itens de teste da empunhadura (`/vulpus:armasteste`), que não eram mais usados.
+
+🔧 Por baixo: `tools/armas3d_ferramentas.py` (desenhos), `tools/armas3d_tridentes.py`, `tools/zfight.py` (corrige a briga de textura), `tools/conectividade.py` (acha peça solta), `sistemas/tridente.js` (arremesso), entidade `vulpus:tridente_lancado` (BP + RP) e tests/tridente_harness (o JS roda no Node com um jogo falso: prova a lógica, não o jogo de verdade). **Ainda não testado no jogo: pose da lança e do tridente, arremesso e retorno.**
+
+---
+
 ## 30/11/2026: Armadura do Dragão ganha pasta no criativo e passa a funcionar com /give
 
 🐉 As 4 peças da **Armadura do Dragão** e a **Escama do Dragão** não eram reconhecidas pelo servidor (`/give` dava erro de sintaxe) porque item sem `menu_category` não é registrado. Agora estão na pasta "VULPUS — Armadura do Dragão" (equipamento do criativo). A regra continua: a peça é de quem a forjou/vestiu primeiro.

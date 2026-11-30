@@ -80,13 +80,13 @@ def test_cada_pasta_tem_icone_proprio_nome_e_textos_nos_dois_idiomas():
     assert len(nomes) == 15  # 5 de construção, 6 coleções + Dragão de equipamento, 3 de itens
 
 
-def test_colecoes_de_equipamento_tem_as_dez_pecas_e_a_dragao_tem_pasta_propria():
+def test_colecoes_de_equipamento_tem_as_onze_pecas_e_a_dragao_tem_pasta_propria():
     equip = next(c for c in CATALOGO if c["category_name"] == "equipment")
     pastas = {g["group_identifier"]["name"].rsplit("_", 1)[1]: g["items"] for g in equip["groups"] if "group_identifier" in g}
     assert set(pastas) == {"kitsune", "caudas", "cristal", "bocchi", "cavaleiro", "mikudayo", "dragao"}
     assert sorted(i.split(":")[1] for i in pastas.pop("dragao")) == ["dragao_boots", "dragao_chestplate", "dragao_helmet", "dragao_leggings", "escama_dragao"]
     for colecao, itens in pastas.items():
-        assert sorted(i.split(":")[1] for i in itens) == sorted(f"{colecao}_{p}" for p in ("helmet", "chestplate", "leggings", "boots", "sword", "axe", "pickaxe", "shovel", "hoe", "spear"))
+        assert sorted(i.split(":")[1] for i in itens) == sorted(f"{colecao}_{p}" for p in ("helmet", "chestplate", "leggings", "boots", "sword", "axe", "pickaxe", "shovel", "hoe", "spear", "trident"))
     todos = {i for c in CATALOGO for g in c["groups"] for i in g["items"]}
     assert not any("teste_" in i or "forja_" in i for i in todos)  # itens de teste e forjas ficam fora do criativo (de propósito)
     assert "vulpus:varinha_lamento" in todos  # sozinha, sem pasta

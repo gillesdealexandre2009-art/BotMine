@@ -15,8 +15,8 @@
         "default": "geometry.vulpus.arma_cavaleiro_axe"
       },
       "animations": {
-        "empunhar_primeira_pessoa": "animation.vulpus.arma.axe.primeira_pessoa",
-        "empunhar_terceira_pessoa": "animation.vulpus.arma.axe.terceira_pessoa"
+        "empunhar_primeira_pessoa": "animation.vulpus.arma.cavaleiro.axe.primeira_pessoa",
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.cavaleiro.axe.terceira_pessoa"
       },
       "scripts": {
         "animate": [

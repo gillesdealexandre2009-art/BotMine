@@ -15,8 +15,8 @@
         "default": "geometry.vulpus.arma_bocchi_hoe"
       },
       "animations": {
-        "empunhar_primeira_pessoa": "animation.vulpus.arma.hoe.primeira_pessoa",
-        "empunhar_terceira_pessoa": "animation.vulpus.arma.hoe.terceira_pessoa"
+        "empunhar_primeira_pessoa": "animation.vulpus.arma.bocchi.hoe.primeira_pessoa",
+        "empunhar_terceira_pessoa": "animation.vulpus.arma.bocchi.hoe.terceira_pessoa"
       },
       "scripts": {
         "animate": [

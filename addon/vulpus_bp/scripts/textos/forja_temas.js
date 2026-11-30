@@ -5,7 +5,10 @@
 /** As peças de armadura que têm temas extras. */
 export const ARMADURAS = Object.freeze(["helmet", "chestplate", "leggings", "boots"]);
 /** Armaduras e ferramentas: todas as peças que têm temas extras (as ferramentas ganham modelo 3D na mão). */
-export const PECAS_TEMA = Object.freeze([...ARMADURAS, "sword", "axe", "pickaxe", "shovel", "hoe", "spear"]);
+export const PECAS_TEMA = Object.freeze([...ARMADURAS, "sword", "axe", "pickaxe", "shovel", "hoe", "spear", "trident"]);
+
+/** O item de origem de cada peça: a Netherite da peça, ou o tridente do jogo (não existe tridente de Netherite). @param {string} peca */
+export const origemNetherite = (peca) => (peca === "trident" ? "minecraft:trident" : `minecraft:netherite_${peca}`);
 
 /**
  * @typedef {{ tema: string, nome: string, origem: string, destino: string, booster: boolean, lore: readonly string[] }} TemaExtra
@@ -27,6 +30,6 @@ export const BOTAO_ARMADURAS_BOOSTER = "Armaduras e armas Booster\n§7Cristal, M
 export const TITULO_ARMADURAS_KITSUNE = "Armaduras Kitsune";
 export const TITULO_ARMADURAS_BOOSTER = "Armaduras Booster";
 export const INFO_ARMADURAS_KITSUNE =
-  "§7Armaduras e armas (espada, machado, picareta, pá, enxada e lança) só visuais, com os mesmos números da Netherite.\n\n§c• Kitsune§7: samurai-raposa, preta e vermelha.\n§6• Nove Caudas§7: o upgrade, branca e dourada, com nove caudas nas costas.\n\n§7Como conseguir: leve uma peça de §fNetherite§7 à §fForja Kitsune§7 do spawn e escolha Kitsune. Depois, na mesma forja, uma peça Kitsune pode virar Nove Caudas. Durabilidade e encantamentos são mantidos; não tem volta.\n\n§cExige o selo Kitsune§7: quem não tem (ou perde o selo) vê a peça voltar a ser Netherite.";
+  "§7Armaduras e armas (espada, machado, picareta, pá, enxada, lança e tridente arremessável) só visuais, com os mesmos números da Netherite.\n\n§c• Kitsune§7: samurai-raposa, preta e vermelha.\n§6• Nove Caudas§7: o upgrade, branca e dourada, com nove caudas nas costas.\n\n§7Como conseguir: leve uma peça de §fNetherite§7 (ou um §ftridente§7) à §fForja Kitsune§7 do spawn e escolha Kitsune. Depois, na mesma forja, uma peça Kitsune pode virar Nove Caudas. Durabilidade e encantamentos são mantidos; não tem volta.\n\n§cExige o selo Kitsune§7: quem não tem (ou perde o selo) vê a peça voltar a ser Netherite.";
 export const INFO_ARMADURAS_BOOSTER =
-  "§7Armaduras e armas (espada, machado, picareta, pá, enxada e lança) só visuais, exclusivas de quem impulsiona o servidor, com os mesmos números da Netherite.\n\n§d• Cristal Booster§7: coroa, ombreiras e gema de cristal.\n§b• MikuDayo§7: fones, tranças azul-turquesa, gravata e saia.\n§d• Bocchi§7 (sugestão do TrsKev): cabelo rosa com presilhas, jaqueta esportiva e alça de guitarra.\n§6• Cavaleiro KNT§7: armadura de cavaleiro azul-marinho e dourada, com tabardo do sol dos Cavaleiros KNT.\n\n§7Como conseguir: leve uma peça de §fNetherite§7 à §fForja Kitsune§7 do spawn e escolha a armadura Booster. Durabilidade e encantamentos são mantidos; não tem volta.";
+  "§7Armaduras e armas (espada, machado, picareta, pá, enxada, lança e tridente arremessável) só visuais, exclusivas de quem impulsiona o servidor, com os mesmos números da Netherite.\n\n§d• Cristal Booster§7: coroa, ombreiras e gema de cristal.\n§b• MikuDayo§7: fones, tranças azul-turquesa, gravata e saia.\n§d• Bocchi§7 (sugestão do TrsKev): cabelo rosa com presilhas, jaqueta esportiva e alça de guitarra.\n§6• Cavaleiro KNT§7: armadura de cavaleiro azul-marinho e dourada, com tabardo do sol dos Cavaleiros KNT.\n\n§7Como conseguir: leve uma peça de §fNetherite§7 (ou um §ftridente§7) à §fForja Kitsune§7 do spawn e escolha a armadura Booster. Durabilidade e encantamentos são mantidos; não tem volta.";
