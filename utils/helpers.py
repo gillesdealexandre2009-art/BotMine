@@ -37,20 +37,29 @@ def hoje_e_ontem() -> tuple[str, str]:
     return hoje.isoformat(), (hoje - timedelta(days=1)).isoformat()
 
 
-_DUR = re.compile(r"(\d+)([smhdw])")
-_MULT = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
+_PARTE_DUR = re.compile(r"(\d{1,9})([a-zç]+)")
+# Unidades aceitas (sem acento e já em minúsculas). "m" é MINUTO (como sempre foi); mês não existe porque é ambíguo.
+_MULT = {
+    "s": 1, "seg": 1, "segs": 1, "segundo": 1, "segundos": 1,
+    "m": 60, "min": 60, "mins": 60, "minuto": 60, "minutos": 60,
+    "h": 3600, "hr": 3600, "hrs": 3600, "hora": 3600, "horas": 3600,
+    "d": 86400, "dia": 86400, "dias": 86400,
+    "w": 604800, "sem": 604800, "semana": 604800, "semanas": 604800,
+}
 
 
 def parse_duracao(texto: str) -> Optional[int]:
-    """'10m' -> 600, '1h30m' -> 5400. None se inválido."""
-    texto = texto.strip().lower().replace(" ", "")
+    """'10m' -> 600, '1h30m' -> 5400, '30 minutos' -> 1800, '2 horas e 15 min' -> 8100. None se inválido.
+    Toda parte precisa de número E unidade ('60' sozinho é recusado: seria minuto ou segundo?)."""
+    texto = re.sub(r"\s+e\s+|,", " ", (texto or "").strip().lower()).replace(" ", "")
     if not texto:
         return None
     total, pos = 0, 0
-    for achado in _DUR.finditer(texto):
-        if achado.start() != pos:
+    for achado in _PARTE_DUR.finditer(texto):
+        mult = _MULT.get(achado.group(2))
+        if achado.start() != pos or mult is None:
             return None
-        total += int(achado.group(1)) * _MULT[achado.group(2)]
+        total += int(achado.group(1)) * mult
         pos = achado.end()
     if pos != len(texto) or total <= 0:
         return None

@@ -64,7 +64,7 @@ Helper:
 - `/warn`, `/avisos`, `/caso`: aviso, histórico de casos, detalhes de um caso.
 
 Staff (Staff ou acima):
-- Moderação: `/remover-aviso`, `/timeout`, `/remover-timeout`, `/kick`, `/banidos` (lista de banidos Discord e Minecraft), `/limpar` (apaga mensagens recentes).
+- Moderação: `/remover-aviso`, `/timeout` (atalhos `/mutar` e `/silenciar`), `/remover-timeout`, `/kick`, `/banidos` (lista de banidos Discord e Minecraft), `/limpar` (apaga mensagens recentes).
 - Minecraft: `/exilar` (temporário), `/suspender` (preventiva, máx. 7 dias), `/reavaliar`, `/minecraft desvincular`, `/minecraft kitsune`, `/proximidade status`.
 - Casos: `/corte abrir`, `/corte lista`; `/incidente ver|listar|historico|nota|relacionar|duplicada|abrir|blocos|abusos`.
 - Outros: `/seguranca status`, `/seguranca auditoria`, `/seguranca raid-suave`, `/fidelidade-ranking`, `/feedback liberar`, `/votacao criar` e `/votacao encerrar` (votação só para Kitsunes, 2 a 5 opções, 1 a 14 dias, padrão 3), `/meta lista`, `/resumo-semana` (cooldown 30 s).

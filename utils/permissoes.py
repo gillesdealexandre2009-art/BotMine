@@ -39,22 +39,29 @@ async def ids_header(bot: "Kiza", guild_id: int) -> tuple[Optional[int], Optiona
     return await banco.get_config_int(guild_id, "cargo_header_staff"), await banco.get_config_int(guild_id, "cargo_header_helper")
 
 
-async def nivel_do_membro(bot: "Kiza", membro: discord.Member) -> int:
-    """Maior nível entre os cargos do membro. Dono e quem tem Administrador do Discord contam como 3.
-    Header Staff conta como Staff (2) e Header Helper como Helper (1), mesmo sem o cargo base."""
+def nivel_por_cargos(membro: discord.Member, mapa: dict[int, int], header_staff: Optional[int], header_helper: Optional[int]) -> int:
+    """A regra do nível, SEM acesso ao banco (recebe o mapa de cargos já lido): dono e Administrador do Discord = 3; senão o maior nível dos
+    cargos mapeados; Header Staff conta como Staff (2) e Header Helper como Helper (1), mesmo sem o cargo base."""
     if membro.guild.owner_id == membro.id or membro.guild_permissions.administrator:
         return 3
-    mapa = await bot.banco.mapa_niveis(membro.guild.id)
     nivel = 0
     for cargo in membro.roles:
         nivel = max(nivel, mapa.get(cargo.id, 0))
-    header_staff, header_helper = await ids_header(bot, membro.guild.id)
     ids = {cargo.id for cargo in membro.roles}
     if header_staff in ids:
         nivel = max(nivel, config.NIVEL_STAFF)
     if header_helper in ids:
         nivel = max(nivel, config.NIVEL_HELPER)
     return nivel
+
+
+async def nivel_do_membro(bot: "Kiza", membro: discord.Member) -> int:
+    """Maior nível entre os cargos do membro. Dono e quem tem Administrador do Discord contam como 3.
+    Header Staff conta como Staff (2) e Header Helper como Helper (1), mesmo sem o cargo base."""
+    if membro.guild.owner_id == membro.id or membro.guild_permissions.administrator:
+        return 3
+    header_staff, header_helper = await ids_header(bot, membro.guild.id)
+    return nivel_por_cargos(membro, await bot.banco.mapa_niveis(membro.guild.id), header_staff, header_helper)
 
 
 async def tipo_de_header(bot: "Kiza", membro: discord.Member) -> Optional[str]:
@@ -191,9 +198,17 @@ PERMISSOES: dict[str, tuple[int, str]] = {
     "security.manage": (config.NIVEL_ADMIN, "Configurar a segurança (honeypot e afins)"),
     "settings.manage": (config.NIVEL_ADMIN, "Alterar configurações do servidor"),
     "jornada.admin": (config.NIVEL_STAFF, "Administrar a Jornada Vulpus (Shards, selos, recompensas)"),
+    # Moderação do Discord: os níveis padrão são os MESMOS de antes (nada muda para quem não configurou). Aviso usa `punishment.warn`.
+    "moderation.timeout": (config.NIVEL_STAFF, "Aplicar timeout (/timeout, /mutar, /silenciar)"),
+    "moderation.untimeout": (config.NIVEL_STAFF, "Remover timeout (/remover-timeout)"),
+    "moderation.kick": (config.NIVEL_STAFF, "Expulsar do Discord (/kick)"),
+    "moderation.purge": (config.NIVEL_STAFF, "Apagar mensagens em massa (/limpar)"),
 }
 # Quais delas já são EXIGIDAS por algum comando hoje (as demais existem no catálogo, mas ainda não guardam nenhum comando).
-PERMISSOES_APLICADAS = frozenset({"punishment.exile", "punishment.suspend", "logs.view", "transparency.create", "transparency.publish", "security.manage", "settings.manage", "partnerships.manage", "jornada.admin"})
+PERMISSOES_APLICADAS = frozenset({
+    "punishment.exile", "punishment.suspend", "punishment.warn", "player.view", "logs.view", "transparency.create", "transparency.publish", "security.manage",
+    "settings.manage", "partnerships.manage", "jornada.admin", "moderation.timeout", "moderation.untimeout", "moderation.kick", "moderation.purge",
+})
 
 
 async def tem_permissao(bot: "Kiza", membro: discord.Member, permissao: str) -> bool:

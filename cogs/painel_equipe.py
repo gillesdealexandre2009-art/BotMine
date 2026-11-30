@@ -7,6 +7,7 @@ Os painéis sobrevivem a reinícios (views persistentes com custom_id fixo).
 from __future__ import annotations
 
 import logging
+import re
 from typing import TYPE_CHECKING, Optional
 
 import discord
@@ -14,9 +15,11 @@ from discord import app_commands
 from discord.ext import commands
 
 import config
+import textos
 from cogs.central_adm import ACOES, AcaoModal, embed_auditoria, ficha_do_jogador
-
+from cogs.moderacao import duracao_de_timeout, executar_remover_timeout, executar_timeout, montar_historico
 from utils.helpers import embed, publicar_ou_editar, responder, truncar
+from utils.moderacao_regras import resolver_membro
 from utils.permissoes import exigir_nivel, ids_header, nivel_do_membro, tem_permissao
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -89,6 +92,92 @@ class FichaModal(discord.ui.Modal, title="Buscar jogador"):
         await interaction.response.send_message(embed=e, ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
 
 
+class TimeoutModal(discord.ui.Modal, title="Timeout (silenciar no Discord)"):
+    """Mesmo fluxo do /timeout: a permissão `moderation.timeout`, as regras de hierarquia, o caso e a auditoria vêm de `executar_timeout`."""
+
+    alvo = discord.ui.TextInput(label="Membro (ID, menção ou nome exato)", min_length=2, max_length=60)
+    duracao = discord.ui.TextInput(label="Duração (30s, 10m, 2h, 1d, 1h30m)", default="10m", max_length=24)
+    motivo = discord.ui.TextInput(label="Motivo (fica registrado)", style=discord.TextStyle.paragraph, min_length=3, max_length=500)
+
+    def __init__(self, bot: "Kiza") -> None:
+        super().__init__()
+        self.bot = bot
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        guild = interaction.guild
+        if guild is None or not isinstance(interaction.user, discord.Member) or not await tem_permissao(self.bot, interaction.user, "moderation.timeout"):
+            await responder(interaction, "⛔ Você não tem a permissão `moderation.timeout`.")
+            return
+        segundos = duracao_de_timeout(str(self.duracao.value))
+        if segundos is None:
+            await responder(interaction, textos.MOD_TIMEOUT_INVALIDO)
+            return
+        await interaction.response.defer(ephemeral=True)
+        membro, erro = await resolver_membro(guild, str(self.alvo.value))
+        if membro is None:
+            await interaction.followup.send(erro or textos.MOD_MEMBRO_NAO_ACHADO, ephemeral=True)
+            return
+        r = await executar_timeout(self.bot, guild, interaction.user, membro, segundos, str(self.motivo.value).strip())
+        await interaction.followup.send(r.texto, ephemeral=True)
+
+
+class RemoverTimeoutModal(discord.ui.Modal, title="Tirar timeout"):
+    """Mesmo fluxo do /remover-timeout (permissão `moderation.untimeout`, protege quem tem nível igual ou maior, só vale se está em timeout)."""
+
+    alvo = discord.ui.TextInput(label="Membro (ID, menção ou nome exato)", min_length=2, max_length=60)
+    motivo = discord.ui.TextInput(label="Motivo (fica registrado)", style=discord.TextStyle.paragraph, min_length=3, max_length=500, default="Timeout removido pela staff")
+
+    def __init__(self, bot: "Kiza") -> None:
+        super().__init__()
+        self.bot = bot
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        guild = interaction.guild
+        if guild is None or not isinstance(interaction.user, discord.Member) or not await tem_permissao(self.bot, interaction.user, "moderation.untimeout"):
+            await responder(interaction, "⛔ Você não tem a permissão `moderation.untimeout`.")
+            return
+        await interaction.response.defer(ephemeral=True)
+        membro, erro = await resolver_membro(guild, str(self.alvo.value))
+        if membro is None:
+            await interaction.followup.send(erro or textos.MOD_MEMBRO_NAO_ACHADO, ephemeral=True)
+            return
+        r = await executar_remover_timeout(self.bot, guild, interaction.user, membro, str(self.motivo.value).strip())
+        await interaction.followup.send(r.texto, ephemeral=True)
+
+
+class HistoricoModal(discord.ui.Modal, title="Histórico de punições"):
+    """Casos e avisos ativos de alguém (o mesmo que o /avisos). Aceita ID, menção ou nome exato de quem ainda está no servidor; quem saiu, só pelo ID."""
+
+    alvo = discord.ui.TextInput(label="Membro (ID, menção ou nome exato)", min_length=2, max_length=60)
+
+    def __init__(self, bot: "Kiza") -> None:
+        super().__init__()
+        self.bot = bot
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        guild = interaction.guild
+        if guild is None or not isinstance(interaction.user, discord.Member) or not await tem_permissao(self.bot, interaction.user, "player.view"):
+            await responder(interaction, "⛔ Você não tem a permissão `player.view`.")
+            return
+        await interaction.response.defer(ephemeral=True)
+        alvo, erro = await resolver_membro(guild, str(self.alvo.value))
+        if alvo is None:
+            achado = re.search(r"\d{15,20}", str(self.alvo.value))
+            try:  # quem já saiu do servidor continua tendo histórico: busca o usuário pelo ID
+                alvo = await self.bot.fetch_user(int(achado.group())) if achado else None
+            except discord.HTTPException:
+                alvo = None
+        if alvo is None:
+            await interaction.followup.send(erro or textos.MOD_MEMBRO_NAO_ACHADO, ephemeral=True)
+            return
+        sem_mencao = discord.AllowedMentions.none()
+        e = await montar_historico(self.bot.banco, guild.id, alvo)
+        if e is None:
+            await interaction.followup.send(textos.MOD_AVISOS_VAZIO.format(alvo=alvo.mention), ephemeral=True, allowed_mentions=sem_mencao)
+        else:
+            await interaction.followup.send(embed=e, ephemeral=True, allowed_mentions=sem_mencao)
+
+
 class AbrirCorteModal(discord.ui.Modal, title="Abrir corte"):
     nick = discord.ui.TextInput(label="Nick do jogador (Minecraft)", min_length=2, max_length=40)
     infracao = discord.ui.TextInput(label="Infração", placeholder="xray, dupe, cheat, conduta, abuso ou outra", min_length=3, max_length=10, default="conduta")
@@ -156,6 +245,18 @@ class _PainelBase(discord.ui.View):
         if await _exigir_nivel(self.bot, interaction, config.NIVEL_STAFF):
             await interaction.response.send_modal(AbrirCorteModal(self.bot))
 
+    async def _timeout(self, interaction: discord.Interaction) -> None:
+        if await _exigir_permissao(self.bot, interaction, "moderation.timeout"):
+            await interaction.response.send_modal(TimeoutModal(self.bot))
+
+    async def _remover_timeout(self, interaction: discord.Interaction) -> None:
+        if await _exigir_permissao(self.bot, interaction, "moderation.untimeout"):
+            await interaction.response.send_modal(RemoverTimeoutModal(self.bot))
+
+    async def _historico(self, interaction: discord.Interaction) -> None:
+        if await _exigir_permissao(self.bot, interaction, "player.view"):
+            await interaction.response.send_modal(HistoricoModal(self.bot))
+
     async def _banidos(self, interaction: discord.Interaction) -> None:
         if not await _exigir_permissao(self.bot, interaction, "player.view"):
             return
@@ -207,6 +308,18 @@ class PainelAdminView(_PainelBase):
     async def corte(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await self._corte(interaction)
 
+    @discord.ui.button(label="Timeout", emoji="⏳", style=discord.ButtonStyle.secondary, custom_id="equipe:admin:timeout", row=2)
+    async def b_timeout(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._timeout(interaction)
+
+    @discord.ui.button(label="Tirar timeout", emoji="✅", style=discord.ButtonStyle.secondary, custom_id="equipe:admin:untimeout", row=2)
+    async def b_untimeout(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._remover_timeout(interaction)
+
+    @discord.ui.button(label="Histórico", emoji="📋", style=discord.ButtonStyle.secondary, custom_id="equipe:admin:historico", row=3)
+    async def historico(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._historico(interaction)
+
     @discord.ui.button(label="Auditoria", emoji="📜", style=discord.ButtonStyle.secondary, custom_id="equipe:admin:auditoria", row=1)
     async def auditoria(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         if not await _exigir_permissao(self.bot, interaction, "logs.view"):
@@ -240,6 +353,18 @@ class PainelStaffView(_PainelBase):
     async def corte(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await self._corte(interaction)
 
+    @discord.ui.button(label="Timeout", emoji="⏳", style=discord.ButtonStyle.secondary, custom_id="equipe:staff:timeout", row=2)
+    async def b_timeout(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._timeout(interaction)
+
+    @discord.ui.button(label="Tirar timeout", emoji="✅", style=discord.ButtonStyle.secondary, custom_id="equipe:staff:untimeout", row=2)
+    async def b_untimeout(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._remover_timeout(interaction)
+
+    @discord.ui.button(label="Histórico", emoji="📋", style=discord.ButtonStyle.secondary, custom_id="equipe:staff:historico", row=3)
+    async def historico(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._historico(interaction)
+
     @discord.ui.button(label="Guia de casos", emoji="📖", style=discord.ButtonStyle.secondary, custom_id="equipe:staff:guia", row=1)
     async def guia(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         if await _exigir_nivel(self.bot, interaction, config.NIVEL_STAFF):
@@ -250,6 +375,10 @@ class PainelHelperView(_PainelBase):
     @discord.ui.button(label="Buscar jogador", emoji="🔎", style=discord.ButtonStyle.primary, custom_id="equipe:helper:buscar")
     async def buscar(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await self._buscar(interaction)
+
+    @discord.ui.button(label="Histórico", emoji="📋", style=discord.ButtonStyle.secondary, custom_id="equipe:helper:historico")
+    async def historico(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self._historico(interaction)
 
     @discord.ui.button(label="Escalar caso", emoji="📨", style=discord.ButtonStyle.danger, custom_id="equipe:helper:escalar")
     async def escalar(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
@@ -279,9 +408,9 @@ class PainelEquipe(commands.Cog):
         """Publica ou edita (sem duplicar) os painéis e guias. Devolve o que foi publicado."""
         feitos: list[str] = []
         itens = [
-            ("painel_admin", "equipe_painel_admin", embed("🛡️ Painel da Administração", "Toda ação pede **motivo** e fica na auditoria. A permissão é conferida a cada clique.\n\n🚫 Exilar · ⏸️ Suspender · 🔨 Banir · ♻️ Liberar\n🔎 Buscar jogador · ⛔ Banidos · 🚨 Incidentes · 📜 Auditoria\n⚖️ Abrir corte (julgamento com provas e defesa)", config.COR_PRINCIPAL), PainelAdminView(self.bot)),
-            ("painel_staff", "equipe_painel_staff", embed("🛠️ Painel da Staff", "Suspeita não é prova. Use **Suspender** (até 7 dias) enquanto investiga.\n\n🚫 Exilar · ⏸️ Suspender\n🔎 Buscar jogador · ⛔ Banidos · 🚨 Incidentes · 📖 Guia de casos\n⚖️ Abrir corte (julgamento com provas e defesa)", config.COR_PRINCIPAL), PainelStaffView(self.bot)),
-            ("painel_helper", "equipe_painel_helper", embed("🌿 Painel dos Helpers", "Você orienta e escala: quem pune é a staff.\n\n🔎 Buscar jogador · 📨 Escalar caso · 📖 O que posso fazer", config.COR_OK), PainelHelperView(self.bot)),
+            ("painel_admin", "equipe_painel_admin", embed("🛡️ Painel da Administração", "Toda ação pede **motivo** e fica na auditoria. A permissão é conferida a cada clique.\n\n🚫 Exilar · ⏸️ Suspender · 🔨 Banir · ♻️ Liberar\n🔎 Buscar jogador · ⛔ Banidos · 🚨 Incidentes · 📜 Auditoria\n⚖️ Abrir corte (julgamento com provas e defesa)\n⏳ Timeout · ✅ Tirar timeout (Discord) · 📋 Histórico de punições", config.COR_PRINCIPAL), PainelAdminView(self.bot)),
+            ("painel_staff", "equipe_painel_staff", embed("🛠️ Painel da Staff", "Suspeita não é prova. Use **Suspender** (até 7 dias) enquanto investiga.\n\n🚫 Exilar · ⏸️ Suspender\n🔎 Buscar jogador · ⛔ Banidos · 🚨 Incidentes · 📖 Guia de casos\n⚖️ Abrir corte (julgamento com provas e defesa)\n⏳ Timeout · ✅ Tirar timeout (Discord) · 📋 Histórico de punições", config.COR_PRINCIPAL), PainelStaffView(self.bot)),
+            ("painel_helper", "equipe_painel_helper", embed("🌿 Painel dos Helpers", "Você orienta e escala: quem pune é a staff.\n\n🔎 Buscar jogador · 📋 Histórico · 📨 Escalar caso · 📖 O que posso fazer", config.COR_OK), PainelHelperView(self.bot)),
             ("guia_staff", "equipe_guia_staff", embed("📖 Guia da Staff", GUIA_STAFF, config.COR_INFO), None),
             ("guia_helper", "equipe_guia_helper", embed("📖 Guia dos Helpers", GUIA_HELPER, config.COR_INFO), None),
         ]

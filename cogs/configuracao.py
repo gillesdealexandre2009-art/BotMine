@@ -22,7 +22,8 @@ from utils.helpers import (
     truncar,
 )
 from utils import seguranca as seg
-from utils.permissoes import exigir_nivel
+from utils.moderacao_regras import grupos_de_gatilhos, problemas_de_moderacao
+from utils.permissoes import exigir_nivel, ids_header
 from utils.views import DonoView
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -1135,6 +1136,16 @@ class Configuracao(commands.Cog):
                 altos.append(f"⚠️ {role.mention}: suba o meu cargo (**{guild.me.top_role.name}**) acima dele")
         if altos:
             e.add_field(name="Hierarquia de cargos", value=truncar("\n".join(altos), 1000), inline=False)
+
+        # o que impede /timeout, /mutar e /kick de funcionar (lido do servidor real)
+        header_staff, header_helper = await ids_header(self.bot, guild.id)
+        moderacao = problemas_de_moderacao(guild, mapa=await banco.mapa_niveis(guild.id), header_staff=header_staff, header_helper=header_helper, grupos=grupos_de_gatilhos())
+        if moderacao:
+            e.add_field(
+                name="Moderação (timeout e expulsão)",
+                value=truncar("\n".join(f"{'❌' if p.gravidade == 'alta' else '⚠️'} **{p.titulo}** — {p.explicacao} _{p.sugestao}_" for p in moderacao), 1000),
+                inline=False,
+            )
 
         # níveis
         if not (por_nivel[2] or por_nivel[3]):

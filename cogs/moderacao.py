@@ -4,10 +4,13 @@ Cada ação vira um "caso" numerado no banco e é registrada no canal de logs de
 """
 from __future__ import annotations
 
+import asyncio
 import logging
+from dataclasses import dataclass
 from datetime import timedelta
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
+import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import commands, tasks
@@ -15,6 +18,7 @@ from discord.ext import commands, tasks
 import config
 import textos
 from utils.helpers import agora_ts, embed, enviar_log, formatar_duracao, parse_duracao, responder, truncar
+from utils.moderacao_regras import contexto_do_erro, explicar_erro, motivo_do_discord, verificar_alvo
 from utils.permissoes import exigir_nivel, exigir_permissao, nivel_do_membro
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -44,6 +48,12 @@ TIPOS_CASO = {
 AVISOS_EXILIO_PERMANENTE = 3  # 3 avisos VÁLIDOS (ativos) = reincidência: a regra manda exílio permanente (quem decide e aplica é a staff)
 MAX_TIMEOUT_S = 28 * 86400
 MIN_TIMEOUT_S = 10
+
+
+def duracao_de_timeout(texto: str) -> Optional[int]:
+    """Segundos de um timeout dentro dos limites (10 s a 28 dias, o máximo do Discord); None se o texto for inválido ou estiver fora."""
+    segundos = parse_duracao(texto)
+    return segundos if segundos is not None and MIN_TIMEOUT_S <= segundos <= MAX_TIMEOUT_S else None
 
 
 async def registrar_caso(
@@ -313,6 +323,166 @@ async def enviar_dm(
         return False
 
 
+# ------------------------------------------------------------------ ações de moderação (UMA implementação: comandos e botões dos painéis chamam estas)
+ERROS_DE_REDE = (discord.HTTPException, aiohttp.ClientError, asyncio.TimeoutError, OSError)
+
+
+@dataclass
+class Resultado:
+    """O que voltou de uma ação: `ok` (o Discord aplicou), `texto` (mensagem pronta para a staff) e o número do caso (0 = sem caso)."""
+
+    ok: bool
+    texto: str
+    caso: int = 0
+
+
+async def auditar_recusa(bot: "Kiza", guild: discord.Guild, autor: discord.Member, acao: str, alvo: Any, motivo: str, *, resultado: str = "negado") -> None:
+    """Tentativa barrada (`negado`) ou recusada pelo Discord (`falha`) também fica na auditoria: quem tentou, em quem e por quê. Nunca levanta erro."""
+    try:
+        await bot.banco.auditar(
+            guild.id, ator_tipo="discord", ator_id=autor.id, ator_nome=str(autor), acao=acao, alvo_tipo="jogador",
+            alvo_id=getattr(alvo, "id", ""), alvo_nome=str(alvo), resultado=resultado, motivo=motivo,
+        )
+    except Exception:
+        log.exception("Não consegui auditar a tentativa %s (%s)", acao, resultado)
+
+
+async def registrar_acao(
+    bot: "Kiza", guild: discord.Guild, autor: discord.Member, *, tipo: str, acao: str, alvo_caso: int, alvo_tipo: str, alvo_id: Any, alvo_nome: str,
+    motivo: str, duracao_s: Optional[int] = None, depois: str = "",
+) -> tuple[int, str]:
+    """Caso + auditoria de uma ação que JÁ foi aplicada no Discord. Se a gravação falhar, a ação continua valendo: o retorno traz o número do caso
+    (0 se não gravou) e um AVISO para a staff; nunca se diz que a punição falhou quando ela foi aplicada."""
+    aviso, numero = "", 0
+    try:
+        numero = await registrar_caso(bot, guild, tipo, alvo_caso, autor.id, motivo, duracao_s)
+    except Exception:
+        log.exception("%s aplicado, mas o caso não foi gravado (alvo=%s)", acao, alvo_id)
+        aviso += textos.MOD_AVISO_CASO_NAO_GRAVADO
+    try:
+        registro = await bot.banco.auditar(
+            guild.id, ator_tipo="discord", ator_id=autor.id, ator_nome=str(autor), acao=acao, alvo_tipo=alvo_tipo, alvo_id=alvo_id, alvo_nome=alvo_nome,
+            depois=f"{depois} (caso #{numero})" if numero else depois, motivo=motivo,
+        )
+    except Exception:
+        log.exception("%s aplicado, mas a auditoria não foi gravada (alvo=%s)", acao, alvo_id)
+        registro = 0
+    if not registro:
+        aviso += textos.MOD_AVISO_AUDITORIA_NAO_GRAVADA
+    return numero, aviso
+
+
+def _sem_permissao_do_bot(guild: discord.Guild, permissao: str, nome: str) -> Optional[str]:
+    return None if getattr(guild.me.guild_permissions, permissao) else textos.MOD_SEM_PERM_DISCORD.format(perm=nome)
+
+
+async def executar_timeout(bot: "Kiza", guild: discord.Guild, autor: discord.Member, alvo: discord.Member, segundos: int, motivo: str) -> Resultado:
+    """Timeout completo: permissão da Kiza, regras de quem pode agir sobre quem, alvo Administrador, aplicação com erro explicado, caso, auditoria e DM."""
+    erro = _sem_permissao_do_bot(guild, "moderate_members", "Moderar Membros") or await verificar_alvo(bot, guild, autor, alvo, hierarquia_discord=True)
+    if erro is None and alvo.guild_permissions.administrator:
+        erro = textos.MOD_TIMEOUT_ADMIN
+    if erro:
+        await auditar_recusa(bot, guild, autor, "timeout", alvo, erro)
+        return Resultado(False, erro)
+    try:
+        await alvo.timeout(timedelta(seconds=segundos), reason=motivo_do_discord(autor, motivo))
+    except ERROS_DE_REDE as e:
+        log.warning(
+            "timeout recusado: alvo=%s autor=%s %s kiza_top=%s alvo_top=%s moderar=%s", alvo.id, autor.id, contexto_do_erro(e), guild.me.top_role.position,
+            alvo.top_role.position, guild.me.guild_permissions.moderate_members, exc_info=True,
+        )
+        await auditar_recusa(bot, guild, autor, "timeout", alvo, contexto_do_erro(e), resultado="falha")
+        return Resultado(False, explicar_erro(e))
+    numero, aviso = await registrar_acao(
+        bot, guild, autor, tipo="timeout", acao="timeout", alvo_caso=alvo.id, alvo_tipo="jogador", alvo_id=alvo.id, alvo_nome=str(alvo), motivo=motivo,
+        duracao_s=segundos, depois=f"timeout {formatar_duracao(segundos)}",
+    )
+    dm_ok = await enviar_dm(alvo, guild, "timeout", motivo, segundos)
+    texto = textos.MOD_TIMEOUT_OK.format(alvo=alvo.mention, duracao=formatar_duracao(segundos), numero=numero or "—") + aviso
+    return Resultado(True, texto + ("" if dm_ok else textos.MOD_DM_FALHOU), numero)
+
+
+async def executar_remover_timeout(bot: "Kiza", guild: discord.Guild, autor: discord.Member, alvo: discord.Member, motivo: str) -> Resultado:
+    """Tira o timeout: mesmas regras do /timeout (quem tem nível igual ou maior fica protegido) e só vale se a pessoa está em timeout."""
+    erro = _sem_permissao_do_bot(guild, "moderate_members", "Moderar Membros") or await verificar_alvo(bot, guild, autor, alvo, hierarquia_discord=True)
+    if erro is None and not alvo.is_timed_out():
+        erro = textos.MOD_TIMEOUT_NAO_ESTA
+    if erro:
+        await auditar_recusa(bot, guild, autor, "remover_timeout", alvo, erro)
+        return Resultado(False, erro)
+    try:
+        await alvo.timeout(None, reason=motivo_do_discord(autor, motivo))
+    except ERROS_DE_REDE as e:
+        log.warning("remover timeout recusado: alvo=%s autor=%s %s", alvo.id, autor.id, contexto_do_erro(e), exc_info=True)
+        await auditar_recusa(bot, guild, autor, "remover_timeout", alvo, contexto_do_erro(e), resultado="falha")
+        return Resultado(False, explicar_erro(e))
+    numero, aviso = await registrar_acao(
+        bot, guild, autor, tipo="untimeout", acao="remover_timeout", alvo_caso=alvo.id, alvo_tipo="jogador", alvo_id=alvo.id, alvo_nome=str(alvo),
+        motivo=motivo, depois="timeout removido",
+    )
+    return Resultado(True, textos.MOD_UNTIMEOUT_OK.format(alvo=alvo.mention, numero=numero or "—") + aviso, numero)
+
+
+async def executar_kick(bot: "Kiza", guild: discord.Guild, autor: discord.Member, alvo: discord.Member, motivo: str) -> Resultado:
+    """Expulsão completa (DM antes, porque depois de expulso não há DM em comum), com o mesmo tratamento de erro e auditoria do timeout."""
+    erro = await verificar_alvo(bot, guild, autor, alvo, hierarquia_discord=True) or _sem_permissao_do_bot(guild, "kick_members", "Expulsar Membros")
+    if erro:
+        await auditar_recusa(bot, guild, autor, "kick", alvo, erro)
+        return Resultado(False, erro)
+    dm_ok = await enviar_dm(alvo, guild, "kick", motivo)
+    try:
+        await alvo.kick(reason=motivo_do_discord(autor, motivo))
+    except ERROS_DE_REDE as e:
+        log.warning("kick recusado: alvo=%s autor=%s %s", alvo.id, autor.id, contexto_do_erro(e), exc_info=True)
+        await auditar_recusa(bot, guild, autor, "kick", alvo, contexto_do_erro(e), resultado="falha")
+        return Resultado(False, explicar_erro(e))
+    numero, aviso = await registrar_acao(
+        bot, guild, autor, tipo="kick", acao="kick", alvo_caso=alvo.id, alvo_tipo="jogador", alvo_id=alvo.id, alvo_nome=str(alvo), motivo=motivo, depois="expulso",
+    )
+    return Resultado(True, textos.MOD_KICK_OK.format(alvo=f"**{alvo}**", numero=numero or "—") + aviso + ("" if dm_ok else textos.MOD_DM_FALHOU), numero)
+
+
+async def executar_limpar(
+    bot: "Kiza", guild: discord.Guild, autor: discord.Member, canal: Any, quantidade: int, membro: Optional[discord.Member]
+) -> Resultado:
+    """Apaga mensagens recentes do canal (de uma pessoa ou de todas) e grava o caso e a auditoria com o canal, a quantidade e de quem."""
+    if not canal.permissions_for(guild.me).manage_messages:
+        erro = textos.MOD_SEM_PERM_DISCORD.format(perm="Gerenciar Mensagens")
+        await auditar_recusa(bot, guild, autor, "limpar", membro or autor, erro)
+        return Resultado(False, erro)
+    try:
+        opcoes: dict = {"limit": quantidade, "reason": motivo_do_discord(autor, "/limpar")}
+        if membro is not None:
+            opcoes["check"] = lambda m: m.author.id == membro.id  # sem `check=None`: o discord.py não aceita
+        apagadas = await canal.purge(**opcoes)
+    except ERROS_DE_REDE as e:
+        log.warning("limpar recusado: canal=%s autor=%s %s", getattr(canal, "id", "?"), autor.id, contexto_do_erro(e), exc_info=True)
+        await auditar_recusa(bot, guild, autor, "limpar", membro or autor, contexto_do_erro(e), resultado="falha")
+        return Resultado(False, explicar_erro(e))
+    resumo = f"{len(apagadas)} mensagem(ns) em #{canal.name}"
+    numero, aviso = await registrar_acao(
+        bot, guild, autor, tipo="limpar", acao="limpar", alvo_caso=membro.id if membro else 0, alvo_tipo="canal", alvo_id=getattr(canal, "id", ""),
+        alvo_nome=f"#{canal.name}", motivo=resumo + (f" de {membro}" if membro else ""), depois=f"{len(apagadas)} apagada(s)",
+    )
+    return Resultado(True, textos.MOD_LIMPAR_OK.format(n=len(apagadas)) + aviso, numero)
+
+
+async def montar_historico(banco: Any, guild_id: int, usuario: Any) -> Optional[discord.Embed]:
+    """Histórico de casos e avisos ATIVOS de alguém (usado por /avisos e pelo botão Histórico dos painéis). None = sem nenhum registro."""
+    casos = await banco.casos_do_alvo(guild_id, usuario.id)
+    if not casos:
+        return None
+    linhas = []
+    for c in casos:
+        rotulo = TIPOS_CASO.get(c["tipo"], (c["tipo"], 0))[0]
+        removido = " *(removido)*" if c["tipo"] == "warn" and not c["ativo"] else ""
+        linhas.append(f"**#{c['numero']}** {rotulo}{removido} • <t:{c['criado_em']}:d> — {truncar(c['motivo'], 80)}")
+    ativos = await banco.contar_avisos_ativos(guild_id, usuario.id)
+    e = embed(f"📋 Histórico de {usuario.display_name}", "\n".join(linhas))
+    e.set_footer(text=f"Avisos ativos: {ativos} • mostrando os {len(casos)} casos mais recentes")
+    return e
+
+
 class Moderacao(commands.Cog):
     def __init__(self, bot: "Kiza") -> None:
         self.bot = bot
@@ -346,28 +516,13 @@ class Moderacao(commands.Cog):
     ) -> Optional[str]:
         guild = interaction.guild
         assert guild is not None and isinstance(interaction.user, discord.Member)
-        if alvo.id == interaction.user.id:
-            return textos.MOD_SI_MESMO
-        if alvo.id == self.bot.user.id:  # type: ignore[union-attr]
-            return textos.MOD_BOT
-        if alvo.id == guild.owner_id:
-            return textos.MOD_DONO
-        autor_e_dono = interaction.user.id == guild.owner_id
-        if not autor_e_dono:
-            if await nivel_do_membro(self.bot, alvo) >= await nivel_do_membro(self.bot, interaction.user):
-                return textos.MOD_NIVEL
-        if hierarquia_discord:
-            if alvo.top_role >= guild.me.top_role:
-                return textos.MOD_BOT_HIERARQUIA
-            if not autor_e_dono and alvo.top_role >= interaction.user.top_role:
-                return textos.MOD_HIERARQUIA
-        return None
+        return await verificar_alvo(self.bot, guild, interaction.user, alvo, hierarquia_discord=hierarquia_discord)  # a regra mora em utils/moderacao_regras.py
 
     # ------------------------------------------------------------------ avisos
     @app_commands.command(name="warn", description="Dá um aviso a um membro.")
     @app_commands.guild_only()
     @app_commands.describe(membro="Quem recebe o aviso", motivo="O que aconteceu")
-    @exigir_nivel(config.NIVEL_HELPER)
+    @exigir_permissao("punishment.warn")
     async def warn(
         self, interaction: discord.Interaction, membro: discord.Member, motivo: app_commands.Range[str, 3, 500]
     ) -> None:
@@ -394,7 +549,8 @@ class Moderacao(commands.Cog):
                 )
                 await enviar_dm(membro, guild, "timeout", f"{limite} avisos ativos", duracao)
                 extra = textos.MOD_AUTO_TIMEOUT.format(limite=limite, duracao=formatar_duracao(duracao))
-            except discord.HTTPException:
+            except discord.HTTPException as e:
+                log.warning("timeout automático dos avisos falhou: alvo=%s caso=%s %s", membro.id, numero, contexto_do_erro(e), exc_info=True)
                 extra = textos.MOD_AUTO_TIMEOUT_FALHOU
 
         await banco.auditar(
@@ -412,20 +568,12 @@ class Moderacao(commands.Cog):
     @app_commands.command(name="avisos", description="Mostra o histórico de casos de alguém.")
     @app_commands.guild_only()
     @app_commands.describe(usuario="De quem")
-    @exigir_nivel(config.NIVEL_HELPER)
+    @exigir_permissao("player.view")
     async def avisos(self, interaction: discord.Interaction, usuario: discord.User) -> None:
-        casos = await self.bot.banco.casos_do_alvo(interaction.guild_id, usuario.id)  # type: ignore[arg-type]
-        if not casos:
+        e = await montar_historico(self.bot.banco, interaction.guild_id, usuario)  # type: ignore[arg-type]
+        if e is None:
             await responder(interaction, textos.MOD_AVISOS_VAZIO.format(alvo=usuario.mention))
             return
-        linhas = []
-        for c in casos:
-            rotulo = TIPOS_CASO.get(c["tipo"], (c["tipo"], 0))[0]
-            removido = " *(removido)*" if c["tipo"] == "warn" and not c["ativo"] else ""
-            linhas.append(f"**#{c['numero']}** {rotulo}{removido} • <t:{c['criado_em']}:d> — {truncar(c['motivo'], 80)}")
-        ativos = await self.bot.banco.contar_avisos_ativos(interaction.guild_id, usuario.id)  # type: ignore[arg-type]
-        e = embed(f"📋 Histórico de {usuario.display_name}", "\n".join(linhas))
-        e.set_footer(text=f"Avisos ativos: {ativos} • mostrando os {len(casos)} casos mais recentes")
         await interaction.response.send_message(embed=e, ephemeral=True)
 
     @app_commands.command(name="remover-aviso", description="Remove um aviso (ele deixa de contar para o timeout automático).")
@@ -447,7 +595,7 @@ class Moderacao(commands.Cog):
     @app_commands.command(name="caso", description="Mostra os detalhes de um caso.")
     @app_commands.guild_only()
     @app_commands.describe(numero="Número do caso")
-    @exigir_nivel(config.NIVEL_HELPER)
+    @exigir_permissao("player.view")
     async def caso(self, interaction: discord.Interaction, numero: app_commands.Range[int, 1, 1000000]) -> None:
         c = await self.bot.banco.obter_caso(interaction.guild_id, numero)  # type: ignore[arg-type]
         if c is None:
@@ -463,84 +611,65 @@ class Moderacao(commands.Cog):
         e.add_field(name="Motivo", value=truncar(c["motivo"], 1000), inline=False)
         await interaction.response.send_message(embed=e, ephemeral=True)
 
-    # ------------------------------------------------------------------ timeout
-    @app_commands.command(name="timeout", description="Coloca alguém em timeout.")
-    @app_commands.guild_only()
-    @app_commands.describe(membro="Quem", duracao="Ex.: 10m, 2h, 1d, 1h30m", motivo="Por quê")
-    @exigir_nivel(config.NIVEL_STAFF)
-    async def timeout(
-        self,
-        interaction: discord.Interaction,
-        membro: discord.Member,
-        duracao: str,
-        motivo: app_commands.Range[str, 3, 500],
-    ) -> None:
+    # ------------------------------------------------------------------ timeout (/timeout, /mutar e /silenciar são o MESMO fluxo)
+    async def _fluxo_timeout(self, interaction: discord.Interaction, membro: discord.Member, duracao: str, motivo: str) -> None:
         guild = interaction.guild
-        assert guild is not None
-        segundos = parse_duracao(duracao)
-        if segundos is None or not MIN_TIMEOUT_S <= segundos <= MAX_TIMEOUT_S:
+        assert guild is not None and isinstance(interaction.user, discord.Member)
+        segundos = duracao_de_timeout(duracao)
+        if segundos is None:
             await responder(interaction, textos.MOD_TIMEOUT_INVALIDO)
             return
-        erro = await self._checar_alvo(interaction, membro, hierarquia_discord=True)
-        if erro:
-            await responder(interaction, erro)
-            return
         await interaction.response.defer(ephemeral=True)
-        try:
-            await membro.timeout(timedelta(seconds=segundos), reason=f"{interaction.user}: {motivo}")
-        except discord.HTTPException:
-            await interaction.followup.send(textos.MOD_ACAO_FALHOU, ephemeral=True)
-            return
-        numero = await registrar_caso(self.bot, guild, "timeout", membro.id, interaction.user.id, motivo, segundos)
-        dm_ok = await enviar_dm(membro, guild, "timeout", motivo, segundos)
-        texto = textos.MOD_TIMEOUT_OK.format(alvo=membro.mention, duracao=formatar_duracao(segundos), numero=numero)
-        await interaction.followup.send(texto + ("" if dm_ok else textos.MOD_DM_FALHOU), ephemeral=True)
+        r = await executar_timeout(self.bot, guild, interaction.user, membro, segundos, motivo)
+        await interaction.followup.send(r.texto, ephemeral=True)
+
+    @app_commands.command(name="timeout", description="Coloca alguém em timeout (silencia no Discord por um tempo).")
+    @app_commands.guild_only()
+    @app_commands.describe(membro="Quem", duracao="Ex.: 30s, 10m, 30min, 2h, 1d, 1h30m", motivo="Por quê")
+    @exigir_permissao("moderation.timeout")
+    async def timeout(self, interaction: discord.Interaction, membro: discord.Member, duracao: str, motivo: app_commands.Range[str, 3, 500]) -> None:
+        await self._fluxo_timeout(interaction, membro, duracao, motivo)
+
+    @app_commands.command(name="mutar", description="Atalho do /timeout: silencia alguém no Discord por um tempo.")
+    @app_commands.guild_only()
+    @app_commands.describe(membro="Quem", duracao="Ex.: 30s, 10m, 30min, 2h, 1d, 1h30m", motivo="Por quê")
+    @exigir_permissao("moderation.timeout")
+    async def mutar(self, interaction: discord.Interaction, membro: discord.Member, duracao: str, motivo: app_commands.Range[str, 3, 500]) -> None:
+        await self._fluxo_timeout(interaction, membro, duracao, motivo)
+
+    @app_commands.command(name="silenciar", description="Atalho do /timeout: silencia alguém no Discord por um tempo.")
+    @app_commands.guild_only()
+    @app_commands.describe(membro="Quem", duracao="Ex.: 30s, 10m, 30min, 2h, 1d, 1h30m", motivo="Por quê")
+    @exigir_permissao("moderation.timeout")
+    async def silenciar(self, interaction: discord.Interaction, membro: discord.Member, duracao: str, motivo: app_commands.Range[str, 3, 500]) -> None:
+        await self._fluxo_timeout(interaction, membro, duracao, motivo)
 
     @app_commands.command(name="remover-timeout", description="Tira alguém do timeout.")
     @app_commands.guild_only()
     @app_commands.describe(membro="Quem", motivo="Por quê")
-    @exigir_nivel(config.NIVEL_STAFF)
+    @exigir_permissao("moderation.untimeout")
     async def remover_timeout(
-        self, interaction: discord.Interaction, membro: discord.Member, motivo: str = "Timeout removido pela staff"
+        self, interaction: discord.Interaction, membro: discord.Member, motivo: app_commands.Range[str, 3, 500] = "Timeout removido pela staff"
     ) -> None:
         guild = interaction.guild
-        assert guild is not None
+        assert guild is not None and isinstance(interaction.user, discord.Member)
         await interaction.response.defer(ephemeral=True)
-        try:
-            await membro.timeout(None, reason=f"{interaction.user}: {motivo}")
-        except discord.HTTPException:
-            await interaction.followup.send(textos.MOD_ACAO_FALHOU, ephemeral=True)
-            return
-        numero = await registrar_caso(self.bot, guild, "untimeout", membro.id, interaction.user.id, motivo)
-        await interaction.followup.send(textos.MOD_UNTIMEOUT_OK.format(alvo=membro.mention, numero=numero), ephemeral=True)
+        r = await executar_remover_timeout(self.bot, guild, interaction.user, membro, motivo)
+        await interaction.followup.send(r.texto, ephemeral=True)
 
     # ------------------------------------------------------------------ kick / ban / unban
     @app_commands.command(name="kick", description="Expulsa alguém do servidor.")
     @app_commands.guild_only()
     @app_commands.describe(membro="Quem", motivo="Por quê")
-    @exigir_nivel(config.NIVEL_STAFF)
+    @exigir_permissao("moderation.kick")
     async def kick(
         self, interaction: discord.Interaction, membro: discord.Member, motivo: app_commands.Range[str, 3, 500]
     ) -> None:
         guild = interaction.guild
-        assert guild is not None
-        erro = await self._checar_alvo(interaction, membro, hierarquia_discord=True)
-        if erro:
-            await responder(interaction, erro)
-            return
-        if not guild.me.guild_permissions.kick_members:
-            await responder(interaction, textos.MOD_SEM_PERM_DISCORD.format(perm="Expulsar Membros"))
-            return
+        assert guild is not None and isinstance(interaction.user, discord.Member)
         await interaction.response.defer(ephemeral=True)
-        dm_ok = await enviar_dm(membro, guild, "kick", motivo)  # antes: depois de expulso não há DM
-        try:
-            await membro.kick(reason=f"{interaction.user}: {motivo}")
-        except discord.HTTPException:
-            await interaction.followup.send(textos.MOD_ACAO_FALHOU, ephemeral=True)
-            return
-        numero = await registrar_caso(self.bot, guild, "kick", membro.id, interaction.user.id, motivo)
-        texto = textos.MOD_KICK_OK.format(alvo=f"**{membro}**", numero=numero)
-        await interaction.followup.send(texto + ("" if dm_ok else textos.MOD_DM_FALHOU), ephemeral=True)
+        r = await executar_kick(self.bot, guild, interaction.user, membro, motivo)
+        await interaction.followup.send(r.texto, ephemeral=True)
 
     @app_commands.command(name="ban", description="Bane alguém do servidor.")
     @app_commands.guild_only()
@@ -844,7 +973,7 @@ class Moderacao(commands.Cog):
     @app_commands.command(name="limpar", description="Apaga mensagens recentes do canal.")
     @app_commands.guild_only()
     @app_commands.describe(quantidade="Quantas mensagens verificar (1-1000)", membro="Só as mensagens dessa pessoa")
-    @exigir_nivel(config.NIVEL_STAFF)
+    @exigir_permissao("moderation.purge")
     async def limpar(
         self,
         interaction: discord.Interaction,
@@ -852,31 +981,13 @@ class Moderacao(commands.Cog):
         membro: Optional[discord.Member] = None,
     ) -> None:
         guild, canal = interaction.guild, interaction.channel
-        assert guild is not None
+        assert guild is not None and isinstance(interaction.user, discord.Member)
         if not isinstance(canal, (discord.TextChannel, discord.Thread)):
             await responder(interaction, textos.MOD_ACAO_FALHOU)
             return
-        if not canal.permissions_for(guild.me).manage_messages:
-            await responder(interaction, textos.MOD_SEM_PERM_DISCORD.format(perm="Gerenciar Mensagens"))
-            return
         await interaction.response.defer(ephemeral=True)
-        try:
-            opcoes: dict = {"limit": quantidade, "reason": f"Kiza: /limpar por {interaction.user}"}
-            if membro is not None:
-                opcoes["check"] = lambda m: m.author.id == membro.id  # sem `check=None`: o discord.py não aceita
-            apagadas = await canal.purge(**opcoes)
-        except discord.HTTPException:
-            await interaction.followup.send(textos.MOD_ACAO_FALHOU, ephemeral=True)
-            return
-        await registrar_caso(
-            self.bot,
-            guild,
-            "limpar",
-            membro.id if membro else 0,
-            interaction.user.id,
-            f"{len(apagadas)} mensagem(ns) em #{canal.name}",
-        )
-        await interaction.followup.send(textos.MOD_LIMPAR_OK.format(n=len(apagadas)), ephemeral=True)
+        r = await executar_limpar(self.bot, guild, interaction.user, canal, quantidade, membro)
+        await interaction.followup.send(r.texto, ephemeral=True)
 
 
 async def setup(bot: "Kiza") -> None:

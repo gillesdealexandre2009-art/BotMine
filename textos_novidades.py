@@ -4,7 +4,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.41.0"
+VERSAO_INFO = "1.42.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -235,6 +235,12 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/parceria` (parceiro, no servidor dele)** continua existindo como plano B: `vincular`, `canal`, `editar`, `status`, `pausar-kiza`, `sair`. O caminho principal agora é o **portal**.\n\n"
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
+        "**Moderação do Discord (v1.42.0)**\n"
+        "• **`/timeout`** tem dois atalhos com o mesmo efeito: **`/mutar`** e **`/silenciar`** (`membro duracao motivo`). Duração: `30s`, `10m`, `30min`, `30 minutos`, `2h`, `2 horas`, `1d`, `1h30m` (de 10 s a 28 dias; sem unidade não vale).\n"
+        "• Se o Discord recusar, a Kiza diz **por quê** (permissão ou hierarquia, 2FA, alvo Administrador, pessoa que saiu) e anota no log do bot. `/remover-timeout` agora só vale para quem está em timeout e respeita o nível (staff não desfaz o de outro staff).\n"
+        "• **Painéis da Administração e da Staff:** botões **Timeout**, **Tirar timeout** e **Histórico** (o do Helper tem **Histórico**). Usam as mesmas regras dos comandos. **Republique os painéis** (`/administracao setup`) para os botões novos aparecerem.\n"
+        "• `/timeout`, `/remover-timeout`, `/kick` e `/limpar` agora ficam na **auditoria** (inclusive tentativas barradas e falhas). Permissões novas para o dono ajustar em `/permissoes`: `moderation.timeout`, `moderation.untimeout`, `moderation.kick`, `moderation.purge` (padrão: Staff, como antes); o `/warn` usa `punishment.warn` e `/avisos`/`/caso` usam `player.view`.\n"
+        "• Cargo cosmético (Kitsune, Booster, LV, cor, clã) acima do Staff **não barra mais** a staff. O que o Discord exige continua: o cargo da **Kiza** precisa estar acima do cargo mais alto de quem será moderado. `/configuracao` e `/seguranca auditoria` agora mostram quando isso (ou **Moderar Membros**) está errado.\n\n"
         "**`/infolastupdate`:** este guia. Para a próxima atualização é só reescrever `textos_novidades.py`.\n\n"
         "**Mudaram de formato (imagem):** `/perfil`, `/rank`, `/ranking`, `/info`, `/fidelidade`.",
     ),

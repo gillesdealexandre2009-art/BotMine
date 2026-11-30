@@ -13,6 +13,8 @@ def test_parse_duracao():
     assert parse_duracao("1w") == 604800
     for invalido in ("", "abc", "10", "0m", "10x", "m10", "1h 30"):
         assert parse_duracao(invalido) is None, invalido
+    # formatos por extenso (mais casos em test_moderacao_timeout.py)
+    assert parse_duracao("30min") == 1800 and parse_duracao("30 minutos") == 1800 and parse_duracao("2 horas") == 7200 and parse_duracao("1h30m") == 5400
 
 
 def test_formatar_duracao():

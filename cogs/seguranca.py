@@ -20,7 +20,8 @@ import config
 import textos
 from utils import seguranca as seg
 from utils.helpers import embed, enviar_log, pode_gerenciar_cargo, responder, truncar
-from utils.permissoes import exigir_nivel, nivel_do_membro
+from utils.moderacao_regras import grupos_de_gatilhos, problemas_de_moderacao
+from utils.permissoes import exigir_nivel, ids_header, nivel_do_membro
 from utils.views import BaseView, DonoView
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -412,7 +413,13 @@ class Seguranca(commands.Cog):
         for lista in (await banco.grupos_cargos(guild.id)).values():
             gerenciar.extend(lista)
         gerenciar.extend(rid for _, rid in await banco.listar_cargos_xp(guild.id))
-        return seg.auditar(guild, niveis=await banco.mapa_niveis(guild.id), canais_log_ids=logs, ids_gerenciar=gerenciar)
+        niveis = await banco.mapa_niveis(guild.id)
+        riscos = seg.auditar(guild, niveis=niveis, canais_log_ids=logs, ids_gerenciar=gerenciar)
+        header_staff, header_helper = await ids_header(self.bot, guild.id)
+        for p in problemas_de_moderacao(guild, mapa=niveis, header_staff=header_staff, header_helper=header_helper, grupos=grupos_de_gatilhos()):
+            riscos.append(seg.Risco(p.gravidade, p.chave, p.titulo, p.explicacao, p.sugestao))
+        ordem = {"alta": 0, "media": 1, "baixa": 2}
+        return sorted(riscos, key=lambda r: ordem[r.gravidade])
 
     @seguranca.command(name="raid-suave", description="Liga ou desliga na mão o modo raid suave (timeout em contas novas).")
     @app_commands.choices(acao=[app_commands.Choice(name="ligar", value="ligar"), app_commands.Choice(name="desligar", value="desligar")])

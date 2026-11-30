@@ -241,7 +241,20 @@ MOD_WARN_OK = "✅ Aviso **#{numero}** registrado para {alvo}. Avisos ativos: **
 MOD_AUTO_TIMEOUT = "\n⏳ Chegou a {limite} avisos: timeout automático de {duracao}."  # {limite} {duracao}
 MOD_AUTO_TIMEOUT_FALHOU = "\n⚠️ Era hora do timeout automático, mas não consegui aplicá-lo (confira meu cargo)."
 MOD_TIMEOUT_OK = "✅ {alvo} ficou em timeout por **{duracao}** (caso **#{numero}**)."  # {alvo} {duracao} {numero}
-MOD_TIMEOUT_INVALIDO = "🦊 Duração inválida. Exemplos: `10m`, `2h`, `1d`, `1h30m` (mínimo 10s, máximo 28 dias)."
+MOD_TIMEOUT_INVALIDO = "🦊 Duração inválida. Exemplos: `30s`, `10m`, `30min`, `2h`, `2 horas`, `1d`, `1h30m` (mínimo 10s, máximo 28 dias)."
+MOD_TIMEOUT_ADMIN = "🦊 O Discord não aplica timeout em quem tem a permissão **Administrador** (nem mesmo o dono do servidor consegue). Tire a permissão do cargo dessa pessoa ou use outra medida."
+MOD_TIMEOUT_NAO_ESTA = "🦊 Essa pessoa não está em timeout agora."
+MOD_ERRO_PERMISSAO = "🦊 O Discord recusou (erro 50013): falta permissão ou o meu cargo está abaixo do cargo mais alto dessa pessoa. Peça a um admin para rodar `/configuracao` e subir o cargo da Kiza."
+MOD_ERRO_2FA = "🦊 O Discord recusou (erro 60003): o servidor exige verificação em dois fatores (2FA) para ações de moderação e a conta dona do aplicativo da Kiza não tem 2FA ativado. O dono precisa ativar."
+MOD_ERRO_ACESSO = "🦊 O Discord recusou (erro 50001): não tenho acesso a esse recurso. Confira as permissões do cargo da Kiza no canal."
+MOD_ERRO_NAO_ENCONTRADO = "🦊 O Discord não encontrou essa pessoa (erro 10007). Ela provavelmente já saiu do servidor."
+MOD_ERRO_CORPO = "🦊 O Discord não aceitou o pedido (erro 50035): confira a duração e o motivo."
+MOD_ERRO_API = "🦊 O Discord devolveu um erro inesperado (HTTP {status}, código {codigo}). Já anotei nos logs com o contexto; tente de novo em instantes."  # {status} {codigo}
+MOD_ERRO_REDE = "🦊 Não consegui falar com o Discord agora (falha de comunicação). Tente de novo em instantes."
+MOD_AVISO_CASO_NAO_GRAVADO = "\n⚠️ A ação **foi aplicada**, mas não consegui gravar o caso. Avise um admin (está nos logs do bot)."
+MOD_AVISO_AUDITORIA_NAO_GRAVADA = "\n⚠️ A ação **foi aplicada**, mas a auditoria não foi gravada. Avise um admin (está nos logs do bot)."
+MOD_MEMBRO_NAO_ACHADO = "🦊 Não achei esse membro no servidor. Use o **ID**, a **menção** ou o nome exato."
+MOD_MEMBRO_VARIOS = "🦊 Mais de um membro com esse nome. Use o **ID** do Discord (botão direito no perfil > Copiar ID)."
 MOD_UNTIMEOUT_OK = "✅ Removi o timeout de {alvo} (caso **#{numero}**)."  # {alvo} {numero}
 MOD_KICK_OK = "✅ {alvo} foi expulso(a) (caso **#{numero}**)."  # {alvo} {numero}
 MOD_BAN_OK = "✅ **{alvo}** foi banido(a) (caso **#{numero}**)."  # {alvo} {numero}
@@ -793,6 +806,19 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 
 CHANGELOG = [
+    (
+        "1.42.0",
+        "Moderação do Discord mais clara: /mutar, /silenciar, erros explicados e botões nos painéis",
+        [
+            "⏳ **`/mutar` e `/silenciar`** são atalhos do `/timeout` (mesmo código). A duração aceita `30min`, `30 minutos`, `2 horas`, `1 hora e 30 minutos`, além de `10m`, `2h`, `1d`, `1h30m`",
+            "🔎 Quando o Discord recusa um timeout, a Kiza explica **por quê** (permissão ou hierarquia, 2FA, alvo Administrador, pessoa que saiu) em vez de uma mensagem genérica, e anota os detalhes no log",
+            "🛡️ `/remover-timeout` agora confere o nível de quem age, só vale para quem está em timeout e é registrado; um cargo cosmético (Kitsune, Booster, LV) acima do Staff não barra mais a staff",
+            "📜 `/timeout`, `/remover-timeout`, `/kick` e `/limpar` entram na **auditoria** (inclusive tentativas barradas e falhas); se o registro falhar, a ação continua valendo e a staff é avisada",
+            "🎛️ Painéis da Administração e da Staff ganham **Timeout**, **Tirar timeout** e **Histórico** (o Helper ganha **Histórico**), com as mesmas regras dos comandos",
+            "🔑 Permissões novas em `/permissoes`: `moderation.timeout`, `moderation.untimeout`, `moderation.kick` e `moderation.purge` (padrão: Staff, como antes); negar uma permissão agora vale também nos comandos",
+            "🩺 `/configuracao` e `/seguranca auditoria` mostram quando falta **Moderar Membros**, quando há membros com cargo acima da Kiza e cargos de equipe sem nível",
+        ],
+    ),
     (
         "1.41.0",
         "A Kiza conhece as ferramentas novas e os tridentes dos temas",
