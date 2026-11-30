@@ -1973,3 +1973,43 @@ CREATE TABLE cerebro_vistos (
 );
 """,
 ))
+
+MIGRACOES.append((
+    61,
+    """
+-- SILÊNCIOS (mute) DO JOGO: espelho dos silêncios que a equipe aplica no Minecraft. O jogo é quem aplica; o bot só REGISTRA (caso, auditoria, log)
+-- e usa a lista para barrar o chat do Discord -> jogo de quem está silenciado. Nada se apaga: o fim do silêncio é uma marca (ativo = 0).
+-- Identidade: user_id (Discord ligado, 0 = não sabemos), mc_id (id da conta, '' = não sabemos) e mc_nome_norm (nick normalizado).
+CREATE TABLE mc_mutes (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id         INTEGER NOT NULL,
+    mc_id            TEXT    NOT NULL DEFAULT '',
+    mc_nome          TEXT    NOT NULL DEFAULT '',
+    mc_nome_norm     TEXT    NOT NULL DEFAULT '',
+    user_id          INTEGER NOT NULL DEFAULT 0,
+    motivo           TEXT    NOT NULL DEFAULT '',
+    aplicado_por     TEXT    NOT NULL DEFAULT '',
+    caso_numero      INTEGER NOT NULL DEFAULT 0,
+    criado_em        INTEGER NOT NULL,
+    expira_em        INTEGER NOT NULL,
+    ativo            INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
+    encerrado_em     INTEGER NOT NULL DEFAULT 0,
+    encerrado_por    TEXT    NOT NULL DEFAULT '',
+    encerrado_motivo TEXT    NOT NULL DEFAULT ''
+);
+CREATE INDEX ix_mc_mutes_ativos ON mc_mutes (guild_id, ativo, expira_em);
+CREATE INDEX ix_mc_mutes_nome   ON mc_mutes (guild_id, mc_nome_norm);
+CREATE INDEX ix_mc_mutes_user   ON mc_mutes (guild_id, user_id);
+
+-- EVENTOS DO JOGO JÁ PROCESSADOS (idempotência): o jogo repete o pedido até o bot aceitar; a chave de cada pedido entra aqui uma vez só.
+-- estado: 'em_curso' (reservada; se o bot cair no meio, vence em 2 min e a repetição reprocessa) ou 'ok' (concluída: repetir é inofensivo).
+CREATE TABLE mc_eventos_vistos (
+    guild_id  INTEGER NOT NULL,
+    chave     TEXT    NOT NULL,
+    tipo      TEXT    NOT NULL,
+    estado    TEXT    NOT NULL DEFAULT 'em_curso' CHECK (estado IN ('em_curso', 'ok')),
+    criado_em INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, chave)
+);
+""",
+))

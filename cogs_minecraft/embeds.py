@@ -319,7 +319,7 @@ def tempo_curto(segundos: int) -> str:
 
 # ------------------------------------------------------------------ despacho
 TIPOS_EVENTO = frozenset(
-    {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "masmorra", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "staff_modo", "ban", "desban", "duelo", "placar"}
+    {"msg", "entrada", "saida", "morte", "streak", "streak_fim", "nivel", "conquista", "masmorra", "cla_criado", "cla_extinto", "guerra_inicio", "guerra_fim", "staff_modo", "ban", "desban", "mute", "desmute", "duelo", "placar"}
 )
 
 

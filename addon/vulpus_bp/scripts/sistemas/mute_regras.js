@@ -71,3 +71,65 @@ export function limpar(bruto) {
   }
   return saida;
 }
+
+// ---- pedidos ao bot (mute / desmute): regras puras da fila que o jogo repete até o aceite
+
+/** @typedef {{ t: "mute" | "desmute", k: string, nome: string, id: string, por: string, motivo: string, dur: number, ate: number, tentativas: number }} PedidoMute  k = chave única; dur em segundos; ate em ms */
+
+/** @param {unknown} v @param {number} max */
+const curto = (v, max) => (typeof v === "string" ? v.replace(/§./g, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
+
+/**
+ * Pedido novo, com chave única (hora em base 36 + sorteio). `sorteio` existe para os testes.
+ * @param {"mute" | "desmute"} t
+ * @param {{ nome: string, id?: string, por: string, motivo?: string, dur?: number, ate?: number }} c
+ * @param {number} agora
+ * @param {() => number} [sorteio]
+ * @returns {PedidoMute}
+ */
+export function novoPedido(t, c, agora, sorteio = Math.random) {
+  const k = `${agora.toString(36)}${Math.floor(sorteio() * 1e9).toString(36)}`.slice(0, 40);
+  return { t, k, nome: curto(c.nome, 40), id: curto(c.id ?? "", 64), por: curto(c.por, 40), motivo: curto(c.motivo ?? "", 300), dur: Number.isFinite(c.dur) && /** @type {number} */ (c.dur) > 0 ? Math.floor(/** @type {number} */ (c.dur)) : 0, ate: Number.isFinite(c.ate) && /** @type {number} */ (c.ate) > 0 ? Math.floor(/** @type {number} */ (c.ate)) : 0, tentativas: 0 };
+}
+
+/** Fila vinda do disco, aceitando lixo (pedido sem chave ou sem identidade é descartado). @param {any} bruto @returns {PedidoMute[]} */
+export function limparPedidos(bruto) {
+  if (!Array.isArray(bruto)) return [];
+  /** @type {PedidoMute[]} */
+  const saida = [];
+  for (const p of bruto) {
+    if (!p || (p.t !== "mute" && p.t !== "desmute") || typeof p.k !== "string" || !/^[A-Za-z0-9_-]{6,40}$/.test(p.k)) continue;
+    const nome = curto(p.nome, 40);
+    const id = curto(p.id, 64);
+    if (!nome && !id) continue;
+    saida.push({ t: p.t, k: p.k, nome, id, por: curto(p.por, 40), motivo: curto(p.motivo, 300), dur: Number.isFinite(p.dur) && p.dur > 0 ? p.dur : 0, ate: Number.isFinite(p.ate) && p.ate > 0 ? p.ate : 0, tentativas: Number.isFinite(p.tentativas) ? p.tentativas : 0 });
+  }
+  return saida;
+}
+
+/**
+ * Depois de um envio: tira os aceitos; conta uma tentativa nos enviados que o bot não aceitou; desiste (e avisa) dos que passaram do limite.
+ * @param {PedidoMute[]} fila fila ATUAL (pode ter ganhado pedidos durante o envio)
+ * @param {string[]} enviados chaves do lote
+ * @param {Set<string>} aceitos chaves que o bot aceitou
+ * @param {number} limite
+ * @returns {{ restantes: PedidoMute[], desistiu: string[] }}
+ */
+export function aposEnvio(fila, enviados, aceitos, limite) {
+  /** @type {PedidoMute[]} */
+  const restantes = [];
+  /** @type {string[]} */
+  const desistiu = [];
+  for (const p of fila) {
+    if (aceitos.has(p.k)) continue;
+    if (enviados.includes(p.k)) {
+      const tentativas = p.tentativas + 1;
+      if (tentativas > limite) {
+        desistiu.push(`${p.t} ${p.nome || p.id}`);
+        continue;
+      }
+      restantes.push({ ...p, tentativas });
+    } else restantes.push(p);
+  }
+  return { restantes, desistiu };
+}

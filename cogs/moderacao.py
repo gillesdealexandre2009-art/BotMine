@@ -35,6 +35,8 @@ TIPOS_CASO = {
     "unban": ("♻️ Desbanimento", config.COR_OK),
     "exilio": ("🚫 Exílio (Minecraft)", 0xD35400),
     "fim_exilio": ("🕊️ Exílio encerrado", config.COR_OK),
+    "mute": ("🔇 Silêncio (Minecraft)", 0xCA6F1E),
+    "desmute": ("🔊 Silêncio encerrado (Minecraft)", config.COR_OK),
     "suspensao": ("⏸️ Suspensão preventiva", 0xE59866),
     "reavaliacao": ("🔎 Reavaliação", config.COR_INFO),
     "limpar": ("🧹 Limpeza", config.COR_INFO),
@@ -274,6 +276,90 @@ async def desbanir_unificado(
         "estado": "desbanido", "nick": nome, "user_id": alvo_discord, "numero": numero, "discord": discord_desbanido,
         "discord_falhou": discord_falhou, "jogo": ban is not None and bool(ban["mc_id"] or ban["mc_nome_norm"]),
     }
+
+
+def expira_do_mute(ate_ms: int, duracao_s: int, agora: int) -> int:
+    """Quando o silêncio acaba (segundos). Usa o fim que o jogo mandou se for coerente (nem no passado distante, nem além de 30 dias); senão `agora + duração`."""
+    maximo = agora + 30 * 86400
+    ate = int(ate_ms) // 1000 if ate_ms else 0
+    if agora - 7 * 86400 <= ate <= maximo:
+        return ate
+    return min(maximo, agora + max(0, int(duracao_s)))
+
+
+async def mute_pelo_jogo(
+    bot: "Kiza", guild: discord.Guild, *, chave: str, nick: str, mc_id: str = "", motivo: str, por_nome: str = "", duracao_s: int = 0, ate_ms: int = 0
+) -> dict:
+    """REGISTRA um silêncio que a staff JÁ aplicou no jogo: lista (barra o chat do Discord), caso e auditoria. NUNCA muta ninguém no Discord
+    (sincronizar punições entre os dois lados depende de política aprovada). Idempotente pela `chave`: o jogo repete o pedido até o aceite.
+
+    Devolve `{"estado": ...}`: 'mutado' (registrou), 'repetido' (esta chave já tinha sido concluída) ou 'em_curso' (outro processamento roda: tente depois).
+    Se o banco falhar ANTES de a lista gravar, levanta o erro e libera a chave (o jogo repete). Depois disso, falha de caso, auditoria ou log não derrubam:
+    o silêncio já vale e fica o aviso no log do bot."""
+    banco = bot.banco
+    reserva = await banco.mc_evento_reservar(guild.id, chave, "mute")
+    if reserva == "feito":
+        return {"estado": "repetido"}
+    if reserva == "em_curso":
+        return {"estado": "em_curso"}
+    try:
+        user_id, mc_id_res, mc_nome = await resolver_identidade(bot, guild.id, nick=nick, mc_id=mc_id)
+        mc_nome, mc_id_res = mc_nome or nick, mc_id_res or mc_id
+        agora = int(agora_ts())
+        expira = expira_do_mute(ate_ms, duracao_s, agora)
+        mute_id = await banco.mc_mute_registrar(guild.id, user_id=user_id, mc_id=mc_id_res, mc_nome=mc_nome, motivo=motivo, aplicado_por=por_nome, expira_em=expira)
+    except Exception:
+        await banco.mc_evento_liberar(guild.id, chave)
+        raise
+    numero, aviso = 0, ""
+    try:
+        mod_id = await _mod_id_do_jogo(bot, guild.id, por_nome)
+        restante = max(0, expira - agora)
+        numero = await registrar_caso(bot, guild, "mute", user_id, mod_id, f"[Pelo jogo, {por_nome or 'staff'}] {motivo or 'sem motivo informado'} (nick: {mc_nome})", duracao_s=restante or None)
+        await banco.mc_mute_atualizar_caso(mute_id, numero)
+    except Exception:
+        log.exception("Silêncio de %s registrado, mas não consegui gravar o caso", mc_nome)
+        aviso = " (caso não gravado)"
+    await banco.auditar(
+        guild.id, ator_tipo="jogo", ator_nome=por_nome, acao="mute", alvo_tipo="jogador", alvo_id=user_id or mc_id_res, alvo_nome=mc_nome, antes="sem silêncio",
+        depois=f"silenciado até <t:{expira}> (caso #{numero}){aviso}", motivo=motivo, resultado="falha" if aviso else "ok",
+    )
+    await banco.mc_evento_concluir(guild.id, chave)
+    return {"estado": "mutado", "numero": numero, "nick": mc_nome, "user_id": user_id, "expira": expira, "mute_id": mute_id}
+
+
+async def desmute_pelo_jogo(bot: "Kiza", guild: discord.Guild, *, chave: str, nick: str, mc_id: str = "", motivo: str = "", por_nome: str = "") -> dict:
+    """Registra o fim de um silêncio que a staff tirou no jogo. Mesmas garantias de `mute_pelo_jogo` (idempotente; só registra). Se o bot não tinha o
+    silêncio (aplicado antes desta função existir, ou já vencido), só a auditoria registra e o estado é 'sem_registro'."""
+    banco = bot.banco
+    reserva = await banco.mc_evento_reservar(guild.id, chave, "desmute")
+    if reserva == "feito":
+        return {"estado": "repetido"}
+    if reserva == "em_curso":
+        return {"estado": "em_curso"}
+    motivo = motivo or "Silêncio retirado pela equipe"
+    try:
+        user_id, mc_id_res, mc_nome = await resolver_identidade(bot, guild.id, nick=nick, mc_id=mc_id)
+        mc_nome, mc_id_res = mc_nome or nick, mc_id_res or mc_id
+        encerrado = await banco.mc_mute_encerrar(guild.id, user_id=user_id, mc_id=mc_id_res, nome=mc_nome, por=por_nome, motivo=motivo)
+    except Exception:
+        await banco.mc_evento_liberar(guild.id, chave)
+        raise
+    numero, aviso = 0, ""
+    if encerrado is not None:
+        try:
+            mod_id = await _mod_id_do_jogo(bot, guild.id, por_nome)
+            numero = await registrar_caso(bot, guild, "desmute", user_id or int(encerrado["user_id"] or 0), mod_id, f"{motivo} (nick: {mc_nome})")
+        except Exception:
+            log.exception("Silêncio de %s encerrado, mas não consegui gravar o caso", mc_nome)
+            aviso = " (caso não gravado)"
+    await banco.auditar(
+        guild.id, ator_tipo="jogo", ator_nome=por_nome, acao="desmute", alvo_tipo="jogador", alvo_id=user_id or mc_id_res, alvo_nome=mc_nome,
+        antes="silenciado" if encerrado is not None else "sem silêncio registrado no bot", depois=(f"liberado (caso #{numero}){aviso}" if encerrado is not None else "nada a encerrar"),
+        motivo=motivo, resultado="falha" if aviso else "ok",
+    )
+    await banco.mc_evento_concluir(guild.id, chave)
+    return {"estado": "desmutado" if encerrado is not None else "sem_registro", "numero": numero, "nick": mc_nome, "user_id": user_id}
 
 
 def texto_do_ban_do_jogo(r: dict, mencao_staff: str = "") -> str:

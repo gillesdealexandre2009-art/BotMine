@@ -69,6 +69,9 @@ MAX_CLAS_STATUS = 60
 RESUMO_SITE_TTL = 60
 RESUMO_SITE_TOP = 5
 CORS_SITE = {"Access-Control-Allow-Origin": "*"}
+RE_CHAVE_EVENTO = re.compile(r"[A-Za-z0-9_-]{6,40}")  # chave única de um pedido do jogo (ban, desban, mute, desmute)
+MAX_MUTE_S = 30 * 86400  # igual ao DURACAO_MAXIMA_S do addon (mute_regras.js)
+AVISO_SILENCIADO_COOLDOWN = 60.0  # no máximo um aviso de "você está silenciado" por pessoa a cada minuto, no chat do Discord
 
 
 def limpar_texto(texto: Any, limite: int) -> str:
@@ -184,6 +187,23 @@ def validar_evento(bruto: Any) -> Optional[dict[str, Any]]:
             return None
         if t == "ban" and not ev["motivo"]:
             ev["motivo"] = "Banimento pelo jogo"
+    elif t in {"mute", "desmute"}:
+        # silêncio aplicado pela STAFF no jogo (sistemas/mute.js): o bot só REGISTRA (caso, auditoria, log) e barra o chat do Discord para o jogo.
+        # `k` é a chave única do pedido: o addon repete até receber o aceite (`mute_ok`) e o bot processa cada chave uma vez só.
+        ev["nome"], ev["id"], ev["por"] = txt("nome"), txt("id", 64), txt("por")
+        ev["motivo"] = limpar_texto(bruto.get("motivo", ""), 300)
+        ev["k"] = limpar_texto(bruto.get("k", ""), 40)
+        if not RE_CHAVE_EVENTO.fullmatch(ev["k"]):
+            return None  # sem chave válida não há como evitar o processamento repetido
+        try:
+            ev["dur"] = max(0, min(int(bruto.get("dur", 0)), MAX_MUTE_S))
+            ev["ate"] = max(0, min(int(bruto.get("ate", 0)), (int(time.time()) + MAX_MUTE_S) * 1000))
+        except (TypeError, ValueError, OverflowError):
+            return None
+        if not ev["nome"] and not ev["id"]:
+            return None
+        if t == "mute" and ev["dur"] <= 0:
+            return None  # silêncio sempre tem prazo
     elif t == "placar":
         # placar do jogo (sistemas/placar_ponte.js): cópia fiel dos números de kills e de duelos de cada jogador
         ev["inicio"] = bruto.get("ini") is True
@@ -327,6 +347,7 @@ class Ponte(commands.Cog):
         self.token = os.getenv("MC_BRIDGE_TOKEN", "")
         self._runner: Optional[web.AppRunner] = None
         self._falhas: dict[int, list[float]] = {}  # tentativas erradas de código por pessoa
+        self._avisos_silencio: dict[int, float] = {}  # último aviso de "silenciado no jogo" por pessoa (limita o ruído no chat do Discord)
         self._ultimo_aviso_falha: dict[int, float] = {}
         self.status: Optional[dict[str, Any]] = None  # último status do servidor (online, max, ts)
         self._ip_publicado: Optional[str] = None  # o que está no painel do ip-e-porta agora (para só editar se mudar)
@@ -967,14 +988,23 @@ class Ponte(commands.Cog):
             return web.json_response({"ok": True, "enviados": 0, "placar_ok": True})  # o jogo só dá por entregue com esta confirmação
         bans = [ev for ev in validados if ev is not None and ev["t"] in ("ban", "desban")]
         ban_ok = [ev["k"] for ev in bans if await self._processar_ban(gid, ev)]  # aceite: o jogo para de repetir só o que entrou aqui
+        mutes = [ev for ev in validados if ev is not None and ev["t"] in ("mute", "desmute")]
+        mute_ok = [ev["k"] for ev in mutes if await self._processar_mute(gid, ev)]  # idem: só o que foi registrado (ou já estava) é aceito
         if await self.canal_mc(gid, "mc_chat") is None:
-            if bans:  # ban não depende do canal do chat
-                return web.json_response({"ok": True, "enviados": 0, "ban_ok": ban_ok})
+            if bans or mutes:  # ban e mute não dependem do canal do chat
+                resposta_curta: dict[str, Any] = {"ok": True, "enviados": 0}
+                if bans:
+                    resposta_curta["ban_ok"] = ban_ok
+                if mutes:
+                    resposta_curta["mute_ok"] = mute_ok
+                return web.json_response(resposta_curta)
             return web.json_response({"ok": False, "erro": "sem_canal"}, status=503)
         enviados = 0
         for ev in validados:
-            if ev is None or ev["t"] in ("ban", "desban"):
+            if ev is None or ev["t"] in ("ban", "desban", "mute", "desmute"):
                 continue
+            if ev["t"] == "msg" and await self._nick_silenciado(gid, ev["nome"]):
+                continue  # segunda barreira: o pack do chat já barra quem está silenciado; se algo escapar, o bot não leva a mensagem ao Discord
             if ev["t"] == "duelo":
                 await self._registrar_duelo(gid, ev)
                 continue
@@ -1000,7 +1030,48 @@ class Ponte(commands.Cog):
         resposta: dict[str, Any] = {"ok": True, "enviados": enviados}
         if bans:
             resposta["ban_ok"] = ban_ok
+        if mutes:
+            resposta["mute_ok"] = mute_ok
         return web.json_response(resposta)
+
+    async def _processar_mute(self, gid: int, ev: dict[str, Any]) -> bool:
+        """Mute/desmute pedido pelo jogo: REGISTRA (lista, caso, auditoria, log). Não muta ninguém no Discord. False = o jogo repete mais tarde."""
+        guild = self.bot.get_guild(gid)
+        if guild is None:
+            return False
+        from cogs.moderacao import desmute_pelo_jogo, mute_pelo_jogo  # import tardio: moderacao importa a ponte indiretamente
+
+        try:
+            if ev["t"] == "mute":
+                r = await mute_pelo_jogo(
+                    self.bot, guild, chave=ev["k"], nick=ev["nome"], mc_id=ev["id"], motivo=ev["motivo"], por_nome=ev["por"], duracao_s=ev["dur"], ate_ms=ev["ate"]
+                )
+            else:
+                r = await desmute_pelo_jogo(self.bot, guild, chave=ev["k"], nick=ev["nome"], mc_id=ev["id"], motivo=ev["motivo"], por_nome=ev["por"])
+            return r["estado"] != "em_curso"
+        except Exception:
+            log.exception("Erro ao processar %s vindo do jogo (%s)", ev["t"], ev.get("nome"))
+            return False
+
+    async def _nick_silenciado(self, gid: int, nome: str) -> bool:
+        """O nick tem silêncio em vigor? Falha do banco libera a mensagem (o pack do chat é a barreira principal) e fica no log."""
+        try:
+            return await self.bot.banco.mc_mute_ativo_de(gid, nome=nome) is not None
+        except Exception:
+            log.exception("Não consegui consultar os silêncios (%s)", nome)
+            return False
+
+    async def silencio_do_discord(self, gid: int, user_id: int):
+        """Silêncio em vigor da pessoa do Discord: pela conta (user_id do mute) E pela identidade do jogo ligada a ela (id da conta e nick do vínculo).
+        Nunca pelo apelido do Discord. None = pode falar. Falha do banco devolve None e fica no log."""
+        try:
+            vinculo = await self.bot.banco.mc_vinculo_de_usuario(gid, user_id)
+            return await self.bot.banco.mc_mute_ativo_de(
+                gid, user_id=user_id, mc_id=str(vinculo["mc_id"]) if vinculo else "", nome=str(vinculo["mc_nome"]) if vinculo else ""
+            )
+        except Exception:
+            log.exception("Não consegui consultar o silêncio de %s", user_id)
+            return None
 
     async def _sessao_modo_staff(self, gid: int, ev: dict[str, Any]) -> bool:
         """Entrou/visitou/saiu do modo Staff: cria ou edita a mensagem única da sessão no log da equipe."""
@@ -1238,8 +1309,28 @@ class Ponte(commands.Cog):
             texto = f"{texto} {textos.MC_MSG_DISCORD_ANEXO}".strip()
         if not texto:
             return
+        if await self.silencio_do_discord(mensagem.guild.id, mensagem.author.id) is not None:
+            await self._avisar_silenciado(mensagem)  # silenciado no jogo: a mensagem fica no Discord e NÃO vai para o jogo
+            return
         nome = limpar_texto(getattr(mensagem.author, "display_name", mensagem.author.name), 32) or mensagem.author.name
         await self.bot.banco.mc_chat_enfileirar(mensagem.guild.id, nome, texto)
+
+    async def _avisar_silenciado(self, mensagem: discord.Message) -> None:
+        """Marca a mensagem com 🔇 e, no máximo uma vez por minuto por pessoa, explica que ela não chegou ao jogo. Nunca levanta erro."""
+        try:
+            await mensagem.add_reaction("🔇")
+        except discord.HTTPException:
+            pass
+        agora = time.monotonic()
+        if agora - self._avisos_silencio.get(mensagem.author.id, -1e9) < AVISO_SILENCIADO_COOLDOWN:
+            return
+        self._avisos_silencio[mensagem.author.id] = agora
+        if len(self._avisos_silencio) > 500:  # não cresce sem limite
+            self._avisos_silencio = {k: v for k, v in self._avisos_silencio.items() if agora - v < AVISO_SILENCIADO_COOLDOWN}
+        try:
+            await mensagem.reply(textos.MC_SILENCIADO_DISCORD, delete_after=15, mention_author=False, allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException:
+            pass
 
     # ------------------------------------------------------------------ vínculo (comando e botão usam o mesmo caminho)
     async def interaction_check(self, interaction: discord.Interaction) -> bool:

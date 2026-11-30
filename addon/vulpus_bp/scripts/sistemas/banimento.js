@@ -14,6 +14,7 @@ import { world, system } from "@minecraft/server";
 import { ICONES } from "../config.js";
 import { registrarComando } from "../core/comandos.js";
 import { ehDono } from "../core/dono.js";
+import { alvoOffline } from "../core/equipe_conhecida.js";
 import { Lista, perguntar } from "../core/forms.js";
 import { lerMundo, salvarMundo } from "../core/db.js";
 import { ehStaff } from "../core/permissoes.js";
@@ -244,6 +245,7 @@ export function banir(staff, nick, motivo, prova, tipo = "ban", durSeg = 0) {
   const alvo = world.getAllPlayers().find((p) => normalizarNick(p.name) === normalizarNick(nome));
   if (alvo && alvo.id === staff.id) return erro(staff, textos.NAO_BANE_SI);
   if (alvo && ehStaff(alvo)) return erro(staff, textos.NAO_BANE_STAFF);
+  if (!alvo && alvoOffline(nome).equipe) return erro(staff, textos.NAO_BANE_STAFF); // equipe offline (nick digitado) é protegida igual à online
   const entrada = { id: alvo?.id ?? "", n: normalizarNick(alvo?.name ?? nome), nome: alvo?.name ?? nome, motivo: curto(motivo, 80) || textos.MOTIVO_PADRAO, ate: tipo === "exilio" && durSeg > 0 ? Date.now() + durSeg * 1000 : 0 };
   const lista = lerLista();
   if (lista.some((b) => mesmaPessoa(b, entrada))) return msg(staff, textos.JA_BANIDO(entrada.nome));

@@ -49,6 +49,7 @@ from .site import SiteMixin
 from .boosters import BoostersMixin
 from .talentos import TalentosMixin
 from .banimentos import BanimentosMixin
+from .mc_mutes import McMutesMixin
 from .cla_discord import ClaDiscordMixin
 from .kitsune_perdido import KitsunePerdidoMixin
 from .placares import PlacaresMixin
@@ -67,7 +68,7 @@ log = logging.getLogger("kiza.db")
 __all__ = ["Banco", "agora"]
 
 
-class Banco(ConfigMixin, EconomiaMixin, ModeracaoMixin, ComunidadeMixin, MinecraftMixin, ApoioMixin, ConvitesMixin, PlacaresMixin, KitsuneExtrasMixin, CodigosMixin, NickSincMixin, AdministracaoMixin, IncidentesMixin, BlocosMixin, DivulgacaoMixin, PingsMixin, SaudadeMixin, KitsunePerdidoMixin, BanimentosMixin, AuditoriaMixin, ClaDiscordMixin, AdmExtraMixin, DuelosAbatesMixin, SiteMixin, TalentosMixin, BoostersMixin, CortesMixin, NegociacoesMixin, ParceriasMixin, PortalMixin, PaginasExtraMixin, KizaPainelMixin, JornadaMixin, InstagramMixin, PerfilConfigMixin):
+class Banco(ConfigMixin, EconomiaMixin, ModeracaoMixin, ComunidadeMixin, MinecraftMixin, ApoioMixin, ConvitesMixin, PlacaresMixin, KitsuneExtrasMixin, CodigosMixin, NickSincMixin, AdministracaoMixin, IncidentesMixin, BlocosMixin, DivulgacaoMixin, PingsMixin, SaudadeMixin, KitsunePerdidoMixin, BanimentosMixin, McMutesMixin, AuditoriaMixin, ClaDiscordMixin, AdmExtraMixin, DuelosAbatesMixin, SiteMixin, TalentosMixin, BoostersMixin, CortesMixin, NegociacoesMixin, ParceriasMixin, PortalMixin, PaginasExtraMixin, KizaPainelMixin, JornadaMixin, InstagramMixin, PerfilConfigMixin):
     def __init__(self, caminho: str) -> None:
         self.caminho = caminho
         self._conn: Optional[aiosqlite.Connection] = None

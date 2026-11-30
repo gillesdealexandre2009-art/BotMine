@@ -2361,6 +2361,7 @@ MC_DESVINCULO_NADA = "{alvo} não tem conta do Minecraft ligada."
 # --------------------------------------------------------------------------- ponte com o Minecraft: eventos (embeds)
 MC_RODAPE = "Vulpus • Minecraft"
 MC_MSG_DISCORD_ANEXO = "[anexo]"
+MC_SILENCIADO_DISCORD = "🔇 A equipe silenciou você no **Minecraft**: esta mensagem ficou só aqui no Discord e não chegou ao jogo. Quando o prazo acabar, você volta a falar nos dois lados."
 MC_ENTROU_TITULO = "🟢 {nome} entrou"
 MC_ENTROU_DESC = "{nome} está jogando agora."
 MC_ENTROU_NOVO = "🎉 {nome} chegou pela primeira vez!"
