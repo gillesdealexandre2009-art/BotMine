@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.42.0"
+VERSAO = "1.43.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -129,6 +129,7 @@ COGS_PADRAO = [
     "novidades",
     "instagram",
     "perfil_config",
+    "zoeira",
 ]
 _desativados = {c.strip() for c in os.getenv("COGS_DESATIVADOS", "").split(",") if c.strip()}
 COGS = [c for c in COGS_PADRAO if c not in _desativados]
@@ -210,6 +211,7 @@ CANAIS_CONFIG = {
     "sugestoes": "Sugestões",
     "enquetes": "Enquetes do servidor (só Kitsunes votam; o resultado vale como sugestão)",
     "instagram": "Instagram (posts dos membros; só quem ligou o perfil posta)",
+    "zoeira": "Zoeira (anúncios descontraídos: canal SEPARADO dos avisos oficiais; só marca quem pediu para receber)",
     "pings": "Pings (painel para escolher quais avisos receber; cada ping rende Caudas e XP extras no /daily)",
     "aviso_status": "Aviso fixo (ex.: \"em construção\", status de um addon futuro)",
     "infos": "Infos (fórum ou texto: apresentação do servidor)",

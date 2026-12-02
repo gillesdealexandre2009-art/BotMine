@@ -807,6 +807,18 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.43.0",
+        "Silêncio do jogo registrado no bot, /zoeira e avisos de falha na inicialização",
+        [
+            "🔇 **Silêncio feito no jogo agora é registrado:** a lista de silenciados, um caso numerado, a auditoria e o log de moderação ficam atualizados. Cada pedido do jogo tem uma chave única: se o jogo repetir o aviso, nada duplica",
+            "🚫 Quem está **silenciado no jogo** não tem mais o chat do Discord enviado ao jogo (a mensagem fica no Discord com 🔇 e a pessoa recebe um aviso curto). A conferência usa a conta e a ligação com o Minecraft, nunca o apelido",
+            "🛡️ Dono e equipe continuam protegidos ao serem silenciados ou banidos pelo jogo, mesmo offline. Limite: um nick que nunca foi visto online com cargo não é reconhecido",
+            "🤪 **`/zoeira`:** anúncios descontraídos em canal próprio, separado dos avisos oficiais. `anunciar` (Staff), `receber` (cada pessoa liga ou desliga o cargo) e `painel` (Admin). Só o cargo da zoeira é marcado, sem links, no máximo 6 por dia, com intervalos e auditoria. Permissão nova: `zoeira.anunciar`",
+            "🩺 Se uma extensão do bot falhar ao carregar ou os comandos não sincronizarem, a Kiza avisa no log geral (uma vez por inicialização) e o problema aparece em `/seguranca auditoria`",
+            "📖 A base de conhecimento da Kiza foi atualizada com as novidades do jogo e do bot",
+        ],
+    ),
+    (
         "1.42.0",
         "Moderação do Discord mais clara: /mutar, /silenciar, erros explicados e botões nos painéis",
         [
@@ -1409,6 +1421,16 @@ CHANGELOG = [
 # Changelog do Minecraft (addon), publicado no mesmo canal do da Kiza pelo botão Changelog do /setup. Mais novo primeiro.
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
+    (
+        "mc_2026_12_02_combate_pocoes_pets",
+        "⚔️ Minecraft · 02/12/2026: combate de 30 s, pólvora de Blaze, carinho nos pets e manual de poções",
+        "⚔️ **Etiqueta de combate:** bateu em outro jogador ou levou golpe dele? Os dois ficam **em combate por 30 s** (cada golpe reinicia a contagem) e **não dá para teleportar** (casa, spawn, tpa, rtp). A contagem aparece na barra de baixo. Duelos e minijogos ficam de fora, e só vale jogador contra jogador.\n\n"
+        "🔥 **Blaze solta pólvora:** quando um **jogador** mata um Blaze, há **40% de chance** de cair 1 pólvora (a staff ajusta a chance).\n\n"
+        "🐾 **Carinho nos pets:** toque no **seu** pet para fazer um mimo (corações, ronronar e uma frase). É só enfeite, não muda bônus nenhum. Dá para **desligar** no menu de pets e ele respeita \"Efeitos especiais\".\n\n"
+        "📖 **Manual de poções:** novo em **Dúvidas › Poções (manual)**: como começar, qual ingrediente dá cada efeito, poções ruins, mais longa ou mais forte, arremessável e persistente, e dicas.\n\n"
+        "🔇 **Silêncio da equipe:** quando alguém é silenciado no jogo, o registro vai para o Discord e o chat do Discord não chega ao jogo para essa pessoa.\n\n"
+        "🔄 Se algo parecer igual ao de antes, saia e entre de novo no servidor para o jogo baixar o pacote atualizado.",
+    ),
     (
         "mc_2026_11_30_ferramentas_tridentes",
         "🔱 Minecraft · 30/11/2026: ferramentas novas e um tridente para cada tema",
@@ -2361,6 +2383,31 @@ MC_DESVINCULO_NADA = "{alvo} não tem conta do Minecraft ligada."
 # --------------------------------------------------------------------------- ponte com o Minecraft: eventos (embeds)
 MC_RODAPE = "Vulpus • Minecraft"
 MC_MSG_DISCORD_ANEXO = "[anexo]"
+# ------------------------------------------------------------------ Zoeira (anúncios descontraídos, separados dos oficiais)
+ZOEIRA_TITULO = "🤪 Zoeira"
+ZOEIRA_RODAPE = "Anúncio descontraído de {autor} • não é aviso oficial"
+ZOEIRA_SEM_CANAL = "Não achei o canal da zoeira. Escolha um canal na função **Zoeira** do `/setup` (canal só dela, separado dos avisos oficiais)."
+ZOEIRA_CANAL_MISTURADO = "O canal da zoeira é o mesmo da função **{funcao}**. Comunicado oficial não se mistura com piada: escolha outro canal para a zoeira no `/setup`."
+ZOEIRA_TEXTO_VAZIO = "Escreva o anúncio (pelo menos 3 letras). Menções e `@everyone` não valem aqui."
+ZOEIRA_SEM_LINK = "Sem links nem convites nos anúncios da zoeira."
+ZOEIRA_LIMITE_DIA = "A zoeira já teve **{limite} anúncios** nas últimas 24 horas. Deixa o canal respirar e tente mais tarde."
+ZOEIRA_ESPERA_GERAL = "Teve anúncio da zoeira há pouco. Espere mais uns **{minutos} min** para o próximo."
+ZOEIRA_ESPERA_AUTOR = "Você já anunciou na zoeira há pouco. Espere mais uns **{minutos} min** para o próximo."
+ZOEIRA_PUBLICADO = "Anúncio publicado em {canal}, {marcou}."
+ZOEIRA_ERRO_PUBLICAR = "Não consegui publicar no canal da zoeira (falta permissão para eu enviar mensagens lá?). O anúncio não saiu e não conta no intervalo."
+ZOEIRA_SEM_CARGO = "O cargo da zoeira ainda não existe. Peça a um Admin para rodar `/zoeira painel`."
+ZOEIRA_LIGADA = "🤪 Pronto! Você vai ser marcado nos anúncios da zoeira. Toque de novo para desligar."
+ZOEIRA_DESLIGADA = "Combinado: você não será mais marcado nos anúncios da zoeira."
+ZOEIRA_SEM_PERMISSAO = "Não consegui criar o cargo da zoeira (preciso da permissão **Gerenciar cargos**)."
+ZOEIRA_PAINEL_TITULO = "🤪 Zoeira"
+ZOEIRA_PAINEL_DESC = (
+    "Aqui saem os anúncios **descontraídos** da toca: piada, brincadeira e novidade leve. **Nada daqui é aviso oficial.**\n\n"
+    "Quer ser marcado quando sair um? Toque no botão. Não quer mais? Toque de novo. Ninguém é marcado à força."
+)
+ZOEIRA_PAINEL_OK = "Painel da zoeira publicado em {canal} (cargo {cargo})."
+ZOEIRA_SO_STAFF_APAGA = "Só a staff apaga anúncios da zoeira."
+ZOEIRA_ERRO_APAGAR = "Não consegui apagar essa mensagem (falta permissão?)."
+ZOEIRA_APAGADO = "Anúncio apagado e registrado na auditoria."
 MC_SILENCIADO_DISCORD = "🔇 A equipe silenciou você no **Minecraft**: esta mensagem ficou só aqui no Discord e não chegou ao jogo. Quando o prazo acabar, você volta a falar nos dois lados."
 MC_ENTROU_TITULO = "🟢 {nome} entrou"
 MC_ENTROU_DESC = "{nome} está jogando agora."

@@ -27,7 +27,7 @@
 - Argumentos de texto com espacos: entre aspas.
 
 ## Teleportes (regras de todos: spawn, casas, TPA, voltar, RTP, casa do cla)
-- Espera de 3 s parado (mexeu ou levou dano = cancela, nada cobrado). Recarga de 10 s entre teleportes. Bloqueado ate 10 s apos combate (dar/levar dano). Preso nao teleporta. Staff ignora espera/recarga.
+- Espera de 3 s parado (mexeu ou levou dano = cancela, nada cobrado). Recarga de 10 s entre teleportes. Bloqueado ate 10 s apos combate (dar/levar dano) e 30 s apos bater em outro jogador ou levar golpe dele (etiqueta de combate PvP, a staff ajusta; duelo e minijogo ficam de fora). Preso nao teleporta. Staff ignora espera/recarga.
 - **Spawn**: `/vulpus:spawn` ou Menu > Spawn. Sem custo.
 - **Casas**: limite 3 (Booster +2 = 5). Sem custo. Nome ate 16 caracteres, sem repetir, sem simbolo §. Guarda dimensao e coordenada. Menu > Teleportes > Casas: ir, mover para aqui, renomear, apagar (apagar/mover pedem confirmacao). Casa de cla e separada (`/vulpus:clacasa`, quantidade depende do nivel do cla).
 - **TPA**: `tpa` vai ate alguem, `tpaqui` chama alguem. Pedido vale 60 s; 1 pedido enviado por vez; o outro aceita (`tpaceitar`) ou recusa (`tpanegar`). Bloqueie pedidos em Ajustes. Sem custo.
@@ -77,7 +77,7 @@
 ## Pets
 - Maquinas de capsula no lobby: 80 Caudas ou 1 ficha por abertura; espera 8 s; ate 30 por dia. 50 pets em 7 raridades (comum 14, incomum 11, raro 11, lendario 5, insano 4, divino 3, absoluto 2). Chances: 55% / 25% / 13% / 5% / 1,5% / 0,4% / 0,1%. Garantia: raro ou melhor a cada 15 aberturas sem sair, lendario ou melhor a cada 60.
 - Pet repetido vira fragmentos (comum 2, incomum 3, raro 6, lendario 15, insano 25, divino 40, absoluto 70). Evoluir (4 niveis): 6, 15 e 30 fragmentos; bonus x1 / x1,3 / x1,6 / x2.
-- Bonus leves: % de XP, % de loot raro na Masmorra, pocoes leves (velocidade, pressa, visao noturna...) ou cura a cada 25 s. 1 pet ativo por vez. Fichas: Selo da Cauda de cada andar, primeiros passos, 3 dias de quests, presente da staff. `/vulpus:pets` abre a colecao.
+- Bonus leves: % de XP, % de loot raro na Masmorra, pocoes leves (velocidade, pressa, visao noturna...) ou cura a cada 25 s. 1 pet ativo por vez. Tocar no proprio pet faz carinho (coracoes, ronronar e uma frase; so enfeite, nao muda bonus; da para desligar no menu de pets). Blaze morto por jogador solta 1 polvora com 40% de chance (a staff ajusta). Manual de pocoes em Duvidas > Pocoes (manual). Fichas: Selo da Cauda de cada andar, primeiros passos, 3 dias de quests, presente da staff. `/vulpus:pets` abre a colecao.
 
 ## Conquistas, perfil, HUD, musica
 - Perfil (`/perfil [jogador]`): conta, cla, rank e nivel, cargo, Caudas, tempo de jogo, primeira entrada, sequencia da diaria, mortes, casas usadas/limite, conquistas.

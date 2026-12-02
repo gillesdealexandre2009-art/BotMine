@@ -54,6 +54,13 @@ class AuditoriaMixin:
         params.append(max(1, min(int(limite), 200)))
         return await self._todos(f"SELECT * FROM auditoria WHERE {' AND '.join(cond)} ORDER BY id DESC LIMIT ?", params)  # type: ignore[attr-defined]
 
+    async def auditoria_da_acao(self, guild_id: int, acao: str, desde: int, limite: int = 50):
+        """Registros OK de uma ação desde um instante (segundos), os mais novos primeiro. Serve para intervalos e tetos que precisam sobreviver a reinício."""
+        return await self._todos(  # type: ignore[attr-defined]
+            "SELECT ts, ator_id FROM auditoria WHERE guild_id = ? AND acao = ? AND resultado = 'ok' AND ts >= ? ORDER BY id DESC LIMIT ?",
+            (guild_id, acao, int(desde), max(1, min(int(limite), 200))),
+        )
+
     async def auditoria_depois_de(self, guild_id: int, id_minimo: int, limite: int = 60):
         """Registros com id MAIOR que `id_minimo`, do mais antigo para o mais novo (para copiar para o canal da Administração)."""
         return await self._todos(  # type: ignore[attr-defined]

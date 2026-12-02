@@ -203,11 +203,12 @@ PERMISSOES: dict[str, tuple[int, str]] = {
     "moderation.untimeout": (config.NIVEL_STAFF, "Remover timeout (/remover-timeout)"),
     "moderation.kick": (config.NIVEL_STAFF, "Expulsar do Discord (/kick)"),
     "moderation.purge": (config.NIVEL_STAFF, "Apagar mensagens em massa (/limpar)"),
+    "zoeira.anunciar": (config.NIVEL_STAFF, "Publicar anúncio descontraído no canal da zoeira (/zoeira anunciar)"),
 }
 # Quais delas já são EXIGIDAS por algum comando hoje (as demais existem no catálogo, mas ainda não guardam nenhum comando).
 PERMISSOES_APLICADAS = frozenset({
     "punishment.exile", "punishment.suspend", "punishment.warn", "player.view", "logs.view", "transparency.create", "transparency.publish", "security.manage",
-    "settings.manage", "partnerships.manage", "jornada.admin", "moderation.timeout", "moderation.untimeout", "moderation.kick", "moderation.purge",
+    "settings.manage", "partnerships.manage", "jornada.admin", "moderation.timeout", "moderation.untimeout", "moderation.kick", "moderation.purge", "zoeira.anunciar",
 })
 
 

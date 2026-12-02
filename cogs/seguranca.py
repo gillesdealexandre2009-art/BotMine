@@ -418,6 +418,8 @@ class Seguranca(commands.Cog):
         header_staff, header_helper = await ids_header(self.bot, guild.id)
         for p in problemas_de_moderacao(guild, mapa=niveis, header_staff=header_staff, header_helper=header_helper, grupos=grupos_de_gatilhos()):
             riscos.append(seg.Risco(p.gravidade, p.chave, p.titulo, p.explicacao, p.sugestao))
+        for chave, titulo, explicacao, sugestao in getattr(self.bot, "problemas_de_inicio", []):  # módulo que não carregou, comandos sem sincronizar
+            riscos.append(seg.Risco("alta", chave, titulo, explicacao, sugestao))
         ordem = {"alta": 0, "media": 1, "baixa": 2}
         return sorted(riscos, key=lambda r: ordem[r.gravidade])
 

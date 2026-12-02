@@ -553,7 +553,7 @@ def test_chat_do_discord_para_o_jogo(tmp_path):
             marcador = await (await cliente.get("/mc/chat?desde=-1", headers=AUTH)).json()
             canal = SimpleNamespace(id=1549284652483616850)
             guild = SimpleNamespace(id=G)
-            autor = SimpleNamespace(bot=False, display_name="Ana §cVermelha", name="ana")
+            autor = SimpleNamespace(id=4242, bot=False, display_name="Ana §cVermelha", name="ana")
             msg = SimpleNamespace(author=autor, guild=guild, channel=canal, clean_content="oi\npessoal", attachments=[])
             await ponte.on_message(msg)  # type: ignore[arg-type]
             msg_anexo = SimpleNamespace(author=autor, guild=guild, channel=canal, clean_content="", attachments=[1])

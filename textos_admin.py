@@ -83,6 +83,7 @@ MANUAIS = {
                 "• Moderação: `/timeout` (atalhos `/mutar` e `/silenciar`), `/remover-timeout`, `/kick`, `/limpar`, `/remover-aviso`. "
                 "Mute no Discord é o **timeout**; mute no jogo é `/vulpus:silenciar` (menu da equipe)\n"
                 "• Painel da Staff: botões **Timeout**, **Tirar timeout** e **Histórico**\n"
+                "• Zoeira: `/zoeira anunciar` (anúncio descontraído no canal próprio; nada de aviso oficial aqui)\n"
                 "• Segurança: `/seguranca status`, `/seguranca auditoria`, `/seguranca raid-suave`\n"
                 "• Minecraft: `/minecraft desvincular`, `/minecraft kitsune`, `/proximidade status`\n"
                 "• Comunidade: `/feedback liberar`, `/fidelidade-ranking`, `/resumo-semana`, `/votacao criar`, `/votacao encerrar`, "

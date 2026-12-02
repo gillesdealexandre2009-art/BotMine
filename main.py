@@ -18,7 +18,7 @@ import textos_divulgacao
 import textos_parcerias
 from database import Banco
 from utils import servidores
-from utils.helpers import registrar_erro, responder
+from utils.helpers import enviar_log, registrar_erro, responder
 from utils.permissoes import NaoConfigurado, NaoEMembro, SemPermissao, SoAprovador
 
 log = logging.getLogger("kiza")
@@ -84,6 +84,9 @@ class Kiza(commands.Bot):
         )
         self.banco = Banco(config.DATABASE_PATH)
         self.iniciou_em = discord.utils.utcnow()
+        # Falhas da inicialização (módulo que não carregou, comandos que não sincronizaram): ninguém olha o log do Railway o tempo todo, então a Kiza
+        # avisa a administração quando fica online e mostra em /seguranca auditoria enquanto durar. Cada item: (chave, titulo, explicacao, sugestao).
+        self.problemas_de_inicio: list[tuple[str, str, str, str]] = []
 
     @property
     def guilds(self) -> list[discord.Guild]:  # type: ignore[override]
@@ -128,14 +131,24 @@ class Kiza(commands.Bot):
             try:
                 await self.load_extension(f"cogs.{nome}")
                 log.info("Cog carregado: %s", nome)
-            except Exception:
+            except Exception as erro:
                 log.exception("Falha ao carregar o cog %s", nome)
+                self.problemas_de_inicio.append((
+                    f"cog_{nome}", f"O módulo «{nome}» não carregou ({type(erro).__name__})",
+                    f"Os comandos e as rotinas do módulo «{nome}» estão fora do ar desde a última inicialização.",
+                    f"Veja o log do Railway («Falha ao carregar o cog {nome}») para o erro completo; corrigir o código e reiniciar resolve.",
+                ))
 
         if config.ENABLE_MINECRAFT:
             try:
                 await self.load_extension("cogs_minecraft")
-            except Exception:
+            except Exception as erro:
                 log.exception("ENABLE_MINECRAFT=true, mas cogs_minecraft não pôde ser carregado")
+                self.problemas_de_inicio.append((
+                    "cogs_minecraft", f"A ponte com o Minecraft não carregou ({type(erro).__name__})",
+                    "Chat-bridge, vínculo de contas, bans e silêncios do jogo estão fora do ar.",
+                    "Veja o log do Railway («cogs_minecraft não pôde ser carregado») e reinicie depois de corrigir.",
+                ))
 
         # Views persistentes: registradas aqui, com custom_id estáveis, para os botões
         # antigos continuarem funcionando depois de um reinício.
@@ -152,8 +165,13 @@ class Kiza(commands.Bot):
                 await self.tree.sync(guild=guild)
             else:
                 await self.tree.sync()
-        except discord.HTTPException:
+        except discord.HTTPException as erro:
             log.exception("Não consegui sincronizar os comandos")
+            self.problemas_de_inicio.append((
+                "sync_comandos", f"Os comandos não sincronizaram com o Discord (HTTP {getattr(erro, 'status', '?')}, código {getattr(erro, 'code', '?')})",
+                "Comandos novos ou alterados podem não aparecer ou aparecer desatualizados até a próxima sincronização bem-sucedida.",
+                "Veja o log do Railway («Não consegui sincronizar os comandos»). Se for o limite de 100 comandos raiz, junte comandos em grupos; senão reinicie a Kiza.",
+            ))
 
     async def on_command_error(self, ctx: commands.Context, erro: commands.CommandError) -> None:
         # Só há comandos de barra; "@Kiza oi" cairia aqui como comando de prefixo inexistente.
@@ -183,6 +201,20 @@ class Kiza(commands.Bot):
         if not getattr(self, "_bio_feita", False):  # on_ready pode vir várias vezes: a bio é conferida uma vez por inicialização
             self._bio_feita = True
             self.loop.create_task(self._bio_com_link_do_site())
+            self.loop.create_task(self._avisar_problemas_de_inicio())
+
+    async def _avisar_problemas_de_inicio(self) -> None:
+        """Uma vez por inicialização: se algo essencial falhou, o canal de logs gerais recebe o aviso (e `/seguranca auditoria` continua mostrando)."""
+        if not self.problemas_de_inicio:
+            return
+        for guild in self.guilds:
+            try:
+                e = discord.Embed(title="⚠️ A Kiza iniciou com problemas", color=0xE67E22)
+                for _chave, titulo, explicacao, sugestao in self.problemas_de_inicio[:6]:
+                    e.add_field(name=titulo[:250], value=f"{explicacao}\n**O que fazer:** {sugestao}"[:1000], inline=False)
+                await enviar_log(self, guild, "logs_gerais", embed=e)
+            except Exception:
+                log.exception("Não consegui avisar os problemas de inicialização")
 
     async def close(self) -> None:
         await super().close()

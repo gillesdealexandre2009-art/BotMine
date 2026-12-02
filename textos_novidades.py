@@ -4,7 +4,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.42.0"
+VERSAO_INFO = "1.43.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -51,7 +51,8 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "staff_mc", "Staff no Minecraft", "Mute, ver inventário, farms e emergência", "🛡️ Ferramentas novas da equipe no Minecraft",
-        "**Silenciar:** Menu da equipe → Silenciar, ou `/vulpus:silenciar <nick> <30m|2h|1d> <motivo>`; `/vulpus:dessilenciar <nick>`. Sempre com prazo e motivo, vale offline e depois de reiniciar. Só Admin e Dono silenciam equipe. Precisa do pack **Vulpus Chat** ligado.\n"
+        "**Silenciar:** Menu da equipe → Silenciar, ou `/vulpus:silenciar <nick> <30m|2h|1d> <motivo>`; `/vulpus:dessilenciar <nick>`. Sempre com prazo e motivo, vale offline e depois de reiniciar. Só Admin e Dono silenciam equipe (mesmo offline, para quem o jogo já viu online com cargo). Precisa do pack **Vulpus Chat** ligado. O pedido vai ao bot com chave única e é repetido até ele confirmar; o chat do Discord não chega ao jogo para quem está silenciado.\n"
+        "**Etiqueta de combate (novo):** bateu em jogador ou levou golpe dele = 30 s sem teleportar (barra de baixo mostra a contagem). Ajuste em Teleporte › `combatePvpSegundos` (0 desliga). Duelo, minijogo e modo staff ficam fora. **Blaze:** grupo Drops extras › `blazePolvoraPct` (40%). **Não testado no jogo:** dano de flecha/projétil e a barra.\n"
         "**Ver inventário:** Menu da equipe → Ver inventário, ou `/vulpus:inventario <jogador>`. Só leitura, só quem está online. Fica no registro da equipe.\n"
         "**Detector de farms:** Desempenho → Detector de farms (25+ bichos ou 60+ itens por quadra de 32 blocos) com botão de ir até lá.\n"
         "**Modo emergência:** TPS abaixo de 12 por 45 s → para o nascimento de bichos e limpa o chão; volta sozinho com TPS acima de 18 por 60 s. Liga e desliga na mão em Desempenho. **Precisa de reinício do servidor para valer** (pack novo).",
@@ -138,6 +139,10 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
+        "**Última versão (1.43.0)**\n"
+        "• Mute feito no jogo registrado no bot (caso, auditoria e log) e chat do Discord barrado para quem está silenciado; equipe protegida mesmo offline.\n"
+        "• `/zoeira`: anúncios descontraídos em canal próprio. • Aviso quando algo falha na inicialização.\n"
+        "• Jogo: combate de 30 s sem teleporte, pólvora de Blaze (40%), carinho nos pets, manual de poções em Dúvidas.\n\n"
         "Resumo do que entrou desde a mudança da Kiza para o corpo novo:\n\n"
         "**Parcerias, do começo ao fim**\n"
         f"• **Portal do parceiro no site** ({SITE}/parceiros/portal/): o parceiro entra com o Discord, preenche o pedido em etapas (o rascunho fica salvo), escolhe imagens, convida a Kiza e acompanha a resposta. Acabou o vai e vem de comandos em outro servidor.\n"
@@ -235,6 +240,10 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/parceria` (parceiro, no servidor dele)** continua existindo como plano B: `vincular`, `canal`, `editar`, `status`, `pausar-kiza`, `sair`. O caminho principal agora é o **portal**.\n\n"
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
+        "**Novo na v1.43.0**\n"
+        "• **`/zoeira`**: `anunciar <texto>` (Staff, permissão `zoeira.anunciar`), `receber` (liga/desliga o cargo da zoeira em si) e `painel` (Admin: cria o cargo e publica o botão). **Antes:** `/setup` → canal **Zoeira** (canal só dela, nunca o do changelog ou de outra função) e `/zoeira painel`. Regras: só o cargo da zoeira é marcado, sem links nem menções, 6 por dia, 30 min entre anúncios (1 h por pessoa), tudo na auditoria e botão de apagar para a Staff.\n"
+        "• **Mute do jogo no Discord:** quem é silenciado no jogo entra na lista, num caso (`mute`/`desmute`), na auditoria e no log de moderação; o chat do Discord deixa de ir ao jogo para essa pessoa (🔇 na mensagem). O bot só **registra**: não silencia no Discord sozinho.\n"
+        "• Falha ao carregar extensão ou sincronizar comandos agora vira aviso no log geral e item em `/seguranca auditoria`.\n\n"
         "**Moderação do Discord (v1.42.0)**\n"
         "• **`/timeout`** tem dois atalhos com o mesmo efeito: **`/mutar`** e **`/silenciar`** (`membro duracao motivo`). Duração: `30s`, `10m`, `30min`, `30 minutos`, `2h`, `2 horas`, `1d`, `1h30m` (de 10 s a 28 dias; sem unidade não vale).\n"
         "• Se o Discord recusar, a Kiza diz **por quê** (permissão ou hierarquia, 2FA, alvo Administrador, pessoa que saiu) e anota no log do bot. `/remover-timeout` agora só vale para quem está em timeout e respeita o nível (staff não desfaz o de outro staff).\n"
