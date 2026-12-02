@@ -1,0 +1,15 @@
+{
+  "_leia": "Plano da organização do servidor VULPUS. Ids em vez de nomes (há canais com o mesmo nome). Simule antes: tools/organizar_servidor.py (repositório ANUBIS).",
+  "categorias_em_ordem": [
+    1549270406249185320, 1568283914856824832, 1568283273673838662, 1568282763285496018, 1575471849737814156, 1549289568065290240,
+    1549282996647891055, 1561484035128164465, 1549294670356553799, 1570449220991721583,
+    1570458649732587520, 1569821276690845776, 1564996872483901530, 1564996935109054618, 1569821255950016622, 1554157032272306287, 1570458694225764434
+  ],
+  "_ordem_nomes": "ENTRADA, LOJA E APOIO, UNIVERSO VULPUS, INFORMAÇÕES, SOCIAL, DISCORD, MINEZIN, Proximidade, MISC (suporte), CORTES, | equipe: CENTRAL, OPERAÇÕES-HELPERS, OPERAÇÕES-STAFF, LIDERANÇA, ADMINISTRAÇÃO, Quarto do KOPE, ARQUIVO DA EQUIPE",
+  "categoria_nova": {"nome": "📦 SOBRAS", "privada": true, "ver_cargos": [1550348816186867722, 1550348395745517588]},
+  "mover": [
+    {"canal": 1549295311003058176, "para": "nova", "sincronizar": true, "motivo": "separador decorativo do layout antigo (última conversa em 28/10, só brincadeira de contagem)"},
+    {"canal": 1549295380502675519, "para": "nova", "sincronizar": true, "motivo": "marcador «SYSTEM-END» do layout antigo: nunca teve mensagem"},
+    {"canal": 1549283833931890699, "para": "nova", "sincronizar": true, "motivo": "canal decorativo da categoria MINEZIN: nunca teve mensagem"}
+  ]
+}
