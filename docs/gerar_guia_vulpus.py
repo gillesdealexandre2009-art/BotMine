@@ -139,9 +139,9 @@ BotVulpus/
     g.sec("O cérebro")
     g.bullets([
         "Quando alguém **chama a Kiza** (menção, resposta a ela ou o nome dela no chat principal), ela lê as últimas mensagens do canal, lembra o que sabe da pessoa, pensa e responde.",
-        "Usa a API da Anthropic (variável `CEREBRO_API_KEY` ou `ANTHROPIC_API_KEY`, modelo em `CEREBRO_MODELO`). A pasta `cerebro/` tem ainda uma camada de **provedores alternativos** (Google, NVIDIA, Groq, OpenRouter, Vercel) com cadeia, limite por minuto e disjuntor; essa camada existe e é testada, mas o cog ainda usa a Anthropic (a migração faz parte do plano «Cérebro v2», em andamento).",
+        "Usa a API da Anthropic (variável `CEREBRO_API_KEY` ou `ANTHROPIC_API_KEY`, modelo em `CEREBRO_MODELO`) **e** uma **cadeia de provedores gratuitos** (pasta `cerebro/`: Google, NVIDIA, Groq, OpenRouter, Vercel, com limite por minuto e disjuntor; principal e reservas em `CEREBRO_PROVEDOR` e `CEREBRO_FALLBACKS`). Para Kitsunes e o dono, a Anthropic vai primeiro e a cadeia é a reserva; sem chave da Anthropic, a cadeia é o cérebro todo.",
         "Ela também é a **assistente do servidor de Minecraft**: tem arquivos de conhecimento (`kiza/conhecimento/`: comandos, economia, clãs, Kitsune, moderação, parcerias, FAQ) para ajudar de verdade.",
-        "**Só conversa com Kitsunes e com o dono.** Para os demais valem as frases prontas.",
+        "**A Anthropic (paga) é só para Kitsunes e para o dono.** Os demais conversam pela cadeia gratuita, se houver algum provedor configurado; sem ele, valem as frases prontas.",
     ])
     g.sec("Controle de gasto")
     g.bullets([
@@ -398,7 +398,9 @@ BotVulpus/
         ["`DISCORD_TOKEN`", "Token do bot (obrigatória)."],
         ["`DATABASE_PATH`", "Caminho do banco no volume, ex.: `/data/kiza.db`."],
         ["`MC_BRIDGE_TOKEN`", "Segredo da ponte (o mesmo no servidor de Minecraft). Sem ele a ponte não sobe."],
-        ["`CEREBRO_API_KEY` (ou `ANTHROPIC_API_KEY`)", "Conversa da Kiza. Sem ela, só frases prontas."],
+        ["`CEREBRO_API_KEY` (ou `ANTHROPIC_API_KEY`)", "Conversa da Kiza pela Anthropic (Kitsunes e dono)."],
+        ["`GOOGLE_API_KEY`, `GROQ_API_KEY`, `NVIDIA_API_KEY`, `OPENROUTER_API_KEY`", "Provedores gratuitos da cadeia (reserva e conversa de quem não é Kitsune). Sem nenhuma chave de IA, só frases prontas."],
+        ["`CEREBRO_PROVEDOR`, `CEREBRO_FALLBACKS`", "Provedor principal da cadeia e reservas em ordem (`provedor:modelo,...`)."],
         ["`CEREBRO_MODELO`", "Modelo da conversa (padrão do projeto)."],
         ["`DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `PAINEL_URL`", "Login com Discord do site e do painel."],
         ["`MERCADOPAGO_*`, `PIX_EMAIL_PAGADOR`", "Apoio por PIX."],
@@ -464,7 +466,7 @@ python ../ANUBIS/tools/organizar_servidor.py
         ["Ponte HTTP", "**Testada** (código); em produção", "Testes das rotas; o jogo já a usa."],
         ["Addon (BP 0.3.169)", "**Subido ao servidor**", "Arquivos relidos e conferidos por sha256. Regras puras testadas em Node."],
         ["Combate 30 s, Blaze, pets", "**Não testado dentro do jogo**", "Falta teste com cliente."],
-        ["Cérebro v2 (provedores)", "**Parcial**", "Camada de provedores testada; o cog ainda usa a Anthropic."],
+        ["Cérebro v2 (provedores)", "**Camada ligada; plano aberto**", "O cog já usa a cadeia (reserva e conversa de quem não é Kitsune). As fases seguintes do plano (avaliação, recuperação de conhecimento, validador) seguem abertas em `docs/CEREBRO_V2.md`."],
         ["Canal Zoeira, `/administracao setup`", "**Depende do dono**", "Precisa rodar `/setup` e os painéis."],
         ["Decisão do cargo `1550349143287922688`", "**Depende do dono**", "Ficou em aberto."],
         ["Espelhar punição Discord ↔ jogo", "**Não aprovado**", "O bot só registra."],
