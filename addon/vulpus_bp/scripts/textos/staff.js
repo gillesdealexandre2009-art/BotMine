@@ -21,6 +21,7 @@ export const BOTAO_CACADA = "Caçada (staff)";
 export const BOTAO_LOBBY = "Lobby e portal (staff)";
 export const BOTAO_COMUNIDADE = "Canto comunitário (staff)";
 export const GRUPO_RTP = "RTP e barreira";
+export const GRUPO_DROPS = "Drops extras";
 export const BOTAO_ITEM = "Pegar item do menu";
 export const BOTAO_DONO = "Painel de Dono";
 
@@ -99,6 +100,8 @@ export const CAMPOS = {
   rtpAltura: "RTP: altura (Y) de onde você cai",
   limiteMundo: "Barreira do mundo: distância máxima do centro (blocos)",
   combateSegundos: "Tempo em combate depois de um golpe (s)",
+  blazePolvoraPct: "Blaze: chance (%) de largar 1 Pólvora quando morto por um jogador (0 = desligado)",
+  combatePvpSegundos: "Combate PvP: tempo em combate depois de um golpe entre jogadores (s; 0 = desligado)",
   tpaExpira: "Pedido de TPA expira em (s)",
   limiteCasas: "Limite de casas por pessoa",
   caudasPorIntervalo: "Caudas por tempo jogado",

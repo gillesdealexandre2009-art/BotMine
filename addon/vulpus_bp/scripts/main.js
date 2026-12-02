@@ -104,6 +104,8 @@ import "./sistemas/peca_booster_dormir.js";
 import "./sistemas/dragao_armadura.js";
 import "./sistemas/dragao_poderes.js";
 import "./sistemas/banimento.js";
+import "./sistemas/blaze_polvora.js";
+import "./sistemas/combate_pvp.js";
 import "./sistemas/cla_dados.js";
 import "./sistemas/cla_guerra.js";
 import "./sistemas/cla_terreno.js";

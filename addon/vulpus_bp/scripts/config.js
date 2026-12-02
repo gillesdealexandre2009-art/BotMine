@@ -50,6 +50,10 @@ export const PADROES = {
   rtpAltura: 250,
   limiteMundo: 10000,
   combateSegundos: 10,
+  // Combate PvP: segundos "em combate" depois de um golpe ENTRE JOGADORES (barra o teleporte; 0 = desligado). Mob e dano ambiental não contam.
+  combatePvpSegundos: 30,
+  // Blaze morto por jogador: chance (%) de largar 1 Pólvora extra (0 = desligado).
+  blazePolvoraPct: 40,
   tpaExpira: 60,
   limiteCasas: 3,
   caudasPorIntervalo: 5,

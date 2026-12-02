@@ -12,9 +12,10 @@ import { TAG_SUMIDO, online, posicoesOnline } from "../core/jogadores.js";
 import { ehStaff } from "../core/permissoes.js";
 import { mostrarTitulo } from "../core/tela.js";
 import { teleportar } from "../core/teleporte.js";
-import { semEfeitos } from "../core/visual.js";
+import { particula, semEfeitos } from "../core/visual.js";
 import { erro, formatarCoords, msg, ok, registrarErro, rodarSeguro, som } from "../core/util.js";
 import { SO_STAFF } from "../textos/geral.js";
+import { podeAcariciar, proximaFrase } from "./pets_carinho_regras.js";
 import { INDICE_PRIMEIRO_VIVO, MODELOS as NOMES_MODELOS } from "../textos/props_modelos.js";
 import * as textos from "../textos/pets.js";
 import { adicionarCaudas, saldo } from "./caudas.js";
@@ -410,9 +411,45 @@ function espetaculo(player, maq, pet, r, lote) {
   }, 2);
 }
 
-// Clicar na máquina abre o menu.
+/** Último carinho em cada pet (id da entidade → tick) e a última frase dita (id do dono → índice). Só memória: some ao reiniciar, sem custo. */
+const ultimoCarinho = new Map();
+const ultimaFrase = new Map();
+
+/**
+ * Carinho do dono no próprio pet: corações, um ronronar e uma frase. Só enfeite (nenhum bônus, Cauda ou item depende disto), com espera de 4 s por pet
+ * e respeitando "Efeitos especiais" desligado e a opção de desligar o carinho. Nunca lança.
+ * @param {Player} player @param {Entity} pet
+ */
+function fazerCarinho(player, pet) {
+  try {
+    if (!pet.isValid || !player.isValid || dadosPet(player).semCarinho || semEfeitos(player)) return;
+    const agora = system.currentTick;
+    if (!podeAcariciar(ultimoCarinho.get(pet.id), agora)) return;
+    ultimoCarinho.set(pet.id, agora);
+    if (ultimoCarinho.size > 200) for (const [k, t] of ultimoCarinho) if (agora - t > 400) ultimoCarinho.delete(k);
+    const l = pet.location;
+    particula(pet.dimension, "minecraft:heart_particle", { x: l.x, y: l.y + 1.2, z: l.z });
+    som(player, "mob.cat.purr", { volume: 0.5 });
+    const nome = String(pet.nameTag || "Seu pet").replace(/§./g, "");
+    const i = proximaFrase(textos.TOTAL_FRASES_CARINHO, ultimaFrase.get(player.id) ?? -1, Math.random);
+    ultimaFrase.set(player.id, i);
+    player.onScreenDisplay.setActionBar(textos.FRASE_CARINHO("§e", nome, i));
+  } catch (e) {
+    registrarErro("Pets: carinho", e);
+  }
+}
+
+// Clicar na máquina abre o menu; clicar no PRÓPRIO pet faz carinho.
 world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
   try {
+    if (ev.target.typeId === ENTIDADE && ev.target.hasTag(TAG_PET)) {
+      if (ev.target.getDynamicProperty("vulpus:dono") !== ev.player.id) return; // pet dos outros: nada acontece
+      ev.cancel = true;
+      const player = ev.player;
+      const pet = ev.target;
+      system.run(() => fazerCarinho(player, pet));
+      return;
+    }
     if (ev.target.typeId !== ENTIDADE || !ev.target.hasTag(TAG_MAQ)) return;
     if (ehStaff(ev.player) && ev.player.isSneaking) return;
     ev.cancel = true;
@@ -455,6 +492,13 @@ export async function menuColecao(player, voltar) {
         await aqui();
       });
     } else tela.rotulo(textos.DICA_KITSUNE);
+    tela.botao(d.semCarinho ? textos.BOTAO_CARINHO_LIGAR : textos.BOTAO_CARINHO_DESLIGAR, ICONES.ajustes, async (p) => {
+      const x = dadosPet(p);
+      x.semCarinho = !x.semCarinho;
+      salvarPet(p);
+      msg(p, x.semCarinho ? textos.CARINHO_DESLIGADO : textos.CARINHO_LIGADO);
+      await aqui();
+    });
   }
   if (!tem) tela.rotulo(textos.SEM_PETS);
   for (const pet of textos.PETS) {

@@ -176,6 +176,18 @@ export const BOTAO_MOSTRAR = "Mostrar meus pets (Kitsune)";
 export const DICA_KITSUNE = "§8Dica: quem é Kitsune pode esconder os pets sem perder os bônus.";
 export const ESCONDIDOS = "§7Seus pets ficam escondidos (os bônus continuam valendo).";
 export const VISIVEIS = "§aSeus pets voltaram a aparecer.";
+export const BOTAO_CARINHO_DESLIGAR = "Carinho nos pets: ligado (tocar para desligar)";
+export const BOTAO_CARINHO_LIGAR = "Carinho nos pets: desligado (tocar para ligar)";
+export const CARINHO_DESLIGADO = "§7O carinho nos pets ficou desligado: sem partículas e sem sons de carinho.";
+export const CARINHO_LIGADO = "§aCarinho nos pets ligado: toque no seu pet para fazer um mimo.";
+/** @param {string} cor @param {string} nome @param {number} i */
+export const FRASE_CARINHO = (cor, nome, i) => [
+  `§d♥ §f${cor}${nome}§f adorou o carinho.`,
+  `§d♥ §f${cor}${nome}§f balançou de felicidade.`,
+  `§d♥ §f${cor}${nome}§f ficou quietinho, curtindo o mimo.`,
+  `§d♥ §f${cor}${nome}§f encostou em você.`,
+][i % 4];
+export const TOTAL_FRASES_CARINHO = 4;
 /** @param {string} nome */
 export const BOTAO_TROCAR = (nome) => `Trocar com ${nome}`;
 export const BOTAO_EQUIPAR = "Equipar este pet";

@@ -212,6 +212,36 @@ export const CATEGORIAS = [
     ],
   },
   {
+    nome: "Poções (manual)",
+    icone: "tema",
+    perguntas: [
+      {
+        q: "Como começo uma poção?",
+        a: "Você precisa de um §eSuporte para poções§r e de §eBlaze em pó§r como combustível (cada pó dá §e20 preparos§r). Coloque §eFrascos d'água§r embaixo e o ingrediente em cima: o preparo leva §e20 segundos§r.\n\n§f1.§r Frasco d'água + §eVerruga do Nether§r = §ePoção Estranha§r (a base de quase tudo).\n§f2.§r Poção Estranha + o ingrediente do efeito (veja as outras perguntas).\n§f3.§r Depois, os melhoradores: §eRedstone§r (dura mais), §eGlowstone§r (mais forte) e §ePólvora§r (poção arremessável).",
+      },
+      {
+        q: "Qual ingrediente dá cada efeito?",
+        a: "Sobre a §ePoção Estranha§r:\n§7•§r Cura: §eMelão cintilante§r\n§7•§r Velocidade: §eAçúcar§r\n§7•§r Força: §eBlaze em pó§r\n§7•§r Regeneração: §eLágrima de Ghast§r\n§7•§r Resistência ao fogo: §eCreme de magma§r\n§7•§r Visão noturna: §eCenoura dourada§r\n§7•§r Respiração aquática: §eBaiacu§r\n§7•§r Salto: §ePé de coelho§r\n§7•§r Queda lenta: §eMembrana de Phantom§r\n§7•§r Mestre tartaruga: §eCasco de tartaruga§r\n§7•§r Veneno: §eOlho de aranha§r\n§7•§r Teia: §eTeia de aranha§r | Gosma: §eBloco de gosma§r | Infestação: §ePedra§r | Rajada: §eHaste de Breeze§r",
+      },
+      {
+        q: "Como faço as poções ruins (Fraqueza, Lentidão, Dano)?",
+        a: "Com o §eOlho de aranha fermentado§r (Olho de aranha + Açúcar + Cogumelo marrom, na bancada).\n\n§7•§r §eFraqueza§r: Frasco d'água + Olho fermentado.\n§7•§r §eLentidão§r: poção de Velocidade ou de Salto + Olho fermentado.\n§7•§r §eDano§r: poção de Cura ou de Veneno + Olho fermentado.\n§7•§r §eInvisibilidade§r: poção de Visão noturna + Olho fermentado.\n\nPoção ruim funciona melhor §earremessada§r em quem você quer atingir.",
+      },
+      {
+        q: "Como deixo a poção mais longa ou mais forte?",
+        a: "Depois do efeito pronto:\n§7•§r §eRedstone§r: dura mais tempo (ex.: Velocidade vai de 3 para 8 minutos).\n§7•§r §eGlowstone§r: efeito de nível II (mais forte, mas dura menos).\n\n§cNão dá para usar os dois na mesma poção:§r escolha entre durar mais ou ser mais forte. Poções de Cura e de Dano só têm a versão mais forte (Glowstone).",
+      },
+      {
+        q: "O que é poção arremessável e persistente?",
+        a: "§ePólvora§r na poção pronta a deixa §earremessável§r: você joga e atinge quem estiver por perto, no chão ou em jogadores (boa para curar o time ou atrapalhar o inimigo).\n\nDepois, o §eSopro de dragão§r transforma a arremessável em §epersistente§r: ela deixa uma nuvem no chão que aplica o efeito por um tempo.\n\nA ordem importa: §efrasco → Verruga → efeito → Redstone ou Glowstone → Pólvora → Sopro de dragão§r.",
+      },
+      {
+        q: "Dicas de preparo que evitam perder material",
+        a: "§7•§r Faça a §ePoção Estranha§r em lote (3 frascos de uma vez) e guarde as sobras para trocar de efeito depois.\n§7•§r Só reponha o §eBlaze em pó§r quando a barra de combustível acabar: cada pó rende 20 preparos.\n§7•§r Redstone e Glowstone são §edois caminhos diferentes§r a partir do efeito base: separe os frascos antes de gastar.\n§7•§r §eBlazes§r agora também soltam §ePólvora§r de vez em quando, a que falta para as arremessáveis.",
+      },
+    ],
+  },
+  {
     nome: "Personalização",
     icone: "tema",
     perguntas: [

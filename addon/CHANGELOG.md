@@ -4,6 +4,20 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 02/12/2026: combate de 30 s, pólvora de Blaze, carinho nos pets e manual de poções
+
+⚔️ **Etiqueta de combate:** bateu em outro jogador ou levou golpe dele? Os dois ficam **em combate por 30 s** (cada golpe reinicia a contagem) e **não dá para teleportar** (casa, spawn, tpa, rtp). A contagem aparece na barra de baixo. Duelos, minijogos e modo staff ficam de fora, e só vale jogador contra jogador (mob e ambiente não marcam). Ajuste da staff: `combatePvpSegundos` (padrão 30; 0 desliga).
+🔥 **Blaze solta pólvora:** quando um **jogador** mata um Blaze, **40% de chance** de cair 1 pólvora. Ajuste da staff: `blazePolvoraPct` (0 a 100), no grupo "Drops extras".
+🐾 **Carinho nos pets:** toque no **seu** pet (corações, ronronar e uma frase, com espera de 4 s por pet). É só enfeite: nenhum bônus, Cauda ou item depende dele. Botão para desligar no menu de pets; respeita "Efeitos especiais".
+📖 **Manual de poções** em Dúvidas › Poções (manual), com 6 perguntas.
+🔇 **Silêncio da equipe:** o mute/desmute feito no jogo é enviado ao bot (pedido com chave única, repetido a cada 30 s até o bot confirmar, sem duplicar). Dono e equipe continuam protegidos mesmo offline pelo registro de "equipe conhecida" (limite: nick nunca visto online com cargo).
+
+🧪 Testado: regras puras (combate, sorteio, carinho, mute) em Node e checagem de tipos. **Não testado dentro do jogo ainda:** captura do dano (projétil/flecha), barra de baixo, corações e som do pet, drop do Blaze.
+
+🔧 Por baixo: `core/combate_regras.js`, `sistemas/combate_pvp.js`, `core/drops_regras.js`, `sistemas/blaze_polvora.js`, `sistemas/pets_carinho_regras.js`, `core/equipe_regras.js`, `core/equipe_conhecida.js`, `sistemas/mute.js`.
+
+---
+
 ## 30/11/2026: ferramentas novas, tridentes dos temas, lança na pose do jogo e fim da briga de textura
 
 🛠️ **Ferramentas refeitas com a história de cada tema** (machado, picareta, pá e enxada; o machado-guitarra da Bocchi e a espada-alho-poró da Miku ficam como estão):
