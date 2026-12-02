@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.43.0"
+VERSAO = "1.44.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -130,6 +130,7 @@ COGS_PADRAO = [
     "instagram",
     "perfil_config",
     "zoeira",
+    "rede",
 ]
 _desativados = {c.strip() for c in os.getenv("COGS_DESATIVADOS", "").split(",") if c.strip()}
 COGS = [c for c in COGS_PADRAO if c not in _desativados]
@@ -242,6 +243,7 @@ CANAIS_CONFIG = {
     "requisitos": "Requisitos para parceria",
     "parcerias_divulgacao": "Divulgação de parcerias (onde a Kiza divulga os parceiros das Mega Parcerias)",
     "parcerias_equipe": "Parcerias da equipe (privado: pedidos para aprovar, avisos e relatórios)",
+    "servidores": "Servidores (♊☏-servidores-☏♊: lista das comunidades da rede Anúbis; publique com /rede publicar)",
 }
 MAX_OPCOES_MENU = 25  # limite do Discord por menu de seleção: o /setup divide os canais em blocos deste tamanho
 
@@ -269,6 +271,7 @@ CANAIS_POR_NOME = {
     "parcerias": "parceria",
     "pedir_parceria": "pedir",
     "requisitos": "requisit",
+    "servidores": "servidores",
 }
 # Canais de função que o dono já tem no servidor e que valem quando o /setup não definiu nada e nenhum nome bate.
 # lore: o canal da história da Kiza.

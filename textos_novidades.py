@@ -4,7 +4,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.43.0"
+VERSAO_INFO = "1.44.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -139,7 +139,9 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
-        "**Última versão (1.43.0)**\n"
+        "**Última versão (1.44.0)**\n"
+        "• `/rede publicar`: lista das comunidades da rede Anúbis no canal ♊☏-servidores-☏♊ (a Kiza acha o canal pelo nome; também dá para escolher no `/setup` → **Servidores**).\n\n"
+        "**Antes (1.43.0)**\n"
         "• Mute feito no jogo registrado no bot (caso, auditoria e log) e chat do Discord barrado para quem está silenciado; equipe protegida mesmo offline.\n"
         "• `/zoeira`: anúncios descontraídos em canal próprio. • Aviso quando algo falha na inicialização.\n"
         "• Jogo: combate de 30 s sem teleporte, pólvora de Blaze (40%), carinho nos pets, manual de poções em Dúvidas.\n\n"
@@ -240,6 +242,8 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/parceria` (parceiro, no servidor dele)** continua existindo como plano B: `vincular`, `canal`, `editar`, `status`, `pausar-kiza`, `sair`. O caminho principal agora é o **portal**.\n\n"
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
+        "**Novo na v1.44.0**\n"
+        "• **`/rede publicar`** (Admin, permissão `settings.manage`): publica a lista no canal ♊☏-servidores-☏♊ e, se rodar de novo, **edita** a mesma mensagem. Se a Kiza não achar o canal, escolha-o em `/setup` → **Servidores**. O texto e o estado de cada comunidade (no ar / em breve) ficam em `cogs/rede.py`.\n\n"
         "**Novo na v1.43.0**\n"
         "• **`/zoeira`**: `anunciar <texto>` (Staff, permissão `zoeira.anunciar`), `receber` (liga/desliga o cargo da zoeira em si) e `painel` (Admin: cria o cargo e publica o botão). **Antes:** `/setup` → canal **Zoeira** (canal só dela, nunca o do changelog ou de outra função) e `/zoeira painel`. Regras: só o cargo da zoeira é marcado, sem links nem menções, 6 por dia, 30 min entre anúncios (1 h por pessoa), tudo na auditoria e botão de apagar para a Staff.\n"
         "• **Mute do jogo no Discord:** quem é silenciado no jogo entra na lista, num caso (`mute`/`desmute`), na auditoria e no log de moderação; o chat do Discord deixa de ir ao jogo para essa pessoa (🔇 na mensagem). O bot só **registra**: não silencia no Discord sozinho.\n"

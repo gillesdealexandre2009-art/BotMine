@@ -807,6 +807,14 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.44.0",
+        "Lista da rede Anúbis no canal ♊☏-servidores-☏♊",
+        [
+            "♊ **`/rede publicar`** (Admin) publica, ou atualiza sem duplicar, a lista das comunidades da rede Anúbis (SONHE e VULPUS no ar; ANÚBIS e PCTC em breve) no canal ♊☏-servidores-☏♊",
+            "🧭 A Kiza acha o canal sozinha pelo nome («servidores») e ele também aparece no `/setup` como função **Servidores**. A lista não tem convites nem nada de dentro das comunidades; a Kiza continua exclusiva da VULPUS",
+        ],
+    ),
+    (
         "1.43.0",
         "Silêncio do jogo registrado no bot, /zoeira e avisos de falha na inicialização",
         [
