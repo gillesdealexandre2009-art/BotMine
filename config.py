@@ -71,6 +71,7 @@ SERVIDORES_CASA = tuple(int(x) for x in os.getenv("SERVIDORES_CASA", "").replace
 
 # --------------------------------------------------------------------------- cogs por flag
 COGS_PADRAO = [
+    "anubis_ponte",
     "antivacuo",
     "jornada",
     "perguntas_do_dia",
