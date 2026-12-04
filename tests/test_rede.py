@@ -31,8 +31,8 @@ def test_a_lista_mostra_so_sonhe_e_vulpus_no_ar_sem_convites_nem_istar():
 def test_configuracao_cog_e_canal_registrados_e_versao_documentada():
     assert "rede" in config.COGS and "servidores" in config.CANAIS_CONFIG and config.CANAIS_POR_NOME["servidores"] == "servidores"
     assert all(len(b) <= 25 for b in config.blocos_de_canais()) and len(config.CANAIS_CONFIG) <= 50
-    assert config.VERSAO == "1.44.0" == textos.CHANGELOG[0][0] == textos_novidades.VERSAO_INFO
-    assert any("/rede publicar" in linha for linha in textos.CHANGELOG[0][2])
+    assert config.VERSAO == textos.CHANGELOG[0][0] == textos_novidades.VERSAO_INFO
+    assert any("/rede publicar" in linha for c in textos.CHANGELOG if c[0] == "1.44.0" for linha in c[2])
 
 
 def _canal(nome="♊☏-servidores-☏♊"):

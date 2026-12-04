@@ -30,3 +30,19 @@ def test_desligada_sem_variaveis(monkeypatch):
     assert ap.AnubisPonte(bot=object()).ligado is False
     monkeypatch.setenv("ANUBIS_URL", "https://x"); monkeypatch.setenv("ANUBIS_SEGREDO", "s")
     assert ap.AnubisPonte(bot=object()).ligado is True
+
+
+def test_evento_de_novidade_e_assinado_e_sem_texto_perigoso():
+    corpo, cab = ap.montar_evento("s", "vulpus", "novidade", "VULPUS v1.46.0", "Veja https://x.com e <@123> discord.gg/abc: novo!", 1700000000.5)
+    d = json.loads(corpo)
+    assert d["tipo"] == "novidade" and d["codigo"] == "VULPUS v1.46.0"
+    assert not any(x in d["detalhe"] for x in ("@", "<", ">", "http", "discord.gg"))
+    assert len(d["detalhe"]) <= 80
+    assert cab["X-Anubis-Assinatura"] == ap.assinar("s", "vulpus", 1700000000, cab["X-Anubis-Nonce"], corpo)
+
+
+def test_manchete_da_versao_atual_passa_pelo_filtro_da_ponte():
+    import config
+    import textos_novidades
+    assert textos_novidades.MANCHETE_INFO == ap.curto(textos_novidades.MANCHETE_INFO) and textos_novidades.MANCHETE_INFO
+    assert ap.curto(f"VULPUS v{config.VERSAO}") == f"VULPUS v{config.VERSAO}"

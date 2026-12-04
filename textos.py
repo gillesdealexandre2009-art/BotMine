@@ -807,6 +807,14 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.46.0",
+        "A Kiza avisa a Solaris de cada versão nova, e o mural da ANÚBIS mostra",
+        [
+            "🖼️ Quando uma versão nova da Kiza entra no ar, ela manda à Solaris (Matriz) um aviso curto, e a Solaris publica no **🖼️・mural** da ANÚBIS. A Solaris não repete: o mesmo aviso só aparece uma vez, mesmo que a Kiza reinicie",
+            "🔒 O aviso leva só o nome da versão e uma frase curta, assinados como o sinal de vida. Nada de dentro da comunidade sai da VULPUS",
+        ],
+    ),
+    (
         "1.45.0",
         "Campanhas de parceria da ANÚBIS, executadas pela Kiza",
         [
