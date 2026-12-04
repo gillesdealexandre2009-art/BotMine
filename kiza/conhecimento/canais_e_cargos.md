@@ -57,8 +57,8 @@ Membro comum não vê. Cinco áreas, cada uma com uma responsabilidade:
 - 🛡️ OPERAÇÕES — STAFF (Admin, Header Staff, Staff): 📖・guia-staff, 🛠️・painel-staff, 📥・escalonamentos (casos dos Helpers), 🔎・investigacoes (alertas e denúncias, só Admin escreve, thread de provas), 📁・arquivo-de-casos, 📜・log-modo-staff, 📞 Call Staff.
 - 👑 LIDERANÇA (Admin e os dois Headers): 📖・guia-lideranca, 💬・chat-lideranca, 📞 Call Headers. O Header Helper não vê as investigações da Staff.
 - 🔐 ADMINISTRAÇÃO (só Admin): 🛠️・painel-admin, 📋・auditoria, ⚖️・registro-de-decisoes, 📜・logs-punicoes, ⚖️・aprovacoes (2º administrador), 🔒・canal-do-dono (só o dono).
-- 📦 ARQUIVO DA EQUIPE: canais antigos, só Admin.
-- Logs de moderação e logs gerais: no seed ambos apontam para o canal "Tralhas do adm" (canal avulso, staff). Nome pode variar.
+- 📋 LOGS E PROVAS (só equipe): logs-gerais, logs-de-mods e provas, onde a Kiza grava os registros.
+- Desde 04/12/2026 o ARQUIVO DA EQUIPE, as SOBRAS, as cortes encerradas e o antigo "Quarto do KOPE" (tralhas-do-adm) foram preservados no ARQUIVO INSTITUCIONAL da Matriz (servidor da ANÚBIS) e retirados da VULPUS. A categoria de suporte (antes MISC) agora se chama AJUDA: suporte, tíquetes, dúvidas, sugestões e feedback.
 
 ## Cargos
 Hierarquia da equipe: Dono > Admin > Header Staff > Staff > Header Helper > Helper. Níveis de permissão do bot: 0 Membro, 1 Helper, 2 Staff, 3 Admin (Headers contam como Staff e Helper).
