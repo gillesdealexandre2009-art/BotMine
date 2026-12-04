@@ -5,7 +5,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 from __future__ import annotations
 
 VERSAO_INFO = "1.46.0"
-MANCHETE_INFO = "A Kiza avisa a Solaris de cada versão nova e o mural da ANÚBIS mostra"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+MANCHETE_INFO = "Kiza só com a VULPUS: atendimento e parcerias agora são da Solaris"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -141,7 +141,7 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
         "**Última versão (1.46.0)**\n"
-        "• Cada versão nova da Kiza vira um aviso no 🖼️・mural da ANÚBIS (a Solaris publica, sem repetir). Só o nome da versão e uma frase curta saem da VULPUS.\n\n"
+        "• **A Kiza fica só com a VULPUS.** Tíquetes, parcerias e a administração geral passam para a Solaris, no servidor da ANÚBIS. Cada versão nova da Kiza também vira um aviso no 🖼️・mural da ANÚBIS.\n\n"
         "**Antes (1.45.0)**\n"
         "• Campanhas de parceria da ANÚBIS: a equipe autoriza no site e a Kiza publica no canal de parceria que já existe, só onde há parceria ativa, sem repetir e sem mencionar ninguém.\n\n"
         "**Antes (1.44.0)**\n"
@@ -248,7 +248,8 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
         "**Novo na v1.46.0**\n"
-        "• **Aviso de versão ao mural da ANÚBIS** (sem comando novo): ao subir uma versão nova, a Kiza avisa a Solaris por canal assinado e ela publica no mural, uma vez só. Precisa de `ANUBIS_URL` e `ANUBIS_SEGREDO` (os mesmos do sinal de vida).\n\n"
+        "• **Saíram da Kiza** (agora da Solaris): tíquetes, o sistema de parcerias (`/parceria`, portal, `/prospectar`) e os painéis da equipe (`/setup-equipe`, `/administracao`, `/central-adm`). Os botões antigos de tíquete mostram o caminho novo (`ANUBIS_CONVITE` define o link; sem ele, vai para o site da ANÚBIS).\n"
+        "• **Aviso de versão ao mural da ANÚBIS:** ao subir uma versão nova, a Kiza avisa a Solaris por canal assinado e ela publica no mural, uma vez só (usa `ANUBIS_URL` e `ANUBIS_SEGREDO`).\n\n"
         "**Novo na v1.45.0**\n"
         "• **Campanhas da ANÚBIS** (sem comando novo): a Kiza consulta o site a cada 5 min, publica as campanhas **autorizadas** e informa o resultado. Mega só em mega parceria; 20 h de freio por servidor; nada sem autorização. Fica desligado até `ANUBIS_SITE_URL` e `ANUBIS_SITE_SEGREDO` serem definidos.\n\n"
         "**Novo na v1.44.0**\n"

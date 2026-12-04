@@ -74,7 +74,7 @@ def test_config_dos_tres_canais_e_blocos_do_setup_cabem():
     assert sum(len(b) for b in blocos) == len(config.CANAIS_CONFIG)
     for chave in ("parcerias", "pedir_parceria", "requisitos"):
         assert chave in PUBLICADORES and PUBLICADORES[chave][0] == "Vitrine"
-    assert "parcerias" in config.COGS
+    assert "parcerias" not in config.COGS  # parcerias saíram da Kiza (Solaris + site da ANÚBIS)
 
 
 def test_tela_publicar_paineis_tem_os_botoes_novos_e_cabe_no_discord():

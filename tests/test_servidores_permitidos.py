@@ -98,7 +98,7 @@ def test_todo_listener_de_cog_e_barrado_fora_da_casa():
         nome = ev[3:]
         if servidores.evento_permitido(nome, [SimpleNamespace(guild=SimpleNamespace(id=PARC1), guild_id=PARC1)]):
             liberados.add(nome)
-    assert liberados == {"ready", "guild_join", "guild_remove"}
+    assert liberados <= {"ready", "guild_join", "guild_remove"} and "ready" in liberados  # guild_join/remove eram do cog de parcerias
 
 
 def test_seed_unico_e_idempotente():

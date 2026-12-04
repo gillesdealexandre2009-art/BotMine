@@ -18,7 +18,7 @@ def test_cargos_que_veem_respeita_o_nivel_e_os_headers():
 def test_paineis_persistentes_tem_custom_id_unico_e_valido():
     from cogs import painel_equipe as pe
 
-    assert "painel_equipe" in config.COGS_PADRAO
+    assert "painel_equipe" not in config.COGS_PADRAO  # saiu da Kiza; o módulo fica no código
 
     async def corpo():
         bot = SimpleNamespace()

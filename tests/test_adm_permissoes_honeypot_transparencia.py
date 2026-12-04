@@ -253,7 +253,7 @@ def test_suspensao_preventiva_e_exilio_com_prazo_sem_culpa():
 
 
 def test_cogs_novos_estao_registrados_e_comandos_usam_permissao_granular():
-    for c in ("permissoes_adm", "transparencia", "honeypot", "central_adm"):
+    for c in ("permissoes_adm", "transparencia", "honeypot"):  # central_adm saiu da Kiza (administração geral é da Solaris)
         assert c in config.COGS_PADRAO
     from pathlib import Path
 

@@ -228,4 +228,4 @@ def test_central_carrega_e_conta_sem_erro():
 
     com_banco(corpo)
     import config
-    assert "central_adm" in config.COGS_PADRAO
+    assert "central_adm" not in config.COGS_PADRAO  # saiu da Kiza; o módulo fica no código

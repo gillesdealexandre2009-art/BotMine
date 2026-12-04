@@ -46,7 +46,7 @@ def test_o_maior_cargo_do_discord_vira_o_cargo_do_jogo():
 
 def test_os_cargos_header_sao_configuraveis_no_setup():
     assert "header_staff" in config.CARGOS_BASE and "header_helper" in config.CARGOS_BASE
-    assert config.NOMES_NIVEL[config.NIVEL_HEADER] and "administracao" in config.COGS
+    assert config.NOMES_NIVEL[config.NIVEL_HEADER] and "administracao" not in config.COGS  # a administração geral saiu da Kiza
 
 
 def test_a_migracao_da_atividade_existe_e_e_a_ultima():

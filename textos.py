@@ -203,7 +203,7 @@ TICKET_JA_TEM = "🦊 Você já tem um ticket de **{categoria}** aberto: {canal}
 TICKET_CRIADO = "✅ Ticket criado: {canal}"  # {canal}
 TICKET_ERRO_CRIAR = "🦊 Não consegui criar o canal do ticket. Avise a staff (falta permissão de Gerenciar Canais?)."
 TICKET_SO_MEMBROS = "🦊 Aceite as regras primeiro para abrir tickets."
-TICKET_SEM_PAINEL = "🦊 O painel de tickets ainda não foi configurado."
+TICKET_SEM_PAINEL = "🦊 O atendimento mudou para a ANÚBIS: a Solaris cuida dos tíquetes de toda a rede. Entre no servidor da ANÚBIS e abra o painel de atendimento."
 TICKET_SO_STAFF_ASSUMIR = "🦊 Só a staff (cargo Staff ou acima) pode assumir tickets."
 TICKET_ASSUMIDO = "🙋 {staff} assumiu este ticket!"  # {staff}
 TICKET_JA_ASSUMIDO = "🦊 Este ticket já foi assumido por {staff}."  # {staff}
@@ -808,10 +808,12 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 CHANGELOG = [
     (
         "1.46.0",
-        "A Kiza avisa a Solaris de cada versão nova, e o mural da ANÚBIS mostra",
+        "A Kiza fica só com a VULPUS: atendimento, parcerias e avisos da rede passam para a Solaris",
         [
-            "🖼️ Quando uma versão nova da Kiza entra no ar, ela manda à Solaris (Matriz) um aviso curto, e a Solaris publica no **🖼️・mural** da ANÚBIS. A Solaris não repete: o mesmo aviso só aparece uma vez, mesmo que a Kiza reinicie",
-            "🔒 O aviso leva só o nome da versão e uma frase curta, assinados como o sinal de vida. Nada de dentro da comunidade sai da VULPUS",
+            "🎫 **Tíquetes agora são da ANÚBIS.** A Solaris atende toda a rede (escolha VULPUS no painel de atendimento do servidor da ANÚBIS). Os botões antigos de tíquete daqui só mostram o caminho novo",
+            "🤝 **Parcerias saíram da Kiza:** o cadastro, a análise e as campanhas ficam no site da ANÚBIS e quem publica nos servidores parceiros é a Solaris. A Kiza só exporta ao site as parcerias que já tinha, sem duplicar",
+            "🧭 Os painéis administrativos da equipe (`/setup-equipe`, `/administracao`, `/central-adm`) foram desligados aqui: a administração geral é da Solaris, no servidor da ANÚBIS",
+            "🖼️ Cada versão nova da Kiza vira um aviso no **🖼️・mural** da ANÚBIS (a Solaris publica, sem repetir). Só o nome da versão e uma frase curta saem da VULPUS",
         ],
     ),
     (
