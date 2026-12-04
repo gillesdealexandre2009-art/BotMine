@@ -25,7 +25,7 @@ def destino() -> str:
 
 
 def botao_ir() -> discord.ui.Button:
-    return discord.ui.Button(style=discord.ButtonStyle.link, label="Ir para a ANÚBIS", emoji="☥", url=destino())
+    return discord.ui.Button(style=discord.ButtonStyle.link, label="Ir para a ANÚBIS", emoji="🏺", url=destino())
 
 
 def aviso() -> tuple[discord.Embed, discord.ui.View]:
