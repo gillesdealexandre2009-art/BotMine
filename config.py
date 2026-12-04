@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.44.0"
+VERSAO = "1.45.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -72,6 +72,7 @@ SERVIDORES_CASA = tuple(int(x) for x in os.getenv("SERVIDORES_CASA", "").replace
 # --------------------------------------------------------------------------- cogs por flag
 COGS_PADRAO = [
     "anubis_ponte",
+    "anubis_campanhas",
     "antivacuo",
     "jornada",
     "perguntas_do_dia",

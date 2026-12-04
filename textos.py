@@ -807,6 +807,15 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.45.0",
+        "Campanhas de parceria da ANÚBIS, executadas pela Kiza",
+        [
+            "📣 A equipe da ANÚBIS prepara e **autoriza** campanhas no site da ANÚBIS; a Kiza só publica o que estiver autorizado, e somente em servidor onde já tem **parceria ativa** (mega só para mega)",
+            "🛡️ Usa o canal de parceria que já existe, sem mencionar ninguém, **nunca repete** a mesma campanha e respeita um freio de 20 h por servidor. Falhas (sem permissão, canal sumiu) voltam ao site com o motivo",
+            "🔄 A cada 6 h a Kiza envia ao cadastro da ANÚBIS a lista das parcerias dela (só servidor, modalidade e situação), sem duplicar. Fica desligado até as variáveis `ANUBIS_SITE_URL` e `ANUBIS_SITE_SEGREDO` existirem",
+        ],
+    ),
+    (
         "1.44.0",
         "Lista da rede Anúbis no canal ♊☏-servidores-☏♊",
         [

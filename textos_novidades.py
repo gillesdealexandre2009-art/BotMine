@@ -4,7 +4,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.44.0"
+VERSAO_INFO = "1.45.0"
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -139,7 +139,9 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
-        "**Última versão (1.44.0)**\n"
+        "**Última versão (1.45.0)**\n"
+        "• Campanhas de parceria da ANÚBIS: a equipe autoriza no site e a Kiza publica no canal de parceria que já existe, só onde há parceria ativa, sem repetir e sem mencionar ninguém.\n\n"
+        "**Antes (1.44.0)**\n"
         "• `/rede publicar`: lista das comunidades da rede Anúbis no canal ♊☏-servidores-☏♊ (a Kiza acha o canal pelo nome; também dá para escolher no `/setup` → **Servidores**).\n\n"
         "**Antes (1.43.0)**\n"
         "• Mute feito no jogo registrado no bot (caso, auditoria e log) e chat do Discord barrado para quem está silenciado; equipe protegida mesmo offline.\n"
@@ -242,6 +244,8 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/parceria` (parceiro, no servidor dele)** continua existindo como plano B: `vincular`, `canal`, `editar`, `status`, `pausar-kiza`, `sair`. O caminho principal agora é o **portal**.\n\n"
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
+        "**Novo na v1.45.0**\n"
+        "• **Campanhas da ANÚBIS** (sem comando novo): a Kiza consulta o site a cada 5 min, publica as campanhas **autorizadas** e informa o resultado. Mega só em mega parceria; 20 h de freio por servidor; nada sem autorização. Fica desligado até `ANUBIS_SITE_URL` e `ANUBIS_SITE_SEGREDO` serem definidos.\n\n"
         "**Novo na v1.44.0**\n"
         "• **`/rede publicar`** (Admin, permissão `settings.manage`): publica a lista no canal ♊☏-servidores-☏♊ e, se rodar de novo, **edita** a mesma mensagem. Se a Kiza não achar o canal, escolha-o em `/setup` → **Servidores**. O texto e o estado de cada comunidade (no ar / em breve) ficam em `cogs/rede.py`.\n\n"
         "**Novo na v1.43.0**\n"
