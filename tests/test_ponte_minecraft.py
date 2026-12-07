@@ -678,7 +678,7 @@ def test_contador_de_jogadores_no_nome_do_canal(tmp_path):
 
     (a, b, c, d, e), trocas = rodar(cenario)
     assert (a, b, c, d, e) == (True, False, True, False, True)
-    assert trocas == ["「💚」【⟬ Há 2 pessoas onlines! ⟭】", "「💚」【⟬ Há 3 pessoas onlines! ⟭】", "「💚」【⟬ Há 1 pessoas onlines! ⟭】"]
+    assert trocas == ["「💚」【⟬ Há 2 pessoas onlines! ⟭】", "「💚」【⟬ Há 3 pessoas onlines! ⟭】", "「💚」【⟬ Há 1 pessoa online! ⟭】"]
 
 
 def test_changelog_fala_do_cargo_sugestor_e_o_faq_tambem():

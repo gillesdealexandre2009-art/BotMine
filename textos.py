@@ -2552,6 +2552,7 @@ MC_IP_RAPIDO = (
 MC_BOTAO_ABRIR = "Abrir no Minecraft"
 MC_BOTAO_ABRIR_ALT = "Servidor alternativo"
 MC_ONLINE_NOME = "「💚」【⟬ Há {n} pessoas onlines! ⟭】"
+MC_ONLINE_NOME_UM = "「💚」【⟬ Há 1 pessoa online! ⟭】"
 MC_OFFLINE_NOME = "「💔」【⟬ Há 0 pessoas onlines! ⟭】"
 MC_IP_CAMPO_VERSAO = "🧩 Versão"
 MC_IP_VERSAO = "Minecraft **Bedrock**. Entre com a versão mais nova do jogo."
