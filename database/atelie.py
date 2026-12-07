@@ -90,3 +90,14 @@ class AtelieMixin:
             (guild_id, user_id, int(atual["cor_nome"]), str(atual["cena"]), str(atual["tom"])),
         )
         return atual
+
+    # ------------------------------------------------------------------ Tag da Toca
+    async def tag_bonus_registrar(self, guild_id: int, user_id: int) -> bool:
+        """Marca que a pessoa recebeu o presente da tag. True só na primeira vez (atômico)."""
+        async with self._tx() as conn:  # type: ignore[attr-defined]
+            cur = await conn.execute(
+                "INSERT OR IGNORE INTO tag_bonus (guild_id, user_id, recebido_em) VALUES (?, ?, ?)", (guild_id, user_id, agora())
+            )
+            novo = cur.rowcount > 0
+            await cur.close()
+        return novo

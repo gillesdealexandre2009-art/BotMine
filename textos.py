@@ -813,6 +813,7 @@ CHANGELOG = [
             "📞 **Callmaker** (📞・callmaker): do **nível 5** em diante você cria a sua call de voz pelo painel, escolhe tema, aberta ou fechada, libera **clãs** e cuida de tudo por botões: convidar, remover e bloquear, trancar, renomear, limite, passar a coroa e encerrar. Call vazia some sozinha",
             "💚 O contador de jogadores agora é a **categoria** 「💚」【⟬ Há # pessoas onlines! ⟭】",
             "🌈 Kitsune e Booster ganharam **10 degradês prontos** para o cargo pessoal, além de escolher as duas cores à mão",
+            "🏷️ **Tag da Toca:** quem usa a tag do servidor ao lado do nome ganha o cargo preto e branco **🐈‍⬛ Gaturno** (dois gatinhos em yin e yang) e um presente único de 300 Caudas e 100 XP. Botão **Tag da Toca** no Ateliê, com o passo a passo",
             "👀 **Prévia da cor** no Ateliê: antes de aplicar o cargo, você vê como o nome fica no tema escuro e no claro",
             "🪪 **Meu perfil** no Ateliê: monte o cartão do seu `/perfil` com frase, cor do nome, cena de fundo e tom da madeira, com prévia ao vivo",
             "🎨 **Ateliê da Toca** (canal 🅾・atelie): um painel só para o seu jeito aparecer no servidor. É tudo visual, nada muda permissão",
@@ -3159,6 +3160,18 @@ BOOSTER_PAINEL_CAMPOS = [
     ("🔗 Como receber no jogo", "Ligue a conta do Minecraft com `/minecraft vincular`. O selo e os mimos chegam sozinhos em até 1 minuto, e saem sozinhos se o boost acabar."),
 ]
 BOOSTER_PAINEL_RODAPE = "Booster é diferente de Kitsune: um apoia o servidor no Discord, o outro é o VIP cosmético por PIX. Dá para ter os dois."
+
+TAG_PAINEL_TITULO = "🏷️ Use a tag da Toca"
+TAG_PAINEL_DESC = (
+    "A **tag do servidor** (**キツネ**) aparece ao lado do seu nome em qualquer canto do Discord. É de graça, vale para todo mundo e mostra de qual toca você é. "
+    "Quem usa ganha o cargo {cargo} e um presente."
+)
+TAG_PAINEL_CAMPOS = [
+    ("🐈‍⬛ Cargo Gaturno", "{cargo} é um cargo **preto e branco**, com **dois gatinhos em yin e yang** no ícone. Ele vem sozinho quando você liga a tag e **sai se você tirar a tag**."),
+    ("🎁 Presente de boas-vindas", "**300 Caudas** e **100 XP**, uma vez só, na hora em que a Kiza ver a tag no seu perfil."),
+    ("🧭 Como ativar", "1. **Configurações de usuário** do Discord → **Perfis**\n2. **Tag do servidor** → escolha a da **VULPUS**\n3. Deixe **ligada** e salve\n\nPelo celular: toque no nome do servidor e em **Adotar tag do servidor**.\nDepois toque no botão abaixo para a Kiza conferir na hora."),
+]
+TAG_PAINEL_RODAPE = "A Kiza também confere sozinha a cada 15 minutos. O cargo é só visual: não dá vantagem em nada."
 
 
 # ============================================================================ mensagens variáveis da Kiza

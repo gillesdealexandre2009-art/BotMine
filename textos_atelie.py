@@ -5,6 +5,7 @@ PAINEL_DESCRICAO = (
     "Aqui o seu jeito aparece no servidor. Tudo é **só visual**: nada daqui muda permissão.\n\n"
     "🎨 **Cor do nome:** escolha nos menus logo abaixo.\n"
     "🏅 **Medalhas:** você ganhou várias? Escolha **quais exibir** (esconder não perde a medalha).\n"
+    "🏷️ **Tag da Toca:** use a tag do servidor ao lado do seu nome e ganhe cargo e presente.\n"
     "🪪 **Meu perfil:** monte o cartão do seu `/perfil`: frase, cor do nome, cena de fundo e tom da madeira, com **prévia ao vivo**.\n"
     "🦊 **Meu cargo:** quem é **Apoiador**, **Kitsune** ou **Booster** cria o próprio cargo, com nome e cor. "
     "Kitsune e Booster ainda escolhem ícone e degradê; o Booster ganha cor holográfica."

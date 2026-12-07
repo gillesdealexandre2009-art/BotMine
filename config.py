@@ -52,6 +52,9 @@ CANAL_DIVULGACAO_ID = _inteiro("CANAL_DIVULGACAO_ID", 1555798080798851163)
 # os avisos vão para o canal de doações, como antes.
 # Canal do painel de calls (📞・callmaker). Se o canal não existir no servidor, o cog fica quieto.
 # Canal do painel do Ateliê da Toca (🅾・atelie).
+# Presente único para quem usa a tag do servidor (Tag da Toca).
+TAG_BONUS_CAUDAS = _inteiro("TAG_BONUS_CAUDAS", 300)
+TAG_BONUS_XP = _inteiro("TAG_BONUS_XP", 100)
 CANAL_ATELIE_ID = _inteiro("CANAL_ATELIE_ID", 1579529406408560650)
 CANAL_CALLMAKER_ID = _inteiro("CANAL_CALLMAKER_ID", 1579173351937540176)
 CANAL_APOIADORES_ID = _inteiro("CANAL_APOIADORES_ID", 1565726591722463252)
@@ -133,6 +136,7 @@ COGS_PADRAO = [
     "perfil_config",
     "atelie",
     "callmaker",
+    "tag_servidor",
     "pendencia_clear",
     "zoeira",
     "rede",

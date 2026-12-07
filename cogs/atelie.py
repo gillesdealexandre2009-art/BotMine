@@ -176,6 +176,12 @@ class AtelieView(BaseView):
         if cog is not None:
             await cog.abrir_perfil(interaction)  # type: ignore[attr-defined]
 
+    @discord.ui.button(label="Tag da Toca", emoji="🏷️", style=discord.ButtonStyle.success, custom_id="kiza:atelie:tag")
+    async def tag(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        cog = interaction.client.get_cog("TagServidor")
+        if cog is not None:
+            await cog.abrir(interaction)  # type: ignore[attr-defined]
+
     @discord.ui.button(label=T.BOTAO_CARGO, emoji="🦊", style=discord.ButtonStyle.primary, custom_id="kiza:atelie:cargo")
     async def cargo(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         cog = interaction.client.get_cog("Atelie")

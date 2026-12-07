@@ -29,7 +29,7 @@ log = logging.getLogger("kiza.vitrine")
 TEXTO_OU_FORUM = (discord.TextChannel, discord.ForumChannel)
 
 
-PREFIXOS_ASSINATURA = ("INFOS_", "KITSUNE_", "BOOSTER_PAINEL_", "LORE_", "COMANDOS_", "DUVIDAS_", "CHANGELOG", "PINGS_")
+PREFIXOS_ASSINATURA = ("INFOS_", "KITSUNE_", "BOOSTER_PAINEL_", "TAG_PAINEL_", "LORE_", "COMANDOS_", "DUVIDAS_", "CHANGELOG", "PINGS_")
 CHAVE_ASSINATURA = "vitrine_assinatura"
 
 
@@ -59,7 +59,7 @@ class Vitrine(commands.Cog):
         """Republica (edita) todos os painéis fixos. Devolve {painel: onde saiu ou o motivo de não ter saído}."""
         resultados: dict[str, str] = {}
         passos = (
-            ("infos", self.publicar_infos), ("kitsune", self.publicar_kitsune), ("booster", self.publicar_booster), ("lore", self.publicar_lore),
+            ("infos", self.publicar_infos), ("kitsune", self.publicar_kitsune), ("booster", self.publicar_booster), ("tag", self.publicar_tag), ("lore", self.publicar_lore),
             ("comandos", self.publicar_comandos), ("duvidas", self.publicar_duvidas), ("changelog", self.publicar_changelog),
         )
         for nome, fn in passos:
@@ -217,6 +217,28 @@ class Vitrine(commands.Cog):
             await publicar_ou_editar(self.bot, guild, canal, "booster", embeds=[e])
         except discord.HTTPException:
             log.warning("Falha ao publicar o painel dos boosters", exc_info=True)
+            return False, textos.SETUP_ERRO_PUBLICAR
+        return True, canal.mention
+
+    async def publicar_tag(self, guild: discord.Guild) -> tuple[bool, str]:
+        """Aviso da Tag da Toca (cargo Gaturno e presente), no canal seja-um-kitsune, com o botão que abre a conferência."""
+        canal = guild.get_channel(config.CANAL_SEJA_KITSUNE_ID)
+        if not isinstance(canal, discord.TextChannel):
+            canal = await canal_da_funcao(self.bot, guild, "kitsune")
+        if canal is None:
+            return False, textos.SETUP_SEM_CANAL
+        from cogs.tag_servidor import NOME_CARGO, PainelTagView  # import aqui: o painel e o botão moram no cog da tag
+
+        cog_tag = self.bot.get_cog("TagServidor")
+        cargo = await cog_tag._cargo(guild, criar=True) if cog_tag is not None else None  # type: ignore[attr-defined]  # garante o cargo para poder marcá-lo
+        mencao = cargo.mention if cargo is not None else f"**{NOME_CARGO}**"  # @cargo no embed aparece como etiqueta colorida (e não notifica ninguém)
+        e = self._montar(textos.TAG_PAINEL_TITULO, textos.TAG_PAINEL_DESC, textos.TAG_PAINEL_CAMPOS, textos.TAG_PAINEL_RODAPE, {"cargo": mencao})
+        e.color = discord.Color(0xB8BEC8)
+
+        try:
+            await publicar_ou_editar(self.bot, guild, canal, "tag_servidor", embeds=[e], view=PainelTagView())
+        except discord.HTTPException:
+            log.warning("Falha ao publicar o aviso da tag", exc_info=True)
             return False, textos.SETUP_ERRO_PUBLICAR
         return True, canal.mention
 

@@ -2079,3 +2079,16 @@ CREATE TABLE perfil_visual (
 );
 """,
 ))
+
+MIGRACOES.append((
+    65,
+    """
+-- TAG DA TOCA: quem já recebeu o presente por usar a tag do servidor (uma vez por pessoa)
+CREATE TABLE tag_bonus (
+    guild_id     INTEGER NOT NULL,
+    user_id      INTEGER NOT NULL,
+    recebido_em  INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))
