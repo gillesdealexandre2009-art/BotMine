@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from types import SimpleNamespace
 import logging
 from io import BytesIO
 from typing import TYPE_CHECKING, Optional
@@ -22,6 +23,8 @@ from utils.permissoes import checar_membro, eh_kitsune, eh_membro, exigir_nivel
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
 
+# Tons de madeira do cartão de perfil que a pessoa pode escolher no Ateliê (RGB misturado por cima das tábuas).
+TONS_CARTAO = {"noite": (38, 52, 96), "sakura": (150, 70, 96), "floresta": (44, 92, 60), "mar": (30, 96, 110), "ameixa": (96, 56, 116), "ouro": (150, 112, 40)}
 log = logging.getLogger("kiza.economia")
 
 
@@ -107,36 +110,45 @@ class Economia(commands.Cog):
         alvo = membro or interaction.user
         assert interaction.guild is not None and isinstance(alvo, discord.Member)
         await interaction.response.defer(thinking=True)
-        perfil = await self.bot.banco.obter_perfil(interaction.guild.id, alvo.id)
+        png = await self.cartao_png(interaction.guild, alvo, interaction.user.id)
+        arquivo = discord.File(BytesIO(png), filename="perfil-kiza.png")
+        cartao = discord.Embed(color=config.COR_PRINCIPAL)
+        cartao.set_image(url="attachment://perfil-kiza.png")
+        await interaction.followup.send(embed=cartao, file=arquivo)
+
+    async def cartao_png(self, guild: discord.Guild, alvo: discord.Member, solicitante_id: int, *, cfg: Optional[dict] = None, visual: Optional[dict] = None) -> bytes:
+        """PNG do cartão de perfil de `alvo`. `cfg` (frase e o que mostrar) e `visual` (cor do nome, cena e tom) opcionais servem para PRÉVIAS do Ateliê."""
+        ctx = SimpleNamespace(guild=guild, user=SimpleNamespace(id=solicitante_id))
+        perfil = await self.bot.banco.obter_perfil(guild.id, alvo.id)
         nivel, dentro, necessario = nivel_por_xp(perfil["xp"])
         _, rank = rank_do_nivel(nivel)
         kitsune = await eh_kitsune(self.bot, alvo)
         titulo_cartao = f"Kitsune · {rank}" if kitsune else rank
 
-        vinculo = await self.bot.banco.mc_vinculo_de_usuario(interaction.guild.id, alvo.id)
+        vinculo = await self.bot.banco.mc_vinculo_de_usuario(guild.id, alvo.id)
         duelo = None
         abates = None
         if vinculo is not None:  # o jogo continua sendo a fonte da verdade dos duelos e dos abates.
             duelo = await self.bot.banco.duelo_de_jogador(
-                interaction.guild.id, str(vinculo["mc_id"]), str(vinculo["mc_nome"])
+                guild.id, str(vinculo["mc_id"]), str(vinculo["mc_nome"])
             )
-            abates = await self.bot.banco.abates_de(interaction.guild.id, str(vinculo["mc_nome"]))
+            abates = await self.bot.banco.abates_de(guild.id, str(vinculo["mc_nome"]))
             if abates is not None and not abates["kills"] and not abates["mortes"]:
                 abates = None
 
         dupla = None
         if perfil["casado_com"]:
-            parceiro = interaction.guild.get_member(int(perfil["casado_com"]))
+            parceiro = guild.get_member(int(perfil["casado_com"]))
             dupla = parceiro.display_name if parceiro is not None else "Membro da toca"
 
         # o que a pessoa escolheu mostrar (/perfilconfig), o Instagram aprovado pela equipe e o tempo de jogo (o que o /info mostra)
-        cfg = await self.bot.banco.perfil_config_obter(interaction.guild.id, alvo.id)
-        vinc_insta = await self.bot.banco.insta_vinculo(interaction.guild.id, alvo.id)
+        cfg = cfg if cfg is not None else await self.bot.banco.perfil_config_obter(guild.id, alvo.id)
+        vinc_insta = await self.bot.banco.insta_vinculo(guild.id, alvo.id)
         instagram = vinc_insta["usuario"] if vinc_insta and vinc_insta["estado"] == "aprovado" and cfg["mostrar_instagram"] else None
-        jogo, jogo_msg = await self._jogo_do_perfil(interaction, alvo, cfg["mostrar_jogo"])
+        jogo, jogo_msg = await self._jogo_do_perfil(ctx, alvo, cfg["mostrar_jogo"])
         mortes = None
         if vinculo is not None:  # mortes em geral (qualquer causa), do jogo
-            m = await self.bot.banco.mc_mortes_de(interaction.guild.id, str(vinculo["mc_nome"]))
+            m = await self.bot.banco.mc_mortes_de(guild.id, str(vinculo["mc_nome"]))
             if m is not None:
                 mortes = TP.linha_mortes(m["total"], m["comum"], m["comum_n"])
 
@@ -146,7 +158,9 @@ class Economia(commands.Cog):
             log.warning("Não consegui baixar o avatar de %s para o cartão de perfil", alvo.id)
             avatar_bytes = None
 
-        png = await asyncio.to_thread(
+        visual = visual if visual is not None else await self.bot.banco.perfil_visual_obter(guild.id, alvo.id)
+        tinta = TONS_CARTAO.get(visual.get("tom", ""))
+        return await asyncio.to_thread(
             renderizar_cartao_perfil,
             nome=alvo.display_name,
             titulo=titulo_cartao,
@@ -166,11 +180,10 @@ class Economia(commands.Cog):
             jogo=jogo,
             jogo_msg=jogo_msg,
             mortes=mortes,
+            cor_nome=visual.get("cor_nome") or None,
+            cena=visual.get("cena") or None,
+            tinta=tinta,
         )
-        arquivo = discord.File(BytesIO(png), filename="perfil-kiza.png")
-        cartao = discord.Embed(color=config.COR_PRINCIPAL)
-        cartao.set_image(url="attachment://perfil-kiza.png")
-        await interaction.followup.send(embed=cartao, file=arquivo)
 
     async def _jogo_do_perfil(self, interaction: discord.Interaction, alvo: discord.Member, mostrar: int) -> tuple[Optional[dict], Optional[str]]:
         """(jogo, mensagem no lugar dele). Respeita a escolha da pessoa e a privacidade do site (quem é privado só se vê por inteiro)."""

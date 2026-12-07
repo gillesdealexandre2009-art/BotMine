@@ -319,8 +319,13 @@ def avatar_quadro(img: Image.Image, avatar_bytes: Optional[bytes], nome: str, po
     medalhao(img, "lampiao", (pos[0] + lado + 14, pos[1] - 4), 78)
 
 
-def base(largura: int, altura: int, cena_nome: Optional[str] = "toca", posicao: float = 0.5, semente: int = 7) -> Image.Image:
+def base(largura: int, altura: int, cena_nome: Optional[str] = "toca", posicao: float = 0.5, semente: int = 7, tinta: Optional[tuple[int, int, int]] = None) -> Image.Image:
     img = madeira(largura, altura, semente).copy()
+    if tinta is not None:  # tom da madeira escolhido pela pessoa (Ateliê): mistura a cor por cima das tábuas
+        cor = np.array(tinta, dtype=np.float32)
+        arr0 = np.asarray(img, dtype=np.float32)
+        arr0[..., :3] = arr0[..., :3] * 0.30 + cor * 0.95 * (arr0[..., :3].mean(axis=2, keepdims=True) / 100.0).clip(0.35, 1.25)
+        img = Image.fromarray(np.clip(arr0, 0, 255).astype(np.uint8)).convert("RGBA")
     # luz quente de lampião vinda do canto e canto escuro (vinheta)
     yy, xx = np.mgrid[0:altura, 0:largura].astype(np.float32)
     v = np.sqrt(((xx - largura * 0.35) / largura) ** 2 + ((yy - altura * 0.45) / altura) ** 2)
@@ -414,9 +419,12 @@ def perfil(
     jogo: Optional[dict[str, Any]] = None,  # tempo de jogo: {nick, total, maior, agora, visto, call, posicoes: {total|maior|call: "#12 de 87"}}
     jogo_msg: Optional[str] = None,  # no lugar do jogo, uma frase (ex.: "ligue a conta com /minecraft vincular")
     mortes: Optional[str] = None,  # canto das mortes em geral, já formatado (ex.: "37 mortes · mais comum: queda (12)")
+    cor_nome: Optional[int] = None,  # Ateliê: cor do nome no cartão (0xRRGGBB); None = creme padrão
+    cena: Optional[str] = None,  # Ateliê: cena de fundo (toca, lago, mercado, ponte); None = toca
+    tinta: Optional[tuple[int, int, int]] = None,  # Ateliê: tom da madeira; None = madeira original
 ) -> bytes:
     W, H = 1672, 941
-    img = base(W, H, "toca", 0.55)
+    img = base(W, H, cena if cena in ("toca", "lago", "mercado", "ponte") else "toca", 0.55, tinta=tinta)
     d = ImageDraw.Draw(img)
     nome = limpar(nome, 32) or "Membro da toca"
     titulo = limpar(titulo, 42) or "Visitante da toca"
@@ -424,7 +432,8 @@ def perfil(
     selo(img, W - 56, 28)
     # nome e título
     f = ajustar(d, nome, 880, 104, 44, 600)
-    escrever(d, (470, 150), nome, f, CREME, "ls", 7, CONTORNO, sombra=7)
+    cor_do_nome = ((cor_nome >> 16) & 255, (cor_nome >> 8) & 255, cor_nome & 255, 255) if cor_nome else CREME
+    escrever(d, (470, 150), nome, f, cor_do_nome, "ls", 7, CONTORNO, sombra=7)
     ft = fonte(34, 600)
     larg = int(d.textlength(titulo, font=ft)) + (70 if kitsune else 0)
     tabua(img, (470, 200, 470 + larg + 60, 262), 2)

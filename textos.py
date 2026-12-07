@@ -813,6 +813,8 @@ CHANGELOG = [
             "📞 **Callmaker** (📞・callmaker): do **nível 5** em diante você cria a sua call de voz pelo painel, escolhe tema, aberta ou fechada, libera **clãs** e cuida de tudo por botões: convidar, remover e bloquear, trancar, renomear, limite, passar a coroa e encerrar. Call vazia some sozinha",
             "💚 O contador de jogadores agora é a **categoria** 「💚」【⟬ Há # pessoas onlines! ⟭】",
             "🌈 Kitsune e Booster ganharam **10 degradês prontos** para o cargo pessoal, além de escolher as duas cores à mão",
+            "👀 **Prévia da cor** no Ateliê: antes de aplicar o cargo, você vê como o nome fica no tema escuro e no claro",
+            "🪪 **Meu perfil** no Ateliê: monte o cartão do seu `/perfil` com frase, cor do nome, cena de fundo e tom da madeira, com prévia ao vivo",
             "🎨 **Ateliê da Toca** (canal 🅾・atelie): um painel só para o seu jeito aparecer no servidor. É tudo visual, nada muda permissão",
             "🏅 **Medalhas:** quem tem várias escolhe **quais exibir**. Esconder não perde a medalha, dá para voltar e exibir de novo",
             "🦊 **Meu cargo:** Apoiador, Kitsune e Booster criam o próprio cargo. Apoiador: nome e cor. Kitsune: também degradê e ícone. Booster: também cor holográfica",

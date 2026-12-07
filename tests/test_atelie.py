@@ -237,3 +237,51 @@ def test_perdeu_o_beneficio_o_cargo_pessoal_sai_do_banco():
             await cog._conferir_beneficio(membro)  # sem Booster, Kitsune ou Apoiador
             assert await b.atelie_cargo_obter(G, 7) is None
     asyncio.run(c())
+
+
+def test_previa_gera_imagem_e_rascunho_nao_mexe_no_discord():
+    from io import BytesIO
+
+    from PIL import Image
+
+    from utils.previa_cargo import previa_cargo
+
+    png = previa_cargo("Luna", 0xE8893A, 0xE37CA6, False, None)
+    assert Image.open(BytesIO(png)).size == (960, 330)
+    assert previa_cargo("Holo", 0, 0, True, None)[:4] == b"\x89PNG"
+
+    async def c():
+        async with banco_ctx() as b:
+            roles = [cargo(70, "✦ CORES ✦", pos=70)]
+            cog, bot, guild, membro, inter = montar(b, roles, booster=True)
+            inter.response.edit_message = AsyncMock()
+            view = SimpleNamespace(atual=None, tipo="booster", rascunho={"nome": "", "cor1": 0xE8893A, "cor2": 0, "holo": False, "icone": ""})
+            await cog.rascunhar(inter, view, nome="Raposa Lua", cor="#E8893A", cor2="#E37CA6")
+            assert view.rascunho["nome"] == "Raposa Lua" and view.rascunho["cor2"] == 0xE37CA6
+            kw = inter.response.edit_message.call_args.kwargs
+            assert kw["embed"].image.url == "attachment://previa.png" and kw["attachments"][0].filename == "previa.png"
+            assert bot.http.request.await_count == 0 and membro.add_roles.await_count == 0  # só rascunho: nada foi para o Discord
+            await cog.rascunhar(inter, view, holo=True)
+            assert view.rascunho["holo"] is True
+    asyncio.run(c())
+
+
+def test_meu_perfil_salva_visual_frase_e_alternancias():
+    async def c():
+        async with banco_ctx() as b:
+            cog, bot, guild, membro, inter = montar(b, [cargo(70, "✦ CORES ✦", pos=70)])
+            view = SimpleNamespace()
+            await cog.perfil_mudar(inter, view, cor_nome=0xE37CA6, cena="lago", tom="noite")
+            v = await b.perfil_visual_obter(G, 7)
+            assert v == {"cor_nome": 0xE37CA6, "cena": "lago", "tom": "noite"}
+            await cog.perfil_mudar(inter, view, tom="inexistente", cena="xyz")  # valores fora da lista viram padrão
+            assert (await b.perfil_visual_obter(G, 7))["tom"] == "" and (await b.perfil_visual_obter(G, 7))["cena"] == ""
+            await cog.perfil_mudar(inter, view, frase="Oi! https://x.com @everyone  vem jogar")
+            assert (await b.perfil_config_obter(G, 7))["bio"] == "Oi! vem jogar"
+            await cog.perfil_mudar(inter, view, alternar="mostrar_jogo")
+            assert (await b.perfil_config_obter(G, 7))["mostrar_jogo"] == 0
+            await cog.perfil_mudar(inter, view, alternar="mostrar_instagram")  # sem Instagram aprovado: não liga nada
+            assert (await b.perfil_config_obter(G, 7))["mostrar_instagram"] == 1 and "Instagram" in texto_enviado(inter)
+            await cog.perfil_mudar(inter, view, cor_nome=0, cena="", tom="")
+            assert await b.perfil_visual_obter(G, 7) == {"cor_nome": 0, "cena": "", "tom": ""}
+    asyncio.run(c())

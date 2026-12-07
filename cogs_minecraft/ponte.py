@@ -1361,6 +1361,12 @@ class Ponte(commands.Cog):
             entrada = self.bot.get_cog("Entrada")
             if entrada is not None:
                 await entrada.celebrar_vinculo(guild, membro, nome or "")  # type: ignore[attr-defined]
+            pendencia = self.bot.get_cog("PendenciaClear")  # pedido único do dono: limpeza na conta que uma pessoa específica ligar
+            if pendencia is not None:
+                try:
+                    await pendencia.ao_vincular(guild, membro.id, nome or "")  # type: ignore[attr-defined]
+                except Exception:
+                    log.exception("Falha na pendência única ao vincular %s", membro.id)
         elif resultado == "codigo_invalido":
             self._falhas.setdefault(membro.id, []).append(time.monotonic())
             agora = time.monotonic()

@@ -133,6 +133,7 @@ COGS_PADRAO = [
     "perfil_config",
     "atelie",
     "callmaker",
+    "pendencia_clear",
     "zoeira",
     "rede",
 ]

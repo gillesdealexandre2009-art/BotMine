@@ -73,3 +73,20 @@ class AtelieMixin:
     async def atelie_cargos_total(self, guild_id: int) -> int:
         linha = await self._um("SELECT COUNT(*) AS n FROM atelie_cargos WHERE guild_id = ?", (guild_id,))  # type: ignore[attr-defined]
         return int(linha["n"]) if linha else 0
+
+    # ------------------------------------------------------------------ aparência do cartão de /perfil
+    async def perfil_visual_obter(self, guild_id: int, user_id: int) -> dict[str, Any]:
+        """{cor_nome (0 = padrão), cena ("" = padrão), tom ("" = padrão)}."""
+        r = await self._um("SELECT cor_nome, cena, tom FROM perfil_visual WHERE guild_id = ? AND user_id = ?", (guild_id, user_id))  # type: ignore[attr-defined]
+        return {"cor_nome": int(r["cor_nome"]), "cena": str(r["cena"]), "tom": str(r["tom"])} if r else {"cor_nome": 0, "cena": "", "tom": ""}
+
+    async def perfil_visual_definir(self, guild_id: int, user_id: int, **campos: Any) -> dict[str, Any]:
+        """Muda só o que veio (cor_nome, cena, tom) e devolve o estado novo."""
+        atual = await self.perfil_visual_obter(guild_id, user_id)
+        atual.update({k: v for k, v in campos.items() if k in atual})
+        await self._exec(  # type: ignore[attr-defined]
+            "INSERT INTO perfil_visual (guild_id, user_id, cor_nome, cena, tom) VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT (guild_id, user_id) DO UPDATE SET cor_nome = excluded.cor_nome, cena = excluded.cena, tom = excluded.tom",
+            (guild_id, user_id, int(atual["cor_nome"]), str(atual["cena"]), str(atual["tom"])),
+        )
+        return atual

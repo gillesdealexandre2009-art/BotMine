@@ -2064,3 +2064,18 @@ CREATE TABLE calls (
 CREATE INDEX ix_calls_dono ON calls (guild_id, dono_id);
 """,
 ))
+
+MIGRACOES.append((
+    64,
+    """
+-- ATELIÊ: aparência do cartão de /perfil escolhida pela pessoa (cor do nome, cena de fundo e tom da madeira). Vazio/0 = padrão.
+CREATE TABLE perfil_visual (
+    guild_id INTEGER NOT NULL,
+    user_id  INTEGER NOT NULL,
+    cor_nome INTEGER NOT NULL DEFAULT 0,
+    cena     TEXT    NOT NULL DEFAULT '',
+    tom      TEXT    NOT NULL DEFAULT '',
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))

@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import base64
+from io import BytesIO
 import colorsys
 import logging
 import re
@@ -20,6 +21,7 @@ from discord.http import Route
 
 import config
 import textos_atelie as T
+from utils.previa_cargo import previa_cargo
 from utils.helpers import embed, pode_gerenciar_cargo, publicar_ou_editar, responder, sem_acento
 from utils.permissoes import eh_kitsune, eh_membro, exigir_nivel
 from utils.views import BaseView, DonoView
@@ -168,11 +170,77 @@ class AtelieView(BaseView):
         if cog is not None:
             await cog.abrir_medalhas(interaction)  # type: ignore[attr-defined]
 
+    @discord.ui.button(label=T.BOTAO_PERFIL, emoji="🪪", style=discord.ButtonStyle.primary, custom_id="kiza:atelie:perfil")
+    async def perfil(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        cog = interaction.client.get_cog("Atelie")
+        if cog is not None:
+            await cog.abrir_perfil(interaction)  # type: ignore[attr-defined]
+
     @discord.ui.button(label=T.BOTAO_CARGO, emoji="🦊", style=discord.ButtonStyle.primary, custom_id="kiza:atelie:cargo")
     async def cargo(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         cog = interaction.client.get_cog("Atelie")
         if cog is not None:
             await cog.abrir_cargo(interaction)  # type: ignore[attr-defined]
+
+
+CENAS: dict[str, tuple[str, str]] = {"toca": ("Toca da Kiza", "🏕️"), "lago": ("Lago", "🌊"), "mercado": ("Mercado", "🏮"), "ponte": ("Ponte", "🌉")}
+TONS: dict[str, tuple[str, str]] = {"": ("Madeira original", "🪵"), "noite": ("Noite", "🌌"), "sakura": ("Sakura", "🌸"), "floresta": ("Floresta", "🌲"),
+                                    "mar": ("Mar", "🌊"), "ameixa": ("Ameixa", "🔮"), "ouro": ("Ouro", "✨")}
+
+
+class FraseModal(discord.ui.Modal):
+    def __init__(self, view: "PerfilView", atual: str) -> None:
+        super().__init__(title=T.PERFIL_MODAL)
+        self.view_ = view
+        self.frase = discord.ui.TextInput(label=T.PERFIL_CAMPO_FRASE, default=atual, required=False, max_length=100, style=discord.TextStyle.short)
+        self.add_item(self.frase)
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        await self.view_.cog.perfil_mudar(interaction, self.view_, frase=str(self.frase))
+
+
+class PerfilView(DonoView):
+    """Tela "Meu perfil": prévia do cartão do /perfil e tudo que dá para mudar nele. Cada mudança é salva na hora."""
+
+    def __init__(self, dono_id: int, cog: "Atelie") -> None:
+        super().__init__(dono_id, timeout=900)
+        self.cog = cog
+        cores = [discord.SelectOption(label=T.PERFIL_COR_PADRAO, value="-", emoji="🥛")]
+        cores += [discord.SelectOption(label=n, value=f"{c:06X}", emoji=e) for n, c, e in PALETA]
+        self.cor = discord.ui.Select(placeholder=T.PERFIL_COR_PLACEHOLDER, row=1, options=cores)
+        self.cena = discord.ui.Select(placeholder=T.PERFIL_CENA_PLACEHOLDER, row=2, options=[discord.SelectOption(label=n, value=k, emoji=e) for k, (n, e) in CENAS.items()])
+        self.tom = discord.ui.Select(placeholder=T.PERFIL_TOM_PLACEHOLDER, row=3, options=[discord.SelectOption(label=n, value=k or "-", emoji=e) for k, (n, e) in TONS.items()])
+        self.cor.callback, self.cena.callback, self.tom.callback = self._cor, self._cena, self._tom  # type: ignore[method-assign]
+        for item in (self.cor, self.cena, self.tom):
+            self.add_item(item)
+
+    async def _cor(self, interaction: discord.Interaction) -> None:
+        v = self.cor.values[0]
+        await self.cog.perfil_mudar(interaction, self, cor_nome=0 if v == "-" else int(v, 16))
+
+    async def _cena(self, interaction: discord.Interaction) -> None:
+        await self.cog.perfil_mudar(interaction, self, cena=self.cena.values[0])
+
+    async def _tom(self, interaction: discord.Interaction) -> None:
+        v = self.tom.values[0]
+        await self.cog.perfil_mudar(interaction, self, tom="" if v == "-" else v)
+
+    @discord.ui.button(label=T.PERFIL_BOTAO_FRASE, emoji="✏️", style=discord.ButtonStyle.primary, row=0)
+    async def frase(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        cfg = await self.cog.bot.banco.perfil_config_obter(interaction.guild.id, interaction.user.id)  # type: ignore[union-attr]
+        await interaction.response.send_modal(FraseModal(self, cfg["bio"]))
+
+    @discord.ui.button(label=T.PERFIL_BOTAO_INSTA, emoji="📷", style=discord.ButtonStyle.secondary, row=0)
+    async def insta(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self.cog.perfil_mudar(interaction, self, alternar="mostrar_instagram")
+
+    @discord.ui.button(label=T.PERFIL_BOTAO_JOGO, emoji="🎮", style=discord.ButtonStyle.secondary, row=0)
+    async def jogo(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self.cog.perfil_mudar(interaction, self, alternar="mostrar_jogo")
+
+    @discord.ui.button(label=T.PERFIL_BOTAO_PADRAO, emoji="♻️", style=discord.ButtonStyle.danger, row=0)
+    async def padrao(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        await self.cog.perfil_mudar(interaction, self, cor_nome=0, cena="", tom="")
 
 
 class MedalhasSelect(discord.ui.Select):
@@ -206,7 +274,7 @@ class NomeCorModal(discord.ui.Modal):
             self.add_item(self.cor2)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
-        await self.view_.cog.aplicar_cargo(
+        await self.view_.cog.rascunhar(
             interaction, self.view_, nome=str(self.nome), cor=str(self.cor) or None, cor2=(str(self.cor2) if self.cor2 is not None else None)
         )
 
@@ -218,7 +286,7 @@ class PaletaSelect(discord.ui.Select):
 
     async def callback(self, interaction: discord.Interaction) -> None:
         view: MeuCargoView = self.view  # type: ignore[assignment]
-        await view.cog.aplicar_cargo(interaction, view, cor=f"#{self.values[0]}", cor2="")
+        await view.cog.rascunhar(interaction, view, cor=f"#{self.values[0]}", cor2="")
 
 
 class DegradeSelect(discord.ui.Select):
@@ -229,7 +297,7 @@ class DegradeSelect(discord.ui.Select):
     async def callback(self, interaction: discord.Interaction) -> None:
         view: MeuCargoView = self.view  # type: ignore[assignment]
         _rot, c1, c2, _em = DEGRADES[self.values[0]]
-        await view.cog.aplicar_cargo(interaction, view, cor=f"#{c1:06X}", cor2=f"#{c2:06X}")
+        await view.cog.rascunhar(interaction, view, cor=f"#{c1:06X}", cor2=f"#{c2:06X}")
 
 
 class IconeSelect(discord.ui.Select):
@@ -240,13 +308,15 @@ class IconeSelect(discord.ui.Select):
 
     async def callback(self, interaction: discord.Interaction) -> None:
         view: MeuCargoView = self.view  # type: ignore[assignment]
-        await view.cog.aplicar_cargo(interaction, view, icone="" if self.values[0] == "-" else self.values[0])
+        await view.cog.rascunhar(interaction, view, icone="" if self.values[0] == "-" else self.values[0])
 
 
 class MeuCargoView(DonoView):
     def __init__(self, dono_id: int, cog: "Atelie", tipo: str, atual: Optional[dict]) -> None:
         super().__init__(dono_id, timeout=600)
         self.cog, self.tipo, self.atual = cog, tipo, atual
+        self.rascunho = {"nome": atual["nome"] if atual else "", "cor1": atual["cor1"] if atual else config.COR_PRINCIPAL, "cor2": atual["cor2"] if atual else 0,
+                         "holo": bool(atual and atual["holo"]), "icone": atual["icone"] if atual else ""}
         self.add_item(PaletaSelect())
         if RECURSOS[tipo]["degrade"]:
             self.add_item(DegradeSelect())
@@ -261,7 +331,12 @@ class MeuCargoView(DonoView):
 
     @discord.ui.button(label=T.BOTAO_HOLO, emoji="🌈", style=discord.ButtonStyle.secondary, row=0)
     async def holo(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
-        await self.cog.aplicar_cargo(interaction, self, holo=not bool((self.atual or {}).get("holo")))
+        await self.cog.rascunhar(interaction, self, holo=not self.rascunho["holo"])
+
+    @discord.ui.button(label=T.BOTAO_APLICAR, emoji="✅", style=discord.ButtonStyle.success, row=0)
+    async def aplicar(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
+        r = self.rascunho
+        await self.cog.aplicar_cargo(interaction, self, nome=r["nome"], cor=f"#{r['cor1']:06X}", cor2=f"#{r['cor2']:06X}" if r["cor2"] else "", holo=r["holo"], icone=r["icone"])
 
     @discord.ui.button(label=T.BOTAO_REMOVER, emoji="🗑️", style=discord.ButtonStyle.danger, row=0)
     async def remover(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
@@ -449,12 +524,137 @@ class Atelie(commands.Cog):
     async def _antes(self) -> None:
         await self.bot.wait_until_ready()
 
-    def _embed_cargo(self, tipo: str, atual: Optional[dict]) -> discord.Embed:
-        e = embed(T.CARGO_TITULO, None, cor=(atual or {}).get("cor1") or config.COR_PRINCIPAL)
+    def _embed_cargo(self, tipo: str, atual: Optional[dict], rascunho: Optional[dict] = None) -> discord.Embed:
+        e = embed(T.CARGO_TITULO, None, cor=(rascunho or atual or {}).get("cor1") or config.COR_PRINCIPAL)
         e.description = (f"Você é **{T.CARGO_TIPOS[tipo]}**. Pode personalizar: {T.CARGO_RECURSOS[tipo]}.\n\n"
                          + (resumo(atual["nome"], atual["cor1"], atual["cor2"], atual["holo"], atual["icone"]) if atual else T.CARGO_SEM_CARGO))
+        if rascunho is not None:
+            e.description += "\n\n" + T.PREVIA_EXPLICA
+            e.set_image(url="attachment://previa.png")
         e.set_footer(text=T.CARGO_REGRAS)
         return e
+
+    @staticmethod
+    def _arquivo_previa(r: dict) -> discord.File:
+        """Imagem do nome no tema escuro e no claro, já com a cor clareada que o cargo de verdade vai usar."""
+        arq = PASTA_ICONES / f"{r['icone']}.png" if r.get("icone") else None
+        cor2 = legivel(r["cor2"]) if r.get("cor2") else 0
+        png = previa_cargo(r.get("nome") or "Seu nome", legivel(int(r["cor1"])), cor2, bool(r.get("holo")), arq)
+        return discord.File(BytesIO(png), filename="previa.png")
+
+    async def rascunhar(self, interaction: discord.Interaction, view: MeuCargoView, *, nome: Optional[str] = None, cor: Optional[str] = None,
+                        cor2: Optional[str] = None, holo: Optional[bool] = None, icone: Optional[str] = None) -> None:
+        """Muda só o rascunho (nada vai para o Discord) e mostra a prévia. O cargo só muda no botão Aplicar."""
+        guild = interaction.guild
+        if guild is None:
+            return
+        r = view.rascunho
+        rec = RECURSOS[view.tipo]
+        if nome is not None:
+            atual = view.atual
+            existentes = {sem_acento(x.name) for x in guild.roles if not (atual and x.id == atual["role_id"])}
+            limpo, erro = validar_nome(nome, existentes)
+            if erro:
+                await responder(interaction, erro)
+                return
+            r["nome"] = limpo
+        if cor:
+            lida = ler_cor(cor)
+            if lida is None:
+                await responder(interaction, T.COR_INVALIDA.format(cor=cor[:20]))
+                return
+            r["cor1"], r["holo"] = lida, False
+        if cor2 is not None:
+            if cor2.strip():
+                lida2 = ler_cor(cor2)
+                if lida2 is None:
+                    await responder(interaction, T.COR_INVALIDA.format(cor=cor2[:20]))
+                    return
+                if not rec["degrade"]:
+                    await responder(interaction, T.SEM_DEGRADE)
+                    return
+                r["cor2"], r["holo"] = lida2, False
+            else:
+                r["cor2"] = 0
+        if holo is not None:
+            if holo and not rec["holo"]:
+                await responder(interaction, T.SEM_HOLO)
+                return
+            r["holo"] = holo
+        if icone is not None:
+            if icone and (not rec["icone"] or icone not in ICONES):
+                await responder(interaction, T.SEM_ICONE)
+                return
+            r["icone"] = icone
+        await interaction.response.edit_message(embed=self._embed_cargo(view.tipo, view.atual, r), attachments=[self._arquivo_previa(r)], view=view)
+
+    # ---------------------------------------------------------------- meu perfil (cartão do /perfil)
+    async def _montar_perfil(self, guild: discord.Guild, membro: discord.Member) -> tuple[discord.Embed, Optional[discord.File]]:
+        banco = self.bot.banco
+        cfg = await banco.perfil_config_obter(guild.id, membro.id)
+        visual = await banco.perfil_visual_obter(guild.id, membro.id)
+        e = embed(T.PERFIL_TITULO, T.PERFIL_EXPLICA)
+        eco = self.bot.get_cog("Economia")
+        if eco is None:
+            return e, None
+        try:
+            png = await eco.cartao_png(guild, membro, membro.id, cfg=cfg, visual=visual)  # type: ignore[attr-defined]
+        except Exception:
+            log.exception("Falha ao desenhar a prévia do perfil de %s", membro.id)
+            e.description = T.PERFIL_ERRO_CARTAO
+            return e, None
+        e.set_image(url="attachment://perfil.png")
+        return e, discord.File(BytesIO(png), filename="perfil.png")
+
+    async def abrir_perfil(self, interaction: discord.Interaction) -> None:
+        guild, membro = interaction.guild, interaction.user
+        if guild is None or not hasattr(membro, "premium_since"):
+            return
+        if not await eh_membro(self.bot, membro):
+            await responder(interaction, T.SO_MEMBROS)
+            return
+        await interaction.response.defer(ephemeral=True)
+        e, arquivo = await self._montar_perfil(guild, membro)
+        await responder(interaction, embed=e, view=PerfilView(membro.id, self), file=arquivo)
+
+    async def perfil_mudar(self, interaction: discord.Interaction, view: PerfilView, *, frase: Optional[str] = None, cor_nome: Optional[int] = None,
+                           cena: Optional[str] = None, tom: Optional[str] = None, alternar: Optional[str] = None) -> None:
+        """Salva a mudança e redesenha a prévia. `alternar` = mostrar_instagram ou mostrar_jogo (liga/desliga)."""
+        guild, membro = interaction.guild, interaction.user
+        if guild is None or not hasattr(membro, "premium_since"):
+            return
+        banco = self.bot.banco
+        if frase is not None:
+            from cogs.perfil_config import limpar_bio
+
+            limpa, _cortada = limpar_bio(frase)
+            if frase.strip() and not limpa:
+                await responder(interaction, T.PERFIL_FRASE_VAZIA)
+                return
+            await banco.perfil_config_definir(guild.id, membro.id, bio=limpa)
+        if alternar in ("mostrar_instagram", "mostrar_jogo"):
+            if alternar == "mostrar_instagram":
+                vinc = await banco.insta_vinculo(guild.id, membro.id)
+                if not (vinc and vinc["estado"] == "aprovado"):
+                    await responder(interaction, T.PERFIL_INSTA_SEM)
+                    return
+            cfg = await banco.perfil_config_obter(guild.id, membro.id)
+            await banco.perfil_config_definir(guild.id, membro.id, **{alternar: not cfg[alternar]})
+        campos: dict = {}
+        if cor_nome is not None:
+            campos["cor_nome"] = max(0, min(int(cor_nome), 0xFFFFFF))
+        if cena is not None:
+            campos["cena"] = cena if cena in CENAS or cena == "" else ""
+        if tom is not None:
+            campos["tom"] = tom if tom in TONS else ""
+        if campos:
+            await banco.perfil_visual_definir(guild.id, membro.id, **campos)
+        await interaction.response.defer()
+        e, arquivo = await self._montar_perfil(guild, membro)
+        try:
+            await interaction.edit_original_response(embed=e, attachments=[arquivo] if arquivo else [], view=view)
+        except discord.HTTPException:
+            log.warning("Não consegui atualizar a tela Meu perfil", exc_info=True)
 
     async def abrir_cargo(self, interaction: discord.Interaction) -> None:
         guild, membro = interaction.guild, interaction.user
@@ -468,7 +668,10 @@ class Atelie(commands.Cog):
             await responder(interaction, T.SEM_BENEFICIO)
             return
         atual = await self.bot.banco.atelie_cargo_obter(guild.id, membro.id)
-        await responder(interaction, embed=self._embed_cargo(tipo, atual), view=MeuCargoView(membro.id, self, tipo, atual))
+        view = MeuCargoView(membro.id, self, tipo, atual)
+        if not view.rascunho["nome"]:
+            view.rascunho["nome"] = limpar_nome(getattr(membro, "display_name", "")) or ""
+        await responder(interaction, embed=self._embed_cargo(tipo, atual, view.rascunho), view=view, file=self._arquivo_previa(view.rascunho))
 
     async def aplicar_cargo(self, interaction: discord.Interaction, view: MeuCargoView, *, nome: Optional[str] = None, cor: Optional[str] = None,
                             cor2: Optional[str] = None, holo: Optional[bool] = None, icone: Optional[str] = None) -> None:
@@ -554,8 +757,9 @@ class Atelie(commands.Cog):
             return
         await self.bot.banco.atelie_cargo_salvar(guild.id, membro.id, role_id, usar_nome, cor1, cor_2, usar_holo, usar_icone)
         view.atual = {"role_id": role_id, "nome": usar_nome, "cor1": cor1, "cor2": cor_2, "holo": usar_holo, "icone": usar_icone}
+        view.rascunho = {"nome": usar_nome, "cor1": cor1, "cor2": cor_2, "holo": usar_holo, "icone": usar_icone}
         try:
-            await interaction.edit_original_response(embed=self._embed_cargo(tipo, view.atual), view=view)
+            await interaction.edit_original_response(embed=self._embed_cargo(tipo, view.atual, view.rascunho), view=view, attachments=[self._arquivo_previa(view.rascunho)])
         except discord.HTTPException:
             pass
         await responder(interaction, T.CARGO_SALVO.format(resumo=resumo(usar_nome, cor1, cor_2, usar_holo, usar_icone)))
@@ -586,7 +790,8 @@ class Atelie(commands.Cog):
         await self.remover_cargo(guild, membro.id)
         view.atual = None
         try:
-            await interaction.edit_original_response(embed=self._embed_cargo(view.tipo, None), view=view)
+            view.rascunho = {"nome": "", "cor1": config.COR_PRINCIPAL, "cor2": 0, "holo": False, "icone": ""}
+            await interaction.edit_original_response(embed=self._embed_cargo(view.tipo, None, view.rascunho), view=view, attachments=[self._arquivo_previa(view.rascunho)])
         except discord.HTTPException:
             pass
         await responder(interaction, T.CARGO_REMOVIDO)
