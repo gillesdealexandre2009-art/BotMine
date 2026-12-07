@@ -141,7 +141,7 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
         "**Última versão (1.47.0)**\n"
-        "• **Ateliê da Toca** (canal de cargos): escolha quais **medalhas exibir** e, sendo Apoiador, Kitsune ou Booster, crie o **seu cargo** com nome e cor (Kitsune e Booster também degradê e ícone; Booster, holográfico). Cores de nome mais legíveis e ícones novos nos cargos.\n"
+        "• **Ateliê da Toca** (canal 🅾・atelie): escolha quais **medalhas exibir** e, sendo Apoiador, Kitsune ou Booster, crie o **seu cargo** com nome e cor (Kitsune e Booster também degradê e ícone; Booster, holográfico). Cores de nome mais legíveis e ícones novos nos cargos.\n"
         "• **Callmaker** (📞・callmaker): do **nível 5**, crie sua call de voz pelo painel, libere clãs e gerencie as pessoas por botões.\n"
         "• **Online:** o contador agora é a categoria 「💚」【⟬ Há # pessoas onlines! ⟭】.\n"
         "• **Degradês prontos** para Kitsune e Booster no cargo pessoal.\n\n"
@@ -253,7 +253,7 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
         "**Novo na v1.47.0**\n"
-        "• **`/atelie publicar`** (Admin): publica ou atualiza o painel **Ateliê da Toca** no canal de cargos (precisa do canal já escolhido no `/setup`). Os botões ficam: **Minhas medalhas** e **Meu cargo**.\n"
+        "• **`/atelie publicar`** (Admin): publica ou atualiza o painel **Ateliê da Toca** no canal 🅾・atelie (se ele não existir, usa o canal de cargos do `/setup`). O painel também se publica sozinho ao ligar. Os botões ficam: **Minhas medalhas** e **Meu cargo**.\n"
         "• **Medalhas:** são os cargos que começam com 🎖 ou 🪽 (ou os IDs em `atelie_medalhas`). Quem tem escolhe quais exibir; esconder tira o cargo da vista e guarda o direito. Se a equipe tirar a medalha, o direito some.\n"
         "• **Meu cargo:** Apoiador (nome e cor), Kitsune (+ degradê e ícone) e Booster (+ holográfico). O cargo nasce **sem permissões**, logo acima de ✦ CORES ✦, a cor é clareada se ficar ilegível, nomes que lembram a equipe são barrados e ele some se a pessoa deixa de ser Apoiador, Kitsune ou Booster. Limite de 60 cargos pessoais. Kitsune e Booster têm também um menu de **10 degradês prontos**.\n"
         "• **Callmaker:** o painel do 📞・callmaker (`/callmaker painel`, Admin, republica) tem **Criar call**, **Call do meu clã** e **Minha call**. Só do **nível 5** (ou equipe), uma call por pessoa, até 20 ao mesmo tempo. Dentro: convidar, remover e bloquear, trancar, editar nome e limite, tema, clãs, passar a coroa e encerrar. Call vazia por 3 minutos é apagada.\n"

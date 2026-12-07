@@ -359,6 +359,12 @@ class Atelie(commands.Cog):
                 continue
             self._sincronizado.add(guild.id)
             try:
+                canal = await self._canal_painel(guild)
+                if canal is not None:
+                    await self.publicar_painel(guild, canal)
+            except Exception:
+                log.exception("Falha ao publicar o painel do Ateliê em %s", guild.id)
+            try:
                 medalhas = await self.medalha_ids(guild)
                 if medalhas:
                     for m in guild.members:
@@ -586,21 +592,32 @@ class Atelie(commands.Cog):
         await responder(interaction, T.CARGO_REMOVIDO)
 
     # ---------------------------------------------------------------- admin
-    @atelie.command(name="publicar", description="Publica (ou atualiza) o painel do Ateliê no canal de cargos.")
+    @atelie.command(name="publicar", description="Publica (ou atualiza) o painel do Ateliê no canal 🅾・atelie.")
     @exigir_nivel(config.NIVEL_ADMIN)
     async def publicar(self, interaction: discord.Interaction) -> None:
         guild = interaction.guild
         if guild is None:
             return
-        canal_id = await self.bot.banco.get_config_int(guild.id, "canal_painel_cargos")
-        canal = guild.get_channel(canal_id) if canal_id else None
-        if not isinstance(canal, discord.TextChannel):
+        canal = await self._canal_painel(guild)
+        if canal is None:
             await responder(interaction, T.SEM_CANAL)
             return
+        await interaction.response.defer(ephemeral=True)
+        await self.publicar_painel(guild, canal)
+        await responder(interaction, T.PUBLICADO.format(canal=canal.mention))
+
+    async def _canal_painel(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
+        """🅾・atelie (config.CANAL_ATELIE_ID); se ele não existir no servidor, cai no canal de cargos do /setup."""
+        canal = guild.get_channel(config.CANAL_ATELIE_ID)
+        if not isinstance(canal, discord.TextChannel):
+            canal_id = await self.bot.banco.get_config_int(guild.id, "canal_painel_cargos")
+            canal = guild.get_channel(canal_id) if canal_id else None
+        return canal if isinstance(canal, discord.TextChannel) else None
+
+    async def publicar_painel(self, guild: discord.Guild, canal: discord.TextChannel) -> None:
         e = embed(T.PAINEL_TITULO, T.PAINEL_DESCRICAO)
         e.set_footer(text=T.PAINEL_RODAPE)
         await publicar_ou_editar(self.bot, guild, canal, "painel_atelie", embeds=[e], view=AtelieView())
-        await responder(interaction, T.PUBLICADO.format(canal=canal.mention))
 
 
 async def setup(bot: "Kiza") -> None:

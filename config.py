@@ -51,6 +51,8 @@ CANAL_DIVULGACAO_ID = _inteiro("CANAL_DIVULGACAO_ID", 1555798080798851163)
 # Canal dos avisos de apoio confirmado (Kitsune comprado, doação e meta completa): 💖・apoiadores-amo-vcs. Se o canal não existir no servidor,
 # os avisos vão para o canal de doações, como antes.
 # Canal do painel de calls (📞・callmaker). Se o canal não existir no servidor, o cog fica quieto.
+# Canal do painel do Ateliê da Toca (🅾・atelie).
+CANAL_ATELIE_ID = _inteiro("CANAL_ATELIE_ID", 1579529406408560650)
 CANAL_CALLMAKER_ID = _inteiro("CANAL_CALLMAKER_ID", 1579173351937540176)
 CANAL_APOIADORES_ID = _inteiro("CANAL_APOIADORES_ID", 1565726591722463252)
 # Canal 🦊⧽﹎seja-um-kitsune: onde fica o painel dos Boosters (junto do painel do Kitsune).

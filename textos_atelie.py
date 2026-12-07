@@ -68,5 +68,5 @@ CARGO_PERDIDO_LOG = "Cargo pessoal removido: a pessoa deixou de ser {tipo}."
 
 # ------------------------------------------------------------------ admin
 PUBLICADO = "✅ Ateliê publicado em {canal}."
-SEM_CANAL = "Não achei o canal de cargos. Use /setup para escolher o canal do painel de cargos primeiro."
+SEM_CANAL = "Não achei o canal 🅾・atelie nem o canal de cargos. Use /setup para escolher o canal do painel de cargos."
 DEGRADE_PLACEHOLDER = "Degradê pronto (Kitsune e Booster)"
