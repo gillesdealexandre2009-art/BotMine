@@ -14,6 +14,7 @@ import re
 from typing import TYPE_CHECKING, Any, Callable, Optional
 
 import discord
+from discord.http import Route
 from discord import app_commands
 from discord.ext import commands, tasks
 
@@ -34,6 +35,7 @@ MAX_CALLS = 20
 MAX_LISTA = 20
 LIMITE_MAX = 25
 TITULO_MIN, TITULO_MAX = 2, 30
+STATUS_MAX = 100
 VAZIA_S = 180      # call vazia por mais que isso é apagada
 GRACA_S = 120      # tempo extra para a pessoa entrar na call recém-criada
 BITRATE = 96000
@@ -50,6 +52,12 @@ ENTRAR = dict(view_channel=True, connect=True, speak=True, stream=True, use_voic
 def limpar_titulo(txt: Optional[str]) -> str:
     t = _CONTROLE.sub(" ", _LINK.sub("", txt or ""))
     return " ".join(t.split())[:TITULO_MAX].strip()
+
+
+def limpar_status(txt: Optional[str]) -> str:
+    """Status do canal de voz: sem links, menções nem caracteres de controle, até 100 letras."""
+    t = _CONTROLE.sub(" ", _LINK.sub("", txt or ""))
+    return " ".join(t.split())[:STATUS_MAX].strip()
 
 
 def titulo_valido(t: str) -> bool:
@@ -134,6 +142,7 @@ class ControleCallView(BaseView):
         ("tema", T.BOTAO_TEMA, "🎭", discord.ButtonStyle.secondary, 1),
         ("coroa", T.BOTAO_COROA, "👑", discord.ButtonStyle.secondary, 1),
         ("encerrar", T.BOTAO_ENCERRAR, "🗑️", discord.ButtonStyle.danger, 1),
+        ("status", T.BOTAO_STATUS, "📝", discord.ButtonStyle.secondary, 2),
     ]
 
     def __init__(self, persistente: bool = False, canal_id: Optional[int] = None, dono_id: Optional[int] = None) -> None:
@@ -156,6 +165,19 @@ class ControleCallView(BaseView):
             return True
         await responder(interaction, T.SO_DONO)
         return False
+
+
+class StatusModal(discord.ui.Modal):
+    """Texto que aparece embaixo do nome do canal de voz (o "status" do Discord)."""
+
+    def __init__(self, atual: str, ao_enviar: Callable) -> None:
+        super().__init__(title=T.MODAL_STATUS)
+        self.ao_enviar = ao_enviar
+        self.status = discord.ui.TextInput(label=T.CAMPO_STATUS, placeholder=T.STATUS_PLACEHOLDER, default=atual[:STATUS_MAX], max_length=STATUS_MAX, required=False)
+        self.add_item(self.status)
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        await self.ao_enviar(interaction, str(self.status))
 
 
 class Escolha(DonoView):
@@ -488,6 +510,19 @@ class Callmaker(commands.Cog):
                 await self._aplicar(guild, row, limite=limite, titulo=titulo)
                 await responder(inter, T.EDITADA)
             await interaction.response.send_modal(TituloLimiteModal(T.MODAL_EDITAR, row["titulo"], getattr(canal, "user_limit", 0) or 0, enviar))
+            return
+        if acao == "status":
+            async def enviar_status(inter: discord.Interaction, bruto: str) -> None:
+                texto = limpar_status(bruto)
+                await inter.response.defer(ephemeral=True)
+                try:
+                    await self.bot.http.request(Route("PUT", "/channels/{channel_id}/voice-status", channel_id=canal.id), json={"status": texto or None}, reason="Kiza: status da call")
+                except discord.HTTPException:
+                    log.warning("Não consegui mudar o status da call %s", canal.id, exc_info=True)
+                    await responder(inter, T.STATUS_ERRO)
+                    return
+                await responder(inter, T.STATUS_OK.format(texto=texto) if texto else T.STATUS_APAGADO)
+            await interaction.response.send_modal(StatusModal(getattr(canal, "status", None) or "", enviar_status))
             return
         await interaction.response.defer(ephemeral=True)
         if acao == "trancar":

@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.47.0"
+VERSAO = "1.48.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -136,6 +136,7 @@ COGS_PADRAO = [
     "perfil_config",
     "atelie",
     "callmaker",
+    "aventura",
     "tag_servidor",
     "pendencia_clear",
     "zoeira",
@@ -377,6 +378,11 @@ AJUSTES = {
     "daily_base": (100, 1, 100000, "Valor base do /daily"),
     "daily_passo": (10, 0, 10000, "Acréscimo por dia de sequência no /daily"),
     "daily_streak_max": (7, 1, 60, "Dias de sequência que aumentam o /daily"),
+    # Forgotten Depths (Daily Aventura): o teto diário de Caudas é SÓ do que a aventura rende (o Daily tradicional continua pago à parte; veja docs/AVENTURA.md)
+    "aventura_ativa": (1, 0, 1, "1 = Daily Aventura ligado no site (0 desliga as partidas novas)"),
+    "aventura_limite_dia": (60, 0, 5000, "Teto diário de Caudas ganhas na Aventura (por pessoa)"),
+    "aventura_bonus_vitoria": (10, 0, 1000, "Caudas extras por derrotar o chefe (entram no teto diário)"),
+    "aventura_duracao_min": (45, 5, 240, "Minutos máximos de uma partida da Aventura"),
     "pagar_max": (5000, 1, 1000000, "Valor máximo por /pagar"),
     "mines_min_aposta": (10, 1, 100000, "Aposta mínima no Mines"),
     "mines_max_aposta": (500, 1, 100000, "Aposta máxima no Mines"),

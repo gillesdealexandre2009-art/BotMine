@@ -807,6 +807,19 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.48.0",
+        "Forgotten Depths: o Daily em modo aventura",
+        [
+            "🗡️ **VULPUS: Forgotten Depths** no site (aba **Aventura**): um roguelike de masmorra, no computador e no celular. Limpe as salas, escolha relíquias, enfrente o **Guardião da Raiz Antiga** e leve Caudas para casa",
+            "📅 **Jogar Daily (Aventura):** é o mesmo Daily de sempre, só que jogado. Você escolhe **um dos dois** por dia (aventura ou `/daily`); sequência, Jornada e Caudas do Daily contam igual e nada é pago em dobro",
+            "🏳️ **PARAR POR AQUI:** a qualquer momento, com confirmação. Você garante as Caudas acumuladas (até **60 por dia**). Morreu? Perde só as da aventura: o **Daily e a sua sequência continuam salvos**",
+            "🧪 **Treino livre:** a mesma masmorra sem Caudas e sem gastar o Daily. Recordes, estatísticas e conquistas contam",
+            "🛡️ O servidor confere tudo: a masmorra sai de uma semente que ele sorteia, e cada sala só vale se for vizinha de uma já limpa e demorar o mínimo humano. O teto diário e o pagamento saem na mesma transação",
+            "⌨️ Controles: WASD, setas ou mouse e espaço no PC; joystick, Atacar, Deslizar e Pausa no celular. Pausa sozinho em segundo plano e tem opção de menos movimento",
+            "🔘 O painel do `/daily` ganhou o botão **Daily (Aventura)**, que abre o jogo",
+        ],
+    ),
+    (
         "1.47.0",
         "Ateliê da Toca, Callmaker e contador de online na categoria",
         [

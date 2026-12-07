@@ -54,6 +54,11 @@ class Economia(commands.Cog):
 
     async def resgatar_caudas(self, guild: discord.Guild, membro: discord.Member) -> Optional[str]:
         """O resgate diário de CAUDAS (sequência própria, como sempre foi). Devolve o texto pronto, ou None se já resgatou hoje."""
+        r = await self.resgatar_caudas_info(guild, membro)
+        return r[1] if r else None
+
+    async def resgatar_caudas_info(self, guild: discord.Guild, membro: discord.Member) -> Optional[tuple[dict[str, int], str]]:
+        """Mesmo resgate, devolvendo também os números ({valor, streak, saldo}) para quem precisa deles (a Aventura do site). None se já resgatou hoje."""
         banco = self.bot.banco
         hoje, ontem = hoje_e_ontem()
         bonus = await banco.ajuste(guild.id, "kitsune_daily_pct") if await eh_kitsune(self.bot, membro) else 0
@@ -86,7 +91,7 @@ class Economia(commands.Cog):
                     texto += await pings.dica_sem_pings(guild, membro)  # type: ignore[attr-defined]
             except Exception:
                 log.exception("Erro no bônus de pings do /daily")
-        return texto
+        return resultado, texto
 
     # ------------------------------------------------------------------ saldo / perfil
     @app_commands.command(name="saldo", description="Mostra seu saldo (ou de outra pessoa).")

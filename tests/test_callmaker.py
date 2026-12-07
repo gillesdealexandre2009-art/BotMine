@@ -84,3 +84,12 @@ def test_linha_da_call():
 
     txt = C.linha_da_call({"canal_id": 5, "dono_id": 7, "tema": "musica", "modo": "fechada"}, Canal())
     assert "<#5>" in txt and "2/∞" in txt and "🔒" in txt and "<@7>" in txt and discord  # noqa: B015
+
+
+def test_status_da_call_limpo_e_botao_no_controle():
+    assert C.limpar_status("  Jogando   Minecraft  ") == "Jogando Minecraft"
+    assert "http" not in C.limpar_status("veja https://x.com/abc agora") and "@" not in C.limpar_status("oi @everyone")
+    assert len(C.limpar_status("a" * 500)) == C.STATUS_MAX
+    assert C.limpar_status(None) == "" and C.limpar_status("   ") == ""
+    assert "status" in [e[0] for e in C.ControleCallView.ESPEC]
+    assert all(e[4] <= 4 for e in C.ControleCallView.ESPEC)  # o Discord aceita 5 linhas (0 a 4)

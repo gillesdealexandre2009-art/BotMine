@@ -2092,3 +2092,62 @@ CREATE TABLE tag_bonus (
 );
 """,
 ))
+
+MIGRACOES.append((
+    66,
+    """
+-- VULPUS: FORGOTTEN DEPTHS (Daily Aventura): partidas, consumo diário de Caudas e recordes
+CREATE TABLE aventura_partidas (
+    id               TEXT PRIMARY KEY,
+    guild_id         INTEGER NOT NULL,
+    user_id          INTEGER NOT NULL,
+    modo             TEXT NOT NULL,                 -- 'daily' (consome o Daily do dia) ou 'livre' (treino, sem Caudas)
+    dia              TEXT NOT NULL,                 -- dia (America/Sao_Paulo) em que começou
+    semente          INTEGER NOT NULL,
+    estado           TEXT NOT NULL,                 -- ativa | extraida | morte | vitoria | expirada
+    criado_em        INTEGER NOT NULL,
+    ultimo_ckpt      INTEGER NOT NULL,              -- ms do último checkpoint (anti-pressa)
+    encerrado_em     INTEGER NOT NULL DEFAULT 0,
+    expira_em        INTEGER NOT NULL,
+    limpas           TEXT NOT NULL DEFAULT '[]',
+    reliquias        TEXT NOT NULL DEFAULT '[]',
+    hp               INTEGER NOT NULL DEFAULT 6,
+    hp_max           INTEGER NOT NULL DEFAULT 6,
+    inimigos         INTEGER NOT NULL DEFAULT 0,
+    tesouros         INTEGER NOT NULL DEFAULT 0,
+    acumulado        INTEGER NOT NULL DEFAULT 0,    -- Caudas temporárias
+    garantido        INTEGER NOT NULL DEFAULT 0,    -- Caudas pagas ao fechar
+    perdido          INTEGER NOT NULL DEFAULT 0,    -- Caudas perdidas (morte ou tempo)
+    limitado         INTEGER NOT NULL DEFAULT 0,    -- passou do teto do dia
+    daily_liquidado  INTEGER NOT NULL DEFAULT 0     -- 1 = Daily tradicional (Caudas base e Jornada) já pago por essa partida
+);
+CREATE INDEX idx_aventura_user ON aventura_partidas (guild_id, user_id, estado);
+CREATE INDEX idx_aventura_dia ON aventura_partidas (guild_id, user_id, modo, dia);
+CREATE UNIQUE INDEX idx_aventura_uma_ativa ON aventura_partidas (guild_id, user_id) WHERE estado = 'ativa';
+CREATE UNIQUE INDEX idx_aventura_um_daily ON aventura_partidas (guild_id, user_id, dia) WHERE modo = 'daily';
+CREATE TABLE aventura_dia (
+    guild_id  INTEGER NOT NULL,
+    user_id   INTEGER NOT NULL,
+    dia       TEXT NOT NULL,
+    caudas    INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, user_id, dia)
+);
+CREATE TABLE aventura_perfil (
+    guild_id         INTEGER NOT NULL,
+    user_id          INTEGER NOT NULL,
+    partidas         INTEGER NOT NULL DEFAULT 0,
+    vitorias         INTEGER NOT NULL DEFAULT 0,
+    mortes           INTEGER NOT NULL DEFAULT 0,
+    extracoes        INTEGER NOT NULL DEFAULT 0,
+    melhor_salas     INTEGER NOT NULL DEFAULT 0,
+    maior_acumulado  INTEGER NOT NULL DEFAULT 0,
+    inimigos_total   INTEGER NOT NULL DEFAULT 0,
+    tesouros_total   INTEGER NOT NULL DEFAULT 0,
+    tempo_total_s    INTEGER NOT NULL DEFAULT 0,
+    melhor_tempo_s   INTEGER NOT NULL DEFAULT 0,
+    caudas_total     INTEGER NOT NULL DEFAULT 0,
+    conquistas       TEXT NOT NULL DEFAULT '[]',
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))

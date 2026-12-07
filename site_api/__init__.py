@@ -357,4 +357,8 @@ def registrar(app: web.Application, bot: "Kiza") -> Painel:
     from site_api import instagram
 
     p.instagram = instagram.registrar(app, bot)
+
+    from site_api import aventura
+
+    p.aventura = aventura.registrar(app, bot, p)
     return p

@@ -61,6 +61,7 @@ from .instagram import InstagramMixin
 from .perfil_config import PerfilConfigMixin
 from .atelie import AtelieMixin
 from .callmaker import CallmakerMixin
+from .aventura import AventuraMixin
 from .paginas_extra import PaginasExtraMixin
 from .util import agora
 
@@ -70,7 +71,7 @@ log = logging.getLogger("kiza.db")
 __all__ = ["Banco", "agora"]
 
 
-class Banco(ConfigMixin, EconomiaMixin, ModeracaoMixin, ComunidadeMixin, MinecraftMixin, ApoioMixin, ConvitesMixin, PlacaresMixin, KitsuneExtrasMixin, CodigosMixin, NickSincMixin, AdministracaoMixin, IncidentesMixin, BlocosMixin, DivulgacaoMixin, PingsMixin, SaudadeMixin, KitsunePerdidoMixin, BanimentosMixin, McMutesMixin, AuditoriaMixin, ClaDiscordMixin, AdmExtraMixin, DuelosAbatesMixin, SiteMixin, TalentosMixin, BoostersMixin, CortesMixin, NegociacoesMixin, ParceriasMixin, PortalMixin, PaginasExtraMixin, KizaPainelMixin, JornadaMixin, InstagramMixin, PerfilConfigMixin, AtelieMixin, CallmakerMixin):
+class Banco(ConfigMixin, EconomiaMixin, ModeracaoMixin, ComunidadeMixin, MinecraftMixin, ApoioMixin, ConvitesMixin, PlacaresMixin, KitsuneExtrasMixin, CodigosMixin, NickSincMixin, AdministracaoMixin, IncidentesMixin, BlocosMixin, DivulgacaoMixin, PingsMixin, SaudadeMixin, KitsunePerdidoMixin, BanimentosMixin, McMutesMixin, AuditoriaMixin, ClaDiscordMixin, AdmExtraMixin, DuelosAbatesMixin, SiteMixin, TalentosMixin, BoostersMixin, CortesMixin, NegociacoesMixin, ParceriasMixin, PortalMixin, PaginasExtraMixin, KizaPainelMixin, JornadaMixin, InstagramMixin, PerfilConfigMixin, AtelieMixin, CallmakerMixin, AventuraMixin):
     def __init__(self, caminho: str) -> None:
         self.caminho = caminho
         self._conn: Optional[aiosqlite.Connection] = None

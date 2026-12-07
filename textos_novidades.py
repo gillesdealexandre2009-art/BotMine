@@ -4,7 +4,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.47.0"
+VERSAO_INFO = "1.48.0"
 MANCHETE_INFO = "Ateliê da Toca, Callmaker de calls de voz e contador de online"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
@@ -140,7 +140,13 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
-        "**Última versão (1.47.0)**\n"
+        "**Última versão (1.48.0)**\n"
+        "• **Forgotten Depths** (aba **Aventura** do site): roguelike de masmorra no computador e no celular, com chefe, relíquias e histórico de partidas.\n"
+        "• **Jogar Daily (Aventura):** o mesmo Daily de sempre, jogado. Escolha **um dos dois** por dia; sequência e Jornada contam igual, sem pagar em dobro.\n"
+        "• **Parar por aqui:** leve as Caudas acumuladas (até 60 por dia). Se morrer, perde só as da aventura; o **Daily e a sequência ficam salvos**.\n"
+        "• Botão **Daily (Aventura)** no painel do `/daily`.\n"
+        "• **Callmaker:** botão para **atualizar o status da call** no painel de controle.\n\n"
+        "**Antes (1.47.0)**\n"
         "• **Ateliê da Toca** (canal 🅾・atelie): escolha quais **medalhas exibir** e, sendo Apoiador, Kitsune ou Booster, crie o **seu cargo** com nome e cor (Kitsune e Booster também degradê e ícone; Booster, holográfico). Cores de nome mais legíveis e ícones novos nos cargos.\n"
         "• **Callmaker** (📞・callmaker): do **nível 5**, crie sua call de voz pelo painel, libere clãs e gerencie as pessoas por botões.\n"
         "• **Online:** o contador agora é a categoria 「💚」【⟬ Há # pessoas onlines! ⟭】.\n"
@@ -254,6 +260,10 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/parceria` (parceiro, no servidor dele)** continua existindo como plano B: `vincular`, `canal`, `editar`, `status`, `pausar-kiza`, `sair`. O caminho principal agora é o **portal**.\n\n"
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
+        "**Novo na v1.48.0**\n"
+        "• **Botão Daily (Aventura)** no `/daily`: abre o jogo. Com uma partida do Daily em andamento, **Resgatar Daily** avisa que o Daily é pago ao final da partida (nunca em dobro).\n"
+        "• **Ajustes** (`/config`): `aventura_limite_dia` (60), `aventura_bonus_vitoria` (10), `aventura_duracao_min` (45), `aventura_ativa` (1 liga, 0 desliga partidas novas).\n"
+        "• **Callmaker:** o painel de controle da call ganhou **Status da call** (o texto que aparece embaixo do nome do canal de voz).\n\n"
         "**Novo na v1.47.0**\n"
         "• **`/atelie publicar`** (Admin): publica ou atualiza o painel **Ateliê da Toca** no canal 🅾・atelie (se ele não existir, usa o canal de cargos do `/setup`). O painel também se publica sozinho ao ligar. Os botões ficam: **Minhas medalhas** e **Meu cargo**.\n"
         "• **Medalhas:** são os cargos que começam com 🎖 ou 🪽 (ou os IDs em `atelie_medalhas`). Quem tem escolhe quais exibir; esconder tira o cargo da vista e guarda o direito. Se a equipe tirar a medalha, o direito some.\n"

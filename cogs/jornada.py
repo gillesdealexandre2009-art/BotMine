@@ -76,6 +76,7 @@ class PainelView(BaseView):
         self._botao("Conquistas", "conquistas", 1)
         self._botao("Loja", "loja", 1)
         self._botao("Histórico", "historico", 1)
+        self.add_item(discord.ui.Button(label=TJ.BOTAO_AVENTURA, style=discord.ButtonStyle.link, url=config.MC_SITE_URL.rstrip("/") + "/aventura/", row=1))
         if self.aba == "loja":
             sel = discord.ui.Select(placeholder="Categoria da loja", row=2, options=[discord.SelectOption(label=nome, value=k, default=k == self.categoria) for k, nome in J.CATEGORIAS.items()])
 
@@ -277,6 +278,11 @@ class Jornada(commands.Cog):
         membro, guild = view.dono, view.dono.guild
         banco = self.bot.banco
         view.aba, view.pendente = "inicio", None
+        ativa = await banco.aventura_ativa(guild.id, membro.id)
+        if ativa is not None and ativa["modo"] == "daily":  # o Daily de hoje já foi escolhido no modo Aventura: ele é pago no fim da partida, nunca em dobro
+            view.aviso = TJ.AVENTURA_ATIVA
+            await self.atualizar(interaction, view)
+            return
         r = await banco.jornada_resgatar(guild.id, membro.id, hoje_sp())
         partes: list[str] = []
         if r is None:
