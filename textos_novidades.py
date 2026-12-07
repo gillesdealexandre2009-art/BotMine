@@ -4,8 +4,8 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.46.0"
-MANCHETE_INFO = "Kiza só com a VULPUS: atendimento e parcerias agora são da Solaris"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+VERSAO_INFO = "1.47.0"
+MANCHETE_INFO = "Ateliê da Toca, Callmaker de calls de voz e contador de online"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -140,7 +140,12 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
-        "**Última versão (1.46.0)**\n"
+        "**Última versão (1.47.0)**\n"
+        "• **Ateliê da Toca** (canal de cargos): escolha quais **medalhas exibir** e, sendo Apoiador, Kitsune ou Booster, crie o **seu cargo** com nome e cor (Kitsune e Booster também degradê e ícone; Booster, holográfico). Cores de nome mais legíveis e ícones novos nos cargos.\n"
+        "• **Callmaker** (📞・callmaker): do **nível 5**, crie sua call de voz pelo painel, libere clãs e gerencie as pessoas por botões.\n"
+        "• **Online:** o contador agora é a categoria 「💚」【⟬ Há # pessoas onlines! ⟭】.\n"
+        "• **Degradês prontos** para Kitsune e Booster no cargo pessoal.\n\n"
+        "**Antes (1.46.0)**\n"
         "• **A Kiza fica só com a VULPUS.** Tíquetes, parcerias e a administração geral passam para a Solaris, no servidor da ANÚBIS. Cada versão nova da Kiza também vira um aviso no 🖼️・mural da ANÚBIS.\n\n"
         "**Antes (1.45.0)**\n"
         "• Campanhas de parceria da ANÚBIS: a equipe autoriza no site e a Kiza publica no canal de parceria que já existe, só onde há parceria ativa, sem repetir e sem mencionar ninguém.\n\n"
@@ -247,6 +252,12 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/parceria` (parceiro, no servidor dele)** continua existindo como plano B: `vincular`, `canal`, `editar`, `status`, `pausar-kiza`, `sair`. O caminho principal agora é o **portal**.\n\n"
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
+        "**Novo na v1.47.0**\n"
+        "• **`/atelie publicar`** (Admin): publica ou atualiza o painel **Ateliê da Toca** no canal de cargos (precisa do canal já escolhido no `/setup`). Os botões ficam: **Minhas medalhas** e **Meu cargo**.\n"
+        "• **Medalhas:** são os cargos que começam com 🎖 ou 🪽 (ou os IDs em `atelie_medalhas`). Quem tem escolhe quais exibir; esconder tira o cargo da vista e guarda o direito. Se a equipe tirar a medalha, o direito some.\n"
+        "• **Meu cargo:** Apoiador (nome e cor), Kitsune (+ degradê e ícone) e Booster (+ holográfico). O cargo nasce **sem permissões**, logo acima de ✦ CORES ✦, a cor é clareada se ficar ilegível, nomes que lembram a equipe são barrados e ele some se a pessoa deixa de ser Apoiador, Kitsune ou Booster. Limite de 60 cargos pessoais. Kitsune e Booster têm também um menu de **10 degradês prontos**.\n"
+        "• **Callmaker:** o painel do 📞・callmaker (`/callmaker painel`, Admin, republica) tem **Criar call**, **Call do meu clã** e **Minha call**. Só do **nível 5** (ou equipe), uma call por pessoa, até 20 ao mesmo tempo. Dentro: convidar, remover e bloquear, trancar, editar nome e limite, tema, clãs, passar a coroa e encerrar. Call vazia por 3 minutos é apagada.\n"
+        "• **Contador de online:** agora renomeia a categoria 「💚」【⟬ Há # pessoas onlines! ⟭】 (antes era o canal de voz).\n\n"
         "**Novo na v1.46.0**\n"
         "• **Saíram da Kiza** (agora da Solaris): tíquetes, o sistema de parcerias (`/parceria`, portal, `/prospectar`) e os painéis da equipe (`/setup-equipe`, `/administracao`, `/central-adm`). Os botões antigos de tíquete mostram o caminho novo (`ANUBIS_CONVITE` define o link; sem ele, vai para o site da ANÚBIS).\n"
         "• **Aviso de versão ao mural da ANÚBIS:** ao subir uma versão nova, a Kiza avisa a Solaris por canal assinado e ela publica no mural, uma vez só (usa `ANUBIS_URL` e `ANUBIS_SEGREDO`).\n\n"

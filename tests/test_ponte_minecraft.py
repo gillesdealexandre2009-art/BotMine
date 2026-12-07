@@ -640,14 +640,14 @@ def test_a_arte_do_painel_do_ip_existe_nos_banners():
 def test_contador_de_jogadores_no_nome_do_canal(tmp_path):
     from cogs_minecraft import embeds
 
-    assert embeds.nome_canal_online({"online": ["A", "B"], "max": 8, "ts": 100.0}, 110.0) == "🟢 Online | (2) 🦊"
-    assert embeds.nome_canal_online({"online": [], "max": 8, "ts": 100.0}, 110.0) == "🟢 Online | (0) 🦊"
-    assert embeds.nome_canal_online({"online": ["A"], "max": 8, "ts": 100.0}, 100000.0) == "🔴 Offline | (0) 🦊"
-    assert embeds.nome_canal_online(None, 5.0) == "🔴 Offline | (0) 🦊"
+    assert embeds.nome_canal_online({"online": ["A", "B"], "max": 8, "ts": 100.0}, 110.0) == "「💚」【⟬ Há 2 pessoas onlines! ⟭】"
+    assert embeds.nome_canal_online({"online": [], "max": 8, "ts": 100.0}, 110.0) == "「💚」【⟬ Há 0 pessoas onlines! ⟭】"
+    assert embeds.nome_canal_online({"online": ["A"], "max": 8, "ts": 100.0}, 100000.0) == "「💔」【⟬ Há 0 pessoas onlines! ⟭】"
+    assert embeds.nome_canal_online(None, 5.0) == "「💔」【⟬ Há 0 pessoas onlines! ⟭】"
 
     class CanalNome:
         def __init__(self) -> None:
-            self.name = "🔴 Offline | (0) 🦊"
+            self.name = "「💔」【⟬ Há 0 pessoas onlines! ⟭】"
             self.trocas: list[str] = []
 
         async def edit(self, name, reason=None):
@@ -678,7 +678,7 @@ def test_contador_de_jogadores_no_nome_do_canal(tmp_path):
 
     (a, b, c, d, e), trocas = rodar(cenario)
     assert (a, b, c, d, e) == (True, False, True, False, True)
-    assert trocas == ["🟢 Online | (2) 🦊", "🟢 Online | (3) 🦊", "🟢 Online | (1) 🦊"]
+    assert trocas == ["「💚」【⟬ Há 2 pessoas onlines! ⟭】", "「💚」【⟬ Há 3 pessoas onlines! ⟭】", "「💚」【⟬ Há 1 pessoas onlines! ⟭】"]
 
 
 def test_changelog_fala_do_cargo_sugestor_e_o_faq_tambem():
@@ -686,7 +686,7 @@ def test_changelog_fala_do_cargo_sugestor_e_o_faq_tambem():
     import textos
 
     assert config.CARGO_SUGESTOR_ID == 1561367707914604594 and "mc_online" not in config.CANAIS_CONFIG  # canal de voz: não aparece no /setup
-    assert config.MC_CANAIS_PADRAO["mc_online"] == 1561364244505829396
+    assert config.MC_CANAIS_PADRAO["mc_online"] == 1578950023125672029
     valores = {"moeda": config.MOEDA_NOME, "sugestor": "<@&1561367707914604594>"}
     versao, _titulo, itens = next(c for c in textos.CHANGELOG if c[0] == "1.10.0")
     texto = "\n".join(i.format(**valores) for i in itens)

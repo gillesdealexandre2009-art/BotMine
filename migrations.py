@@ -2013,3 +2013,54 @@ CREATE TABLE mc_eventos_vistos (
 );
 """,
 ))
+
+MIGRACOES.append((
+    62,
+    """
+-- ATELIÊ DA TOCA. Medalhas: quais a pessoa TEM e se está EXIBINDO (esconder = tirar o cargo da vista sem perder o direito). Só cosmético.
+CREATE TABLE atelie_medalhas (
+    guild_id INTEGER NOT NULL,
+    user_id  INTEGER NOT NULL,
+    role_id  INTEGER NOT NULL,
+    exibindo INTEGER NOT NULL DEFAULT 1 CHECK (exibindo IN (0, 1)),
+    desde    INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id, role_id)
+);
+-- Cargo pessoal de Apoiador, Kitsune e Booster (nome, cor, degradê, holográfico, ícone). Sem permissões, sempre.
+CREATE TABLE atelie_cargos (
+    guild_id      INTEGER NOT NULL,
+    user_id       INTEGER NOT NULL,
+    role_id       INTEGER NOT NULL,
+    nome          TEXT    NOT NULL,
+    cor1          INTEGER NOT NULL,
+    cor2          INTEGER NOT NULL DEFAULT 0,
+    holo          INTEGER NOT NULL DEFAULT 0 CHECK (holo IN (0, 1)),
+    icone         TEXT    NOT NULL DEFAULT '',
+    criado_em     INTEGER NOT NULL,
+    atualizado_em INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+""",
+))
+
+MIGRACOES.append((
+    63,
+    """
+-- CALLMAKER: calls de voz temporárias criadas pelos membros (nível 5+). O canal de voz é a verdade das permissões; aqui ficam dono, modo e as listas.
+CREATE TABLE calls (
+    guild_id    INTEGER NOT NULL,
+    canal_id    INTEGER NOT NULL,
+    dono_id     INTEGER NOT NULL,
+    modo        TEXT    NOT NULL DEFAULT 'aberta' CHECK (modo IN ('aberta', 'fechada')),
+    tema        TEXT    NOT NULL DEFAULT 'resenha',
+    titulo      TEXT    NOT NULL,
+    clas        TEXT    NOT NULL DEFAULT '[]',
+    convidados  TEXT    NOT NULL DEFAULT '[]',
+    bloqueados  TEXT    NOT NULL DEFAULT '[]',
+    criado_em   INTEGER NOT NULL,
+    vazio_desde INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, canal_id)
+);
+CREATE INDEX ix_calls_dono ON calls (guild_id, dono_id);
+""",
+))

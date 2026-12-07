@@ -807,6 +807,20 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.47.0",
+        "Ateliê da Toca, Callmaker e contador de online na categoria",
+        [
+            "📞 **Callmaker** (📞・callmaker): do **nível 5** em diante você cria a sua call de voz pelo painel, escolhe tema, aberta ou fechada, libera **clãs** e cuida de tudo por botões: convidar, remover e bloquear, trancar, renomear, limite, passar a coroa e encerrar. Call vazia some sozinha",
+            "💚 O contador de jogadores agora é a **categoria** 「💚」【⟬ Há # pessoas onlines! ⟭】",
+            "🌈 Kitsune e Booster ganharam **10 degradês prontos** para o cargo pessoal, além de escolher as duas cores à mão",
+            "🎨 **Ateliê da Toca** no canal de cargos: um painel só para o seu jeito aparecer no servidor. É tudo visual, nada muda permissão",
+            "🏅 **Medalhas:** quem tem várias escolhe **quais exibir**. Esconder não perde a medalha, dá para voltar e exibir de novo",
+            "🦊 **Meu cargo:** Apoiador, Kitsune e Booster criam o próprio cargo. Apoiador: nome e cor. Kitsune: também degradê e ícone. Booster: também cor holográfica",
+            "🌈 Os cargos de cor e das medalhas ganharam uma paleta nova e legível no tema escuro, com ícones novos nos cargos da equipe e dos apoiadores",
+            "✨ Emojis novos da VULPUS (símbolos, objetos do jogo e itens de evento)",
+        ],
+    ),
+    (
         "1.46.0",
         "A Kiza fica só com a VULPUS: atendimento, parcerias e avisos da rede passam para a Solaris",
         [
@@ -2534,8 +2548,8 @@ MC_IP_RAPIDO = (
 )
 MC_BOTAO_ABRIR = "Abrir no Minecraft"
 MC_BOTAO_ABRIR_ALT = "Servidor alternativo"
-MC_ONLINE_NOME = "🟢 Online | ({n}) 🦊"
-MC_OFFLINE_NOME = "🔴 Offline | (0) 🦊"
+MC_ONLINE_NOME = "「💚」【⟬ Há {n} pessoas onlines! ⟭】"
+MC_OFFLINE_NOME = "「💔」【⟬ Há 0 pessoas onlines! ⟭】"
 MC_IP_CAMPO_VERSAO = "🧩 Versão"
 MC_IP_VERSAO = "Minecraft **Bedrock**. Entre com a versão mais nova do jogo."
 MC_IP_RODAPE = "Atualizado a cada poucos minutos"

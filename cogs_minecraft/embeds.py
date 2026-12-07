@@ -384,7 +384,7 @@ def botoes_ip() -> list[tuple[str, str]]:
 
 
 def nome_canal_online(status: Optional[dict[str, Any]], agora: float) -> str:
-    """Nome do canal contador: '🟢 Online | (2) 🦊', ou o de fora do ar quando o servidor não dá notícias."""
+    """Nome da categoria contadora: '「💚」【⟬ Há 2 pessoas onlines! ⟭】', ou o de fora do ar quando o servidor não dá notícias."""
     if status_online(status, agora) and status is not None:
         return textos.MC_ONLINE_NOME.format(n=len(status.get("online", [])))
     return textos.MC_OFFLINE_NOME

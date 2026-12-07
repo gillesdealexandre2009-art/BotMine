@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.46.0"
+VERSAO = "1.47.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -50,6 +50,8 @@ CANAL_PUBLICACOES_ID = _inteiro("CANAL_PUBLICACOES_ID", 1555798080798851163)
 CANAL_DIVULGACAO_ID = _inteiro("CANAL_DIVULGACAO_ID", 1555798080798851163)
 # Canal dos avisos de apoio confirmado (Kitsune comprado, doação e meta completa): 💖・apoiadores-amo-vcs. Se o canal não existir no servidor,
 # os avisos vão para o canal de doações, como antes.
+# Canal do painel de calls (📞・callmaker). Se o canal não existir no servidor, o cog fica quieto.
+CANAL_CALLMAKER_ID = _inteiro("CANAL_CALLMAKER_ID", 1579173351937540176)
 CANAL_APOIADORES_ID = _inteiro("CANAL_APOIADORES_ID", 1565726591722463252)
 # Canal 🦊⧽﹎seja-um-kitsune: onde fica o painel dos Boosters (junto do painel do Kitsune).
 CANAL_SEJA_KITSUNE_ID = _inteiro("CANAL_SEJA_KITSUNE_ID", 1549277768015937597)
@@ -127,6 +129,8 @@ COGS_PADRAO = [
     "novidades",
     "instagram",
     "perfil_config",
+    "atelie",
+    "callmaker",
     "zoeira",
     "rede",
 ]
@@ -141,8 +145,8 @@ MC_CANAIS_PADRAO = {
     "mc_ip": 1561048542976680107,  # 🚪・ip-e-porta
     "mc_historico": 1549286294813806702,  # 📖・histórico
     "mc_login": 1561363701435469897,  # ✅・log-in
-    # canal de VOZ: o /setup não escolhe canal de voz, então este fica só aqui (🟢 Online | (N) 🦊: o nome mostra quantos jogam agora)
-    "mc_online": 1561364244505829396,
+    # CATEGORIA contadora: o /setup não escolhe categoria, então fica só aqui (「💚」【⟬ Há N pessoas onlines! ⟭】: o nome mostra quantos jogam agora)
+    "mc_online": 1578950023125672029,
 }
 # Servidores de Minecraft Bedrock (painel do ip-e-porta). Troque aqui se mudar.
 MC_SERVIDORES = (

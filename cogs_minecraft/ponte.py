@@ -430,9 +430,10 @@ class Ponte(commands.Cog):
             canal_id = await self.bot.banco.get_config_int(guild_id, "canal_logs_gerais")
             return await self._buscar_canal(canal_id)
         canal_id = await self.bot.banco.get_config_int(guild_id, f"canal_{chave}") or config.MC_CANAIS_PADRAO.get(chave)
-        return await self._buscar_canal(canal_id)
+        return await self._buscar_canal(canal_id, qualquer=chave == "mc_online")
 
-    async def _buscar_canal(self, canal_id: Optional[int]) -> Optional[discord.abc.Messageable]:
+    async def _buscar_canal(self, canal_id: Optional[int], qualquer: bool = False) -> Optional[discord.abc.Messageable]:
+        """`qualquer=True` aceita também categorias (o contador de online é uma categoria, que não recebe mensagens)."""
         if not canal_id:
             return None
         canal = self.bot.get_channel(canal_id)
@@ -441,7 +442,7 @@ class Ponte(commands.Cog):
                 canal = await self.bot.fetch_channel(canal_id)
             except discord.HTTPException:
                 return None
-        return canal if isinstance(canal, discord.abc.Messageable) else None
+        return canal if qualquer or isinstance(canal, discord.abc.Messageable) else None  # type: ignore[return-value]
 
     async def _enviar(self, guild_id: int, chave: str, texto: Optional[str] = None, embed: Optional[discord.Embed] = None) -> bool:
         canal = await self.canal_mc(guild_id, chave)
@@ -1678,7 +1679,7 @@ class Ponte(commands.Cog):
         return feito
 
     async def atualizar_contador(self, agora: Optional[float] = None, relogio: Optional[float] = None) -> bool:
-        """Põe no nome do canal contador quantas pessoas jogam ("🟢 Online | (2) 🦊"). True se trocou o nome.
+        """Põe no nome do canal contador quantas pessoas jogam ("「💚」【⟬ Há 2 pessoas onlines! ⟭】"). True se trocou o nome.
 
         O Discord só deixa renomear um canal 2 vezes a cada 10 minutos: usa uma janela deslizante (MC_CONTADOR_LIMITE trocas em
         MC_CONTADOR_JANELA segundos). Quase sempre a troca é imediata; se a janela encheu, a mudança espera a próxima rodada."""
