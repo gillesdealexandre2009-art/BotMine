@@ -4,18 +4,19 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.49.4"
-MANCHETE_INFO = "Publicações: poste o vídeo no seu canal e cole o link"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+VERSAO_INFO = "1.49.5"
+MANCHETE_INFO = "Publicações por link e cargos de Criador em degradê"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
     (
-        "pub_video", "Publicações por link", "Vídeo por link no canal de publicações", "🎬 Publicações: vídeo por link",
-        "**O que é:** no canal de publicações a pessoa cola o **link** do vídeo (YouTube, TikTok, Instagram, X, Twitch, Kick, Reddit...). A Kiza baixa o vídeo, compartilha com o título, o autor e o link de origem, e marca ✅ no link.\n"
-        "**Regra:** só vale se o vídeo falar da **VULPUS** no título, na descrição, nas hashtags, no nome do canal ou na legenda (quando o site tem). Sem isso o link é apagado, o ponto da fidelidade volta e a Kiza explica por 40 s. **Não analiso a imagem nem o áudio**: o nome precisa estar escrito em algum desses lugares.\n"
-        "**Limites (`/ajustes`):** `publicacoes_video` (liga/desliga), `publicacoes_video_min` (padrão 5) e `publicacoes_video_mb` (padrão 50, e nunca acima do que o servidor aceita). O mesmo link só entra uma vez (a lista zera quando o bot reinicia).\n"
-        "**Limitação real:** o YouTube barra download feito de servidor (\"confirme que não é um robô\"). Nesse caso o vídeo não é baixado e **o link fica**. Para tentar o download, ponha os cookies de uma conta do YouTube na variável `YTDLP_COOKIES` (ou o caminho em `YTDLP_COOKIES_FILE`) no Railway. TikTok, Instagram e os outros ainda **não foram testados com link real**.",
+        "pub_video", "Publicações e Criadores", "Vídeo por link, cargos de Criador e como administrar", "🎬 Publicações por link e cargos de Criador",
+        "**Fluxo:** no #publicações a pessoa cola o **link** do vídeo (botão **Enviar link** ou direto no canal). A Kiza lê título, descrição, hashtags, nome do canal e legenda; se falar da **VULPUS**, baixa o vídeo, compartilha com título, autor e link de origem e marca ✅. Se não falar, apaga o link (o ponto da fidelidade volta) e explica por 40 s. **Não analiso imagem nem áudio.**\n"
+        "**Cargos de Criador (degradê, sem permissão, com ícone):** Criador da Toca (qualquer rede), Criador · YouTube, · TikTok, · Instagram, · Lives (Twitch/Kick) e o holográfico Multiplataforma (3 redes diferentes). A Kiza **cria sozinha** na primeira atualização do painel (até 30 min depois do deploy) e posiciona **logo acima do separador ✦ CORES ✦**, para o degradê aparecer no nome. Se faltar algum, rode `/divulgacao cargos` (aprovadores): cria, conserta ícone e posição e atualiza o painel.\n"
+        "**Painel:** `/divulgacao painel` republica. Botões: Enviar link, Cargos de criador (mostra os da pessoa), Meus vídeos, Regras (`/divulgacao regras` troca o texto). O fluxo antigo (vídeo para a conta oficial) saiu do painel; `/divulgar` e `/divulgacao ...` seguem para campanhas antigas.\n"
+        "**Ajustes (`/ajustes`):** `publicacoes_video` (liga/desliga), `publicacoes_video_min` (padrão 5) e `publicacoes_video_mb` (padrão 50).\n"
+        "**Limitação real:** o YouTube barra download feito de servidor. O link **fica** e o cargo sai do mesmo jeito (o vídeo é da VULPUS), só não há vídeo para compartilhar. Para tentar baixar, ponha cookies do YouTube em `YTDLP_COOKIES` no Railway. TikTok, Instagram e os outros **não foram testados com link real**. Ícones e degradês dos cargos foram testados no Discord (criei e apaguei cargos de teste); o painel novo ainda não foi visto no ar.",
     ),
     (
         "kick1mes", "Anti-alt (/kick1mes)", "Expulsão automática de contas novas", "🛡️ Anti-alt: /kick1mes",

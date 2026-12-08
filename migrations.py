@@ -2217,3 +2217,20 @@ CREATE TABLE reis_skins (
 );
 """,
 ))
+MIGRACOES.append((
+    69,
+    """
+CREATE TABLE criadores_videos (
+    guild_id    INTEGER NOT NULL,
+    chave       TEXT    NOT NULL,   -- identidade do link (sem rastreio): o mesmo vídeo não entra duas vezes
+    user_id     INTEGER NOT NULL,
+    plataforma  TEXT    NOT NULL,
+    url         TEXT    NOT NULL,
+    titulo      TEXT    NOT NULL DEFAULT '',
+    baixado     INTEGER NOT NULL DEFAULT 0,
+    criado_em   INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, chave)
+);
+CREATE INDEX idx_criadores_user ON criadores_videos (guild_id, user_id, criado_em DESC);
+""",
+))

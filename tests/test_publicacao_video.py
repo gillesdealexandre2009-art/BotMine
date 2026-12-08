@@ -6,6 +6,7 @@ from pathlib import Path
 import config
 import textos
 from cogs import publicacao_video as cog_mod
+from utils import criadores as cr
 from utils import publicacao_video as pv
 
 G, CANAL = 1, 555
@@ -50,6 +51,22 @@ def test_padroes_do_canal_de_publicacoes():
 class Banco:
     def __init__(self, **aj):
         self.aj = aj
+        self.videos = {}  # chave -> (usuario, plataforma, baixado)
+
+    async def criador_video_existe(self, _g, chave):
+        return chave in self.videos
+
+    async def criador_registrar(self, _g, user, plataforma, chave, url, titulo, baixado, ts=None):
+        if chave in self.videos:
+            return False
+        self.videos[chave] = [user, plataforma, baixado]
+        return True
+
+    async def criador_plataformas(self, _g, user):
+        return {v[1] for v in self.videos.values() if v[0] == user}
+
+    async def criador_baixado(self, _g, chave):
+        self.videos[chave][2] = True
 
     async def cfg(self, _g):
         return {"canais_publicacao": str(CANAL)}
@@ -105,6 +122,11 @@ def _cog(monkeypatch, info, tamanho=1000, falha_download=False, **aj):
         return True
 
     monkeypatch.setattr(cog_mod, "eh_membro", eh_membro)
+
+    async def conceder(_bot, _membro, plataformas):
+        return [types.SimpleNamespace(mention=f"<@&{k}>") for k in cr.cargos_devidos(plataformas)]
+
+    monkeypatch.setattr(cr, "conceder", conceder)
     monkeypatch.setattr(discord, "Member", types.SimpleNamespace)  # o autor falso conta como Member
     monkeypatch.setattr(cog_mod.discord, "Member", types.SimpleNamespace)
     monkeypatch.setattr(pv, "ler_info", lambda url: info)
@@ -136,6 +158,7 @@ def test_video_que_fala_da_vulpus_e_baixado_e_compartilhado(monkeypatch):
     m, canal = _rodar(_cog(monkeypatch, _info()), "olha https://youtu.be/a")
     assert not m.apagada and "✅" in m.reacoes
     texto, kw = canal.enviados[0]
+    assert "Cargo novo" in texto and "<@&criador>" in texto and "<@&youtube>" in texto  # criador + a plataforma do link
     assert "Meu dia na VULPUS" in texto and "<@7>" in texto and "https://youtu.be/a" in texto
     assert kw["file"].filename == "meu_dia_na_vulpus.mp4"
     assert m.editada == {"suppress": True}
@@ -170,7 +193,7 @@ def test_video_grande_demais_para_o_servidor_nao_e_enviado(monkeypatch):
 def test_mesmo_link_duas_vezes_e_recusado(monkeypatch):
     c = _cog(monkeypatch, _info())
     _rodar(c, "https://youtu.be/a")
-    m2, canal2 = _rodar(c, "https://youtu.be/a?si=x")
+    m2, canal2 = _rodar(c, "https://www.youtube.com/watch?v=a&si=x")  # o mesmo vídeo por outro endereço
     assert m2.apagada and "já foi compartilhado" in canal2.enviados[0][0]
 
 
@@ -191,3 +214,60 @@ def test_so_age_nos_canais_de_publicacao(monkeypatch):
 def test_mensagem_sem_link_de_video_nao_mexe(monkeypatch):
     m, canal = _rodar(_cog(monkeypatch, _info(titulo="nada")), "só uma foto bonita")
     assert not m.apagada and canal.enviados == []
+
+
+# ------------------------------------------------------------------ cargos de criador
+def test_cargos_devidos_por_plataforma():
+    assert cr.cargos_devidos([]) == []
+    assert cr.cargos_devidos({"tiktok"}) == ["criador", "tiktok"]
+    assert cr.cargos_devidos({"x"}) == ["criador"]  # X não tem cargo próprio
+    assert cr.cargos_devidos({"youtube", "tiktok"}) == ["criador", "youtube", "tiktok"]
+    assert cr.cargos_devidos({"youtube", "tiktok", "x"}) == ["criador", "youtube", "tiktok", "multi"]
+
+
+def test_plataforma_e_chave_do_link():
+    assert cr.plataforma_do_link("https://youtu.be/a") == "youtube" and cr.plataforma_do_link("https://vm.tiktok.com/Z/") == "tiktok"
+    assert cr.plataforma_do_link("https://kick.com/a") == "live" and cr.plataforma_do_link("https://www.reddit.com/r/a") == "outros"
+    assert cr.chave_do_link("https://youtu.be/AbC?si=1") == cr.chave_do_link("https://www.youtube.com/watch?v=AbC&t=9")
+    assert cr.chave_do_link("https://www.youtube.com/watch?v=AAA") != cr.chave_do_link("https://www.youtube.com/watch?v=BBB")  # cada vídeo é um
+    assert cr.chave_do_link("https://www.tiktok.com/@a/video/1?utm=x") == cr.chave_do_link("https://tiktok.com/@a/video/1/")
+
+
+def test_cada_cargo_tem_icone_degrade_e_nome_curto():
+    for c in cr.CARGOS:
+        assert (cr.PASTA_ARTE / f"{c.chave}.png").is_file(), c.chave
+        assert len(c.cores) == (3 if c.cores == cr.HOLOGRAFICO else 2) and len(c.nome) <= 100  # o Discord só aceita 3 cores no holográfico
+    assert (cr.PASTA_ARTE / "logo.png").is_file()
+
+
+def test_banco_dos_criadores(tmp_path):
+    from database import Banco as BancoReal
+
+    async def c():
+        b = BancoReal(str(tmp_path / "t.db"))
+        await b.conectar()
+        try:
+            assert await b.criador_registrar(G, 7, "youtube", "youtube.com/watch?v=a", "https://youtu.be/a", "Meu dia", False, 100)
+            assert not await b.criador_registrar(G, 8, "youtube", "youtube.com/watch?v=a", "https://youtu.be/a", "Meu dia", False, 101)  # mesmo vídeo
+            assert await b.criador_video_existe(G, "youtube.com/watch?v=a")
+            await b.criador_registrar(G, 7, "tiktok", "tiktok.com/@a/video/1", "https://tiktok.com/@a/video/1", "Outro", False, 200)
+            await b.criador_baixado(G, "tiktok.com/@a/video/1")
+            assert await b.criador_plataformas(G, 7) == {"youtube", "tiktok"} and await b.criador_plataformas(G, 8) == set()
+            videos = await b.criador_videos(G, 7)
+            assert [v["titulo"] for v in videos] == ["Outro", "Meu dia"] and videos[0]["baixado"] == 1
+            assert await b.criador_contagem(G) == {"youtube": 1, "tiktok": 1}
+        finally:
+            await b.fechar()
+
+    asyncio.run(c())
+
+
+def test_painel_lista_os_cargos_de_criador():
+    from cogs.divulgacao import embed_painel
+
+    roles = {c.chave: types.SimpleNamespace(mention=f"<@&{i}>") for i, c in enumerate(cr.CARGOS)}
+    e = embed_painel(30, roles, 5)
+    campo = e.fields[0].value
+    assert all(f"<@&{i}>" in campo for i in range(len(cr.CARGOS)))
+    assert "Multiplataforma" in embed_painel(30, None, 5).fields[0].value  # sem os cargos criados ainda, mostra o nome
+    assert e.thumbnail.url == "attachment://criadores_logo.png" and "5 min" in e.description

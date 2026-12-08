@@ -876,7 +876,7 @@ def test_cada_pessoa_so_ve_as_proprias_campanhas(tmp_path):
 
     camp_a, camp_b, nenhuma, view_a, ia, ib, vazio, ok_intruso, subs_a = rodar(cenario)
     assert {c["user_id"] for c in camp_a} == {A} and {c["user_id"] for c in camp_b} == {B} and nenhuma == []
-    assert isinstance(view_a, MeusView) and len(view_a.embeds) == 1 and T.MEUS_VAZIO in vazio.textos() and ok_intruso is False
+    assert isinstance(view_a, MeusView) and len(view_a.embeds) == 1 and T.VIDEOS_VAZIO in vazio.textos() and ok_intruso is False
     assert "Campanha #1" in view_a.embeds[0].title and subs_a and all(s["user_id"] == A for s in subs_a)
 
 
@@ -1015,7 +1015,7 @@ def test_painel_sem_canal_e_painel_e_embeds_do_painel(tmp_path):
 
     assert rodar(cenario) == (None, "sem_canal")
     e = embed_painel(30)
-    assert "30 dias" in e.description and "privado" in e.description
+    assert "VULPUS" in e.description and "link" in e.description and e.fields and "Cargos de Criador" in e.fields[0].name  # painel das publicações por link
     r = [{"nome": "Vídeo aprovado e publicado", "meta_views": 0, "tipo": "kitsune_dias", "valor": 7}, {"nome": "Mil", "meta_views": 1000, "tipo": "kitsune_dias", "valor": 14}]
     ep = embed_premios(r, 30, {"previstas": 1, "aguardando": 0, "entregues": 2})
     assert "7 dias de Kitsune" in ep.description and "1.000" in ep.description and "2 entregue" in ep.description
@@ -1041,7 +1041,7 @@ def test_regras_sao_configuraveis_sem_mexer_no_codigo(tmp_path):
             await banco.fechar()
 
     padrao, negado, nova, volta, guardada = rodar(cenario)
-    assert "crédito não é permissão" in padrao.description and "30 dias" in padrao.description and T.SO_APROVADOR in negado
+    assert "VULPUS" in padrao.description and "Cargos de Criador" in padrao.description and "5 min" in padrao.description and T.SO_APROVADOR in negado
     assert nova.description == "Regra nova: só vídeos de 30 dias." and T.CMD_REGRAS_PADRAO_OK in volta and guardada is None
 
 
@@ -1267,7 +1267,7 @@ def test_formularios_menus_e_botoes_respeitam_os_limites_do_discord(tmp_path):
             assert not escolhas.botao.disabled
             painel = d.PainelView(cog)
             ids = sorted(i.custom_id for i in painel.children)
-            assert ids == ["kiza:div:painel:meus", "kiza:div:painel:postar", "kiza:div:painel:premios", "kiza:div:painel:regras"]
+            assert ids == ["kiza:div:painel:cargos", "kiza:div:painel:link", "kiza:div:painel:meus", "kiza:div:painel:regras"]
             assert all(len(i.label) <= 80 for i in painel.children) and painel.timeout is None
             for estado in ("aguardando_analise", "aprovada", "recusada"):
                 v = d.view_pedido(1, estado)

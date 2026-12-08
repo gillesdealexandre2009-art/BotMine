@@ -385,6 +385,14 @@ PUBVID_SEM_VULPUS = (
     "Coloque **VULPUS** em um deles (por exemplo `#vulpus`) e mande o link de novo."
 )
 PUBVID_LONGO = "o vídeo passa de **{minutos} min**. Mande um mais curto (ou um corte)."  # {minutos}
+PUBVID_CARGOS = "🏅 Cargo novo: {cargos}"  # {cargos}
+PUBVID_RECUSADO_PRIVADO = "Não deu: {motivo}"  # {motivo}
+PUBVID_ENVIADO = "✅ Pronto! O vídeo foi compartilhado no canal."
+PUBVID_MODAL_TITULO = "Enviar link do vídeo"
+PUBVID_MODAL_LABEL = "Link do vídeo (YouTube, TikTok, Instagram...)"
+PUBVID_LINK_INVALIDO = "Não achei um link de vídeo aceito (YouTube, TikTok, Instagram, X, Twitch, Kick, Facebook, Reddit, Vimeo...). Copie o endereço completo e tente de novo."
+PUBVID_DESLIGADO = "O envio de vídeo por link está desligado no momento."
+PUBVID_SO_MEMBRO = "Só membros podem compartilhar vídeos aqui. 🦊"
 PUBVID_REPETIDO = "esse vídeo já foi compartilhado aqui."
 PUBVID_SEM_LEITURA = "não consegui abrir esse link (vídeo privado, apagado ou site fora do ar). Confira se está público e mande de novo."
 PUBVID_SEM_DOWNLOAD = "o vídeo fala da VULPUS, mas não consegui baixá-lo para compartilhar (muito grande ou o site bloqueou). Deixei só o seu link."
@@ -887,6 +895,18 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 
 CHANGELOG = [
+    (
+        "1.49.5",
+        "Publicações: painel novo e cargos de Criador em degradê",
+        [
+            "📣 O painel do **#publicações** mudou de verdade: agora é o das **publicações por link**. Poste o vídeo na sua rede (YouTube, TikTok, Instagram, X, Twitch, Kick...), escreva **VULPUS** no título, na descrição ou nas hashtags e **cole o link** no canal (ou use o botão **Enviar link**). A Kiza baixa o vídeo com o título e compartilha",
+            "🎬 Novos **cargos de Criador**, em **degradê** e com ícone próprio, dados sozinhos quando o seu vídeo é aprovado: **Criador da Toca** (qualquer rede), **Criador · YouTube**, **Criador · TikTok**, **Criador · Instagram**, **Criador · Lives** (Twitch e Kick) e o **holográfico Criador Multiplataforma** para quem posta em 3 redes diferentes",
+            "🪪 Uma **logo** nova para o programa de criadores e um ícone para cada cargo. Os cargos ficam logo acima das cores, então o degradê aparece no seu nome. Não dão nenhuma permissão",
+            "🔘 Botões do painel: **Enviar link**, **Cargos de criador** (mostra quais você já tem), **Meus vídeos** e **Regras**. A lista dos cargos também aparece no próprio painel",
+            "🔁 Corrigido: o mesmo vídeo não passa duas vezes nem com endereço diferente (youtu.be, www, parâmetros de rastreio) e a regra agora vale também no canal da Central, que é o próprio #publicações",
+            "🧹 O fluxo antigo de mandar vídeo para a conta oficial saiu do painel (os comandos `/divulgar` e `/divulgacao` continuam para quem já tinha campanha)",
+        ],
+    ),
     (
         "1.49.4",
         "Publicações: poste o vídeo onde quiser e cole o link",

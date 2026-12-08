@@ -1,6 +1,8 @@
-"""Central de Divulgação: o canal de publicações virou um painel onde a comunidade manda vídeos para a conta oficial da VULPUS.
+"""Central de Divulgação / Publicações. O PAINEL do canal agora é o das PUBLICAÇÕES POR LINK (cogs/publicacao_video.py): a pessoa posta o vídeo na rede dela,
+cola o link, a Kiza baixa e compartilha se falar da VULPUS, e dá os cargos de Criador (utils/criadores.py). O fluxo antigo abaixo (vídeo para a conta
+oficial) segue só pelos comandos (/divulgar, /divulgacao ...), sem botão no painel.
 
-Fluxo: Postar vídeo (plataforma e autoria, formulário, depois /divulgar com o arquivo) -> a equipe aprova, recusa ou pede alterações ->
+Fluxo antigo: Postar vídeo (plataforma e autoria, formulário, depois /divulgar com o arquivo) -> a equipe aprova, recusa ou pede alterações ->
 o dono publica À MÃO na conta oficial e registra o link -> nasce uma campanha de 30 dias (prazo gravado no banco) -> as visualizações são
 conferidas (consulta oficial onde existe, hoje o YouTube; verificação manual no resto) -> bateu a meta, o dono confirma e a recompensa
 (Kitsune acumulável) é entregue. Nada é automático depois do envio: a Kiza não publica, não inventa número e não dá prêmio sozinha.
@@ -24,6 +26,9 @@ from discord.ext import commands, tasks
 
 import config
 import textos_divulgacao as T
+from pathlib import Path
+
+from utils import criadores as CR
 from utils import divulgacao as R
 from utils.helpers import embed as criar_embed
 from utils.helpers import publicar_ou_editar, responder
@@ -44,8 +49,10 @@ CFG_APROVADORES = "div_aprovadores"
 CFG_REGRAS = "div_regras"
 CFG_HASH = "div_painel_hash"
 CFG_REC_PADRAO = "div_recompensa_padrao"
-VERSAO_PAINEL = "2"  # muda quando os botões do painel mudam (força atualizar a mensagem)
+VERSAO_PAINEL = "3"  # muda quando os botões do painel mudam (força atualizar a mensagem)
 MIB = 1024 * 1024
+ARQUIVO_LOGO = Path(__file__).resolve().parent.parent / "assets" / "criadores" / "logo.png"
+NOME_LOGO = "criadores_logo.png"
 LIMITE_DM = 10 * MIB  # o que o bot consegue anexar numa mensagem privada
 
 
@@ -58,14 +65,21 @@ def _tam(n: int) -> str:
 
 
 # =============================================================================================== embeds (puros)
-def embed_painel(dias: int) -> discord.Embed:
-    e = criar_embed(T.PAINEL_TITULO, T.PAINEL_DESC.format(dias=dias), config.COR_PRINCIPAL)
+def embed_painel(dias: int, cargos: Optional[dict[str, Any]] = None, minutos: int = 5) -> discord.Embed:
+    """O painel das publicações: como funciona e a lista dos cargos de Criador (com a menção, se o cargo já existe)."""
+    e = criar_embed(T.PAINEL_TITULO, T.PAINEL_DESC.format(minutos=minutos), config.COR_PRINCIPAL)
+    linhas = []
+    for c in CR.CARGOS:
+        role = (cargos or {}).get(c.chave)
+        linhas.append(f"{c.emoji} {role.mention if role is not None else '**' + c.nome.split(' ', 1)[1] + '**'} · {c.como}")
+    e.add_field(name=T.PAINEL_CARGOS_TITULO, value="\n".join(linhas) + "\n\n" + T.PAINEL_CARGOS_RODAPE, inline=False)
+    e.set_thumbnail(url=f"attachment://{NOME_LOGO}")
     e.set_footer(text=T.PAINEL_RODAPE)
     return e
 
 
-def embed_regras(texto: Optional[str], dias: int) -> discord.Embed:
-    corpo = (texto or T.REGRAS_PADRAO).replace("{dias}", str(dias))
+def embed_regras(texto: Optional[str], dias: int, minutos: int = 5) -> discord.Embed:
+    corpo = (texto or T.REGRAS_PADRAO).replace("{dias}", str(dias)).replace("{minutos}", str(minutos))
     return criar_embed(T.REGRAS_TITULO, corpo[:4000], config.COR_INFO)
 
 
@@ -306,21 +320,21 @@ class PainelView(BaseView):
         super().__init__(timeout=None)
         self.cog = cog
 
-    @discord.ui.button(label=T.BOTAO_POSTAR, emoji="🎬", style=discord.ButtonStyle.success, custom_id="kiza:div:painel:postar")
-    async def postar(self, interaction: discord.Interaction, botao: discord.ui.Button) -> None:
-        await self.cog.iniciar_envio(interaction)
+    @discord.ui.button(label=T.BOTAO_ENVIAR, emoji="🔗", style=discord.ButtonStyle.success, custom_id="kiza:div:painel:link")
+    async def enviar_link(self, interaction: discord.Interaction, botao: discord.ui.Button) -> None:
+        await self.cog.abrir_link(interaction)
 
-    @discord.ui.button(label=T.BOTAO_MEUS, emoji="📋", style=discord.ButtonStyle.primary, custom_id="kiza:div:painel:meus")
+    @discord.ui.button(label=T.BOTAO_CARGOS, emoji="🏅", style=discord.ButtonStyle.primary, custom_id="kiza:div:painel:cargos")
+    async def cargos(self, interaction: discord.Interaction, botao: discord.ui.Button) -> None:
+        await self.cog.mostrar_cargos(interaction)
+
+    @discord.ui.button(label=T.BOTAO_MEUS, emoji="📋", style=discord.ButtonStyle.secondary, custom_id="kiza:div:painel:meus")
     async def meus(self, interaction: discord.Interaction, botao: discord.ui.Button) -> None:
         await self.cog.mostrar_meus(interaction)
 
     @discord.ui.button(label=T.BOTAO_REGRAS, emoji="📜", style=discord.ButtonStyle.secondary, custom_id="kiza:div:painel:regras")
     async def regras(self, interaction: discord.Interaction, botao: discord.ui.Button) -> None:
         await self.cog.mostrar_regras(interaction)
-
-    @discord.ui.button(label=T.BOTAO_PREMIOS, emoji="🎁", style=discord.ButtonStyle.secondary, custom_id="kiza:div:painel:premios")
-    async def premios(self, interaction: discord.Interaction, botao: discord.ui.Button) -> None:
-        await self.cog.mostrar_premios(interaction)
 
 
 class EscolhasView(DonoView):
@@ -604,7 +618,12 @@ class Divulgacao(commands.Cog):
         banco = self.bot.banco
         await banco.div_semear(guild.id)  # a recompensa inicial já existe quando o primeiro participante clicar em Recompensas
         dias = await self.dias(guild.id)
-        e = embed_painel(dias)
+        try:  # os cargos de Criador (degradê) são criados aqui na primeira vez, para o painel já mostrar a menção de cada um
+            cargos = await CR.garantir_cargos(self.bot, guild)
+        except Exception:
+            log.exception("Não consegui garantir os cargos de Criador")
+            cargos = {}
+        e = embed_painel(dias, cargos, await self.bot.banco.ajuste(guild.id, "publicacoes_video_min"))
         assinatura = hashlib.sha1(json.dumps([VERSAO_PAINEL, e.to_dict()], sort_keys=True).encode()).hexdigest()[:16]
         msg_id = await banco.get_config_int(guild.id, f"msg_{CHAVE_PAINEL}")
         existe: Optional[discord.Message] = None
@@ -615,7 +634,10 @@ class Divulgacao(commands.Cog):
                 existe = None
         if existe is not None and not forcar and await banco.get_config(guild.id, CFG_HASH) == assinatura:
             return existe, "ok"
-        msg = await publicar_ou_editar(self.bot, guild, canal, CHAVE_PAINEL, embeds=[e], view=PainelView(self))
+        arquivos = [discord.File(ARQUIVO_LOGO, filename=NOME_LOGO)] if ARQUIVO_LOGO.is_file() else None
+        if arquivos is None:
+            e.set_thumbnail(url=None)
+        msg = await publicar_ou_editar(self.bot, guild, canal, CHAVE_PAINEL, embeds=[e], view=PainelView(self), arquivos=arquivos)
         await banco.set_config(guild.id, CFG_HASH, assinatura)
         return msg, "atualizado" if existe is not None else "criado"
 
@@ -657,7 +679,38 @@ class Divulgacao(commands.Cog):
     async def mostrar_regras(self, interaction: discord.Interaction) -> None:
         gid = interaction.guild_id or 0
         texto = await self.bot.banco.get_config(gid, CFG_REGRAS, None)
-        await responder(interaction, embed=embed_regras(texto, await self.dias(gid)))
+        await responder(interaction, embed=embed_regras(texto, await self.dias(gid), await self.bot.banco.ajuste(gid, "publicacoes_video_min")))
+
+    async def abrir_link(self, interaction: discord.Interaction) -> None:
+        """O botão "Enviar link": abre o formulário e entrega o link ao cog que baixa e compartilha."""
+        pub = self.bot.get_cog("PublicacaoVideo")
+        if pub is None:
+            await responder(interaction, "Esse recurso está indisponível agora. 🦊")
+            return
+        from cogs.publicacao_video import LinkModal
+
+        await interaction.response.send_modal(LinkModal(pub))
+
+    async def mostrar_cargos(self, interaction: discord.Interaction) -> None:
+        """Os cargos de Criador e o que a pessoa já tem (só ela vê)."""
+        guild, membro = interaction.guild, interaction.user
+        if guild is None or not isinstance(membro, discord.Member):
+            return
+        cargos = await CR.garantir_cargos(self.bot, guild)
+        plats = await self.bot.banco.criador_plataformas(guild.id, membro.id)
+        devidos = set(CR.cargos_devidos(plats))
+        linhas = []
+        for c in CR.CARGOS:
+            role = cargos.get(c.chave)
+            tem = role is not None and role in membro.roles
+            marca = T.CARGOS_PRIVADO_TEM if tem else T.CARGOS_PRIVADO_FALTA
+            linhas.append(f"{marca} {c.emoji} {role.mention if role is not None else c.nome} · {c.como}")
+        corpo = "\n".join(linhas)
+        if not plats:
+            corpo += "\n\n" + T.CARGOS_PRIVADO_SEM
+        elif devidos:
+            corpo += "\n\n" + ("Redes dos seus vídeos: " + ", ".join(CR.ROTULOS.get(p, p) for p in sorted(plats)))
+        await responder(interaction, embed=criar_embed(T.CARGOS_PRIVADO_TITULO, corpo, config.COR_INFO))
 
     async def mostrar_premios(self, interaction: discord.Interaction) -> None:
         gid = interaction.guild_id or 0
@@ -676,10 +729,18 @@ class Divulgacao(commands.Cog):
         gid, uid = interaction.guild_id or 0, interaction.user.id
         banco = self.bot.banco
         agora = agora_s()
-        embeds = [embed_campanha_usuario(c, agora) for c in await banco.div_campanhas_do_usuario(gid, uid)]
+        videos = await banco.criador_videos(gid, uid, 8)
+        embeds: list[discord.Embed] = []
+        if videos:
+            linhas = [
+                T.VIDEOS_LINHA.format(emoji=CR.POR_CHAVE.get(v["plataforma"], CR.POR_CHAVE["criador"]).emoji, titulo=(v["titulo"] or "Vídeo")[:70].replace("]", ")").replace("[", "("), url=v["url"], quando=int(v["criado_em"]))
+                for v in videos
+            ]
+            embeds.append(criar_embed(T.VIDEOS_TITULO, "\n".join(linhas), config.COR_PRINCIPAL))
+        embeds += [embed_campanha_usuario(c, agora) for c in await banco.div_campanhas_do_usuario(gid, uid)]  # campanhas do fluxo antigo, se ela tem
         embeds += [embed_pedido_usuario(s) for s in await banco.div_subs_do_usuario(gid, uid) if s["estado"] != "publicada"]
         if not embeds:
-            await responder(interaction, T.MEUS_VAZIO)
+            await responder(interaction, T.VIDEOS_VAZIO)
             return
         view = MeusView(uid, embeds[:50])
         await responder(interaction, embed=view.atual(), view=view)
@@ -1304,6 +1365,20 @@ class Divulgacao(commands.Cog):
         else:
             await self.bot.banco.div_auditar(guild.id, interaction.user.id, "painel", "canal", canal.id if canal else 0, situacao)
             await interaction.followup.send(T.CMD_PAINEL_OK.format(acao=situacao, canal=canal.mention if canal else "?"), ephemeral=True)
+
+    @divulgacao.command(name="cargos", description="(Aprovadores) Cria ou conserta os cargos de Criador (degradê, ícone e posição) e atualiza o painel.")
+    @exigir_aprovador()
+    async def cmd_cargos(self, interaction: discord.Interaction) -> None:
+        guild = interaction.guild
+        assert guild is not None
+        await interaction.response.defer(ephemeral=True)
+        cargos = await CR.garantir_cargos(self.bot, guild, reposicionar=True)
+        await self.garantir_painel(guild, forcar=True)
+        faltam = [c.nome for c in CR.CARGOS if c.chave not in cargos]
+        texto = "✅ Cargos de Criador: " + " ".join(r.mention for r in cargos.values())
+        if faltam:
+            texto += "\n⚠️ Não consegui criar: " + ", ".join(faltam) + " (falta **Gerenciar Cargos** ou o cargo da Kiza está abaixo?)"
+        await interaction.followup.send(texto, ephemeral=True)
 
     @divulgacao.command(name="pendentes", description="(Aprovadores) Lista os pedidos esperando análise.")
     @exigir_aprovador()
