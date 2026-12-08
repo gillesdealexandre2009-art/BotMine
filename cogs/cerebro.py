@@ -432,12 +432,28 @@ class Cerebro(commands.Cog):
         extra: str = "", so_gratis: bool = False,
     ) -> Optional[str]:
         """Uma resposta do modelo: Anthropic primeiro (se tem chave viva) e, se não deu, a cadeia de provedores gratuitos (Cérebro v2). None = frases fixas.
-        `so_gratis`: pula a Anthropic (paga) e usa só os provedores gratuitos; é o caso de quem não é Kitsune."""
+        `so_gratis`: pula a Anthropic (paga) e usa só os provedores gratuitos; é o caso de quem não é Kitsune.
+        Quando é a Kiza falando (PERSONA), entra junto o que o professor ensinou na aula de humanidade (cogs/aula.py), em qualquer lugar onde ela converse."""
+        if sistema == PERSONA:
+            extra = await self._com_licoes(extra, conversa, guild_id)
         if not so_gratis:
             texto = await self._chamar_anthropic(sistema, conversa, max_tokens, timeout, esforco, guild_id, extra)
             if texto:
                 return texto
         return await self._chamar_provedores(sistema, conversa, max_tokens, extra, guild_id)
+
+    async def _com_licoes(self, extra: str, conversa: str, guild_id: int) -> str:
+        """`extra` com o bloco de lições da aula (as mais parecidas com a conversa). Qualquer falha devolve o `extra` como veio: a aula nunca derruba o chat."""
+        try:
+            aula = self.bot.get_cog("Aula") if hasattr(self.bot, "get_cog") else None
+            bloco = await aula.bloco_global(guild_id, conversa) if aula is not None else ""
+        except Exception:
+            log.warning("Não consegui carregar as lições da aula", exc_info=True)
+            return extra
+        if not bloco:
+            return extra
+        self.metricas["aula_licoes"] += 1
+        return f"{extra}{NL2}{bloco}" if extra else bloco
 
     async def _chamar_provedores(self, sistema: str, conversa: str, max_tokens: int, extra: str, guild_id: int) -> Optional[str]:
         """Cadeia de provedores (Google, NVIDIA, Groq, OpenRouter...): grátis, conta requisições em vez de dólares."""
@@ -769,6 +785,31 @@ class Cerebro(commands.Cog):
             pass
 
     # ------------------------------------------------------------------ privacidade
+    aula = app_commands.Group(name="aula", description="(Professor) Aula de humanidade: ensine a Kiza a conversar como gente.", parent=memoria)
+
+    @aula.command(name="iniciar", description="(Professor) Começa a aula no seu privado: cenas, correções, dicas e prova.")
+    async def aula_iniciar(self, interaction: discord.Interaction) -> None:
+        await self._aula(interaction, "slash_iniciar")
+
+    @aula.command(name="progresso", description="(Professor) Imagem com o nível da Kiza, a nota por categoria e a evolução.")
+    async def aula_progresso(self, interaction: discord.Interaction) -> None:
+        await self._aula(interaction, "slash_progresso")
+
+    @aula.command(name="licoes", description="(Professor) Tudo o que a Kiza já aprendeu: veja, edite e apague.")
+    async def aula_licoes(self, interaction: discord.Interaction) -> None:
+        await self._aula(interaction, "slash_licoes")
+
+    @aula.command(name="prova", description="(Professor) Testa se a Kiza aplica o que você ensinou em situações novas.")
+    async def aula_prova(self, interaction: discord.Interaction) -> None:
+        await self._aula(interaction, "slash_prova")
+
+    async def _aula(self, interaction: discord.Interaction, metodo: str) -> None:
+        cog = self.bot.get_cog("Aula")
+        if cog is None:
+            await responder(interaction, "A aula está desligada neste momento.")
+            return
+        await getattr(cog, metodo)(interaction)
+
     @memoria.command(name="ver", description="Mostra o que a Kiza lembra sobre você.")
     @app_commands.checks.cooldown(1, 10.0)
     async def memoria_ver(self, interaction: discord.Interaction) -> None:

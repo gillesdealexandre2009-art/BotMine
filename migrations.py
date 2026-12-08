@@ -2234,3 +2234,54 @@ CREATE TABLE criadores_videos (
 CREATE INDEX idx_criadores_user ON criadores_videos (guild_id, user_id, criado_em DESC);
 """,
 ))
+MIGRACOES.append((
+    70,
+    """
+-- Aula de humanidade da Kiza: o professor (dono) treina o jeito de conversar no privado; tudo fica salvo aqui
+CREATE TABLE aula_cenas (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    professor   INTEGER NOT NULL,
+    categoria   TEXT    NOT NULL,
+    titulo      TEXT    NOT NULL DEFAULT '',
+    situacao    TEXT    NOT NULL,
+    quem        TEXT    NOT NULL DEFAULT 'Uma pessoa',
+    origem      TEXT    NOT NULL DEFAULT 'base',   -- base | ia | manual
+    criada_em   INTEGER NOT NULL,
+    fim         INTEGER                            -- NULL = cena em andamento
+);
+CREATE INDEX idx_aula_cenas_prof ON aula_cenas (professor, id DESC);
+CREATE TABLE aula_turnos (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    cena_id     INTEGER NOT NULL,
+    ordem       INTEGER NOT NULL,                  -- a mesma fala da pessoa pode ter várias tentativas (mesma ordem)
+    categoria   TEXT    NOT NULL,
+    pessoa      TEXT    NOT NULL,                  -- o que a outra pessoa disse
+    kiza        TEXT    NOT NULL,                  -- o que a Kiza respondeu (balões separados por quebra de linha)
+    mensagem_id INTEGER NOT NULL DEFAULT 0,        -- mensagem do Discord com os botões
+    veredito    TEXT,                              -- boa | editada | corrigida | dica | refeita | NULL (sem avaliar)
+    criado_em   INTEGER NOT NULL
+);
+CREATE INDEX idx_aula_turnos_cena ON aula_turnos (cena_id, ordem, id);
+CREATE INDEX idx_aula_turnos_msg ON aula_turnos (mensagem_id);
+CREATE TABLE aula_licoes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipo        TEXT    NOT NULL,                  -- dica (regra geral) | exemplo (resposta boa) | correcao (errado -> certo)
+    categoria   TEXT    NOT NULL DEFAULT '',
+    contexto    TEXT    NOT NULL DEFAULT '',       -- o que a pessoa disse / a situação
+    ruim        TEXT    NOT NULL DEFAULT '',       -- o que a Kiza tinha dito (correcao)
+    boa         TEXT    NOT NULL DEFAULT '',       -- como deveria ser
+    texto       TEXT    NOT NULL DEFAULT '',       -- a regra ou o motivo, nas palavras do professor
+    criada_em   INTEGER NOT NULL,
+    ativa       INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX idx_aula_licoes_ativa ON aula_licoes (ativa, id DESC);
+CREATE TABLE aula_provas (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    em          INTEGER NOT NULL,
+    total       INTEGER NOT NULL,
+    seguiu      INTEGER NOT NULL,                  -- aplicou o que foi ensinado numa situação NOVA
+    errou       INTEGER NOT NULL,                  -- repetiu o erro ou ignorou a lição
+    sem_juiz    INTEGER NOT NULL DEFAULT 0         -- não deu para julgar (sem cérebro na hora)
+);
+""",
+))

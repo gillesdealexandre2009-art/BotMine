@@ -4,12 +4,23 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.49.5"
-MANCHETE_INFO = "Publicações por link e cargos de Criador em degradê"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+VERSAO_INFO = "1.49.6"
+MANCHETE_INFO = "Aula de humanidade: o dono ensina a Kiza a conversar como gente"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "aula", "Aula da Kiza (/memoria aula)", "Ensinar a Kiza a conversar como gente, provas e progresso", "🎓 Aula de humanidade da Kiza",
+        "**O que é:** o dono (e quem estiver em `AULA_PROFESSORES`) vira professor da Kiza **no privado**. Você faz o papel de uma pessoa numa situação e a Kiza responde; você ensina e tudo fica **salvo no banco do bot** (Railway), sem precisar de ninguém com o Claude aberto.\n"
+        "**Começar:** mande **aula** no privado dela (ou `/memoria aula iniciar`). Escolha um tema (8 matérias: papo, acolher, humor, conflito, elogios/desculpas, opinião, dúvidas/limites, jeito de escrever), 🎲 surpresa ou **Cena minha**. As cenas são **infinitas**: a IA inventa cenas novas, mais difíceis conforme ela acerta, sem repetir as recentes (sem IA, usa uma lista base).\n"
+        "**Em cada resposta dela:** ✅ **Boa** (vira exemplo) · ✏️ **Editar** (você reescreve; guarda errado × certo) · 🧭 **Corrigir** (diz o que está errado e ela refaz) · 💡 **Dica** (regra geral e ela refaz) · 🔁 **Refazer**. Também dá para continuar a conversa escrevendo como a pessoa. Atalhos: `dica: ...`, `certo: ...`, `corrige: ...`, `cena: ...`, `nova`, `nova: humor`, `progresso`, `licoes`, `prova`, `aprendi`, `sair`.\n"
+        "**Lições:** `/memoria aula licoes` (ou `licoes` no privado) lista tudo o que ela aprendeu, com **editar**, **apagar** e **Nova regra**.\n"
+        "**Como ver que ela entendeu (de verdade):** 🧪 `prova` (ou `/memoria aula prova`): a Kiza reescreve situações antigas com **outras palavras**, responde sem copiar e um avaliador confere se ela **aplicou** a lição; mostra caso a caso ✅/❌ com o motivo, e guarda o resultado (a evolução das provas aparece no progresso). 🧠 `aprendi`: ela explica com as próprias palavras o que entendeu.\n"
+        "**Progresso:** `/memoria aula progresso` (ou `progresso`) manda uma **imagem** com nível (0 a 6), nota por matéria, evolução, última prova e números. A nota vem das respostas que você avaliou (boa 100, dica 45, refeita 40, editada 35, corrigida 30) e o nível só sobe com treino de verdade.\n"
+        "**Vale em todo lugar:** as lições entram no prompt da Kiza em toda conversa (servidor, chat do Minecraft, servidores parceiros e privado), escolhendo as **mais parecidas com a conversa** para não esquecer as antigas. O progresso mostra em quantas respostas ela usou as lições. Desligar: `/ajustes` → `aula_aplicar` = 0.\n"
+        "**Limites:** a nota depende da sua avaliação; a prova usa a própria IA como avaliador (pode errar), por isso mostra o motivo de cada caso. Sem chave/provedor de IA a Kiza avisa que está sem cérebro e nada é gravado. Os botões das respostas continuam valendo depois de reiniciar.",
+    ),
     (
         "pub_video", "Publicações e Criadores", "Vídeo por link, cargos de Criador e como administrar", "🎬 Publicações por link e cargos de Criador",
         "**Fluxo:** no #publicações a pessoa cola o **link** do vídeo (botão **Enviar link** ou direto no canal). A Kiza lê título, descrição, hashtags, nome do canal e legenda; se falar da **VULPUS**, baixa o vídeo, compartilha com título, autor e link de origem e marca ✅. Se não falar, apaga o link (o ponto da fidelidade volta) e explica por 40 s. **Não analiso imagem nem áudio.**\n"
@@ -130,12 +141,6 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**Testar no jogo:** altura e balanço da Rede do Vazio, se a trava de inventário impede soltar e guardar, o desenho da armadura e do andar 6, e o TPS com blocos subindo.",
     ),
     (
-        "armas_lag", "Armas 3D e lag", "Calibrar a lança e o machado, medir o lag", "🗡️ Armas 3D e lag da feira",
-        "**Armas:** o machado e a enxada foram espelhados e a lança ganhou as animações oficiais. Para conferir sem chute: `/vulpus:armasteste` entrega 4 machados (A a D) e 4 lanças (1 a 4); `/vulpus:armasteste legenda` explica cada um.\n"
-        "Segure cada item em 1ª e 3ª pessoa, aponte a lança e golpeie, e anote qual machado fica com o gume para a frente e qual lança sobe e aponta. A resposta vira uma mudança em `tools/gerar_armas3d.py`. Apague os itens de teste no fim.\n"
-        "**Lag:** modelos divididos e cortados por distância (constantes no topo de `gerar_vida.py` e `gerar_props.py`; se algo sumir de perto, aumente). Meça o FPS no celular com o lobby cheio e o TPS no menu Desempenho. Suba a versão dos manifests do resource pack para os clientes baixarem.",
-    ),
-    (
         "end_torres", "Torres do End", "Como montar e ligar as torres do dragão", "🗼 Torres personalizadas do End",
         "**Montar:** construa UMA torre no End (largura e comprimento ímpares, até 64x256x64; recomendo obsidiana e pedra do End no miolo). Fique no bloco de um canto e use `/vulpus:torres canto1`; vá ao canto oposto e use `/vulpus:torres canto2`; depois `/vulpus:torres salvar`.\n"
         "**Colocar:** `/vulpus:torres colocar` põe a cópia nas 10 posições dos pilares e acerta os cristais no topo. `/vulpus:torres ligar` faz o reparo sozinho: quando o dragão nasce de novo (inclusive com os 4 cristais), e a cada poucos segundos enquanto ele voa.\n"
@@ -167,7 +172,9 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
-        "**Última versão (1.49.0)**\n"
+        "**Última versão (1.49.6)**\n"
+        "• **Aula de humanidade da Kiza:** o dono ensina a Kiza a conversar como gente, no privado, com cenas infinitas, correção, edição, dicas, prova de aprendizado e imagem de progresso (`/memoria aula`). O que ela aprende vale em todo lugar.\n\n"
+        "**Antes (1.49.0)**\n"
         "• **THE THREE CROWNS:** o rei de cada dimensão é quem mais acumulou tempo ativo nela. Matar um rei (outro jogador, de fora do time) rouba metade do tempo dele. Cargos de Rei no Discord, anúncio de coroação, `/reis`, `/reis skin enviar`, página no site e coroa no jogo. A contagem começa quando o addon novo subir.\n\n"
         "**Antes (1.48.6)**\n"
         "• **Placar dos Três Reis:** no canal de placares, o rei de cada dimensão é quem mais acumulou tempo nela, com o desafiante logo atrás.\n\n"

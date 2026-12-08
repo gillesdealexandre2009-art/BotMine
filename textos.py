@@ -896,6 +896,16 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.49.6",
+        "Aula de humanidade: o dono ensina a Kiza a conversar como gente",
+        [
+            "🎓 Novo: a Kiza agora tem **aula**. O dono conversa com ela no **privado**, faz o papel de uma pessoa em situações do dia a dia (papo, acolher, zoeira, conflito, elogios, opinião, dúvidas, jeito de escrever) e **ensina** como responder de forma natural. As cenas são **infinitas** e ficam mais difíceis conforme ela acerta",
+            "✏️ Em cada resposta da Kiza dá para **aprovar, editar, corrigir, dar uma dica** ou pedir de novo. Tudo vira lição salva, e o que ela aprende passa a valer **em todo lugar** onde conversa: aqui no servidor, no chat do Minecraft, em servidores parceiros e no privado",
+            "🧪 Tem **prova**: a Kiza responde situações novas, parecidas com as ensinadas, e dá para ver caso a caso se ela aplicou a lição ou errou. E um **progresso visual** (`/memoria aula progresso`) com nível, nota por matéria e evolução",
+            "🔒 A aula é só do professor: ninguém mais consegue ensinar ou ver as lições. Para quem conversa com a Kiza, o que muda é que ela fica mais natural",
+        ],
+    ),
+    (
         "1.49.5",
         "Publicações: painel novo e cargos de Criador em degradê",
         [

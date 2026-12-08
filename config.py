@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.49.5"
+VERSAO = "1.49.6"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -63,6 +63,8 @@ CANAL_SEJA_KITSUNE_ID = _inteiro("CANAL_SEJA_KITSUNE_ID", 1549277768015937597)
 # Quem aprova envios e recompensas da divulgação, além do dono do servidor: ids do Discord separados por vírgula. NÃO há canal padrão para a
 # equipe ver os pedidos: sem canal configurado (/divulgacao canal-admin), os pedidos vão por mensagem privada só para essas pessoas.
 DIVULGACAO_APROVADORES = tuple(int(x) for x in os.getenv("DIVULGACAO_APROVADORES", "").replace(" ", "").split(",") if x.isdigit())
+# Quem é professor da Kiza na aula de humanidade (conversa no privado, lições, progresso): ids do Discord separados por vírgula. O dono do servidor também é.
+AULA_PROFESSORES = tuple(int(x) for x in os.getenv("AULA_PROFESSORES", "1532908192269602958").replace(" ", "").split(",") if x.isdigit())
 # Chave da API do YouTube Data (opcional): liga a consulta automática de visualizações de Shorts. TikTok e Instagram são verificação manual.
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
 BACKUP_DIR = os.getenv("BACKUP_DIR", str(Path(DATABASE_PATH).resolve().parent / "backups"))
@@ -116,6 +118,7 @@ COGS_PADRAO = [
     "pings",
     "fidelidade",
     "publicacao_video",
+    "aula",
     "cerebro",
     "presenca",
     "figurinhas",
@@ -533,6 +536,7 @@ AJUSTES = {
     "seguranca_kick1mes_dias": (30, 7, 90, "Idade mínima da conta do Discord para entrar (dias), com o anti-alt /kick1mes ligado"),
     "publicacoes_video": (1, 0, 1, "1 = no canal de publicações, o link de vídeo (YouTube, TikTok, Instagram...) é baixado e compartilhado pela Kiza, e só vale se o vídeo falar da VULPUS"),
     "publicacoes_video_mb": (50, 5, 100, "Tamanho máximo (MB) do vídeo que a Kiza baixa e compartilha (limitado também pelo que o servidor aceita)"),
+    "aula_aplicar": (1, 0, 1, "1 = a Kiza usa o que o professor ensinou na aula de humanidade (/memoria aula) ao conversar"),
     "publicacoes_video_min": (5, 1, 30, "Duração máxima (minutos) do vídeo que a Kiza baixa e compartilha"),
     "seguranca_golpe": (1, 0, 1, "1 = apaga links de golpe (falso nitro/presente/Steam) e dá timeout curto"),
     "div_dias": (30, 1, 365, "Divulgação: dias de monitoramento de cada campanha (conta a partir do registro da publicação)"),

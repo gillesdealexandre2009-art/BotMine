@@ -348,6 +348,9 @@ class Saudade(commands.Cog):
         texto = mensagem.content.strip()
         if not texto or mensagem.author.id in self._ocupados:
             return
+        aula = self.bot.get_cog("Aula") if hasattr(self.bot, "get_cog") else None
+        if aula is not None and aula.professor(mensagem.author.id):
+            return  # o professor conversa com ela na aula de humanidade (cogs/aula.py), não na saudade
         banco = self.bot.banco
         alvo = None
         for guild in self.bot.guilds:
