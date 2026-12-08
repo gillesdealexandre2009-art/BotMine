@@ -11,6 +11,7 @@ from discord.ext import commands, tasks
 
 import config
 import textos
+from utils.saida import descobrir
 from utils.helpers import canal_da_funcao, com_banner, marcar_ping, embed, enviar_log, pode_gerenciar_cargo, publicar_ou_editar, responder
 from utils.views import BaseView
 
@@ -257,7 +258,9 @@ class Entrada(commands.Cog):
         canal = await self._canal(membro.guild, "adeus")
         if canal is None:
             return
-        e = embed(textos.ADEUS_TITULO, textos.ADEUS_DESC.format(nome=membro.display_name), config.COR_AVISO)
+        saida = await descobrir(self.bot, membro.guild, membro)  # por que saiu: sozinho, expulso, banido, raid, canal-isca...
+        titulo, texto, cor = textos.ADEUS_MOTIVOS.get(saida.tipo, textos.ADEUS_MOTIVOS["saiu"])
+        e = embed(titulo, texto.format(nome=membro.display_name), cor)
         e.set_thumbnail(url=membro.display_avatar.url)
         try:
             await canal.send(embed=e, allowed_mentions=discord.AllowedMentions.none())

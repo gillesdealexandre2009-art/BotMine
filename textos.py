@@ -80,6 +80,16 @@ DM_BOTAO_PINGS = "Ir para os pings"
 DM_BOTAO_LOGIN = "Ir para o log-in"
 ADEUS_TITULO = "🍂 Uma raposa foi embora"
 ADEUS_DESC = "**{nome}** saiu da toca. Que as trilhas sejam boas!"  # {nome}
+# O motivo da saída, explicado no canal de adeus (só a categoria: o nome de quem puniu e o motivo escrito ficam no log da equipe). tipo: (título, texto, cor)
+ADEUS_MOTIVOS = {
+    "saiu": (ADEUS_TITULO, "**{nome}** saiu da toca por conta própria. Que as trilhas sejam boas!", 0xF5C542),
+    "expulso": ("👢 Uma raposa foi expulsa", "**{nome}** foi expulso(a) por alguém da equipe. A porta não está trancada: dá para voltar pelo convite, seguindo as regras.", 0xE5734B),
+    "banido": ("🔨 Uma raposa foi banida", "**{nome}** foi banido(a) da toca por decisão da equipe.", 0xE5534B),
+    "raid": ("🛡️ Proteção contra raid", "**{nome}** foi removido(a) pelo **modo raid** da Kiza, que expulsa quem entra enquanto o servidor está sob ataque. Se foi engano, é só voltar quando o modo for desligado.", 0xF28C28),
+    "raid_equipe": ("🛡️ Alerta de raid", "**{nome}** estava entre as contas de um alerta de raid e foi expulso(a) pela equipe. Se foi engano, é só voltar pelo convite.", 0xF28C28),
+    "honeypot": ("🍯 Canal-isca", "**{nome}** escreveu no **canal-isca**, que só pega conta invadida ou robô, e a Kiza expulsou na hora, por segurança. Não é punição: quem recuperar a conta pode voltar.", 0xF28C28),
+    "kiza": ("🦊 Removido(a) pela Kiza", "**{nome}** foi removido(a) automaticamente pela Kiza. A equipe pode explicar o motivo, e dá para voltar pelo convite.", 0xE5734B),
+}
 RAID_KICK_DM = (
     "Oi! O servidor **{servidor}** está temporariamente fechado para novos membros "
     "(modo de proteção). Tente entrar de novo mais tarde. 🦊"
@@ -806,6 +816,15 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 
 CHANGELOG = [
+    (
+        "1.48.3",
+        "Adeus explica o motivo da saída",
+        [
+            "🍂 O canal de **adeus** agora diz **por que** a pessoa saiu: por conta própria, expulsa pela equipe, banida, removida pelo **modo raid**, por um alerta de raid ou pelo **canal-isca**",
+            "🛡️ A mensagem pública mostra só a categoria, sem o nome de quem puniu e sem o motivo escrito. Esses detalhes ficam no log da equipe",
+            "🦊 Remoções automáticas da Kiza sem motivo conhecido também aparecem explicadas, e quem foi removido por engano pode voltar pelo convite",
+        ],
+    ),
     (
         "1.48.2",
         "Pedir parceria agora é pela ANÚBIS",

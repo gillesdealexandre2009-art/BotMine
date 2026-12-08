@@ -2,13 +2,15 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 import discord
 from discord.ext import commands
 
 import config
+import textos
 from utils.helpers import embed, enviar_log, truncar
+from utils.saida import descobrir
 
 if TYPE_CHECKING:  # pragma: no cover
     from main import Kiza
@@ -38,23 +40,17 @@ class Logs(commands.Cog):
         e.set_thumbnail(url=membro.display_avatar.url)
         await self._log(membro.guild, e)
 
-    async def _achar_expulsao(self, guild: discord.Guild, membro: discord.Member) -> Optional[discord.abc.User]:
-        try:
-            async for entrada in guild.audit_logs(limit=5, action=discord.AuditLogAction.kick):
-                recente = (discord.utils.utcnow() - entrada.created_at).total_seconds() < 15
-                if recente and entrada.target is not None and entrada.target.id == membro.id:
-                    return entrada.user
-        except (discord.Forbidden, discord.HTTPException):
-            pass
-        return None
-
     @commands.Cog.listener()
     async def on_member_remove(self, membro: discord.Member) -> None:
-        expulsor = await self._achar_expulsao(membro.guild, membro)
-        titulo = "📤 Saiu do servidor" if expulsor is None else "👢 Foi expulso(a)"
+        saida = await descobrir(self.bot, membro.guild, membro)
+        titulo = {"saiu": "📤 Saiu do servidor", "banido": "🔨 Foi banido(a)"}.get(saida.tipo) or textos.ADEUS_MOTIVOS[saida.tipo][0]
         e = embed(titulo, f"{membro.mention} (`{membro.id}`)", config.COR_AVISO)
-        if expulsor is not None:
-            e.add_field(name="Por", value=expulsor.mention)
+        if saida.tipo != "saiu":
+            e.add_field(name="Motivo da saída", value=textos.ADEUS_MOTIVOS[saida.tipo][0], inline=False)
+            if saida.executor_id:
+                e.add_field(name="Por", value=f"<@{saida.executor_id}>")
+            if saida.motivo:
+                e.add_field(name="Registro de auditoria", value=truncar(saida.motivo, 500), inline=False)
         if membro.joined_at is not None:
             e.add_field(name="Entrou", value=f"<t:{int(membro.joined_at.timestamp())}:R>")
         await self._log(membro.guild, e)
