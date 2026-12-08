@@ -26,7 +26,7 @@ def com_cog(tmp_path, monkeypatch, corpo, guild=None):
         try:
             relogio = {"t": 1000.0}
             monkeypatch.setattr(reis_mod, "time", SimpleNamespace(time=lambda: relogio["t"], monotonic=tempo_real.monotonic))
-            bot = SimpleNamespace(banco=banco, get_guild=lambda gid: guild, guilds=[guild] if guild else [])
+            bot = SimpleNamespace(banco=banco, get_guild=lambda gid: guild, guilds=[guild] if guild else [], get_cog=lambda nome: None)
             cog = reis_mod.Reis(bot)  # type: ignore[arg-type]
             await corpo(banco, cog, relogio)
         finally:

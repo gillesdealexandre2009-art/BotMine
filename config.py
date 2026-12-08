@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.49.3"
+VERSAO = "1.49.4"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -115,6 +115,7 @@ COGS_PADRAO = [
     "bump",
     "pings",
     "fidelidade",
+    "publicacao_video",
     "cerebro",
     "presenca",
     "figurinhas",
@@ -530,6 +531,9 @@ AJUSTES = {
     "seguranca_conta_nova_dias": (3, 1, 90, "Conta com menos dias que isto conta como nova no limite"),
     "seguranca_kick1mes": (1, 0, 1, "1 = anti-alt: conta do Discord com menos dias que o limite abaixo é expulsa ao entrar, com aviso no privado (/kick1mes on|off)"),
     "seguranca_kick1mes_dias": (30, 7, 90, "Idade mínima da conta do Discord para entrar (dias), com o anti-alt /kick1mes ligado"),
+    "publicacoes_video": (1, 0, 1, "1 = no canal de publicações, o link de vídeo (YouTube, TikTok, Instagram...) é baixado e compartilhado pela Kiza, e só vale se o vídeo falar da VULPUS"),
+    "publicacoes_video_mb": (50, 5, 100, "Tamanho máximo (MB) do vídeo que a Kiza baixa e compartilha (limitado também pelo que o servidor aceita)"),
+    "publicacoes_video_min": (5, 1, 30, "Duração máxima (minutos) do vídeo que a Kiza baixa e compartilha"),
     "seguranca_golpe": (1, 0, 1, "1 = apaga links de golpe (falso nitro/presente/Steam) e dá timeout curto"),
     "div_dias": (30, 1, 365, "Divulgação: dias de monitoramento de cada campanha (conta a partir do registro da publicação)"),
     "div_max_pendentes": (3, 1, 20, "Divulgação: pedidos em análise ao mesmo tempo, por pessoa"),

@@ -180,7 +180,7 @@ class Presenca(commands.Cog):
             SISTEMA_TAREFA,
             "Tarefa: escreva UMA mensagem curta (2 a 4 linhas, no máximo ~350 caracteres no total) para o canal de publicações. "
             "Como funciona o canal: a pessoa posta algo sobre o servidor VULPUS nas redes sociais (TikTok, Instagram, X etc.) e "
-            "cola o LINK aqui; cada link enviado (e não apagado depois) vale +1 ponto no score dela no `/fidelidade`, e esses pontos "
+            "cola só o LINK aqui (a Kiza baixa o vídeo e compartilha com o título, mas só se o vídeo falar da VULPUS no título, na descrição ou nas hashtags); cada link enviado (e não apagado depois) vale +1 ponto no score dela no `/fidelidade`, e esses pontos "
             "ajudam a pessoa a virar Helper no futuro (não prometa nada, só diga que ajuda). Máximo de 2 por dia contam. "
             f"Gancho de hoje: convidar a galera a {gancho}. "
             "Seja carismática e específica, como uma amiga puxando assunto, sem soar como propaganda nem como obrigação. "

@@ -4,12 +4,19 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.49.3"
-MANCHETE_INFO = "Anti-alt: contas com menos de 30 dias são expulsas com aviso"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+VERSAO_INFO = "1.49.4"
+MANCHETE_INFO = "Publicações: poste o vídeo no seu canal e cole o link"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "pub_video", "Publicações por link", "Vídeo por link no canal de publicações", "🎬 Publicações: vídeo por link",
+        "**O que é:** no canal de publicações a pessoa cola o **link** do vídeo (YouTube, TikTok, Instagram, X, Twitch, Kick, Reddit...). A Kiza baixa o vídeo, compartilha com o título, o autor e o link de origem, e marca ✅ no link.\n"
+        "**Regra:** só vale se o vídeo falar da **VULPUS** no título, na descrição, nas hashtags, no nome do canal ou na legenda (quando o site tem). Sem isso o link é apagado, o ponto da fidelidade volta e a Kiza explica por 40 s. **Não analiso a imagem nem o áudio**: o nome precisa estar escrito em algum desses lugares.\n"
+        "**Limites (`/ajustes`):** `publicacoes_video` (liga/desliga), `publicacoes_video_min` (padrão 5) e `publicacoes_video_mb` (padrão 50, e nunca acima do que o servidor aceita). O mesmo link só entra uma vez (a lista zera quando o bot reinicia).\n"
+        "**Limitação real:** o YouTube barra download feito de servidor (\"confirme que não é um robô\"). Nesse caso o vídeo não é baixado e **o link fica**. Para tentar o download, ponha os cookies de uma conta do YouTube na variável `YTDLP_COOKIES` (ou o caminho em `YTDLP_COOKIES_FILE`) no Railway. TikTok, Instagram e os outros ainda **não foram testados com link real**.",
+    ),
     (
         "kick1mes", "Anti-alt (/kick1mes)", "Expulsão automática de contas novas", "🛡️ Anti-alt: /kick1mes",
         "**O que é:** quem entra com a conta do Discord criada há **menos de 30 dias** recebe um aviso no privado e é expulso na hora. Já vem **ligado**.\n"
@@ -247,19 +254,6 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "• O painel de abertura (o que é Normal e Mega) continua como primeira mensagem do canal; o mural único antigo foi substituído pelos posts.\n"
         "• Menções em massa (`@everyone`, `@here`) e de pessoas no texto do parceiro são removidas, e a Kiza nunca menciona ninguém nesses posts.\n\n"
         "**Divulgação recíproca (só Mega)** continua separada: a Kiza divulga os dois servidores de vez em quando (janela 12h–22h, 48 a 72 h entre envios, 6 textos por lado). As mensagens aleatórias de conversa da Kiza (`vida`) não contam como divulgação.",
-    ),
-    (
-        "paginas", "Páginas personalizadas", "Parceiros e Kitsunes: como funciona e como moderar", "📄 Páginas personalizadas",
-        f"**Como chegar (para você e para os Kitsunes):** use **`/minhapagina`** no Discord (devolve o link e diz se a sua página já está no ar), ou no site entre em **Minha conta → Minha página**, em **Meu painel**, na página **Kitsune** ou no rodapé (\"Minha página\"). Link direto: {SITE}/pagina/editar/ (o menu mostra qual página a pessoa pode ter).\n\n"
-        "**Quem pode:** **Kitsunes**, a **equipe** (Helper ou acima) e parceiros com parceria ativa ou pausada (a página do servidor, pelo Portal do parceiro).\n\n"
-        "**O que dá para montar:** tema (madeira, pergaminho, noite, floresta, brasa, neve), fonte (Alegreya, Fredoka, Nunito, Silkscreen), cor, imagem de fundo da galeria da casa, título, bio e até 12 blocos: texto, links (até 20, ícones prontos), citação, galeria, separador, **cartão do servidor** (parceiros) e **cartão do Minecraft** (Kitsunes, só se o perfil é público). **Nada de HTML, CSS ou JavaScript livre.**\n\n"
-        "**Endereço:** `/p/?u=nome` no site. O link `BOT/p/nome` serve a prévia bonita quando colado no Discord.\n\n"
-        "**Moderação:** Kitsune publica **na hora** e a moderação é depois; parceiro vai para **aprovação** da equipe.\n"
-        "• `/pagina pendentes`, `/pagina ver <endereço>`, `/pagina aprovar`, `/pagina recusar <endereço> <motivo>`\n"
-        "• `/pagina denuncias [endereço]`, `/pagina derrubar <endereço> <motivo>` (a pessoa não consegue republicar) e `/pagina restaurar`\n"
-        "• Links: só `https`; encurtadores e domínios de golpe são barrados (e você estende a lista com `PAGINA_DOMINIOS_BLOQUEADOS`).\n"
-        "• Quem entra na página vê o botão **Denunciar**. A equipe é avisada na 1ª, 3ª, 5ª e 10ª denúncia.\n"
-        "• É um benefício **cosmético** do programa Kitsune (nada que dê vantagem no jogo).",
     ),
     (
         "paineis", "Painéis em imagem", "/perfil, /rank, /ranking, /info, /fidelidade", "🖼️ Painéis em imagem",

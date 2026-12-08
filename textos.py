@@ -378,6 +378,17 @@ SEG_RAID_EXPULSAR_FEITO = "👢 {n} conta(s) expulsa(s)."  # {n}
 SEG_RAID_KICK_MOTIVO = "Kiza: expulsão de contas do raid, por {quem}"  # {quem}
 SEG_RAID_TIMEOUT_MOTIVO = "Kiza: modo raid suave (conta nova)"
 
+PUBVID_LEGENDA = "🎬 **{titulo}**\npor {autor} · postado por {quem}\n🔗 {url}"  # {titulo} {autor} {quem} {url}
+PUBVID_RECUSADO = "{quem} seu link foi removido: {motivo}"  # {quem} {motivo}
+PUBVID_SEM_VULPUS = (
+    "aqui só entra vídeo que fale da **VULPUS**. Não achei o nome no título, na descrição, nas hashtags nem na legenda. "
+    "Coloque **VULPUS** em um deles (por exemplo `#vulpus`) e mande o link de novo."
+)
+PUBVID_LONGO = "o vídeo passa de **{minutos} min**. Mande um mais curto (ou um corte)."  # {minutos}
+PUBVID_REPETIDO = "esse vídeo já foi compartilhado aqui."
+PUBVID_SEM_LEITURA = "não consegui abrir esse link (vídeo privado, apagado ou site fora do ar). Confira se está público e mande de novo."
+PUBVID_SEM_DOWNLOAD = "o vídeo fala da VULPUS, mas não consegui baixá-lo para compartilhar (muito grande ou o site bloqueou). Deixei só o seu link."
+
 SEG_KICK1MES_MOTIVO = "Kiza: anti-alt (conta do Discord com menos de {dias} dias)"  # {dias}
 SEG_KICK1MES_DM_TITULO = "🦊 Ainda não deu para entrar"
 SEG_KICK1MES_DM = (
@@ -876,6 +887,16 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 
 CHANGELOG = [
+    (
+        "1.49.4",
+        "Publicações: poste o vídeo onde quiser e cole o link",
+        [
+            "🎬 No canal de **publicações** agora você posta o vídeo do jeito que quiser (**YouTube, TikTok, Instagram, X, Twitch, Kick**...) e cola só o **link**. A Kiza baixa o vídeo, põe o **título** e compartilha no canal, com o link de origem e quem postou",
+            "🦊 Só é aceito se o vídeo tiver **alguma coisa sobre a VULPUS**: o nome no título, na descrição, nas hashtags (`#vulpus`), no nome do canal ou na legenda. Se não tiver, o link é removido (e não conta para a fidelidade) com o motivo no canal",
+            "📏 Vídeos de até **5 min** e **50 MB** (a equipe muda em `/ajustes`: `publicacoes_video_min` e `publicacoes_video_mb`; `publicacoes_video` desliga tudo). Mesmo vídeo duas vezes não passa",
+            "🔗 Se o vídeo é da VULPUS mas o site não deixa baixar (acontece com o YouTube, que barra servidores), o **link fica** no canal do mesmo jeito",
+        ],
+    ),
     (
         "1.49.3",
         "Anti-alt: contas novas não entram mais",
