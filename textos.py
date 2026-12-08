@@ -864,6 +864,13 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.49.2",
+        "Ateliê: ajuste fino da decoração por cima da equipe",
+        [
+            "🎨 Corrigido: o cargo pessoal ficava **logo abaixo** do cargo de equipe em vez de logo acima. Agora a cor e o ícone dele realmente aparecem por cima",
+        ],
+    ),
+    (
         "1.49.1",
         "Ateliê: a sua decoração fica por cima do cargo de equipe",
         [

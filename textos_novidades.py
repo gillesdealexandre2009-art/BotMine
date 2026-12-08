@@ -4,7 +4,7 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.49.1"
+VERSAO_INFO = "1.49.2"
 MANCHETE_INFO = "Ateliê: sua decoração por cima do cargo de equipe"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 

@@ -298,7 +298,7 @@ def test_meu_perfil_salva_visual_frase_e_alternancias():
 
 # ------------------------------------------------------------------ decoração por cima do cargo de equipe
 def test_posicao_acima_da_equipe():
-    assert posicao_acima_da_equipe(72, [90, 86]) == 90  # sobe até o cargo decorado mais alto
+    assert posicao_acima_da_equipe(72, [90, 86]) == 91  # a posição logo acima do cargo decorado mais alto (o Discord põe o movido abaixo da pedida)
     assert posicao_acima_da_equipe(95, [90, 86]) is None  # já está por cima
     assert posicao_acima_da_equipe(72, []) is None  # sem cargo decorado: não mexe
 
@@ -318,9 +318,9 @@ def test_cargo_pessoal_sobe_sobre_staff_e_kitsune_sem_mexer_em_quem_nao_tem():
         return movido, guild.edit_role_positions.await_args
 
     movido, chamada = asyncio.run(rodar([pessoal, staff, kitsune, cor_simples]))
-    assert movido and list(chamada.args[0].values()) == [90]  # logo acima do Staff, o mais alto dos decorados
+    assert movido and list(chamada.args[0].values()) == [91]  # logo acima do Staff, o mais alto dos decorados
     movido, chamada = asyncio.run(rodar([pessoal, kitsune]))
-    assert movido and list(chamada.args[0].values()) == [86]
+    assert movido and list(chamada.args[0].values()) == [87]
     movido, chamada = asyncio.run(rodar([pessoal, cor_simples]))  # só cargo de cor comum, que já está abaixo
     assert not movido and chamada is None
     movido, chamada = asyncio.run(rodar([pessoal, _papel(99, 99, cor=5, managed=True)]))  # bots/integrações não contam

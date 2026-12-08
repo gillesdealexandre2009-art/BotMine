@@ -156,9 +156,9 @@ def resumo(nome: str, cor1: int, cor2: int, holo: bool, icone: str) -> str:
 def posicao_acima_da_equipe(posicao_pessoal: int, decorados: list[int]) -> Optional[int]:
     """Onde pôr o cargo pessoal para a decoração da pessoa ficar POR CIMA do cargo de equipe/Kitsune/Apoiador dela.
     `decorados` = posições dos outros cargos dela que têm cor ou ícone e estão acima do pessoal. None = já está por cima, não mexe.
-    Subindo de baixo, o cargo mais alto desce 1 e o pessoal assume a posição dele, ficando logo acima."""
+    O Discord põe o cargo movido ABAIXO do que ocupa a posição pedida (confirmado ao vivo em 08/12/2026), então pede-se a posição seguinte."""
     acima = [p for p in decorados if p > posicao_pessoal]
-    return max(acima) if acima else None
+    return max(acima) + 1 if acima else None
 
 
 def _data_uri(arquivo: Path) -> str:
