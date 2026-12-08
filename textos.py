@@ -880,7 +880,7 @@ CHANGELOG = [
         "1.49.3",
         "Anti-alt: contas novas não entram mais",
         [
-            "🛡️ Quem entra com a **conta do Discord criada há menos de 30 dias** recebe um **aviso no privado** explicando o motivo (e quando a conta completa 30 dias) e é **expulso automaticamente**. Vale para atrapalhar contas alternativas e spam. Equipe nunca é expulsa",
+            "🛡️ Quem entra com a **conta do Discord criada há menos de 30 dias** recebe um **aviso no privado** explicando o motivo e a data em que poderá entrar (quando a conta fizer 30 dias) e é **expulso** (kick, não ban: pode voltar depois dessa data). Vale para atrapalhar contas alternativas e spam. Equipe nunca é expulsa",
             "🎚️ Já vem **ligado**. Admins usam **`/kick1mes off`** para desligar e **`/kick1mes on`** para ligar de novo; o limite de dias fica em `/ajustes` (`seguranca_kick1mes_dias`, padrão 30)",
             "🤝 **`/kick1mes liberar`** (equipe): deixa uma pessoa legítima de conta nova entrar **uma vez** sem ser expulsa",
             "📋 Cada expulsão cai no canal de logs de moderação (e diz se a pessoa tinha o privado fechado) e o `/seguranca status` mostra o estado",
