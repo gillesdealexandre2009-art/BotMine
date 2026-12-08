@@ -16,10 +16,12 @@
         "infernal": "geometry.vulpus.coroa_infernal_vestivel",
         "void": "geometry.vulpus.coroa_void_vestivel"
       },
-      "scale": "0.9375",
       "render_controllers": [
         "controller.render.vulpus.coroa_rei"
-      ]
+      ],
+      "scripts": {
+        "scale": "0.9375"
+      }
     }
   }
 }
