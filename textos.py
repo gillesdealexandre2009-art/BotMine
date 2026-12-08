@@ -182,6 +182,53 @@ REGRAS = [
 ]
 REGRAS_RODAPE = "Ao continuar no servidor, você concorda com estas regras."
 
+# ---- Guia do novato (canal que só quem acabou de chegar vê: cargo Novato, por {novato_prazo}). Painel publicado pela vitrine.
+NOVATO_TITULO = "🌱 Guia do novato: comece por aqui"
+NOVATO_DESC = (  # {novato_prazo}
+    "Seja bem-vindo(a) à **VULPUS**! 🦊 Este canal é só seu: ele aparece enquanto você é **Novato** (**{novato_prazo}** depois de entrar) e some sozinho "
+    "depois. Siga os passos na ordem, sem pressa. Se travar em qualquer um, leia a última seção."
+)
+NOVATO_CAMPOS = [
+    (
+        "✅ Passo 1 · Libere o servidor",
+        "Leia as regras em {regras} e clique em **Li e aceito** em {verificacao}. Na hora você vira **Membro** e os canais de conversa, "
+        "mídias e Minecraft aparecem. Sem cargo nenhum você só enxerga a entrada.",
+    ),
+    (
+        "🙋 Passo 2 · Se apresente e converse",
+        "Conte quem você é em {apresentacoes} e bata papo em {chat}. Em {cargos} você escolhe **cor do nome**, pronomes e se aceita DM de outros membros "
+        "(tudo opcional).",
+    ),
+    (
+        "🔔 Passo 3 · Escolha seus avisos",
+        "Em {pings} você liga só os avisos que quer (changelog, eventos, chamar para jogar e mais). "
+        "**Cada ping ligado soma +{ping_caudas} {moeda} e +{ping_xp} XP** no seu `/daily`.",
+    ),
+    (
+        "⛏️ Passo 4 · Jogue no Minecraft",
+        "O servidor é **Bedrock** (celular, console ou Windows). Em **Jogar → Servidores → Adicionar servidor**, use o IP e a porta de {ip}.\n"
+        "Na primeira vez a tela fica preta com um **código**: volte aqui e use `/minecraft vincular` (ou o botão em {login}). "
+        "Pronto: seu nick e seu nível ficam ligados ao Discord.",
+    ),
+    (
+        "🦊 Passo 5 · Ganhe {moeda} todo dia",
+        "Use `/daily` uma vez por dia (a sequência aumenta o prêmio) e veja a **Aventura**, o minigame que também dá {moeda}. "
+        "`/missoes` traz 3 missões por dia, `/perfil` mostra seu cartão e `/ranking` o top da toca. Use os comandos em {comandos}.",
+    ),
+    (
+        "📜 Regras de ouro",
+        "Respeito sempre, sem spam nem divulgação, nada de conteúdo impróprio, sem trapaça e nunca passe senha ou dados pessoais. "
+        "A staff **nunca** pede sua senha. As regras completas estão em {regras}.",
+    ),
+    (
+        "🆘 Travou? Chame a gente",
+        "Dúvidas comuns estão em {duvidas}. Para falar em particular com a equipe (denúncia, problema, parceria), veja {tickets}. "
+        "E o `/ajuda` mostra tudo o que eu sei fazer. Ninguém morde, pode perguntar. 🦊",
+    ),
+]
+NOVATO_RODAPE = "Este guia some quando o seu cargo de Novato acabar. Tudo continua valendo depois, é só seguir jogando."
+
+
 # ============================================================================ painel de cargos
 CARGOS_TITULO = "🎭 Personalize seu perfil"
 CARGOS_DESC = (
@@ -816,6 +863,16 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 
 CHANGELOG = [
+    (
+        "1.48.5",
+        "Guia do novato e permissões arrumadas",
+        [
+            "🌱 Novo canal **guia-do-novato**: um passo a passo completo (liberar o servidor, se apresentar, escolher avisos, jogar no Minecraft, ganhar Caudas e pedir ajuda). Só quem tem o cargo **Novato** enxerga",
+            "⏳ O cargo **Novato** agora dura **1 dia** depois de entrar (antes eram 7). Passado esse tempo o guia some sozinho",
+            "🔑 Quem ainda não aceitou as regras vê só a entrada (boas-vindas, regras, verificação, guia, dúvidas e tíquetes). Depois de clicar em **Li e aceito**, o resto do servidor abre",
+            "🧹 Permissões revisadas canal por canal e categoria por categoria: sem diferença entre \"sem cargo\" e Visitante, e cada setor aparece só para os cargos certos",
+        ],
+    ),
     (
         "1.48.4",
         "Categoria de logs da equipe",

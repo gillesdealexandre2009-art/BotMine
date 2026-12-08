@@ -4,8 +4,8 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.48.4"
-MANCHETE_INFO = "Categoria de logs da equipe e adeus com o motivo da saída"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+VERSAO_INFO = "1.48.5"
+MANCHETE_INFO = "Guia do novato e permissões do servidor arrumadas"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -140,7 +140,10 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
-        "**Última versão (1.48.4)**\n"
+        "**Última versão (1.48.5)**\n"
+        "• **Guia do novato:** o canal `guia-do-novato` explica o passo a passo (regras e verificação, apresentação, pings, Minecraft, `/daily` e ajuda). Só quem tem o cargo Novato enxerga, e o Novato agora dura **1 dia**.\n"
+        "• **Permissões revisadas:** quem não aceitou as regras vê só a entrada; depois de **Li e aceito** o servidor abre. Cada setor aparece só para os cargos certos.\n\n"
+        "**Antes (1.48.4)**\n"
         "• **Categoria LOGS** (só equipe): `log-mensagens` (editadas e apagadas), `log-entradas-saidas` (entrou, aceitou as regras, saiu), `log-minecraft`, `log-vinculos`, `log-cargos-apelidos`, `log-moderacao`, `log-financeiro` e `log-diversos`, cada um só para os cargos certos.\n\n"
         "**Antes (1.48.3)**\n"
         "• **Adeus com o motivo da saída:** o canal de adeus diz se a pessoa saiu sozinha, foi expulsa, banida, removida pelo modo raid, por alerta de raid ou pelo canal-isca. Em público só a categoria; quem puniu e o motivo escrito vão para o log da equipe.\n\n"
@@ -268,6 +271,8 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/parceria` (parceiro, no servidor dele)** continua existindo como plano B: `vincular`, `canal`, `editar`, `status`, `pausar-kiza`, `sair`. O caminho principal agora é o **portal**.\n\n"
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
+        "**Novo na v1.48.5**\n"
+        "• **Guia do novato:** painel `novato` do `/setup` (a Kiza também acha o canal pelo nome `novato`) e em **Publicar painéis**. O texto fica na vitrine e atualiza sozinho. O ajuste `novato_dias` agora vale **1** por padrão (rode `/ajustes novato_dias 1` se o servidor já tinha outro valor salvo).\n\n"
         "**Novo na v1.48.4**\n"
         "• **Logs por canal:** a Kiza acha o canal pelo nome (precisa ter `log` e o tipo: `mensagens`, `entradas`, `minecraft`, `vinculos`, `cargos`, `moderacao`, `financeiro`, `diversos`). Sem o canal, o log cai no de logs gerais do `/setup`, como antes. O log de mensagens **não registra canais que algum leitor do log não enxerga**; logins do Minecraft e vínculos (Discord ligado ao nick) ficam em canais separados.\n\n"
         "**Novo na v1.48.3**\n"

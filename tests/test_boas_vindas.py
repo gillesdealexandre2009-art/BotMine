@@ -147,4 +147,4 @@ def test_boas_vindas_do_discord_tem_os_primeiros_passos():
     assert "vincule sua conta" in textos.BOAS_VINDAS_DESC and "{canal_regras}" in textos.BOAS_VINDAS_DESC and "{mencao}" in textos.BOAS_VINDAS_DESC
     import config
 
-    assert "novato" in config.CARGOS_BASE and config.AJUSTES["novato_dias"][0] == 7 and len(config.CARGOS_BASE) <= 25
+    assert "novato" in config.CARGOS_BASE and config.AJUSTES["novato_dias"][0] == 1 and len(config.CARGOS_BASE) <= 25

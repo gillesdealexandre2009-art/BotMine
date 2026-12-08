@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.48.4"
+VERSAO = "1.48.5"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -228,6 +228,7 @@ CANAIS_CONFIG = {
     "infos": "Infos (fórum ou texto: apresentação do servidor)",
     "kitsune": "Seja um Kitsune (vantagens do VIP)",
     "lore": "Lore (história da Kiza e da toca)",
+    "novato": "Guia do novato (só quem tem o cargo Novato vê; a Kiza publica o passo a passo)",
     "changelog": "Changelog (novidades da Kiza)",
     "placares": "Placares (ranking de call, maior sessão de jogo e mais tempo de jogo)",
     "comandos": "Comandos (guia dos comandos)",
@@ -269,6 +270,8 @@ CANAIS_POR_NOME = {
     "infos": "infos",
     "kitsune": "kitsune",
     "lore": "lore",
+    "novato": "novato",
+    "apresentacoes": "apresentacoes",
     "changelog": "changelog",
     "comandos": "comandos",
     "duvidas": "duvidas",
@@ -438,7 +441,7 @@ AJUSTES = {
     "ping_daily_caudas": (10, 0, 1000, "Caudas extras no /daily (Discord e Minecraft) por CADA ping ligado; soma"),
     "ping_daily_xp": (10, 0, 1000, "XP extra no /daily (Discord e Minecraft) por CADA ping ligado; soma"),
     "nivel_premio": (25, 0, 10000, "Caudas ao subir de nível (nível × este valor)"),
-    "novato_dias": (7, 0, 60, "Dias com o cargo Novato depois de entrar (0 = não usa o cargo)"),
+    "novato_dias": (1, 0, 60, "Dias com o cargo Novato depois de entrar (0 = não usa o cargo)"),
     "ping_verificacao": (1, 0, 1, "1 = marca quem entra no canal de verificação e apaga em seguida"),
     "dm_boas_vindas": (1, 0, 1, "1 = manda no privado o passo a passo para jogar a quem entra no servidor"),
     "saudade_ligada": (1, 0, 1, "1 = a Kiza manda DM para quem sumiu (10, 20 e 30 dias sem falar no Discord nem jogar)"),

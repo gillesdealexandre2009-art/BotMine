@@ -29,7 +29,7 @@ log = logging.getLogger("kiza.vitrine")
 TEXTO_OU_FORUM = (discord.TextChannel, discord.ForumChannel)
 
 
-PREFIXOS_ASSINATURA = ("INFOS_", "KITSUNE_", "BOOSTER_PAINEL_", "TAG_PAINEL_", "LORE_", "COMANDOS_", "DUVIDAS_", "CHANGELOG", "PINGS_")
+PREFIXOS_ASSINATURA = ("INFOS_", "KITSUNE_", "BOOSTER_PAINEL_", "TAG_PAINEL_", "LORE_", "COMANDOS_", "DUVIDAS_", "CHANGELOG", "PINGS_", "NOVATO_")
 CHAVE_ASSINATURA = "vitrine_assinatura"
 
 
@@ -60,7 +60,7 @@ class Vitrine(commands.Cog):
         resultados: dict[str, str] = {}
         passos = (
             ("infos", self.publicar_infos), ("kitsune", self.publicar_kitsune), ("booster", self.publicar_booster), ("tag", self.publicar_tag), ("lore", self.publicar_lore),
-            ("comandos", self.publicar_comandos), ("duvidas", self.publicar_duvidas), ("changelog", self.publicar_changelog),
+            ("comandos", self.publicar_comandos), ("duvidas", self.publicar_duvidas), ("changelog", self.publicar_changelog), ("novato", self.publicar_novato),
         )
         for nome, fn in passos:
             try:
@@ -137,6 +137,8 @@ class Vitrine(commands.Cog):
             valores[campo] = f"<#{canal_id}>" if canal_id else f"**{campo}**"
         canal_pings = await canal_da_funcao(self.bot, guild, "pings")
         valores["pings"] = canal_pings.mention if canal_pings else "**o canal de pings**"
+        dias = await self.bot.banco.ajuste(guild.id, "novato_dias")
+        valores["novato_prazo"] = f"{dias} dia" if dias == 1 else f"{dias} dias"
         valores["ping_caudas"] = formatar_moeda(await self.bot.banco.ajuste(guild.id, "ping_daily_caudas"))
         valores["ping_xp"] = str(await self.bot.banco.ajuste(guild.id, "ping_daily_xp"))
         canal_doacoes = await canal_da_funcao(self.bot, guild, "doacoes")
@@ -245,6 +247,11 @@ class Vitrine(commands.Cog):
     async def publicar_lore(self, guild: discord.Guild) -> tuple[bool, str]:
         e = self._montar(textos.LORE_TITULO, "", textos.LORE_CAPITULOS, textos.LORE_RODAPE, {})
         return await self._publicar(guild, "lore", e)
+
+    async def publicar_novato(self, guild: discord.Guild) -> tuple[bool, str]:
+        v = await self._mencoes(guild)
+        e = self._montar(textos.NOVATO_TITULO, textos.NOVATO_DESC, textos.NOVATO_CAMPOS, textos.NOVATO_RODAPE, v)
+        return await self._publicar(guild, "novato", e)
 
     async def publicar_comandos(self, guild: discord.Guild) -> tuple[bool, str]:
         v = await self._mencoes(guild)

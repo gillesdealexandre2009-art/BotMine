@@ -57,6 +57,7 @@ PUBLICADORES = {
     "infos": ("Vitrine", "publicar_infos", "Infos"),
     "kitsune": ("Vitrine", "publicar_kitsune", "Seja um Kitsune"),
     "lore": ("Vitrine", "publicar_lore", "Lore"),
+    "novato": ("Vitrine", "publicar_novato", "Guia do novato"),
     "changelog": ("Vitrine", "publicar_changelog", "Changelog"),
     "comandos": ("Vitrine", "publicar_comandos", "Comandos"),
     "duvidas": ("Vitrine", "publicar_duvidas", "Dúvidas (FAQ)"),
