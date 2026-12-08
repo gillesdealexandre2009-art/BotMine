@@ -167,7 +167,7 @@ def test_placar_sem_mudanca_nao_e_editado_de_novo_mas_renova_depois_de_1h(tmp_pa
         g = guilda({10: membro(10, "Ana")})
         cog, editados, pausas = preparar(monkeypatch, banco, g)
         await cog.publicar(g)
-        assert sorted(c for c, _ in editados) == ["abates", "duelos", "sessao", "total", "voz"]
+        assert sorted(c for c, _ in editados) == ["abates", "duelos", "reis", "sessao", "total", "voz"]
         assert all("🕒 Atualizado em <t:" in d for _, d in editados)  # data real em cada placar
         editados.clear()
         await cog.publicar(g)  # nada mudou
@@ -180,11 +180,11 @@ def test_placar_sem_mudanca_nao_e_editado_de_novo_mas_renova_depois_de_1h(tmp_pa
         for chave, (assinatura, quando) in list(cog._ultimos.items()):
             cog._ultimos[chave] = (assinatura, quando - pl.RENOVAR_APOS_S - 1)
         await cog.publicar(g)
-        assert sorted(c for c, _ in editados) == ["abates", "duelos", "sessao", "total", "voz"]
+        assert sorted(c for c, _ in editados) == ["abates", "duelos", "reis", "sessao", "total", "voz"]
         # forçar (botão do /setup) edita tudo
         editados.clear()
         await cog.publicar(g, forcar=True)
-        assert len(editados) == 5
+        assert len(editados) == 6
 
     com_banco(tmp_path, corpo)
 
@@ -196,7 +196,7 @@ def test_um_placar_com_erro_nao_derruba_os_outros(tmp_path, monkeypatch):
         # 1) falha no Discord ao editar um placar
         cog, editados, _ = preparar(monkeypatch, banco, g, falhas=("sessao",))
         await cog.publicar(g)
-        assert sorted(c for c, _ in editados) == ["abates", "duelos", "total", "voz"]
+        assert sorted(c for c, _ in editados) == ["abates", "duelos", "reis", "total", "voz"]
         assert (G, "sessao") not in cog._ultimos  # não foi publicado: tenta de novo na próxima volta
         # 2) falha ao montar os dados de um placar (banco com problema só nele)
         cog2, editados2, _ = preparar(monkeypatch, banco, g)
@@ -206,9 +206,9 @@ def test_um_placar_com_erro_nao_derruba_os_outros(tmp_path, monkeypatch):
 
         banco.duelos_ranking = quebrado  # type: ignore[method-assign]
         montados = await cog2.montar(g)
-        assert "duelos" not in montados and {"voz", "sessao", "total", "abates"} <= set(montados)
+        assert "duelos" not in montados and {"voz", "sessao", "total", "abates", "reis"} <= set(montados)
         await cog2.publicar(g)
-        assert "duelos" not in [c for c, _ in editados2] and len(editados2) == 4
+        assert "duelos" not in [c for c, _ in editados2] and len(editados2) == 5
 
     com_banco(tmp_path, corpo)
 
@@ -218,7 +218,7 @@ def test_edita_um_de_cada_vez_com_pausa_e_o_loop_isola_servidores(tmp_path, monk
         g = guilda({})
         cog, editados, pausas = preparar(monkeypatch, banco, g)
         await cog.publicar(g)
-        assert len(editados) == 5 and pausas == [pl.PAUSA_ENTRE_PLACARES_S] * 4  # pausa entre cada placar (não antes do primeiro)
+        assert len(editados) == 6 and pausas == [pl.PAUSA_ENTRE_PLACARES_S] * 5  # pausa entre cada placar (não antes do primeiro)
         assert pl.INTERVALO_MIN == 30 and cog.atualizar.minutes == 30  # confere a cada 30 min
         # o loop: um servidor que dá erro não impede o seguinte
         visitados = []
@@ -356,7 +356,7 @@ def test_qualquer_erro_ao_publicar_um_placar_nao_derruba_os_outros(tmp_path, mon
 
         cog._canal = _canal  # type: ignore[method-assign]
         await cog.publicar(g)
-        assert sorted(editados) == ["abates", "duelos", "total", "voz"]  # os outros quatro seguiram
+        assert sorted(editados) == ["abates", "duelos", "reis", "total", "voz"]  # os outros quatro seguiram
         assert (G, "sessao") not in cog._ultimos
 
     com_banco(tmp_path, corpo)
@@ -373,7 +373,7 @@ def test_falha_na_lista_de_kitsunes_ou_no_canal_nao_derruba(tmp_path, monkeypatc
 
         cog._kitsunes = quebrado  # type: ignore[method-assign]
         montados = await cog.montar(g)
-        assert len(montados) == 5 and "Ana" in montados["voz"].description  # sai sem a raposa, mas sai
+        assert len(montados) == 6 and "Ana" in montados["voz"].description  # sai sem a raposa, mas sai
         cog._canal = quebrado  # type: ignore[method-assign]
         assert await cog.publicar(g) is None  # não levanta
 
@@ -401,7 +401,7 @@ def test_publicacoes_simultaneas_do_mesmo_servidor_nao_se_misturam(tmp_path, mon
 
         cog._canal = _canal  # type: ignore[method-assign]
         await asyncio.gather(cog.publicar(g, forcar=True), cog.publicar(g, forcar=True))  # botão do /setup + loop ao mesmo tempo
-        assert maximo[0] == 1 and len(editados) == 10
+        assert maximo[0] == 1 and len(editados) == 12
 
     com_banco(tmp_path, corpo)
 

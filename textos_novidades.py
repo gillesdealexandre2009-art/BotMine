@@ -4,8 +4,8 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.48.5"
-MANCHETE_INFO = "Guia do novato e permissões do servidor arrumadas"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+VERSAO_INFO = "1.48.6"
+MANCHETE_INFO = "Placar dos Três Reis: o rei de cada dimensão"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -140,7 +140,9 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
-        "**Última versão (1.48.5)**\n"
+        "**Última versão (1.48.6)**\n"
+        "• **Placar dos Três Reis:** no canal de placares, o rei de cada dimensão (Overworld, Nether, The End) é quem mais acumulou tempo nela, com o desafiante logo atrás. Mate um rei na dimensão dele e roube metade do tempo dele. A contagem começa quando o addon novo do jogo subir; até lá os tronos aparecem vazios.\n\n"
+        "**Antes (1.48.5)**\n"
         "• **Guia do novato:** o canal `guia-do-novato` explica o passo a passo (regras e verificação, apresentação, pings, Minecraft, `/daily` e ajuda). Só quem tem o cargo Novato enxerga, e o Novato agora dura **2 dias** (só quem entrou há menos de 2 dias).\n"
         "• **Permissões revisadas:** quem não aceitou as regras vê só a entrada; depois de **Li e aceito** o servidor abre. Cada setor aparece só para os cargos certos.\n\n"
         "**Antes (1.48.4)**\n"

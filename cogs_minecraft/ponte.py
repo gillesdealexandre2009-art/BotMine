@@ -1148,6 +1148,26 @@ class Ponte(commands.Cog):
             log.exception("Erro ao processar %s vindo do jogo (%s)", ev["t"], ev.get("nome"))
             return False
 
+    DIMENSOES_DOS_REIS = ("overworld", "nether", "end")
+    REIS_LACUNA_S = 240  # entre dois status passou mais que isto (servidor caiu): não soma o intervalo
+
+    async def _somar_reis(self, gid: int, nomes: list[str], dims: Any) -> None:
+        """THE THREE CROWNS: soma o tempo desde o último status a cada jogador, na dimensão em que ele está (o addon manda `dims`: nick -> dimensão).
+        Addon antigo (sem `dims`) ou jogador em lugar especial (minigame, intro): não soma nada."""
+        agora = time.time()
+        antes, self._reis_ts = getattr(self, "_reis_ts", None), agora
+        if not isinstance(dims, dict) or antes is None:
+            return
+        delta = int(agora - antes)
+        if not 0 < delta <= self.REIS_LACUNA_S:
+            return
+        banco = self.bot.banco
+        itens = [(dims[n], banco.norm_mc(n), n) for n in nomes if dims.get(n) in self.DIMENSOES_DOS_REIS]
+        try:
+            await banco.rei_somar(gid, itens, delta)
+        except Exception:
+            log.exception("Erro ao somar o tempo dos reis")
+
     async def rota_status(self, request: web.Request) -> web.Response:
         corpo = await self._json(request)
         online = corpo.get("online")
@@ -1162,6 +1182,7 @@ class Ponte(commands.Cog):
         if gid is not None:
             await self.bot.banco.set_config(gid, "mc_status", json.dumps(self.status))
             await self.bot.banco.mc_tempo_registrar(gid, [(self.bot.banco.norm_mc(n), n) for n in nomes])
+            await self._somar_reis(gid, nomes, corpo.get("dims"))
         # clãs e guerras do addon (opcionais – addons antigos não mandam)
         clas = validar_clas(corpo.get("clas"))
         guerras = _inteiro(corpo.get("guerras"), 10_000)

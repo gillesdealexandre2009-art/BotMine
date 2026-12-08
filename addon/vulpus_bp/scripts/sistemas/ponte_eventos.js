@@ -134,15 +134,22 @@ async function enviarStatus() {
   if (statusEmVoo || !ponteViva() || !config().ponteChatLigada) return;
   statusEmVoo = true;
   try {
-    const nomes = visiveis()
-      .filter((p) => !travados.has(p.id))
-      .map((p) => p.name);
+    const online = visiveis().filter((p) => !travados.has(p.id));
+    const nomes = online.map((p) => p.name);
+    // THE THREE CROWNS: a dimensão de cada jogador (só as três do mundo; minigame e intro ficam de fora)
+    const DIMS = { "minecraft:overworld": "overworld", "minecraft:nether": "nether", "minecraft:the_end": "end" };
+    const dims = {};
+    for (const p of online) {
+      const d = DIMS[p.dimension?.id];
+      if (d) dims[p.name] = d;
+    }
     // os selos Kitsune com prazo vão junto (também de quem está offline): o cargo do Discord segue o jogo
     const clas = todosClas()
       .filter((c) => c.membros.length > 0)
       .map((c) => ({ tag: c.tag, nome: c.nome, membros: c.membros.length, nivel: c.nivel }));
     const r = await chamar("POST", "/mc/status", {
       online: nomes,
+      dims,
       kitsunes: selosComPrazo().map((c) => ({ nome: c.nome, ate: c.ate })),
       clas,
       guerras: guerrasAtuais().length,

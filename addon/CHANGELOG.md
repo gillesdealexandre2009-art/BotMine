@@ -4,6 +4,14 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 08/12/2026: o status do servidor informa a dimensão de cada jogador
+
+👑 **Os Três Reis:** o aviso que o jogo manda ao Discord a cada minuto agora inclui em qual dimensão (Overworld, Nether ou The End) cada jogador está. É com isso que o bot soma o tempo de cada um por dimensão e mostra o rei de cada uma no placar. Quem está em minigame ou na introdução não conta.
+
+🧪 Testado: testes de fiação em Python. **Não testado dentro do jogo e ainda não enviado ao servidor.** Addon BP 0.3.171.
+
+---
+
 ## 08/12/2026: a introdução da Kiza espera o primeiro passo
 
 🎙️ **Introdução:** a primeira fala da Kiza (e a música de fundo) só começam quando a pessoa **dá o primeiro passo** (a 0,6 bloco do ponto de chegada). Antes disparavam com o jogo carregando e a primeira mensagem se perdia. Se ficar parada, começa sozinha depois de 30 s.

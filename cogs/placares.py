@@ -153,6 +153,24 @@ class Placares(commands.Cog):
             return await self._linhas_do_jogo(guild, await banco.duelos_ranking(guild.id, n), lambda r: f"{r['elo']} ELO · {r['divisao']}", kitsunes, privados)
         return await self._linhas_do_jogo(guild, await banco.abates_ranking(guild.id, n), lambda r: f"{r['kills']} kill(s)", kitsunes, privados)
 
+    async def _linhas_dos_reis(self, guild: discord.Guild, kitsunes: set[int], privados: frozenset[int] | set[int] = frozenset()) -> str:
+        """O texto do placar dos reis: uma entrada por dimensão (rei + desafiante). Sem dados: trono vazio."""
+        banco = self.bot.banco
+        blocos: list[str] = []
+        for dim, emoji, nome_dim, coroa in textos.PLACAR_REIS_DIMENSOES:
+            rows = await banco.rei_topo(guild.id, dim, 9 if privados else 3)
+            itens = await self._linhas_do_jogo(guild, rows, lambda r: duracao(int(r["segundos"])), kitsunes, privados)
+            titulo = f"{emoji} **{nome_dim}** · *{coroa}*"
+            if not itens:
+                blocos.append(f"{titulo}\n♛ {textos.PLACAR_REIS_VAGO}")
+                continue
+            rei, tempo = itens[0]
+            linha = f"{titulo}\n♛ **{rei}**: {tempo}"
+            if len(itens) > 1:
+                linha += "\n" + textos.PLACAR_REIS_DESAFIANTE.format(nome=itens[1][0], tempo=itens[1][1])
+            blocos.append(linha)
+        return "\n\n".join(blocos)
+
     async def _seguro(self, chave: str, coro) -> Optional[list[tuple[str, str]]]:
         """Monta os dados de UM placar; se falhar, registra e devolve None (os outros placares seguem)."""
         try:
@@ -184,14 +202,16 @@ class Placares(commands.Cog):
         total = await self._seguro("total", self._dados_de_jogo(guild, kit, "total", privados))
         duelos = await self._seguro("duelos", self._dados_de_jogo(guild, kit, "duelos", privados))
         abates = await self._seguro("abates", self._dados_de_jogo(guild, kit, "abates", privados))
+        reis = await self._seguro("reis", self._linhas_dos_reis(guild, kit, privados))
         embeds = {
             "voz": embed(textos.PLACAR_VOZ_TITULO, textos.PLACAR_VOZ_DESC + "\n\n" + linhas_do_placar(voz or []), config.COR_PRINCIPAL),
             "sessao": embed(textos.PLACAR_SESSAO_TITULO, textos.PLACAR_SESSAO_DESC + "\n\n" + linhas_do_placar(sessao or []), config.COR_INFO),
             "total": embed(textos.PLACAR_TOTAL_TITULO, textos.PLACAR_TOTAL_DESC + "\n\n" + linhas_do_placar(total or []), config.COR_PRINCIPAL),
             "duelos": embed(textos.PLACAR_DUELOS_TITULO, textos.PLACAR_DUELOS_DESC + "\n\n" + linhas_do_placar(duelos or []), config.COR_AVISO),
             "abates": embed(textos.PLACAR_ABATES_TITULO, textos.PLACAR_ABATES_DESC + "\n\n" + linhas_do_placar(abates or []), config.COR_ERRO),
+            "reis": embed(textos.PLACAR_REIS_TITULO, textos.PLACAR_REIS_DESC + "\n\n" + (reis or ""), config.COR_AVISO),
         }
-        falharam = {chave for chave, dados in (("voz", voz), ("sessao", sessao), ("total", total), ("duelos", duelos), ("abates", abates)) if dados is None}
+        falharam = {chave for chave, dados in (("voz", voz), ("sessao", sessao), ("total", total), ("duelos", duelos), ("abates", abates), ("reis", reis)) if dados is None}
         return {chave: e for chave, e in embeds.items() if chave not in falharam}  # o que falhou fica como estava; lista vazia é placar válido
 
     async def _canal(self, guild: discord.Guild) -> Optional[discord.TextChannel]:

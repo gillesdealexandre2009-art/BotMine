@@ -2151,3 +2151,19 @@ CREATE TABLE aventura_perfil (
 );
 """,
 ))
+
+MIGRACOES.append((
+    67,
+    """
+-- THE THREE CROWNS: tempo acumulado por dimensão (overworld, nether, end) desde o lançamento; o rei é quem tem mais em cada uma
+CREATE TABLE reis_tempo (
+    guild_id   INTEGER NOT NULL,
+    dimensao   TEXT    NOT NULL,
+    nome_norm  TEXT    NOT NULL,
+    nome       TEXT    NOT NULL,
+    segundos   INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, dimensao, nome_norm)
+);
+CREATE INDEX idx_reis_tempo_topo ON reis_tempo (guild_id, dimensao, segundos DESC);
+""",
+))

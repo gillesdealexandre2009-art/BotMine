@@ -94,9 +94,31 @@ def test_montar_mostra_nome_do_discord_para_quem_ligou_a_conta(tmp_path):
             guild = SimpleNamespace(id=G, get_member=lambda u: membros.get(u), get_role=lambda rid: cargo)
             cog = Placares(SimpleNamespace(banco=banco))  # type: ignore[arg-type]
             e = await cog.montar(guild)  # type: ignore[arg-type]
-            assert set(e) == {"voz", "sessao", "total", "duelos", "abates"}  # duelos e abates vêm do jogo (migração 32)
+            assert set(e) == {"voz", "sessao", "total", "duelos", "abates", "reis"}  # duelos e abates vêm do jogo (migração 32)
             assert "AnaDiscord 🦊: **1h30**" in e["voz"].description  # Kitsune ganha a raposa DEPOIS do nome (não junto da medalha)
             assert "AnaDiscord" in e["total"].description and "Beto" in e["total"].description
+        finally:
+            await banco.fechar()
+
+    rodar(c)
+
+
+def test_placar_dos_reis_mostra_rei_e_desafiante_de_cada_dimensao(tmp_path):
+    async def c():
+        banco = Banco(str(tmp_path / "t.db"))
+        await banco.conectar()
+        try:
+            await banco.rei_somar(G, [("overworld", "ana", "Ana"), ("overworld", "beto", "Beto"), ("end", "beto", "Beto")], 3600)
+            await banco.rei_somar(G, [("overworld", "ana", "Ana")], 1800)
+            await banco.rei_somar(G, [("nether", "x", "X")], 0)  # zero não conta
+            guild = SimpleNamespace(id=G, get_member=lambda u: None, get_role=lambda rid: None)
+            cog = Placares(SimpleNamespace(banco=banco))  # type: ignore[arg-type]
+            e = await cog.montar(guild)  # type: ignore[arg-type]
+            d = e["reis"].description
+            assert "roube metade do tempo" in d
+            assert "♛ **Ana**: 1h30" in d and "desafiante: Beto (1h)" in d  # Overworld: Ana 1h30 x Beto 1h
+            assert "♛ **Beto**: 1h" in d  # The End
+            assert d.count("trono vazio") == 1  # Nether ainda sem rei
         finally:
             await banco.fechar()
 

@@ -22,6 +22,7 @@ export const som = (p, id) => { T.bv.sons.push([p.name, id]); };
 export const adicionarCaudas = () => {};
 export const aoLiberarIntro = (fn) => { T.bv.listeners.push(fn); };
 export const aoTesteDefinitivo = () => {};
+export const simularNovatoSeListado = () => {};
 export const falaProntinho = (p) => { T.bv.prontinho.push(p.name); };
 export const iniciarIntro = () => T.bv.iniciar;
 export const naIntro = () => T.bv.naIntro;

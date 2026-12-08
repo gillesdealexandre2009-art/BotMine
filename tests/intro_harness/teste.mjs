@@ -30,6 +30,8 @@ const velho = jogador("Velho"); velho.primeira = 1;
 ok(pend(velho) === false, "quem já jogou antes não tem o vínculo adiado");
 ok(pend(dono) === false, "dono/staff nunca têm o vínculo adiado");
 
+const passo = (p) => { p.location = { x: p.location.x + 1, y: p.location.y, z: p.location.z }; };
+
 // jogador novo
 ok(intro.iniciarIntro(dono) === false, "dono/staff nunca são levados pelo fluxo");
 novo.primeira = Date.now();
@@ -43,7 +45,8 @@ cmd(novo, ""); ok(novo.dimension.id === "vulpus:intro", "jogador novo não conse
 
 // fala de chegada: depois de ~2 s, uma vez só
 avancar(30); ok(tocou("Novo", ID("boas_vindas")) === 0, "a fala de chegada não toca antes do respiro");
-avancar(50); ok(tocou("Novo", ID("boas_vindas")) === 1, "a Kiza fala a chegada (áudio) depois do respiro");
+avancar(50); ok(tocou("Novo", ID("boas_vindas")) === 0, "a fala de chegada espera o primeiro passo (o jogo ainda pode estar carregando)");
+passo(novo); avancar(100); ok(tocou("Novo", ID("boas_vindas")) === 1, "a Kiza fala a chegada (áudio) depois do primeiro passo");
 ok(T.msgs.some((m) => m[0] === "Novo" && m[2]?.includes("Eu sou a Kiza")), "a legenda da fala vai para o chat");
 avancar(400); ok(tocou("Novo", ID("boas_vindas")) === 1, "a fala de chegada não repete");
 
@@ -87,7 +90,7 @@ ok(intro.iniciarIntro(jogador("Novo4")) === false, "desligado de novo: ninguém 
 // teste do dono: toca as falas, não grava nem tira da dimensão
 cmd(dono, "ligar"); noIntro(dono, 0.5);
 cmd(dono, "testar"); ok(ult("Dono", "msg").includes("Teste"), "teste começa");
-avancar(80); ok(tocou("Dono", ID("boas_vindas")) === 1, "teste: o dono ouve a fala de chegada");
+avancar(80); passo(dono); avancar(100); ok(tocou("Dono", ID("boas_vindas")) === 1, "teste: o dono ouve a fala de chegada");
 noIntro(dono, 6.5); avancar(12); ok(tocou("Dono", ID("vulpus")) === 1, "teste: o dono ouve o ponto 1");
 noIntro(dono, 12.5); avancar(12); ok(tocou("Dono", ID("vincular")) === 1, "teste: o dono ouve a fala do vínculo");
 avancar(300);
@@ -114,7 +117,7 @@ ok(dono2.modo === "adventure" && dono2.hasTag("vulpus:intro_aventura"), "definit
 ok(T.blqCmd[0](dono2, "spawn")?.includes("Termine a introdução") && T.blqTp[0](dono2)?.includes("Termine a introdução"), "definitivo: comandos e teleportes bloqueados (sem privilégio de dono)");
 ok(T.blqCmd[0](dono2, "intro") === undefined, "definitivo: só o /vulpus:intro (parar) passa pelo bloqueio");
 cmd(dono2, "definitivo"); ok(ult("Dono2", "erro").includes("já está num teste definitivo"), "não começa dois testes definitivos juntos");
-avancar(80); ok(tocou("Dono2", ID("boas_vindas")) === 1 && tocou("Dono2", MUS("mare")) === 1, "definitivo: ouve a chegada e a música de fundo, mesmo com a introdução ligada ou não");
+avancar(80); passo(dono2); avancar(100); ok(tocou("Dono2", ID("boas_vindas")) === 1 && tocou("Dono2", MUS("mare")) === 1, "definitivo: ouve a chegada e a música de fundo, mesmo com a introdução ligada ou não");
 noIntro(dono2, 6.5); avancar(12); noIntro(dono2, 18.5); avancar(12);
 ok(tocou("Dono2", ID("procurado")) === 1, "definitivo: o ponto 2 também toca o procurado primeiro");
 dono2.location = { x: 0, y: 20, z: 0 }; avancar(12); ok(dono2.location.y === 100 && dono2.dimension.id === "vulpus:intro", "definitivo: cair no vazio volta para a chegada (como jogador novo)");
@@ -145,7 +148,7 @@ ok(T.cmds.filter((c) => c[0] === "Obra" && c[1].startsWith("fog @s remove")).len
 const antesDoFim = fogs("Obra").length; avancar(100); ok(fogs("Obra").length === antesDoFim, "a neblina não é reenviada a cada ciclo");
 
 // ---------------------------------------------------------------- o loop das três músicas
-const lp = jogador("Loop"); lp.primeira = Date.now(); intro.iniciarIntro(lp); avancar(15);
+const lp = jogador("Loop"); lp.primeira = Date.now(); intro.iniciarIntro(lp); avancar(15); passo(lp); avancar(15);
 const faixas = () => T.sonsTocados.filter((s) => s[0] === "Loop" && s[1].startsWith("vulpus.intro.musica_")).map((s) => s[1].replace("vulpus.intro.musica_", ""));
 ok(faixas().join() === "mare", "loop: começa pela Maré");
 avancar(Math.round((230.77 + 1.5) * 20)); ok(faixas().join() === "mare,chuva_arroz", "loop: acabou a Maré, toca a da chuva de arroz");

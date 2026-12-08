@@ -131,6 +131,26 @@ class PlacaresMixin:
                     (nome, total, sessao, maior, ts, guild_id, norm),
                 )
 
+    # ------------------------------------------------------------------ THE THREE CROWNS (rei de cada dimensão)
+    async def rei_somar(self, guild_id: int, por_dimensao: Iterable[tuple[str, str, str]], segundos: int) -> None:
+        """`por_dimensao`: (dimensão, nome normalizado, nome) de quem está online agora; soma `segundos` a cada um na dimensão em que está."""
+        if segundos <= 0:
+            return
+        async with self._tx() as conn:  # type: ignore[attr-defined]
+            for dim, norm, nome in por_dimensao:
+                await conn.execute(
+                    "INSERT INTO reis_tempo (guild_id, dimensao, nome_norm, nome, segundos) VALUES (?, ?, ?, ?, ?) "
+                    "ON CONFLICT (guild_id, dimensao, nome_norm) DO UPDATE SET nome = excluded.nome, segundos = segundos + excluded.segundos",
+                    (guild_id, dim, norm, nome, segundos),
+                )
+
+    async def rei_topo(self, guild_id: int, dimensao: str, limite: int = 3):
+        """Os que mais acumularam tempo numa dimensão (o primeiro é o rei). Desempate: quem chegou ao tempo primeiro (nome)."""
+        return await self._todos(  # type: ignore[attr-defined]
+            "SELECT nome_norm, nome, segundos FROM reis_tempo WHERE guild_id = ? AND dimensao = ? AND segundos > 0 ORDER BY segundos DESC, nome_norm LIMIT ?",
+            (guild_id, dimensao, limite),
+        )
+
     async def mc_nivel_ranking(self, guild_id: int, limite: int = 10):
         """Top jogadores por XP, com nick do Minecraft (via mc_vinculos). Retorna nome e xp."""
         return await self._todos(  # type: ignore[attr-defined]

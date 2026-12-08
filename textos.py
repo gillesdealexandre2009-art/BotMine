@@ -864,6 +864,15 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.48.6",
+        "Placar dos Três Reis",
+        [
+            "👑 Novo placar no canal de placares: **Os Três Reis**. Mostra o rei de cada dimensão (Overworld, Nether e The End), quem mais acumulou tempo nela, e o desafiante logo atrás",
+            "⚔️ Regra anunciada no placar: **mate um rei na dimensão dele e roube metade do tempo dele**",
+            "⏳ A contagem começa quando o addon novo do jogo (que informa a dimensão de cada jogador) estiver no servidor; até lá os tronos aparecem vazios",
+        ],
+    ),
+    (
         "1.48.5",
         "Guia do novato e permissões arrumadas",
         [
@@ -3001,6 +3010,18 @@ PLACAR_DUELOS_TITULO = "⚔️ Ranking de duelos"
 PLACAR_DUELOS_DESC = "ELO do rankeado da temporada (no jogo: Atividades › Duelos). Só aparece quem terminou as 5 partidas de colocação."
 PLACAR_ABATES_TITULO = "🗡️ Placar de kills PvP"
 PLACAR_ABATES_DESC = "Os mesmos números do placar de kills do jogo: quem mais venceu outros jogadores no mundo (minigames e duelos não contam). A mesma dupla vale no máximo 3 vezes por hora."
+PLACAR_REIS_TITULO = "👑 Os Três Reis"
+PLACAR_REIS_DESC = (
+    "O rei de cada dimensão é quem mais acumulou tempo nela desde o lançamento. "
+    "**Mate um rei na dimensão dele e roube metade do tempo dele.**"
+)
+PLACAR_REIS_DIMENSOES = (
+    ("overworld", "🌿", "Overworld", "Verdant Regalia"),
+    ("nether", "🔥", "Nether", "Infernal Sovereign"),
+    ("end", "🌌", "The End", "Void Emperor"),
+)
+PLACAR_REIS_VAGO = "trono vazio, ninguém reina aqui ainda"
+PLACAR_REIS_DESAFIANTE = "desafiante: {nome} ({tempo})"
 PERFIL_DUELOS = "{div} · {elo} ELO ({v}V/{d}D)"
 PERFIL_ABATES = "{k} kill(s) · {m} morte(s) em PvP"
 
