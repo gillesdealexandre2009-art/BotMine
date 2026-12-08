@@ -82,7 +82,7 @@ class PendenciaClear(commands.Cog):
         enviar = getattr(ponte, "_enviar", None)
         if enviar is not None:
             try:
-                await enviar(guild.id, "mc_log", texto=f"🧹 Limpeza de inventário na fila do jogo para **{nome_mc}** (ação #{aid}); vale quando a conta estiver online.{aviso}")
+                await enviar(guild.id, "mc_vinculos", texto=f"🧹 Limpeza de inventário na fila do jogo para **{nome_mc}** (ação #{aid}); vale quando a conta estiver online.{aviso}")
             except Exception:
                 log.warning("Não consegui avisar o canal de logs da pendência", exc_info=True)
         log.info("Pendência única: limpeza_completa na fila para %s (ação %s)", nome_mc, aid)

@@ -62,7 +62,7 @@ async def montar(tmp_path, membros=()):
         get_cog=lambda _nome: None,
     )
     ponte = Ponte(bot)  # type: ignore[arg-type]
-    canais = {chave: CanalFalso() for chave in ("mc_chat", "mc_ip", "mc_historico", "mc_login", "mc_log", "mc_online")}
+    canais = {chave: CanalFalso() for chave in ("mc_chat", "mc_ip", "mc_historico", "mc_login", "mc_log", "mc_vinculos", "mc_online")}
 
     async def canal_mc(_gid, chave):
         return canais[chave]
@@ -515,7 +515,7 @@ def test_vincular_pelo_botao_ou_comando_avisa_o_canal_de_login(tmp_path):
             await ponte.responder_vinculo(interacao, "ZZZZZZ")  # errado
             await ponte.responder_vinculo(interacao, r["codigo"])  # certo (como no modal)
             await ponte.responder_vinculo(interacao, "ABCDEF")  # já ligada: o código nem é consumido
-            return respostas, canais["mc_log"].embeds
+            return respostas, canais["mc_vinculos"].embeds
         finally:
             await cliente.close()
             await banco.fechar()
@@ -536,7 +536,7 @@ def test_codigos_recusados_em_sequencia_bloqueiam_e_o_canal_nao_enche(tmp_path):
         banco, ponte, cliente, canais = await montar(tmp_path, [ana])
         try:
             resultados = [(await ponte.vincular_conta(ponte.bot.guilds[0], ana, f"ERRADO{i}"))[0] for i in range(7)]  # type: ignore[arg-type]
-            return resultados, canais["mc_log"].embeds
+            return resultados, canais["mc_vinculos"].embeds
         finally:
             await cliente.close()
             await banco.fechar()

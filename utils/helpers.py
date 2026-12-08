@@ -205,6 +205,21 @@ def faltas_no_canal(canal: discord.abc.GuildChannel, guild: discord.Guild, extra
 CANAL_ESPELHO = {"punicoes": "canal_equipe_logs_punicoes", "decisoes": "canal_equipe_registro_decisoes"}
 
 
+# Categoria de logs: cada tipo tem um canal cujo nome tem "log" e a palavra do tipo (ex.: "📝・log-mensagens", "🎭・log-cargos-apelidos").
+# Sem o canal, tudo cai no de logs gerais do /setup, como sempre foi.
+TIPOS_DE_LOG = ("mensagens", "entradas", "minecraft", "vinculos", "cargos", "moderacao", "financeiro", "diversos")
+
+
+async def canal_de_log(bot: "Kiza", guild: discord.Guild, tipo: str) -> Optional[discord.TextChannel]:
+    """O canal de log desse tipo (achado pelo nome, sem acento), ou None se a categoria de logs não tem esse canal."""
+    for c in getattr(guild, "channels", []):
+        if isinstance(c, discord.TextChannel):
+            palavras = _PALAVRAS.findall(sem_acento(c.name))
+            if "log" in palavras and tipo in palavras:
+                return c
+    return None
+
+
 async def enviar_log(
     bot: "Kiza",
     guild: discord.Guild,
@@ -214,10 +229,26 @@ async def enviar_log(
     arquivo: Optional[discord.File] = None,
     conteudo: Optional[str] = None,
     espelho: str = "punicoes",
+    tipo: Optional[str] = None,
 ) -> bool:
     """Envia algo para o canal de log configurado ('logs_mod' ou 'logs_gerais'). True se enviou.
     Os logs de moderação também são copiados para a equipe, se o canal existir: `espelho="punicoes"` (padrão) vai para #logs-punicoes
     (só ações punitivas) e `espelho="decisoes"` para #registro-de-decisoes (tíquetes, denúncias, cortes, ranks: atendimento, não punição)."""
+    tipo = tipo or ("moderacao" if canal_chave == "logs_mod" else "diversos" if canal_chave == "logs_gerais" else None)
+    dedicado = await canal_de_log(bot, guild, tipo) if tipo else None
+    if dedicado is not None and dedicado.permissions_for(guild.me).send_messages:
+        kw: dict[str, Any] = {"allowed_mentions": discord.AllowedMentions.none()}
+        if embed is not None:
+            kw["embed"] = embed
+        if arquivo is not None:
+            kw["file"] = arquivo
+        if conteudo is not None:
+            kw["content"] = conteudo
+        try:
+            await dedicado.send(**kw)
+            return True
+        except discord.HTTPException:
+            log.warning("Falha ao enviar log para #%s", dedicado.name, exc_info=True)
     if canal_chave == "logs_mod" and embed is not None:
         chave_espelho = CANAL_ESPELHO.get(espelho, CANAL_ESPELHO["punicoes"])
         destino_id = await bot.banco.get_config_int(guild.id, chave_espelho)

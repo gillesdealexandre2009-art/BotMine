@@ -42,7 +42,7 @@ from utils import incidentes as inc_regras
 from utils import permissoes
 from utils.divulgacao import ID_JOGO_BASE
 from utils.emojis_mc import discord_para_jogo, jogo_para_discord, mapa_de_emojis
-from utils.helpers import arquivo_banner, formatar_moeda, formatar_numero, hoje_e_ontem, nivel_por_xp, publicar_ou_editar, responder
+from utils.helpers import arquivo_banner, canal_de_log, formatar_moeda, formatar_numero, hoje_e_ontem, nivel_por_xp, publicar_ou_editar, responder
 from utils.permissoes import checar_membro, exigir_nivel
 from utils.pix import assinatura_valida
 
@@ -424,8 +424,12 @@ class Ponte(commands.Cog):
     async def canal_mc(self, guild_id: int, chave: str) -> Optional[discord.abc.Messageable]:
         """Canal da ponte: o do /setup (canal_<chave>) ou o padrão de config.MC_CANAIS_PADRAO.
 
-        "mc_log" é o registro de logins e vínculos para a staff: usa o canal de logs gerais do /setup (sem ele, não registra)."""
-        if chave == "mc_log":
+        "mc_log" (logins) e "mc_vinculos" (vínculos Discord/nick) são os registros da staff: usam os canais da categoria de logs ("log-minecraft", "log-vinculos") ou, sem eles, o de logs gerais do /setup."""
+        if chave in ("mc_log", "mc_vinculos"):
+            guild = self.bot.get_guild(guild_id)
+            dedicado = await canal_de_log(self.bot, guild, "minecraft" if chave == "mc_log" else "vinculos") if guild is not None else None
+            if dedicado is not None:  # categoria de logs: login no próprio canal; vínculos (Discord ligado ao nick) só para a administração
+                return dedicado
             chave = "logs_gerais"
             canal_id = await self.bot.banco.get_config_int(guild_id, "canal_logs_gerais")
             return await self._buscar_canal(canal_id)
@@ -1357,7 +1361,7 @@ class Ponte(commands.Cog):
         resultado, nome = await self.bot.banco.mc_vincular(guild.id, membro.id, codigo)
         ctx = await self._ctx_membro(guild.id, membro)
         if resultado == "ok":
-            await self._enviar(guild.id, "mc_log", embed=embeds.montar_vinculado(nome or "", ctx))
+            await self._enviar(guild.id, "mc_vinculos", embed=embeds.montar_vinculado(nome or "", ctx))
             entrada = self.bot.get_cog("Entrada")
             if entrada is not None:
                 await entrada.celebrar_vinculo(guild, membro, nome or "")  # type: ignore[attr-defined]
@@ -1372,7 +1376,7 @@ class Ponte(commands.Cog):
             agora = time.monotonic()
             if agora - self._ultimo_aviso_falha.get(membro.id, -1e9) >= TEMPO_FALHA_CODIGO:
                 self._ultimo_aviso_falha[membro.id] = agora
-                await self._enviar(guild.id, "mc_log", embed=embeds.montar_codigo_recusado(ctx))
+                await self._enviar(guild.id, "mc_vinculos", embed=embeds.montar_codigo_recusado(ctx))
         return resultado, nome
 
     async def responder_vinculo(self, interaction: discord.Interaction, codigo: str) -> None:
@@ -1465,7 +1469,7 @@ class Ponte(commands.Cog):
         if nick is not None:  # devolve o apelido de antes
             await nick.ao_desvincular(guild, membro.id)  # type: ignore[attr-defined]
         ctx = await self._ctx_membro(guild.id, membro)
-        await self._enviar(guild.id, "mc_log", embed=embeds.montar_desvinculado(nome, ctx, interaction.user.mention))
+        await self._enviar(guild.id, "mc_vinculos", embed=embeds.montar_desvinculado(nome, ctx, interaction.user.mention))
         await responder(
             interaction,
             textos.MC_DESVINCULO_OK.format(alvo=membro.mention, nome=discord.utils.escape_markdown(nome)),

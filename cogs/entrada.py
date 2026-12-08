@@ -57,7 +57,7 @@ class VerificacaoView(BaseView):
 
         await responder(interaction, textos.VERIFICACAO_OK)
         e = embed("✅ Verificação concluída", f"{membro.mention} aceitou as regras.", config.COR_OK)
-        await enviar_log(interaction.client, guild, "logs_gerais", embed=e)  # type: ignore[arg-type]
+        await enviar_log(interaction.client, guild, "logs_gerais", embed=e, tipo="entradas")  # type: ignore[arg-type]
 
 
 class Entrada(commands.Cog):

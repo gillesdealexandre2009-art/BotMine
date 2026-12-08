@@ -817,6 +817,16 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.48.4",
+        "Categoria de logs da equipe",
+        [
+            "📜 Nova categoria **LOGS**, só para a equipe, com um canal para cada tipo de registro: mensagens, entradas e saídas, Minecraft, vínculos, cargos e apelidos, moderação, financeiro e diversos",
+            "📝 O **log de mensagens** mostra editadas e apagadas (com quem apagou, quando o Discord informa). Canais que helpers não enxergam nunca entram nele",
+            "🚪 O log de entradas e saídas traz **quem entrou**, **quem aceitou as regras** e **quem saiu**, com o motivo da saída",
+            "⛏️ Entrar e sair do Minecraft têm canal próprio. Cada log só aparece para os cargos certos: helper, staff ou só administração e dono",
+        ],
+    ),
+    (
         "1.48.3",
         "Adeus explica o motivo da saída",
         [

@@ -24,8 +24,10 @@ def test_registro_de_login_vai_para_os_logs_gerais_e_nunca_para_o_canal_de_login
 
     canais = rodar(cenario)
     assert canais["mc_login"].enviadas == []  # o canal de login não recebe nada
-    titulos = [e.title for e in canais["mc_log"].embeds]
-    assert "🔗 Conta ligada" in titulos and "🔓 Login" in titulos and "🔒 Logout" in titulos and "⚠️ Código recusado" in titulos
+    logins = [e.title for e in canais["mc_log"].embeds]
+    vinculos = [e.title for e in canais["mc_vinculos"].embeds]  # vínculo Discord/nick vai para o canal só da administração, separado dos logins
+    assert "🔓 Login" in logins and "🔒 Logout" in logins and not any("Conta ligada" in t or "Código" in t for t in logins)
+    assert "🔗 Conta ligada" in vinculos and "⚠️ Código recusado" in vinculos
     assert len(canais["mc_chat"].embeds) == 2  # o chat-bridge segue com "entrou" e "saiu"
 
 

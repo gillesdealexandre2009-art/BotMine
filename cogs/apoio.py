@@ -618,7 +618,7 @@ class Apoio(commands.Cog):
         guild = self.bot.get_guild(guild_id)
         if guild is not None:
             try:
-                await enviar_log(self.bot, guild, "logs_gerais", embed=embed("💳 Apoio", texto))
+                await enviar_log(self.bot, guild, "logs_gerais", embed=embed("💳 Apoio", texto), tipo="financeiro")
             except discord.HTTPException:
                 log.warning("Não consegui avisar a staff", exc_info=True)
 

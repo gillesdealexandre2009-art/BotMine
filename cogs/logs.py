@@ -1,6 +1,7 @@
-"""Logs gerais: entradas/saídas, mensagens editadas/apagadas, mudanças de cargo e apelido."""
+"""Logs: entradas/saídas, mensagens editadas/apagadas, mudanças de cargo e apelido. Cada tipo vai para o seu canal da categoria de logs (utils.helpers.TIPOS_DE_LOG)."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import TYPE_CHECKING
 
@@ -9,7 +10,7 @@ from discord.ext import commands
 
 import config
 import textos
-from utils.helpers import embed, enviar_log, truncar
+from utils.helpers import canal_de_log, embed, enviar_log, truncar
 from utils.saida import descobrir
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -27,9 +28,33 @@ class Logs(commands.Cog):
         cfg = await self.bot.banco.cfg(guild.id)
         return str(canal_id) in (cfg.get("canal_logs_mod"), cfg.get("canal_logs_gerais"))
 
-    async def _log(self, guild: discord.Guild, e: discord.Embed) -> None:
+    async def _log(self, guild: discord.Guild, e: discord.Embed, tipo: str = "diversos") -> None:
         e.timestamp = discord.utils.utcnow()
-        await enviar_log(self.bot, guild, "logs_gerais", embed=e)
+        await enviar_log(self.bot, guild, "logs_gerais", embed=e, tipo=tipo)
+
+    async def _pode_logar_mensagem(self, guild: discord.Guild, origem: object) -> bool:
+        """O log de mensagens é lido por helpers, então NÃO registra mensagem de canal que algum leitor do log não enxerga (staff, admin, dono...).
+        Também ignora os próprios canais de log (evita log sobre log). Sem canal de log de mensagens, vale o comportamento de sempre."""
+        destino = await canal_de_log(self.bot, guild, "mensagens")
+        if destino is None:
+            return True
+        if getattr(origem, "id", 0) == destino.id or getattr(origem, "category_id", None) == destino.category_id:
+            return False
+        leitores = [alvo for alvo, ow in destino.overwrites.items() if isinstance(alvo, discord.Role) and not alvo.is_default() and not alvo.managed and ow.view_channel is True]
+        return all(origem.permissions_for(r).view_channel for r in leitores)  # type: ignore[attr-defined]
+
+    async def _quem_apagou(self, mensagem: discord.Message) -> str:
+        """Quem apagou a mensagem, quando foi outra pessoa (o Discord só registra apagamentos feitos por quem tem poder de moderar). Vazio se não achar."""
+        try:
+            await asyncio.sleep(1.2)  # o registro de auditoria chega um instante depois do evento
+            async for entrada in mensagem.guild.audit_logs(limit=6, action=discord.AuditLogAction.message_delete):  # type: ignore[union-attr]
+                recente = (discord.utils.utcnow() - entrada.created_at).total_seconds() < 15
+                canal_ok = getattr(entrada.extra, "channel", None) is not None and entrada.extra.channel.id == mensagem.channel.id
+                if recente and canal_ok and entrada.target is not None and entrada.target.id == mensagem.author.id and entrada.user is not None:
+                    return entrada.user.mention
+        except (discord.Forbidden, discord.HTTPException, AttributeError):
+            pass
+        return ""
 
     # ------------------------------------------------------------------ membros
     @commands.Cog.listener()
@@ -38,7 +63,7 @@ class Logs(commands.Cog):
         e = embed("📥 Entrou no servidor", f"{membro.mention} (`{membro.id}`)", config.COR_OK)
         e.add_field(name="Conta criada", value=f"<t:{criada}:R>")
         e.set_thumbnail(url=membro.display_avatar.url)
-        await self._log(membro.guild, e)
+        await self._log(membro.guild, e, "entradas")
 
     @commands.Cog.listener()
     async def on_member_remove(self, membro: discord.Member) -> None:
@@ -53,7 +78,7 @@ class Logs(commands.Cog):
                 e.add_field(name="Registro de auditoria", value=truncar(saida.motivo, 500), inline=False)
         if membro.joined_at is not None:
             e.add_field(name="Entrou", value=f"<t:{int(membro.joined_at.timestamp())}:R>")
-        await self._log(membro.guild, e)
+        await self._log(membro.guild, e, "entradas")
 
     @commands.Cog.listener()
     async def on_member_update(self, antes: discord.Member, depois: discord.Member) -> None:
@@ -65,30 +90,31 @@ class Logs(commands.Cog):
                 e.add_field(name="Adicionados", value=" ".join(r.mention for r in adicionados), inline=False)
             if removidos:
                 e.add_field(name="Removidos", value=" ".join(r.mention for r in removidos), inline=False)
-            await self._log(depois.guild, e)
+            await self._log(depois.guild, e, "cargos")
         if antes.nick != depois.nick:
             e = embed("✏️ Apelido alterado", f"{depois.mention} (`{depois.id}`)", config.COR_INFO)
             e.add_field(name="Antes", value=antes.nick or "*nenhum*")
             e.add_field(name="Depois", value=depois.nick or "*nenhum*")
-            await self._log(depois.guild, e)
+            await self._log(depois.guild, e, "cargos")
 
     # ------------------------------------------------------------------ mensagens
     @commands.Cog.listener()
     async def on_message_edit(self, antes: discord.Message, depois: discord.Message) -> None:
         if antes.guild is None or antes.author.bot or antes.content == depois.content:
             return
-        if await self._canal_de_log(antes.guild, antes.channel.id):
+        if await self._canal_de_log(antes.guild, antes.channel.id) or not await self._pode_logar_mensagem(antes.guild, antes.channel):
             return
         e = embed("✏️ Mensagem editada", f"{antes.author.mention} em {antes.channel.mention}  [ir]({depois.jump_url})", config.COR_INFO)  # type: ignore[union-attr]
         e.add_field(name="Antes", value=truncar(antes.content, 1000) or "*vazio*", inline=False)
         e.add_field(name="Depois", value=truncar(depois.content, 1000) or "*vazio*", inline=False)
-        await self._log(antes.guild, e)
+        e.set_footer(text=f"ID do autor: {antes.author.id}")
+        await self._log(antes.guild, e, "mensagens")
 
     @commands.Cog.listener()
     async def on_message_delete(self, mensagem: discord.Message) -> None:
         if mensagem.guild is None or mensagem.author.bot:
             return
-        if await self._canal_de_log(mensagem.guild, mensagem.channel.id):
+        if await self._canal_de_log(mensagem.guild, mensagem.channel.id) or not await self._pode_logar_mensagem(mensagem.guild, mensagem.channel):
             return
         if not mensagem.content and not mensagem.attachments:
             return
@@ -97,7 +123,11 @@ class Logs(commands.Cog):
             e.add_field(name="Conteúdo", value=truncar(mensagem.content, 1000), inline=False)
         if mensagem.attachments:
             e.add_field(name="Anexos", value=truncar("\n".join(a.filename for a in mensagem.attachments), 500), inline=False)
-        await self._log(mensagem.guild, e)
+        quem = await self._quem_apagou(mensagem)
+        if quem:
+            e.add_field(name="Apagada por", value=quem)
+        e.set_footer(text=f"ID do autor: {mensagem.author.id}")
+        await self._log(mensagem.guild, e, "mensagens")
 
 
 async def setup(bot: "Kiza") -> None:
