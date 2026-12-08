@@ -153,6 +153,14 @@ def resumo(nome: str, cor1: int, cor2: int, holo: bool, icone: str) -> str:
     return " · ".join(partes)
 
 
+def posicao_acima_da_equipe(posicao_pessoal: int, decorados: list[int]) -> Optional[int]:
+    """Onde pôr o cargo pessoal para a decoração da pessoa ficar POR CIMA do cargo de equipe/Kitsune/Apoiador dela.
+    `decorados` = posições dos outros cargos dela que têm cor ou ícone e estão acima do pessoal. None = já está por cima, não mexe.
+    Subindo de baixo, o cargo mais alto desce 1 e o pessoal assume a posição dele, ficando logo acima."""
+    acima = [p for p in decorados if p > posicao_pessoal]
+    return max(acima) if acima else None
+
+
 def _data_uri(arquivo: Path) -> str:
     return "data:image/png;base64," + base64.b64encode(arquivo.read_bytes()).decode()
 
@@ -471,6 +479,10 @@ class Atelie(commands.Cog):
                         await self.bot.banco.atelie_medalha_revogar(depois.guild.id, depois.id, rid)
             if mudou_cargos or antes.premium_since != depois.premium_since:
                 await self._conferir_beneficio(depois)
+            if mudou_cargos:  # virou equipe/Kitsune depois de criar o cargo: a decoração sobe
+                pessoal = await self.bot.banco.atelie_cargo_obter(depois.guild.id, depois.id)
+                if pessoal is not None:
+                    await self.subir_sobre_a_equipe(depois, int(pessoal["role_id"]))
         except Exception:
             log.exception("Falha no Ateliê ao atualizar %s", depois.id)
 
@@ -492,6 +504,26 @@ class Atelie(commands.Cog):
         if rid and (r := guild.get_role(rid)):
             return r
         return next((r for r in guild.roles if sem_acento(r.name) == "cores" and not r.managed), None)
+
+    async def subir_sobre_a_equipe(self, membro: discord.Member, role_id: int) -> bool:
+        """Equipe/Kitsune/Apoiador têm cor e ícone próprios; o cargo pessoal fica abaixo e a decoração escolhida nunca aparecia. Aqui ele sobe
+        para logo acima do cargo decorado mais alto da pessoa (só a posição muda: o cargo continua sem permissões, e o cargo de equipe segue
+        valendo para nível, acesso e agrupamento na lista). Devolve True se moveu."""
+        guild = membro.guild
+        role = guild.get_role(role_id)
+        if role is None or not pode_gerenciar_cargo(guild, role):
+            return False
+        decorados = [r.position for r in membro.roles
+                     if r.id != role_id and not r.managed and not r.is_default() and (r.color.value or r.display_icon)]
+        alvo = posicao_acima_da_equipe(role.position, decorados)
+        if alvo is None:
+            return False
+        try:
+            await guild.edit_role_positions({discord.Object(id=role_id): alvo}, reason="Kiza: Ateliê (decoração por cima do cargo de equipe)")
+        except discord.HTTPException:
+            log.warning("Não consegui subir o cargo pessoal %s sobre a equipe", role_id, exc_info=True)
+            return False
+        return True
 
     async def remover_cargo(self, guild: discord.Guild, user_id: int) -> bool:
         atual = await self.bot.banco.atelie_cargo_obter(guild.id, user_id)
@@ -523,6 +555,8 @@ class Atelie(commands.Cog):
                     membro = guild.get_member(int(linha["user_id"]))
                     if membro is None or guild.get_role(int(linha["role_id"])) is None or await self.tipo_membro(membro) is None:
                         await self.remover_cargo(guild, int(linha["user_id"]))
+                    else:
+                        await self.subir_sobre_a_equipe(membro, int(linha["role_id"]))
             except Exception:
                 log.exception("Falha na manutenção do Ateliê em %s", guild.id)
 
@@ -775,6 +809,7 @@ class Atelie(commands.Cog):
         if atual is not None and guild.get_role(atual["role_id"]) is not None:
             await self.bot.http.request(Route("PATCH", "/guilds/{guild_id}/roles/{role_id}", guild_id=guild.id, role_id=atual["role_id"]),
                                         json=payload, reason="Kiza: Ateliê (cargo pessoal)")
+            await self.subir_sobre_a_equipe(membro, atual["role_id"])
             return atual["role_id"]
         ancora = await self._ancora(guild)
         if ancora is None:
@@ -786,6 +821,7 @@ class Atelie(commands.Cog):
             await guild.edit_role_positions({discord.Object(id=role_id): ancora.position + 1}, reason="Kiza: Ateliê (cargo pessoal)")
         except discord.HTTPException:
             log.warning("Não consegui posicionar o cargo pessoal %s", role_id, exc_info=True)
+        await self.subir_sobre_a_equipe(membro, role_id)
         return role_id
 
     async def remover_cargo_pedido(self, interaction: discord.Interaction, view: MeuCargoView) -> None:

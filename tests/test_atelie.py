@@ -7,7 +7,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 from cogs.atelie import (
-    Atelie, HOLO, MAX_PESSOAIS, PALETA, contraste_escuro, cores_payload, ler_cor, legivel, limpar_nome, plano_medalhas, resumo, tipo_do_beneficio,
+    Atelie, HOLO, MAX_PESSOAIS, PALETA, contraste_escuro, cores_payload, ler_cor, legivel, limpar_nome, plano_medalhas, posicao_acima_da_equipe, resumo,
+    tipo_do_beneficio,
     validar_nome,
 )
 from database import Banco
@@ -93,14 +94,22 @@ def test_banco_medalhas_e_cargo_pessoal():
 
 
 # ------------------------------------------------------------------ cog com Discord de mentira
+class Papel(SimpleNamespace):
+    def __lt__(self, outro):  # o bot está acima de todos os cargos de mentira
+        return True
+
+    def is_default(self):
+        return False
+
+
 def cargo(rid, nome, pos=1, managed=False):
-    return SimpleNamespace(id=rid, name=nome, position=pos, managed=managed)
+    return Papel(id=rid, name=nome, position=pos, managed=managed, color=SimpleNamespace(value=0), display_icon=None)
 
 
 def montar(b, roles, booster=False, kitsune_id=None, apoiador_id=None, features=("ENHANCED_ROLE_COLORS",)):
     http = SimpleNamespace(request=AsyncMock(return_value={"id": "900"}))
     bot = SimpleNamespace(banco=b, guilds=[], http=http, get_cog=lambda n: None)
-    guild = SimpleNamespace(id=G, roles=roles, features=list(features), edit_role_positions=AsyncMock(), get_role=lambda rid: next((r for r in roles if r.id == rid), None))
+    guild = SimpleNamespace(id=G, me=SimpleNamespace(top_role=None), roles=roles, features=list(features), edit_role_positions=AsyncMock(), get_role=lambda rid: next((r for r in roles if r.id == rid), None))
     membros_roles = [r for r in roles if r.id in {x for x in (kitsune_id, apoiador_id) if x}]
     membro = SimpleNamespace(id=7, bot=False, guild=guild, roles=membros_roles, premium_since=object() if booster else None, add_roles=AsyncMock())
     guild.get_member = lambda uid: membro if uid == 7 else None
@@ -285,3 +294,34 @@ def test_meu_perfil_salva_visual_frase_e_alternancias():
             await cog.perfil_mudar(inter, view, cor_nome=0, cena="", tom="")
             assert await b.perfil_visual_obter(G, 7) == {"cor_nome": 0, "cena": "", "tom": ""}
     asyncio.run(c())
+
+
+# ------------------------------------------------------------------ decoração por cima do cargo de equipe
+def test_posicao_acima_da_equipe():
+    assert posicao_acima_da_equipe(72, [90, 86]) == 90  # sobe até o cargo decorado mais alto
+    assert posicao_acima_da_equipe(95, [90, 86]) is None  # já está por cima
+    assert posicao_acima_da_equipe(72, []) is None  # sem cargo decorado: não mexe
+
+
+def _papel(rid, pos, cor=0, icone=None, managed=False):
+    return Papel(id=rid, position=pos, color=SimpleNamespace(value=cor), display_icon=icone, managed=managed)
+
+
+def test_cargo_pessoal_sobe_sobre_staff_e_kitsune_sem_mexer_em_quem_nao_tem():
+    pessoal, staff, kitsune, cor_simples = _papel(900, 72, cor=0xE37CA6), _papel(90, 90, cor=0xFF8C00, icone="i"), _papel(86, 86, icone="k"), _papel(60, 60, cor=1)
+    guild = SimpleNamespace(me=SimpleNamespace(top_role=None), edit_role_positions=AsyncMock(), get_role=lambda rid: pessoal if rid == 900 else None)
+
+    async def rodar(roles):
+        guild.edit_role_positions.reset_mock()
+        membro = SimpleNamespace(guild=guild, roles=roles)
+        movido = await Atelie.subir_sobre_a_equipe(SimpleNamespace(), membro, 900)
+        return movido, guild.edit_role_positions.await_args
+
+    movido, chamada = asyncio.run(rodar([pessoal, staff, kitsune, cor_simples]))
+    assert movido and list(chamada.args[0].values()) == [90]  # logo acima do Staff, o mais alto dos decorados
+    movido, chamada = asyncio.run(rodar([pessoal, kitsune]))
+    assert movido and list(chamada.args[0].values()) == [86]
+    movido, chamada = asyncio.run(rodar([pessoal, cor_simples]))  # só cargo de cor comum, que já está abaixo
+    assert not movido and chamada is None
+    movido, chamada = asyncio.run(rodar([pessoal, _papel(99, 99, cor=5, managed=True)]))  # bots/integrações não contam
+    assert not movido and chamada is None

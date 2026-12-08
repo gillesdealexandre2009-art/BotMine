@@ -864,6 +864,15 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.49.1",
+        "Ateliê: a sua decoração fica por cima do cargo de equipe",
+        [
+            "🎨 Quem é da equipe, Kitsune ou Apoiador e criou o **cargo pessoal** no Ateliê agora vê a **cor e o ícone dele por cima** do cargo de equipe. Antes o cargo de equipe sempre vencia e a decoração não aparecia",
+            "🔒 Só a posição do cargo pessoal muda: ele continua **sem permissões**. O cargo de equipe segue valendo para nível, acesso, comandos e para o agrupamento na lista de membros",
+            "🔄 Funciona sozinho: ao criar ou editar o cargo, ao ser promovido e na manutenção de hora em hora",
+        ],
+    ),
+    (
         "1.49.0",
         "THE THREE CROWNS: os reis das três dimensões",
         [
