@@ -108,6 +108,7 @@ class Reis(commands.Cog):
             if r["coroacoes"]:
                 await self._depois_de_coroar(gid, r["coroacoes"])
             self._cache_jogo.pop(gid, None)
+            await self._atualizar_placar(gid)
         return {"ok": r["ok"], "motivo": r["motivo"], "avisos": self.esvaziar_avisos()}
 
     def esvaziar_avisos(self) -> list[str]:
@@ -137,12 +138,24 @@ class Reis(commands.Cog):
                 await self.sincronizar_cargos(guild)
             except Exception:
                 log.exception("Não consegui sincronizar os cargos dos reis")
+        await self._atualizar_placar(gid)
 
     async def _canal(self, guild: discord.Guild) -> Optional[discord.TextChannel]:
         canal = await canal_da_funcao(self.bot, guild, "reis")
         if canal is None:
             canal = await canal_da_funcao(self.bot, guild, "placares")
         return canal if isinstance(canal, discord.TextChannel) else None
+
+    async def _atualizar_placar(self, gid: int) -> None:
+        """O placar "Os Três Reis" muda na hora (não espera a volta de 30 min dos placares). Só edita o que mudou."""
+        guild = self.bot.get_guild(gid)
+        placares = self.bot.get_cog("Placares")
+        if guild is None or placares is None:
+            return
+        try:
+            await placares.publicar(guild)  # type: ignore[attr-defined]
+        except Exception:
+            log.exception("Não consegui atualizar o placar dos reis")
 
     async def _anunciar_coroacao(self, guild: discord.Guild, ev: dict[str, Any]) -> None:
         canal = await self._canal(guild)

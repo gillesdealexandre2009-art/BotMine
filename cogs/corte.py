@@ -361,7 +361,7 @@ class Corte(commands.Cog):
         if grave:
             canal_ap = await self._canal_aprovacoes(guild)
             if canal_ap is None:
-                await responder(interaction, "⚠️ Punição grave precisa do canal #aprovacoes. Peça a um Admin para rodar `/setup-equipe`.")
+                await responder(interaction, "⚠️ Punição grave precisa do canal #aprovacoes. Peça a um Admin para rodar `/administracao setup`.")
                 return
         elif not await self._permite(interaction.user, m.permissao):
             await responder(interaction, f"⛔ Você não tem a permissão `{m.permissao}` para aplicar esta medida.")

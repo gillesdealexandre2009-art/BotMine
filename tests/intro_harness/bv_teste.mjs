@@ -16,7 +16,7 @@ function chega(primeira = true) {
 }
 const entrar = (p) => { T.spawn({ player: p, initialSpawn: true }); };
 const titulos = (p) => T.bv.titulos.filter((t) => t[0] === p.name).length;
-const reset = () => { T.bv.titulos.length = 0; T.bv.prontinho.length = 0; T.bv.iniciar = false; T.bv.naIntro = false; T.bv.listeners.length === 0 || 0; };
+const reset = () => { T.bv.titulos.length = 0; T.bv.prontinho.length = 0; T.bv.iniciar = false; T.bv.devida = false; T.bv.naIntro = false; T.bv.listeners.length === 0 || 0; };
 const listener = T.bv.listeners[0];
 
 // A) vínculo obrigatório e sem introdução: nada de boas-vindas enquanto a conta não for vinculada
@@ -50,6 +50,14 @@ T.bv.resolvido = true; avancar(25); ok(titulos(d) === 1 && !d.hasTag(TAG), "vinc
 T.bv.naIntro = true; T.bv.resolvido = true;
 const e = chega(false); e.addTag(TAG); entrar(e); avancar(45 + 100);
 ok(titulos(e) === 0 && e.hasTag(TAG), "voltou no meio da introdução: nada de chegada completa ainda");
+
+// G) a introdução vale, mas o teletransporte foi recusado: NÃO pula a introdução, tenta de novo até conseguir
+T.bv.naIntro = false; T.bv.devida = true; T.bv.iniciar = false; T.bv.resolvido = true;
+const g = chega(); entrar(g); avancar(45 + 400);
+ok(g.hasTag(TAG) && titulos(g) === 0, "teletransporte recusado: continua pendente, sem chegada completa (não pula a introdução)");
+T.bv.iniciar = true; avancar(100);
+ok(g.hasTag(TAG) && titulos(g) === 0, "na próxima tentativa a introdução leva a pessoa e a chegada completa fica para o fim dela");
+T.bv.devida = false; T.bv.iniciar = false;
 
 // F) jogador antigo (sem a tag): nada muda
 T.bv.naIntro = false; const f = chega(false); entrar(f); avancar(45 + 100);

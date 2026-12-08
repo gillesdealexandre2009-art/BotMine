@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.49.2"
+VERSAO = "1.49.3"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -232,7 +232,7 @@ CANAIS_CONFIG = {
     "novato": "Guia do novato (só quem tem o cargo Novato vê; a Kiza publica o passo a passo)",
     "changelog": "Changelog (novidades da Kiza)",
     "placares": "Placares (ranking de call, maior sessão de jogo e mais tempo de jogo)",
-    "reis": "Reis (anúncios de coroação e de roubo de tempo do THE THREE CROWNS; sem canal, uso o de placares)",
+    "reis": "Reis (anúncios de coroação e de roubo de tempo do THE THREE CROWNS; sem canal configurado, uso o canal histórico e, na falta dele, o de placares)",
     "comandos": "Comandos (guia dos comandos)",
     "duvidas": "Dúvidas (fórum ou texto: perguntas frequentes)",
     "chat": "Chat principal (pergunta do dia, drops, conversa)",
@@ -273,7 +273,7 @@ CANAIS_POR_NOME = {
     "kitsune": "kitsune",
     "lore": "lore",
     "novato": "novato",
-    "reis": "reis",
+    "reis": "historico",  # os avisos de coroação moram no canal histórico (a história do servidor)
     "apresentacoes": "apresentacoes",
     "changelog": "changelog",
     "comandos": "comandos",
@@ -528,6 +528,8 @@ AJUSTES = {
     "seguranca_novo_ligado": (1, 0, 1, "1 = contas novas não mandam link/convite/menções logo depois de entrar"),
     "seguranca_novo_minutos": (10, 1, 120, "Minutos depois da entrada em que vale o limite de conta nova"),
     "seguranca_conta_nova_dias": (3, 1, 90, "Conta com menos dias que isto conta como nova no limite"),
+    "seguranca_kick1mes": (1, 0, 1, "1 = anti-alt: conta do Discord com menos dias que o limite abaixo é expulsa ao entrar, com aviso no privado (/kick1mes on|off)"),
+    "seguranca_kick1mes_dias": (30, 7, 90, "Idade mínima da conta do Discord para entrar (dias), com o anti-alt /kick1mes ligado"),
     "seguranca_golpe": (1, 0, 1, "1 = apaga links de golpe (falso nitro/presente/Steam) e dá timeout curto"),
     "div_dias": (30, 1, 365, "Divulgação: dias de monitoramento de cada campanha (conta a partir do registro da publicação)"),
     "div_max_pendentes": (3, 1, 20, "Divulgação: pedidos em análise ao mesmo tempo, por pessoa"),

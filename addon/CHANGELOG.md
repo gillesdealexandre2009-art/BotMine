@@ -4,6 +4,15 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 08/12/2026: a introdução não deixa mais ninguém passar batido
+
+🎬 **Introdução garantida:** quem entrava pela primeira vez e tinha o teletransporte para a introdução recusado (por exemplo, por uma espera ou bloqueio na hora) **pulava a introdução**. Agora o jogo **tenta de novo a cada 4 segundos** até levar a pessoa, e ela não fica presa na tela do código enquanto isso.
+🔁 **Foguinho refaz:** o **FOGUINHO1974**, que perdeu a introdução, volta a ser recém-chegado e passa por **ela inteira e pelos primeiros passos** na próxima vez que entrar (uma vez só).
+
+🧪 Testado: checagem de tipos e testes de fiação. **Não testado dentro do jogo e ainda não enviado ao servidor.** Addon BP 0.3.173.
+
+---
+
 ## 08/12/2026: THE THREE CROWNS, os reis das três dimensões
 
 👑 **Reis das dimensões:** em cada dimensão (Overworld, Nether e The End) reina quem acumulou **mais tempo ativo** nela desde o lançamento. Parado (AFK) por mais de 5 min não conta. Quem é rei ganha uma **coroa flutuando sobre a cabeça** (cada dimensão tem a sua: Verdant Regalia, Infernal Sovereign e Void Emperor), a linha **REI** em cima do nome e o ícone da coroa no chat. A coroa some na sua própria tela, para não atrapalhar a visão.

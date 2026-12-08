@@ -1,5 +1,5 @@
 import { T } from "./stubs.mjs";
-T.bv = { titulos: [], kits: 0, anuncios: [], dados: new Map(), prontinho: [], iniciar: false, naIntro: false, listeners: [], resolvido: false, sons: [] };
+T.bv = { titulos: [], kits: 0, anuncios: [], dados: new Map(), prontinho: [], iniciar: false, devida: false, naIntro: false, listeners: [], resolvido: false, sons: [] };
 export const ITEM_MENU = "vulpus:menu";
 export const registrarComando = () => {};
 const dados = (p) => { if (!T.bv.dados.has(p.id)) T.bv.dados.set(p.id, { primeira: 0, ultimaVez: 0, recebeuItem: false, ajustes: { sons: true } }); return T.bv.dados.get(p.id); };
@@ -26,3 +26,6 @@ export const simularNovatoSeListado = () => {};
 export const falaProntinho = (p) => { T.bv.prontinho.push(p.name); };
 export const iniciarIntro = () => T.bv.iniciar;
 export const naIntro = () => T.bv.naIntro;
+export const introDevida = () => T.bv.devida || T.bv.iniciar;
+export const refazerIntroSeListado = () => false;
+export const reiniciarNovato = () => {};

@@ -73,7 +73,12 @@ def test_dono_reinicia_o_progresso_de_novato_de_uma_pessoa():
 
 def test_novato_que_ja_tinha_entrado_antes_tambem_e_levado_e_o_motivo_vai_para_o_log():
     b = ler("sistemas/boas_vindas.js")
-    assert "naIntro(player) || iniciarIntro(player)" in b
+    assert "if (iniciarIntro(player)) return;" in b and "introDevida(player)" in b
+    # uma recusa do teletransporte NÃO faz o novato pular a introdução: tenta de novo a cada 4 s (só cai no fluxo antigo se a intro não vale para ele)
+    corpo = b[b.index("function levarParaIntro"):b.index("function receber")]
+    assert "levarParaIntro(player, tentativa + 1)" in corpo and "aguardarVinculo(player, concluirChegada)" in corpo
+    assert corpo.index("introDevida(player)") < corpo.index("iniciarIntro(player)") < corpo.index("tentativa + 1")
+    assert "p.hasTag(TAG_CHEGADA_PENDENTE)" in ler("sistemas/intro_dimensao.js")  # enquanto espera, o vínculo não o trava
     i = ler("sistemas/intro_dimensao.js")
     assert "não foi levado: o fluxo não está valendo" in i and "o teletransporte foi recusado" in i
 
@@ -129,3 +134,12 @@ def test_staff_da_lista_passa_pela_introducao_como_jogador_novo_e_recebe_o_recad
     assert "textos.RECADO_KOPE" in i and "KOPE> eu te amo meu amor ksks, espero q tenha curtido OwO" in ler("textos/intro.js")
     b = ler("sistemas/boas_vindas.js")
     assert "simularNovatoSeListado(player)" in b and "if (initialSpawn)" in b
+
+
+def test_foguinho_refaz_a_introducao_uma_vez_ao_entrar():
+    i = ler("sistemas/intro_dimensao.js")
+    assert 'REFAZER_AO_ENTRAR = Object.freeze(["foguinho1974"])' in i
+    corpo = i[i.index("export function refazerIntroSeListado"):i.index("/** Encerra o teste definitivo")]
+    assert "TAG_INTRO_REFEITA" in corpo and "reiniciarIntroDe(p)" in corpo and corpo.index("addTag(TAG_INTRO_REFEITA)") < corpo.index("reiniciarIntroDe(p)")
+    b = ler("sistemas/boas_vindas.js")
+    assert "refazerIntroSeListado(player)) reiniciarNovato(player)" in b

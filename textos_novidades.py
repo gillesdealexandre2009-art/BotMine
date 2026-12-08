@@ -4,12 +4,21 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.49.2"
-MANCHETE_INFO = "Ateliê: sua decoração por cima do cargo de equipe"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+VERSAO_INFO = "1.49.3"
+MANCHETE_INFO = "Anti-alt: contas com menos de 30 dias são expulsas com aviso"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "kick1mes", "Anti-alt (/kick1mes)", "Expulsão automática de contas novas", "🛡️ Anti-alt: /kick1mes",
+        "**O que é:** quem entra com a conta do Discord criada há **menos de 30 dias** recebe um aviso no privado e é expulso na hora. Já vem **ligado**.\n"
+        "**Comandos:** `/kick1mes on` e `/kick1mes off` (Admin) ligam e desligam. `/kick1mes liberar` (equipe) deixa uma pessoa de conta nova entrar **uma vez**; depois da entrada a exceção some.\n"
+        "**Ajustes (`/ajustes`):** `seguranca_kick1mes` (liga/desliga) e `seguranca_kick1mes_dias` (7 a 90, padrão 30).\n"
+        "**Quem passa:** equipe, o dono do servidor, bots e quem foi liberado. Quem expulsou aparece nos logs de moderação (com aviso de privado fechado, quando for o caso) e o `/seguranca status` mostra o estado.\n"
+        "**Limites:** o Minecraft Bedrock não informa a data de criação da conta Xbox, então o jogo só é coberto pelo vínculo obrigatório com o Discord (`/minecraft vincular`). O modo raid continua valendo para quem passa.\n"
+        "**Mudou de lugar:** o antigo `/setup-equipe` foi removido (só apontava para `/administracao setup`).",
+    ),
     (
         "reis", "THE THREE CROWNS", "Reis das dimensões: como funciona e administrar", "👑 THE THREE CROWNS (Monarquia Dimensional)",
         "**O que é:** em cada dimensão (Overworld, Nether, The End) reina quem acumulou **mais tempo ativo** nela desde o lançamento. AFK não soma (padrão: 5 min parado). Empate mantém o rei de antes.\n"
@@ -261,13 +270,6 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "• `/info`: tempo de jogo, maior sessão, call e posição nos placares (só você vê).\n"
         "• `/fidelidade`: cada requisito com barra de progresso e o que falta para Helper.\n\n"
         "Se a imagem falhar por qualquer motivo, o comando responde com o embed de antes: nada some. O código fica em `utils/painel.py` (peças) e `utils/icones.py` (ícones desenhados em código).",
-    ),
-    (
-        "banners", "Banners", "90 banners e como refazer", "🎨 Banners do Discord",
-        "• **90 banners** (5 por assunto) em `assets/banners/`: boas-vindas, bump, novidades, comandos, cores, dúvidas, regras, tickets, verificação, IP, Kitsune, lore e mais. A Kiza **sorteia** entre as variações de cada assunto.\n"
-        "• Parcerias: banners `parcerias`, `pedir_parceria`, `requisitos` e os infográficos `parcerias_modalidades`, `parcerias_passos`, `requisitos_tabela` (usados pelos painéis do `/setup`).\n"
-        "• As artes da Nagatoro vêm da `NAGATORO_REFERENCE_LIBRARY` e os **créditos** de cada imagem estão em `tools/banners/CREDITOS.md` e na página `/creditos/` do site.\n"
-        "• Refazer: `node tools/banners/gerar_banners.mjs [nome]` (texto e imagens em `tools/banners/banners.json`); `python tools/banners/definir_banners.py` redistribui as imagens.",
     ),
     (
         "kiza", "A Kiza", "Corpo novo, conhecimento e apelido", "🦊 A Kiza",

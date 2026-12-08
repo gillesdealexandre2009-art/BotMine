@@ -197,6 +197,8 @@ class Seguranca(commands.Cog):
         if membro.bot or await self.raid_manual(guild.id):  # o modo manual é o mais duro e quem manda
             return
         agora = discord.utils.utcnow().timestamp()
+        if await self._kick_conta_nova(membro, agora):
+            return
         idade = seg.idade_conta_s(membro.created_at.timestamp(), agora)
 
         if await self.suave_ativo(guild.id):
@@ -219,6 +221,54 @@ class Seguranca(commands.Cog):
         )
         if disparo is not None:
             await self._disparar(guild, disparo, agora)
+
+    async def _liberados_kick(self, guild_id: int) -> list[int]:
+        bruto = await self.bot.banco.get_config(guild_id, "kick1mes_liberados", "") or ""
+        return [int(x) for x in bruto.split(",") if x.strip().isdigit()]
+
+    async def _kick_conta_nova(self, membro: discord.Member, agora: float) -> bool:
+        """Anti-alt: conta do Discord com menos de `seguranca_kick1mes_dias` dias leva aviso no privado e é expulsa. True se expulsou.
+        Equipe, dono e quem a equipe liberou (`/kick1mes liberar`, vale uma entrada) passam."""
+        guild, banco = membro.guild, self.bot.banco
+        if await banco.ajuste(guild.id, "seguranca_kick1mes") != 1:
+            return False
+        dias = await banco.ajuste(guild.id, "seguranca_kick1mes_dias")
+        if not seg.conta_nova(membro.created_at.timestamp(), agora, dias):
+            return False
+        liberados = await self._liberados_kick(guild.id)
+        if membro.id in liberados:
+            liberados.remove(membro.id)
+            await banco.set_config(guild.id, "kick1mes_liberados", ",".join(map(str, liberados)) or None)
+            return False
+        if membro.id == getattr(guild, "owner_id", None) or await self._isento(membro):
+            return False
+        liberada_em = int(membro.created_at.timestamp() + dias * 86400)
+        avisou = True
+        try:
+            await membro.send(
+                embed=embed(
+                    textos.SEG_KICK1MES_DM_TITULO,
+                    textos.SEG_KICK1MES_DM.format(servidor=guild.name, dias=dias, quando=f"<t:{liberada_em}:D>", relativo=f"<t:{liberada_em}:R>"),
+                )
+            )
+        except (discord.Forbidden, discord.HTTPException):
+            avisou = False  # DM fechada: expulsa do mesmo jeito
+        try:
+            await membro.kick(reason=textos.SEG_KICK1MES_MOTIVO.format(dias=dias))
+        except discord.HTTPException:
+            log.warning("Não consegui expulsar a conta nova %s (hierarquia ou permissão)", membro.id, exc_info=True)
+            return False
+        e = embed(
+            textos.SEG_KICK1MES_LOG_TITULO,
+            textos.SEG_KICK1MES_LOG.format(
+                quem=f"{membro.mention} (`{membro.id}`)",
+                criada=f"<t:{int(membro.created_at.timestamp())}:R>",
+                dias=dias,
+                aviso="✅ avisada no privado" if avisou else "⚠️ privado fechado, não deu para avisar",
+            ),
+        )
+        await enviar_log(self.bot, guild, "logs_mod", embed=e)
+        return True
 
     async def _timeout_raid(self, membro: discord.Member) -> bool:
         minutos = await self.bot.banco.ajuste(membro.guild.id, "seguranca_raid_timeout_min")
@@ -333,6 +383,32 @@ class Seguranca(commands.Cog):
     # ------------------------------------------------------------------ comandos
     seguranca = app_commands.Group(name="seguranca", description="Proteção do servidor.", guild_only=True)
 
+    # ------------------------------------------------------------------ /kick1mes (anti-alt)
+    kick1mes = app_commands.Group(name="kick1mes", description="Expulsa sozinho contas do Discord muito novas (anti-alt).", guild_only=True)
+
+    @kick1mes.command(name="on", description="(Admin) Liga: contas com menos de 1 mês levam aviso no privado e são expulsas ao entrar.")
+    @exigir_nivel(config.NIVEL_ADMIN)
+    async def kick1mes_on(self, interaction: discord.Interaction) -> None:
+        await self.bot.banco.definir_ajuste(interaction.guild_id, "seguranca_kick1mes", 1)  # type: ignore[arg-type]
+        dias = await self.bot.banco.ajuste(interaction.guild_id, "seguranca_kick1mes_dias")  # type: ignore[arg-type]
+        await responder(interaction, textos.SEG_KICK1MES_LIGADO.format(dias=dias))
+
+    @kick1mes.command(name="off", description="(Admin) Desliga a expulsão automática de contas novas.")
+    @exigir_nivel(config.NIVEL_ADMIN)
+    async def kick1mes_off(self, interaction: discord.Interaction) -> None:
+        await self.bot.banco.definir_ajuste(interaction.guild_id, "seguranca_kick1mes", 0)  # type: ignore[arg-type]
+        await responder(interaction, textos.SEG_KICK1MES_DESLIGADO)
+
+    @kick1mes.command(name="liberar", description="(Staff) Deixa uma pessoa de conta nova entrar uma vez, sem ser expulsa.")
+    @app_commands.describe(usuario="Quem pode entrar (pode já ter sido expulsa; use o ID se ela não aparecer)")
+    @exigir_nivel(config.NIVEL_STAFF)
+    async def kick1mes_liberar(self, interaction: discord.Interaction, usuario: discord.User) -> None:
+        liberados = await self._liberados_kick(interaction.guild_id)  # type: ignore[arg-type]
+        if usuario.id not in liberados:
+            liberados.append(usuario.id)
+        await self.bot.banco.set_config(interaction.guild_id, "kick1mes_liberados", ",".join(map(str, liberados[-200:])))  # type: ignore[arg-type]
+        await responder(interaction, textos.SEG_KICK1MES_LIBERADO.format(quem=usuario.mention))
+
     @seguranca.command(name="status", description="Mostra o estado de cada camada de proteção.")
     @exigir_nivel(config.NIVEL_STAFF)
     async def status(self, interaction: discord.Interaction) -> None:
@@ -366,6 +442,7 @@ class Seguranca(commands.Cog):
             value=f"{liga('seguranca_novo_ligado')}: {aj['seguranca_novo_minutos']} min, conta < {aj['seguranca_conta_nova_dias']} dias",
         )
         e.add_field(name="Links de golpe", value=liga("seguranca_golpe"))
+        e.add_field(name="Anti-alt (/kick1mes)", value=f"{liga('seguranca_kick1mes')}: conta < {aj['seguranca_kick1mes_dias']} dias é expulsa com aviso")
 
         regras = await seg.listar_regras(guild)
         if regras is None:

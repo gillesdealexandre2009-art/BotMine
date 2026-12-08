@@ -13,7 +13,8 @@ import { diaBrasilia, erro, msg, ok, registrarErro, som } from "../core/util.js"
 import * as textos from "../textos/boas_vindas.js";
 import * as textosNovato from "../textos/novato.js";
 import { adicionarCaudas } from "./caudas.js";
-import { aoLiberarIntro, aoTesteDefinitivo, falaProntinho, iniciarIntro, naIntro, simularNovatoSeListado } from "./intro_dimensao.js";
+import { reiniciarNovato } from "./novato.js";
+import { aoLiberarIntro, aoTesteDefinitivo, falaProntinho, introDevida, iniciarIntro, naIntro, refazerIntroSeListado, simularNovatoSeListado } from "./intro_dimensao.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {"entregue" | "tinha" | "cheio"} ResultadoItem */
@@ -234,6 +235,28 @@ aoLiberarIntro((p) => aguardarVinculo(p, concluirChegada));
 // o teste DEFINITIVO do dono termina mostrando a chegada completa de mentira (sem entregar kit, pagar nem avisar o servidor)
 aoTesteDefinitivo((p) => simularChegada(p));
 
+/** De quanto em quanto tempo a introdução tenta de novo quando o teletransporte foi recusado (ticks). */
+const TICKS_RETENTAR_INTRO = 80;
+
+/**
+ * Leva a pessoa à introdução. Se ela DEVE fazê-la (fluxo valendo) e o teletransporte foi recusado (combate, minigame, espera...), tenta de novo
+ * a cada 4 s até conseguir ou ela sair do jogo (a chegada continua pendente e volta a tentar na próxima entrada). Só cai no fluxo antigo (chegada
+ * direto, sem introdução) quando a introdução não vale para a pessoa: desligada, equipe ou já feita. Antes, UMA recusa fazia o novato pular a introdução.
+ * @param {Player} player
+ * @param {number} [tentativa]
+ */
+function levarParaIntro(player, tentativa = 0) {
+  try {
+    if (!player.isValid || !player.hasTag(TAG_CHEGADA_PENDENTE) || naIntro(player)) return;
+    if (!introDevida(player)) return aguardarVinculo(player, concluirChegada);
+    if (iniciarIntro(player)) return;
+    if (tentativa === 0) console.warn(`[Vulpus] Introdução: ${player.name} ainda não foi levado; vou tentar de novo a cada 4 s`);
+    system.runTimeout(() => levarParaIntro(player, tentativa + 1), TICKS_RETENTAR_INTRO);
+  } catch (e) {
+    registrarErro("Boas-vindas: levar para a introdução", e);
+  }
+}
+
 /**
  * Entrada no mundo: registra as datas, saúda e confere o item.
  * @param {Player} player
@@ -246,12 +269,12 @@ function receber(player) {
     d.ultimaVez = agora;
   });
   if (primeiraVez) player.addTag(TAG_CHEGADA_PENDENTE);
+  else if (refazerIntroSeListado(player)) reiniciarNovato(player); // perdeu a introdução: refaz tudo, uma vez (intro_dimensao.js)
   else player.onScreenDisplay.setActionBar(textos.BARRA_RETORNO(player.name));
   if (player.hasTag(TAG_CHEGADA_PENDENTE)) {
     // com a introdução ligada a pessoa vai primeiro para ela (ou continua nela, se fechou o jogo no meio). Quem já tinha entrado antes mas
     // ainda não terminou a chegada (fechou o jogo na tela do código, ou entrou antes da introdução ser ligada) também é levado, não só quem entra pela primeira vez
-    const naIntroducao = naIntro(player) || iniciarIntro(player);
-    if (!naIntroducao) aguardarVinculo(player, concluirChegada);
+    levarParaIntro(player);
   }
   garantirItem(player);
 }

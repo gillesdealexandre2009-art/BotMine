@@ -1,6 +1,6 @@
 """Categorias fixas da equipe (Administração, Staff, Helpers) com painéis persistentes, guias e o canal do dono.
 
-`/setup-equipe` (Admin) cria o que FALTA (nunca apaga nem mexe no que já existe) e publica/edita os painéis. Os botões usam as mesmas ações dos
+`/administracao setup` (Admin) cria o que FALTA (nunca apaga nem mexe no que já existe) e publica/edita os painéis. Os botões usam as mesmas ações dos
 comandos de moderação (exilar, suspender, banir, liberar) e a permissão é conferida a cada clique, não só pela visibilidade do canal.
 Os painéis sobrevivem a reinícios (views persistentes com custom_id fixo).
 """
@@ -216,7 +216,7 @@ class EscalarModal(discord.ui.Modal, title="Escalar caso para a staff"):
         canal_id = await self.bot.banco.get_config_int(guild.id, "canal_equipe_fila_denuncias")
         canal = guild.get_channel(canal_id) if canal_id else None
         if not isinstance(canal, discord.TextChannel):
-            await responder(interaction, "⚠️ A fila da staff ainda não existe. Peça a um Admin para rodar `/setup-equipe`.")
+            await responder(interaction, "⚠️ A fila da staff ainda não existe. Peça a um Admin para rodar `/administracao setup`.")
             return
         e = embed("📨 Caso escalado", None, config.COR_AVISO)
         e.add_field(name="Jogador", value=discord.utils.escape_markdown(str(self.nick.value).strip()))
@@ -424,17 +424,6 @@ class PainelEquipe(commands.Cog):
             except discord.HTTPException:
                 log.warning("Falha ao publicar %s", chave_msg, exc_info=True)
         return feitos
-
-    @app_commands.command(name="setup-equipe", description="(Admin) Agora é /administracao setup: cria as áreas da equipe e publica os painéis.")
-    @app_commands.guild_only()
-    @exigir_nivel(config.NIVEL_ADMIN)
-    async def setup_equipe(self, interaction: discord.Interaction) -> None:
-        """Atalho antigo: a estrutura da equipe (cinco áreas) é criada pelo /administracao setup, que mostra uma prévia antes de mexer."""
-        await interaction.response.send_message(
-            "🦊 A estrutura da equipe agora é organizada pelo **`/administracao setup`** (mostra uma prévia e só mexe depois de você confirmar). "
-            "Os painéis e guias são publicados por ele.",
-            ephemeral=True,
-        )
 
 
 async def setup(bot: "Kiza") -> None:

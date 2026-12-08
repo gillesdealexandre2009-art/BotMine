@@ -309,6 +309,9 @@ const emDefinitivo = new Set();
 const simulando = new Set();
 /** Quem passa pela introdução como jogador novo toda vez que entra (a pessoa é da equipe; nada é gravado nem entregue). Nomes em minúsculas. */
 const SIMULAR_AO_ENTRAR = Object.freeze(["baibai2337"]);
+/** Jogadores de verdade que perderam a introdução e a refazem UMA vez na próxima entrada (nomes em minúsculas). Depois da vez fica a tag abaixo. */
+const REFAZER_AO_ENTRAR = Object.freeze(["foguinho1974"]);
+const TAG_INTRO_REFEITA = "vulpus:intro_refeita";
 /** @type {Map<string, string>} modo de jogo de antes do teste definitivo (volta igual no fim) */
 const modoAntes = new Map();
 /** @type {((p: Player) => void)[]} o que acontece quando o teste definitivo termina (boas_vindas.js mostra a chegada completa simulada) */
@@ -423,12 +426,16 @@ const dentroDaZona = (p, z) => Z.dentroDaZona(p.location, z);
 export function introPendente(p) {
   try {
     if (!introLigada() || dono(p) || introFeita(p)) return false;
-    return naIntro(p) || !dadosJogador(p).primeira;
+    // quem ainda tem a chegada pendente (o teletransporte foi recusado e a introdução tenta de novo) também segue sem a tela do código
+    return naIntro(p) || !dadosJogador(p).primeira || p.hasTag(TAG_CHEGADA_PENDENTE);
   } catch {
     return false;
   }
 }
 adiarVinculoSe(introPendente);
+
+/** Esta pessoa DEVE passar pela introdução (fluxo valendo, não é equipe sem tag de teste e ainda não terminou)? @param {Player} p */
+export const introDevida = (p) => introLigada() && !dono(p) && !introFeita(p);
 
 /** Modo aventura enquanto estiver na introdução. @param {Player} p */
 function colocarAventura(p) {
@@ -651,6 +658,23 @@ export function simularNovatoSeListado(p) {
     if (!emDefinitivo.has(p.id)) simulando.delete(p.id); // o teletransporte foi recusado
   } catch (e) {
     registrarErro("Introdução: simulação de novato", e);
+  }
+}
+
+/**
+ * Quem está na lista REFAZER_AO_ENTRAR e ainda não refez: volta a ser "recém-chegado" (introdução por fazer, chegada pendente) e é levado a ela.
+ * Vale uma vez só (tag). Chamado na entrada, antes de a chegada ser decidida. @param {Player} p
+ * @returns {boolean} true se foi marcado para refazer (o chamador também reinicia os primeiros passos)
+ */
+export function refazerIntroSeListado(p) {
+  try {
+    if (!REFAZER_AO_ENTRAR.includes(p.name.toLowerCase()) || p.hasTag(TAG_INTRO_REFEITA)) return false;
+    p.addTag(TAG_INTRO_REFEITA);
+    reiniciarIntroDe(p);
+    return true;
+  } catch (e) {
+    registrarErro("Introdução: refazer ao entrar", e);
+    return false;
   }
 }
 

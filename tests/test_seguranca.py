@@ -27,6 +27,7 @@ class Relogio:
 
 class Banco:
     def __init__(self, **ajustes):
+        ajustes.setdefault("seguranca_kick1mes", 0)  # o anti-alt (padrão ligado) tem testes próprios; aqui não atrapalha o raid
         self.ajustes = ajustes
         self.cfg_ = {}
         self.niveis = {}
@@ -307,7 +308,7 @@ class Membro:
         self.bot = False
         self.mention = f"<@{uid}>"
         self.created_at = agora - datetime.timedelta(days=dias)
-        self.guild = types.SimpleNamespace(id=G, owner_id=100)
+        self.guild = types.SimpleNamespace(id=G, owner_id=100, name="VULPUS")
         self.guild_permissions = types.SimpleNamespace(administrator=False)
         self.roles = [types.SimpleNamespace(id=900)] if nivel else []
         self.timeouts = []
@@ -649,3 +650,95 @@ def test_secao_seguranca_no_setup_e_cog_registrado():
 
     assert "seguranca" in configuracao.SECOES and configuracao.SECAO_CLASSES["seguranca"] is configuracao.SecaoSeguranca
     assert "seguranca" in config.COGS_PADRAO
+
+
+# ------------------------------------------------------------------ anti-alt: /kick1mes
+class MembroKick(Membro):
+    def __init__(self, uid, dias, nivel=0, dm_fechada=False):
+        super().__init__(uid, dias, nivel)
+        self.dm_fechada = dm_fechada
+        self.dms = []
+        self.expulso = None
+
+    async def send(self, **kw):
+        if self.dm_fechada:
+            raise discord.Forbidden(types.SimpleNamespace(status=403, reason="x"), "dm fechada")
+        self.dms.append(kw)
+
+    async def kick(self, reason=None):
+        self.expulso = reason
+
+
+def _cog_kick(banco):
+    cog = _cog_seg(banco)
+    logs = []
+
+    async def fake_log(bot, guild, canal, **kw):
+        logs.append(kw["embed"])
+        return True
+
+    seguranca.enviar_log = fake_log
+    return cog, logs
+
+
+def test_kick1mes_esta_ligado_por_padrao_com_limite_de_30_dias():
+    assert config.AJUSTES["seguranca_kick1mes"][0] == 1
+    assert config.AJUSTES["seguranca_kick1mes_dias"][0] == 30
+
+
+def test_kick1mes_avisa_no_privado_e_expulsa_conta_nova(monkeypatch):
+    banco = Banco(seguranca_kick1mes=1)
+    cog, logs = _cog_kick(banco)
+    nova, velha = MembroKick(1, 10), MembroKick(2, 400)
+
+    async def rodar():
+        await cog._entrada(nova)
+        await cog._entrada(velha)
+
+    asyncio.run(rodar())
+    assert nova.expulso and len(nova.dms) == 1 and len(logs) == 1
+    assert "30" in nova.dms[0]["embed"].description
+    assert velha.expulso is None and velha.dms == []
+
+
+def test_kick1mes_expulsa_mesmo_com_dm_fechada_e_registra():
+    banco = Banco(seguranca_kick1mes=1)
+    cog, logs = _cog_kick(banco)
+    nova = MembroKick(1, 5, dm_fechada=True)
+    asyncio.run(cog._entrada(nova))
+    assert nova.expulso and "não deu para avisar" in logs[0].description
+
+
+def test_kick1mes_desligado_nao_expulsa():
+    banco = Banco(seguranca_kick1mes=0)
+    cog, logs = _cog_kick(banco)
+    nova = MembroKick(1, 5)
+    asyncio.run(cog._entrada(nova))
+    assert nova.expulso is None and logs == []
+
+
+def test_kick1mes_liberado_entra_uma_vez_e_depois_vale_a_regra():
+    banco = Banco(seguranca_kick1mes=1)
+    banco.cfg_["kick1mes_liberados"] = "1,9"
+    cog, _ = _cog_kick(banco)
+    a, b = MembroKick(1, 5), MembroKick(1, 5)
+
+    async def rodar():
+        await cog._entrada(a)
+        await cog._entrada(b)
+
+    asyncio.run(rodar())
+    assert a.expulso is None and b.expulso
+    assert banco.cfg_["kick1mes_liberados"] == "9"
+
+
+def test_kick1mes_nao_expulsa_equipe_nem_bot():
+    banco = Banco(seguranca_kick1mes=1)
+    banco.niveis = {900: config.NIVEL_STAFF}
+    cog, _ = _cog_kick(banco)
+    staff = MembroKick(1, 2, nivel=1)
+    robo = MembroKick(2, 2)
+    robo.bot = True
+    asyncio.run(cog._entrada(staff))
+    asyncio.run(cog._entrada(robo))
+    assert staff.expulso is None and robo.expulso is None

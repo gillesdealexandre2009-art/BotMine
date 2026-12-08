@@ -378,6 +378,19 @@ SEG_RAID_EXPULSAR_FEITO = "👢 {n} conta(s) expulsa(s)."  # {n}
 SEG_RAID_KICK_MOTIVO = "Kiza: expulsão de contas do raid, por {quem}"  # {quem}
 SEG_RAID_TIMEOUT_MOTIVO = "Kiza: modo raid suave (conta nova)"
 
+SEG_KICK1MES_MOTIVO = "Kiza: anti-alt (conta do Discord com menos de {dias} dias)"  # {dias}
+SEG_KICK1MES_DM_TITULO = "🦊 Ainda não deu para entrar"
+SEG_KICK1MES_DM = (
+    "Oi! Para proteger **{servidor}** de contas alternativas e de spam, quem tem **menos de {dias} dias de conta no Discord** é removido automaticamente ao entrar.\n\n"
+    "A sua conta completa {dias} dias em {quando} ({relativo}). **Depois disso é só entrar de novo**, com o mesmo convite.\n"
+    "Se a conta é sua mesmo e você precisa entrar antes, peça a alguém da equipe para te liberar."
+)  # {servidor} {dias} {quando} {relativo}
+SEG_KICK1MES_LOG_TITULO = "👢 Anti-alt: conta nova expulsa"
+SEG_KICK1MES_LOG = "{quem} entrou com a conta criada {criada} (limite: {dias} dias).\n{aviso}"  # {quem} {criada} {dias} {aviso}
+SEG_KICK1MES_LIGADO = "✅ Anti-alt **ligado**: contas do Discord com menos de **{dias} dias** levam aviso no privado e são expulsas ao entrar. Equipe passa; use `/kick1mes liberar` para abrir uma exceção."  # {dias}
+SEG_KICK1MES_DESLIGADO = "⏸️ Anti-alt **desligado**: contas novas entram normalmente. Para voltar: `/kick1mes on`."
+SEG_KICK1MES_LIBERADO = "✅ {quem} pode entrar **uma vez** mesmo com a conta nova (a exceção some depois da entrada)."  # {quem}
+
 SEG_NUKE_TITULO = "🚨 ALERTA: ações destrutivas em sequência"
 SEG_NUKE_DESC = "{quem} fez **{n}** ações de **{tipo}** em poucos segundos."  # {quem} {n} {tipo}
 SEG_NUKE_TIPOS = {"apagar": "apagar canais/cargos", "banir": "banir/expulsar", "webhook": "criar webhooks"}
@@ -863,6 +876,17 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 
 CHANGELOG = [
+    (
+        "1.49.3",
+        "Anti-alt: contas novas não entram mais",
+        [
+            "🛡️ Quem entra com a **conta do Discord criada há menos de 30 dias** recebe um **aviso no privado** explicando o motivo (e quando a conta completa 30 dias) e é **expulso automaticamente**. Vale para atrapalhar contas alternativas e spam. Equipe nunca é expulsa",
+            "🎚️ Já vem **ligado**. Admins usam **`/kick1mes off`** para desligar e **`/kick1mes on`** para ligar de novo; o limite de dias fica em `/ajustes` (`seguranca_kick1mes_dias`, padrão 30)",
+            "🤝 **`/kick1mes liberar`** (equipe): deixa uma pessoa legítima de conta nova entrar **uma vez** sem ser expulsa",
+            "📋 Cada expulsão cai no canal de logs de moderação (e diz se a pessoa tinha o privado fechado) e o `/seguranca status` mostra o estado",
+            "🧹 O comando antigo `/setup-equipe` saiu (era só um aviso apontando para `/administracao setup`) para abrir espaço para o `/kick1mes`",
+        ],
+    ),
     (
         "1.49.2",
         "Ateliê: ajuste fino da decoração por cima da equipe",
