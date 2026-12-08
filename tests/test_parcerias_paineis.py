@@ -19,7 +19,7 @@ from database import Banco
 G = 1
 
 
-def rodar(corpo, canais=("parcerias", "pedir_parceria", "requisitos")):
+def rodar(corpo, canais=("parcerias", "pedir_parceria", "requisitos"), via_anubis=0):
     async def c():
         with tempfile.TemporaryDirectory() as d:
             b = Banco(os.path.join(d, "t.db"))
@@ -55,6 +55,7 @@ def rodar(corpo, canais=("parcerias", "pedir_parceria", "requisitos")):
             for i, chave in enumerate(canais):
                 canais_fake[100 + i] = canal(100 + i)
                 await b.set_config(G, f"canal_{chave}", str(100 + i))
+            await b.definir_ajuste(G, "parceria_via_anubis", via_anubis)
             guild = SimpleNamespace(id=G, get_channel=lambda cid: canais_fake.get(cid), channels=list(canais_fake.values()))
             bot = SimpleNamespace(banco=b, cogs={}, get_cog=lambda n: bot.cogs.get(n), guilds=[guild], application_id=5)
             try:
@@ -209,6 +210,30 @@ def test_botao_de_ticket_reaproveita_o_cog_de_tickets_e_modal_tem_os_campos():
         assert ModalPedido("mega").modalidade == "mega" and ModalPedido("qualquer").modalidade == "normal" and "Mega" in ModalPedido("mega").title
 
     asyncio.run(c())
+
+
+def test_via_anubis_o_canal_so_direciona_e_nao_repoe_os_requisitos():
+    async def corpo(b, bot, guild, canais):
+        vit = Vitrine(bot)
+        ok, onde = await vit.publicar_pedir_parceria(guild)
+        assert ok and onde == "<#101>"
+        envio = canais[101].sent[0]
+        desc = envio["embeds"][0].description
+        assert "ANÚBIS" in desc and "Abrir tíquete" in desc and "nunca a Kiza" in desc
+        botoes = envio["view"].children
+        assert len(botoes) == 1 and botoes[0].url.startswith("https://discord.gg/") and botoes[0].style == discord.ButtonStyle.link
+        await vit.publicar_pedir_parceria(guild)  # republicar edita
+        assert len(canais[101].sent) == 1 and len(canais[101].edicoes) == 1
+        # requisitos no mesmo canal: não publica nada por cima
+        await b.set_config(G, "canal_requisitos", "101")
+        ok, _ = await vit.publicar_requisitos(guild)
+        assert ok and len(canais[101].sent) == 1 and not canais[102].sent
+        # requisitos em outro canal continua publicando o painel
+        await b.set_config(G, "canal_requisitos", "102")
+        await vit.publicar_requisitos(guild)
+        assert len(canais[102].sent) == 1
+
+    rodar(corpo, via_anubis=1)
 
 
 def test_painel_pedir_tem_5_passos_alinhados_com_a_imagem():

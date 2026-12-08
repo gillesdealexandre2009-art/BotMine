@@ -807,6 +807,24 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.48.2",
+        "Pedir parceria agora é pela ANÚBIS",
+        [
+            "🤝 O canal **pedir-parceria** foi limpo e agora leva direto para a **ANÚBIS**, o servidor central da rede. O botão **Ir para a ANÚBIS** abre o convite",
+            "🎫 Passo a passo: entre na ANÚBIS, abra um **tíquete** no canal de atendimento, escolha **VULPUS** e escreva **Parceria** no assunto com o nome e o convite do seu servidor",
+            "🧑‍⚖️ A equipe responde no tíquete. Quem decide é uma pessoa, nunca a Kiza",
+        ],
+    ),
+    (
+        "1.48.1",
+        "Daily Aventura em destaque no /daily",
+        [
+            "⚔️ O painel do `/daily` agora abre com um **destaque da Daily Aventura** logo no topo, e o botão **Daily Aventura** passou a ser o **primeiro** da fila",
+            "📅 O destaque muda conforme o seu dia: convite para descer na masmorra, partida em andamento, Daily já feito na aventura (com as Caudas de hoje, até 60) ou treino livre quando o resgate normal já foi usado",
+            "🔘 O botão agora leva o ícone ⚔️ e abre o jogo direto no site. O resgate normal continua do lado, do mesmo jeito de sempre",
+        ],
+    ),
+    (
         "1.48.0",
         "Forgotten Depths: o Daily em modo aventura",
         [
@@ -816,7 +834,7 @@ CHANGELOG = [
             "🧪 **Treino livre:** a mesma masmorra sem Caudas e sem gastar o Daily. Recordes, estatísticas e conquistas contam",
             "🛡️ O servidor confere tudo: a masmorra sai de uma semente que ele sorteia, e cada sala só vale se for vizinha de uma já limpa e demorar o mínimo humano. O teto diário e o pagamento saem na mesma transação",
             "⌨️ Controles: WASD, setas ou mouse e espaço no PC; joystick, Atacar, Deslizar e Pausa no celular. Pausa sozinho em segundo plano e tem opção de menos movimento",
-            "🔘 O painel do `/daily` ganhou o botão **Daily (Aventura)**, que abre o jogo",
+            "🔘 O painel do `/daily` ganhou o botão **Daily Aventura**, que abre o jogo",
         ],
     ),
     (

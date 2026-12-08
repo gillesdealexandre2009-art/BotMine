@@ -84,6 +84,24 @@ def test_resgatar_pelo_botao_atualiza_o_painel_e_nao_paga_duas_vezes(monkeypatch
     rodar(corpo)
 
 
+def test_aventura_aparece_primeiro_no_painel_e_o_texto_muda_com_o_dia(monkeypatch):
+    async def corpo(cog, b):
+        monkeypatch.setattr(CJ, "hoje_sp", lambda: date(2026, 11, 23))
+        monkeypatch.setattr(CJ.S, "hoje_iso", lambda: "2026-11-23")
+        m = membro()
+        view = CJ.PainelView(cog, m)
+        primeiro = view.children[0]
+        assert "Aventura" in primeiro.label and primeiro.url and primeiro.row == 0
+        kw = await cog.renderizar(view)
+        campo = kw["embed"].fields[0]
+        assert "DAILY AVENTURA" in campo.name and "Troque o resgate" in campo.value and "60" in campo.value and campo.inline is False
+        await cog.resgatar(FakeInter(m), view)  # resgate normal feito: a masmorra vira treino
+        kw = await cog.renderizar(view)
+        assert "treino" in kw["embed"].fields[0].value
+
+    rodar(corpo)
+
+
 def test_botao_de_outra_pessoa_e_recusado():
     async def corpo(cog, b):
         view = CJ.PainelView(cog, membro())

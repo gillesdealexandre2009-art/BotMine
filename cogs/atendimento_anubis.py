@@ -16,6 +16,21 @@ TEXTO = ("🎫 **O atendimento mudou para a ANÚBIS.** A Solaris cuida de tudo q
          "Entre no servidor da ANÚBIS, abra o painel de atendimento e escolha **VULPUS**. Só você e a equipe veem o canal.")
 
 
+CONVITE_PADRAO = "https://discord.gg/eF4zZEY7F8"  # convite permanente do servidor da ANÚBIS (não expira); `ANUBIS_CONVITE` no ambiente tem prioridade
+TEXTO_PARCERIA = ("Os pedidos de parceria da VULPUS passaram a ser feitos na **ANÚBIS**, o servidor central da rede. Aqui não há mais formulário.\n\n"
+                  "**Como pedir**\n"
+                  "1. Toque em **Ir para a ANÚBIS** e entre no servidor.\n"
+                  "2. No canal **🎫・atendimento**, toque em **Abrir tíquete** e escolha **VULPUS**.\n"
+                  "3. Escreva **Parceria** no assunto e conte o nome do seu servidor, o convite e quantos membros ele tem.\n"
+                  "4. A equipe responde no seu tíquete. Quem decide é uma pessoa, nunca a Kiza.")
+
+
+def convite() -> str:
+    """Convite direto para o servidor da ANÚBIS (o do ambiente, se válido; senão o permanente)."""
+    valor = (os.environ.get("ANUBIS_CONVITE") or "").strip()
+    return valor if re.match(r"^https://discord\.(gg|com/invite)/[\w-]+$", valor) else CONVITE_PADRAO
+
+
 def destino() -> str:
     convite = (os.environ.get("ANUBIS_CONVITE") or "").strip()
     if re.match(r"^https://discord\.(gg|com/invite)/[\w-]+$", convite):
@@ -24,8 +39,8 @@ def destino() -> str:
     return site + "/ecossistema/"
 
 
-def botao_ir() -> discord.ui.Button:
-    return discord.ui.Button(style=discord.ButtonStyle.link, label="Ir para a ANÚBIS", emoji="🏺", url=destino())
+def botao_ir(url: str = "") -> discord.ui.Button:
+    return discord.ui.Button(style=discord.ButtonStyle.link, label="Ir para a ANÚBIS", emoji="🏺", url=url or destino())
 
 
 def aviso() -> tuple[discord.Embed, discord.ui.View]:
@@ -34,6 +49,15 @@ def aviso() -> tuple[discord.Embed, discord.ui.View]:
     e.set_footer(text="A Kiza fica com a VULPUS; a Solaris cuida do atendimento")
     v = discord.ui.View(timeout=None)
     v.add_item(botao_ir())
+    return e, v
+
+
+def aviso_parceria() -> tuple[discord.Embed, discord.ui.View]:
+    """Mensagem do canal de pedir parceria da VULPUS: leva a pessoa para a ANÚBIS, onde as parcerias são tratadas."""
+    e = discord.Embed(title="🤝 Parceria agora é na ANÚBIS", description=TEXTO_PARCERIA, colour=0xF5B942)
+    e.set_footer(text="A Kiza fica com a VULPUS; a Solaris cuida das parcerias e do atendimento")
+    v = discord.ui.View(timeout=None)
+    v.add_item(botao_ir(convite()))
     return e, v
 
 

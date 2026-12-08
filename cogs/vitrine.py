@@ -260,12 +260,30 @@ class Vitrine(commands.Cog):
         return await self._publicar(guild, "parcerias", e, extras=("parcerias_modalidades",))
 
     async def publicar_pedir_parceria(self, guild: discord.Guild) -> tuple[bool, str]:
+        if await self.bot.banco.ajuste(guild.id, "parceria_via_anubis"):  # parceria é tratada na ANÚBIS: o canal só direciona para lá
+            from cogs.atendimento_anubis import aviso_parceria
+
+            canal = await canal_da_funcao(self.bot, guild, "pedir_parceria")
+            if canal is None:
+                return False, textos.SETUP_SEM_CANAL
+            e, v = aviso_parceria()
+            try:
+                await publicar_ou_editar(self.bot, guild, canal, "pedir_parceria", embeds=[e], view=v)
+            except discord.HTTPException:
+                log.warning("Falha ao publicar o aviso de parceria", exc_info=True)
+                return False, textos.SETUP_ERRO_PUBLICAR
+            return True, canal.mention
         cog = self.bot.get_cog("Parcerias")
         view = cog.view_pedir() if cog is not None else None  # type: ignore[attr-defined]
         e = embed(textos_parcerias.renderizar("PAINEL_PEDIR_TITULO"), textos_parcerias.renderizar("PAINEL_PEDIR_DESC"))
         return await self._publicar(guild, "pedir_parceria", e, view=view, extras=("parcerias_passos",))
 
     async def publicar_requisitos(self, guild: discord.Guild) -> tuple[bool, str]:
+        if await self.bot.banco.ajuste(guild.id, "parceria_via_anubis"):
+            canal_req = await canal_da_funcao(self.bot, guild, "requisitos")
+            canal_pedir = await canal_da_funcao(self.bot, guild, "pedir_parceria")
+            if canal_req is not None and canal_pedir is not None and canal_req.id == canal_pedir.id:
+                return True, canal_req.mention  # mesmo canal do aviso da ANÚBIS: não repõe os requisitos antigos por cima
         a = {k: await self.bot.banco.ajuste(guild.id, f"parceria_{k}") for k in ("normal_membros", "normal_dias", "mega_membros", "mega_dias", "mega_max")}
         r = textos_parcerias.renderizar
         e = embed(r("PAINEL_REQUISITOS_TITULO"), r("PAINEL_REQUISITOS_INTRO"))

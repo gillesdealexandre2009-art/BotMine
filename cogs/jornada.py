@@ -19,6 +19,7 @@ from discord.ext import commands
 
 import config
 import textos_jornada as TJ
+from utils import aventura_servico as S
 from utils import jornada as J
 from utils.helpers import TZ, embed, responder
 from utils.jornada_cartao import renderizar
@@ -70,13 +71,13 @@ class PainelView(BaseView):
 
     def _montar(self) -> None:
         self.clear_items()
+        self.add_item(discord.ui.Button(label=TJ.BOTAO_AVENTURA, emoji=TJ.EMOJI_AVENTURA, style=discord.ButtonStyle.link, url=config.MC_SITE_URL.rstrip("/") + "/aventura/", row=0))
         self._botao("Resgatar Daily", "resgatar", 0, primario=True)
         self._botao("Minha Carteira", "carteira", 0)
         self._botao("Minhas Proteções", "protecoes", 0)
         self._botao("Conquistas", "conquistas", 1)
         self._botao("Loja", "loja", 1)
         self._botao("Histórico", "historico", 1)
-        self.add_item(discord.ui.Button(label=TJ.BOTAO_AVENTURA, style=discord.ButtonStyle.link, url=config.MC_SITE_URL.rstrip("/") + "/aventura/", row=1))
         if self.aba == "loja":
             sel = discord.ui.Select(placeholder="Categoria da loja", row=2, options=[discord.SelectOption(label=nome, value=k, default=k == self.categoria) for k, nome in J.CATEGORIAS.items()])
 
@@ -128,7 +129,28 @@ class Jornada(commands.Cog):
         desde = J.dia_str(hoje - timedelta(days=6))
         dias = await banco.jornada_dias(guild_id, user_id, desde)
         posse = await banco.jornada_posse(guild_id, user_id)
-        return {"hoje": hoje, "cfg": cfg, "perfil": perfil, "dias": dias, "posse": posse, "conquistadas": await banco.jornada_conquistadas(guild_id, user_id)}
+        return {"hoje": hoje, "cfg": cfg, "perfil": perfil, "dias": dias, "posse": posse, "conquistadas": await banco.jornada_conquistadas(guild_id, user_id),
+                "aventura": await self._aventura(guild_id, user_id, hoje)}
+
+    async def _aventura(self, guild_id: int, user_id: int, hoje: date) -> str:
+        """O texto de destaque da Aventura no topo do painel: muda conforme o dia da pessoa."""
+        try:
+            banco = self.bot.banco
+            cfg = await S.configuracao(self.bot, guild_id)
+            if not cfg["ligado"]:
+                return TJ.AVENTURA_FECHADA
+            dia = hoje.isoformat()
+            if await banco.aventura_ativa(guild_id, user_id) is not None:
+                return TJ.AVENTURA_EM_ANDAMENTO
+            usado = await banco.aventura_dia_usado(guild_id, user_id, dia)
+            if await banco.aventura_daily_do_dia(guild_id, user_id, dia) is not None:
+                return TJ.AVENTURA_FEITA.format(usado=usado, limite=cfg["limite_dia"])
+            if await S.daily_resgatado_hoje(self.bot, guild_id, user_id):
+                return TJ.AVENTURA_TREINO
+            return TJ.AVENTURA_CONVITE.format(limite=cfg["limite_dia"])
+        except Exception:
+            log.exception("Erro ao montar o destaque da Aventura")
+            return TJ.AVENTURA_CONVITE.format(limite=60)
 
     @staticmethod
     def _equipados(posse: dict[str, dict[str, Any]]) -> dict[str, str]:
@@ -161,6 +183,7 @@ class Jornada(commands.Cog):
         if view.aviso:
             e.description = view.aviso
         if aba == "inicio":
+            e.add_field(name=TJ.AVENTURA_TITULO, value=d["aventura"], inline=False)
             ultimo = p["ultimo_dia"]
             ja = ultimo == J.dia_str(d["hoje"])
             prox_dia = int(p["streak"]) + (0 if ja else 1)

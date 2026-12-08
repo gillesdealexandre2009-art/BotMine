@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.48.0"
+VERSAO = "1.48.2"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -523,6 +523,7 @@ AJUSTES = {
     "div_max_por_dia": (3, 1, 20, "Divulgação: envios por pessoa a cada 24 h"),
     "div_horas_conferir": (6, 1, 168, "Divulgação: de quantas em quantas horas a Kiza consulta as visualizações (onde há consulta oficial)"),
     # Parcerias (sistema próprio, sem IA). Normal: registro + mensagem de apresentação. Mega: divulgação recíproca ocasional e página no site.
+    "parceria_via_anubis": (1, 0, 1, "Parceria: 1 = o canal de pedir parceria só leva para a ANÚBIS (tíquete lá); 0 = painel antigo com formulário e requisitos"),
     "parceria_normal_membros": (50, 1, 100000, "Parceria Normal: membros mínimos do servidor parceiro"),
     "parceria_normal_dias": (14, 0, 3650, "Parceria Normal: idade mínima do servidor parceiro (dias)"),
     "parceria_mega_membros": (150, 1, 100000, "Mega Parceria: membros mínimos do servidor parceiro"),
