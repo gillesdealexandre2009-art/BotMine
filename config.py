@@ -441,7 +441,7 @@ AJUSTES = {
     "ping_daily_caudas": (10, 0, 1000, "Caudas extras no /daily (Discord e Minecraft) por CADA ping ligado; soma"),
     "ping_daily_xp": (10, 0, 1000, "XP extra no /daily (Discord e Minecraft) por CADA ping ligado; soma"),
     "nivel_premio": (25, 0, 10000, "Caudas ao subir de nível (nível × este valor)"),
-    "novato_dias": (1, 0, 60, "Dias com o cargo Novato depois de entrar (0 = não usa o cargo)"),
+    "novato_dias": (2, 0, 60, "Dias com o cargo Novato depois de entrar (0 = não usa o cargo)"),
     "ping_verificacao": (1, 0, 1, "1 = marca quem entra no canal de verificação e apaga em seguida"),
     "dm_boas_vindas": (1, 0, 1, "1 = manda no privado o passo a passo para jogar a quem entra no servidor"),
     "saudade_ligada": (1, 0, 1, "1 = a Kiza manda DM para quem sumiu (10, 20 e 30 dias sem falar no Discord nem jogar)"),

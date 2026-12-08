@@ -868,7 +868,7 @@ CHANGELOG = [
         "Guia do novato e permissões arrumadas",
         [
             "🌱 Novo canal **guia-do-novato**: um passo a passo completo (liberar o servidor, se apresentar, escolher avisos, jogar no Minecraft, ganhar Caudas e pedir ajuda). Só quem tem o cargo **Novato** enxerga",
-            "⏳ O cargo **Novato** agora dura **1 dia** depois de entrar (antes eram 7). Passado esse tempo o guia some sozinho",
+            "⏳ O cargo **Novato** agora dura **2 dias** depois de entrar (antes eram 7): só quem entrou há menos de 2 dias tem a tag e o acesso ao guia. Passado esse tempo o guia some sozinho",
             "🔑 Quem ainda não aceitou as regras vê só a entrada (boas-vindas, regras, verificação, guia, dúvidas e tíquetes). Depois de clicar em **Li e aceito**, o resto do servidor abre",
             "🧹 Permissões revisadas canal por canal e categoria por categoria: sem diferença entre \"sem cargo\" e Visitante, e cada setor aparece só para os cargos certos",
         ],

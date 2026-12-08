@@ -141,7 +141,7 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
         "**Última versão (1.48.5)**\n"
-        "• **Guia do novato:** o canal `guia-do-novato` explica o passo a passo (regras e verificação, apresentação, pings, Minecraft, `/daily` e ajuda). Só quem tem o cargo Novato enxerga, e o Novato agora dura **1 dia**.\n"
+        "• **Guia do novato:** o canal `guia-do-novato` explica o passo a passo (regras e verificação, apresentação, pings, Minecraft, `/daily` e ajuda). Só quem tem o cargo Novato enxerga, e o Novato agora dura **2 dias** (só quem entrou há menos de 2 dias).\n"
         "• **Permissões revisadas:** quem não aceitou as regras vê só a entrada; depois de **Li e aceito** o servidor abre. Cada setor aparece só para os cargos certos.\n\n"
         "**Antes (1.48.4)**\n"
         "• **Categoria LOGS** (só equipe): `log-mensagens` (editadas e apagadas), `log-entradas-saidas` (entrou, aceitou as regras, saiu), `log-minecraft`, `log-vinculos`, `log-cargos-apelidos`, `log-moderacao`, `log-financeiro` e `log-diversos`, cada um só para os cargos certos.\n\n"
@@ -272,7 +272,7 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "**`/pagina` (equipe):** `ver` · `pendentes` · `aprovar` · `recusar` · `derrubar` · `restaurar` · `denuncias`\n\n"
         "**`/minhapagina`:** o link para montar a sua página pessoal (Kitsunes e equipe) e o da página no ar.\n\n"
         "**Novo na v1.48.5**\n"
-        "• **Guia do novato:** painel `novato` do `/setup` (a Kiza também acha o canal pelo nome `novato`) e em **Publicar painéis**. O texto fica na vitrine e atualiza sozinho. O ajuste `novato_dias` agora vale **1** por padrão (rode `/ajustes novato_dias 1` se o servidor já tinha outro valor salvo).\n\n"
+        "• **Guia do novato:** painel `novato` do `/setup` (a Kiza também acha o canal pelo nome `novato`) e em **Publicar painéis**. O texto fica na vitrine e atualiza sozinho. O ajuste `novato_dias` agora vale **2** por padrão (rode `/ajustes novato_dias 2` se o servidor já tinha outro valor salvo).\n\n"
         "**Novo na v1.48.4**\n"
         "• **Logs por canal:** a Kiza acha o canal pelo nome (precisa ter `log` e o tipo: `mensagens`, `entradas`, `minecraft`, `vinculos`, `cargos`, `moderacao`, `financeiro`, `diversos`). Sem o canal, o log cai no de logs gerais do `/setup`, como antes. O log de mensagens **não registra canais que algum leitor do log não enxerga**; logins do Minecraft e vínculos (Discord ligado ao nick) ficam em canais separados.\n\n"
         "**Novo na v1.48.3**\n"
