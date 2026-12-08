@@ -35,6 +35,9 @@ export const G = Object.freeze({
   GUERRA: "\uE235",
   CAVEIRA: "\uE236",
   VASSOURA: "\uE237",
+  CORONA_VERDE: "\uE238",
+  CORONA_RUBI: "\uE239",
+  CORONA_VAZIO: "\uE23A",
   TITULO: "\uE300\uE301\uE302\uE303\uE304",
 });
 

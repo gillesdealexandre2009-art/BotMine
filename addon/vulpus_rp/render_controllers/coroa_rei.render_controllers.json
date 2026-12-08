@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.vulpus.coroa_rei": {
+      "arrays": {
+        "geometries": {
+          "Array.modelos": [
+            "Geometry.verdant",
+            "Geometry.infernal",
+            "Geometry.void"
+          ]
+        },
+        "textures": {
+          "Array.texturas": [
+            "Texture.verdant",
+            "Texture.infernal",
+            "Texture.void"
+          ]
+        }
+      },
+      "geometry": "Array.modelos[query.property('vulpus:dim')]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.texturas[query.property('vulpus:dim')]"
+      ],
+      "part_visibility": [
+        {
+          "*": "!query.property('vulpus:oculto') && query.distance_from_camera > 1.0"
+        }
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

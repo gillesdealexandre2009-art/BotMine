@@ -4,12 +4,22 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.48.6"
-MANCHETE_INFO = "Placar dos Três Reis: o rei de cada dimensão"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+VERSAO_INFO = "1.49.0"
+MANCHETE_INFO = "THE THREE CROWNS: reis, coroas e roubo de tempo"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
 SECOES: list[tuple[str, str, str, str, str]] = [
+    (
+        "reis", "THE THREE CROWNS", "Reis das dimensões: como funciona e administrar", "👑 THE THREE CROWNS (Monarquia Dimensional)",
+        "**O que é:** em cada dimensão (Overworld, Nether, The End) reina quem acumulou **mais tempo ativo** nela desde o lançamento. AFK não soma (padrão: 5 min parado). Empate mantém o rei de antes.\n"
+        "**Roubo:** matar um rei, em qualquer lugar, leva **metade do tempo dele em cada dimensão que ele governa**. Só vale se quem mata é outro jogador **de fora do time (clã)** dele; a mesma dupla só repete após 6 h; minigame, duelo e morte por mob/ambiente não contam. Sem tempo mínimo.\n"
+        "**Discord:** `/reis tronos`, `/reis meu-tempo`, `/reis top`, `/reis historico`. Equipe: `/reis sincronizar` refaz a coroação e os cargos **Rei do Overworld / Nether / End** (a Kiza cria os cargos sozinha; **o cargo da Kiza precisa estar acima deles**). Anúncio de coroação e de roubo no canal configurado (`reis`, em `/setup` › canais) e no placar de reis do canal de placares.\n"
+        "**Skin:** `/reis skin enviar` (PNG 64x64 ou 64x32, até 200 KB; exige `/minecraft vincular`), `/reis skin ver`, `/reis skin remover`. A skin aparece no site; perfil privado vira \"Soberano oculto\".\n"
+        "**No jogo (addon BP 0.3.172):** coroa flutuando sobre a cabeça do rei (some na primeira pessoa), linha REI no nome, glifo da coroa no chat, `/vulpus:king` (`top`, `historico`) e aviso de coroação no chat. **Precisa subir o addon e reiniciar o servidor.**\n"
+        "**Ajustes (`/ajustes`):** `reis_ligado`, `reis_afk_s`, `reis_coroas`, `reis_particulas`, `reis_sync_min`.\n"
+        "**Não testado no jogo:** a coroa (modelo, posição, esconder na 1ª pessoa), o brilho (material sem emissivo) e o desempenho com vários reis. Antes de subir o addon a contagem não começa.",
+    ),
     (
         "instagram_auto", "Instagram automático", "Como ligar o app do Instagram (Meta)", "📸 Instagram automático: ligar o app da Meta",
         "**O que é:** a pessoa usa `/instagram conectar`, autoriza no Instagram e a Kiza passa a repostar sozinha os posts novos dela no canal (a cada ~10 min). Só contas **Business ou Creator**. Conta pessoal comum continua pelo `/instagram vincular` + `/instagram postar`.\n"
@@ -140,8 +150,10 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
-        "**Última versão (1.48.6)**\n"
-        "• **Placar dos Três Reis:** no canal de placares, o rei de cada dimensão (Overworld, Nether, The End) é quem mais acumulou tempo nela, com o desafiante logo atrás. Mate um rei na dimensão dele e roube metade do tempo dele. A contagem começa quando o addon novo do jogo subir; até lá os tronos aparecem vazios.\n\n"
+        "**Última versão (1.49.0)**\n"
+        "• **THE THREE CROWNS:** o rei de cada dimensão é quem mais acumulou tempo ativo nela. Matar um rei (outro jogador, de fora do time) rouba metade do tempo dele. Cargos de Rei no Discord, anúncio de coroação, `/reis`, `/reis skin enviar`, página no site e coroa no jogo. A contagem começa quando o addon novo subir.\n\n"
+        "**Antes (1.48.6)**\n"
+        "• **Placar dos Três Reis:** no canal de placares, o rei de cada dimensão é quem mais acumulou tempo nela, com o desafiante logo atrás.\n\n"
         "**Antes (1.48.5)**\n"
         "• **Guia do novato:** o canal `guia-do-novato` explica o passo a passo (regras e verificação, apresentação, pings, Minecraft, `/daily` e ajuda). Só quem tem o cargo Novato enxerga, e o Novato agora dura **2 dias** (só quem entrou há menos de 2 dias).\n"
         "• **Permissões revisadas:** quem não aceitou as regras vê só a entrada; depois de **Li e aceito** o servidor abre. Cada setor aparece só para os cargos certos.\n\n"
@@ -314,17 +326,5 @@ SECOES: list[tuple[str, str, str, str, str]] = [
         "• Cargo cosmético (Kitsune, Booster, LV, cor, clã) acima do Staff **não barra mais** a staff. O que o Discord exige continua: o cargo da **Kiza** precisa estar acima do cargo mais alto de quem será moderado. `/configuracao` e `/seguranca auditoria` agora mostram quando isso (ou **Moderar Membros**) está errado.\n\n"
         "**`/infolastupdate`:** este guia. Para a próxima atualização é só reescrever `textos_novidades.py`.\n\n"
         "**Mudaram de formato (imagem):** `/perfil`, `/rank`, `/ranking`, `/info`, `/fidelidade`.",
-    ),
-    (
-        "teste", "Roteiro de teste", "Testar a parceria com o servidor Sonhe", "🧪 Testar com o servidor Sonhe",
-        f"1. Configure o que está em **O que configurar** e publique os 3 painéis.\n"
-        f"2. Abra {SITE}/parceiros/portal/ **com a conta que gerencia o Sonhe**, escolha o Sonhe e preencha as 5 etapas (use a Parceria Normal para começar; Mega exige a Kiza lá).\n"
-        "3. Na etapa 3, convide a Kiza pelo botão: a página percebe sozinha quando ela entra.\n"
-        "4. Envie. O pedido chega em `parcerias_equipe`. O Sonhe é pequeno e vai ser barrado pelos requisitos: use `/parceria forcar <n> <motivo>` como dono.\n"
-        "5. Confira: o post no canal `parcerias` (com o convite embaixo), o cargo 🤝 Parceiro na conta que pediu, o status **ativa** no portal e (se Mega) o Sonhe em `/parceiros/`.\n"
-        "6. No portal: edite o texto (vai para sua aprovação), clique em **Renovar** (o post é reposto), **Pausar** (o post some) e **Reativar**.\n"
-        "7. Monte uma página em `/pagina/editar/`, envie para aprovação e aprove com `/pagina aprovar`.\n"
-        "8. Para encerrar o teste: **Sair da parceria** no portal (a Kiza deixa o Sonhe e o post some).\n\n"
-        "Se algo der erro, `/parceria erros <n>` e o canal de logs gerais mostram o que aconteceu.",
     ),
 ]

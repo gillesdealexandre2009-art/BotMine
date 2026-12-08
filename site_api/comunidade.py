@@ -227,6 +227,39 @@ class Comunidade:
             return self.json({"ok": False, "erro": "servidor"}, 503)
         return self.json({"ok": True, **(await self._em_cache("resumo", TTL, lambda: self._resumo(guild)))})
 
+    # ------------------------------------------------------------------ THE THREE CROWNS (reis das dimensões)
+    async def reis(self, request: web.Request) -> web.Response:
+        """Os três reis, o desde-quando do sistema e o Legacy of Kings. Só dado real do banco (sem rei = null)."""
+        if not self._limite(request):
+            return self.json({"ok": False, "erro": "muitos_pedidos"}, 429)
+        guild = self._guild()
+        cog = self.bot.get_cog("Reis")
+        if guild is None or cog is None:
+            return self.json({"ok": False, "erro": "servidor"}, 503)
+        dados = await self._em_cache("reis", 20.0, lambda: cog.dados_publicos(guild))  # type: ignore[attr-defined]
+        return self.json({"ok": True, **dados})
+
+    async def reis_skin(self, request: web.Request) -> web.Response:
+        """A skin (PNG 64x64) que um REI ATUAL enviou. Qualquer outro nome dá 404: a rota não serve de depósito público de skins."""
+        if not self._limite(request):
+            return self.json({"ok": False, "erro": "muitos_pedidos"}, 429)
+        guild = self._guild()
+        nome = (request.query.get("nome") or "")[:40]
+        if guild is None or not nome:
+            return self.json({"ok": False, "erro": "nao_achei"}, 404)
+        banco = self.bot.banco
+        norm = banco.norm_mc(nome)
+        estado = await banco.rei_estado(guild.id)
+        if not any(r["nome_norm"] == norm for r in estado.values()):
+            return self.json({"ok": False, "erro": "nao_achei"}, 404)
+        v = await banco.mc_vinculo_por_nome(guild.id, nome)
+        if v is not None and int(v["user_id"]) in await self._privados(guild.id):
+            return self.json({"ok": False, "erro": "nao_achei"}, 404)
+        png = await banco.rei_skin_obter(guild.id, nome)
+        if png is None:
+            return self.json({"ok": False, "erro": "nao_achei"}, 404)
+        return web.Response(body=png, content_type="image/png", headers={"Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff", **self.painel.cors()})
+
     # ------------------------------------------------------------------ perfil público e busca
     async def _perfil(self, guild: discord.Guild, uid: int, nick: str) -> Optional[dict[str, Any]]:
         b = self.bot.banco
@@ -470,6 +503,8 @@ def registrar(app: web.Application, bot: "Kiza", painel: "Painel") -> Comunidade
             web.get("/painel/api/publico/mural", c.mural),
             web.get("/painel/api/publico/enquetes", c.enquetes),
             web.get("/painel/api/publico/emojis", c.emojis),
+            web.get("/painel/api/publico/reis", c.reis),
+            web.get("/painel/api/publico/reis/skin", c.reis_skin),
             web.post("/painel/api/enquetes/votar", c.votar),
             web.options("/painel/api/publico/{qualquer}", painel.preflight),
             web.options("/painel/api/enquetes/{qualquer}", painel.preflight),

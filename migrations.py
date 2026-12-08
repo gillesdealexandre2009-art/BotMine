@@ -2167,3 +2167,53 @@ CREATE TABLE reis_tempo (
 CREATE INDEX idx_reis_tempo_topo ON reis_tempo (guild_id, dimensao, segundos DESC);
 """,
 ))
+
+MIGRACOES.append((
+    68,
+    """
+-- THE THREE CROWNS (motor): desempate por quem chegou primeiro ao tempo, rei atual, histórico de reinados, roubos de tempo e skins enviadas
+ALTER TABLE reis_tempo ADD COLUMN atualizado INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE reis_estado (
+    guild_id    INTEGER NOT NULL,
+    dimensao    TEXT    NOT NULL,
+    nome_norm   TEXT    NOT NULL,
+    nome        TEXT    NOT NULL,
+    coroado_em  INTEGER NOT NULL,
+    maximo_s    INTEGER NOT NULL DEFAULT 0,   -- maior tempo dimensional que ele teve durante este reinado
+    PRIMARY KEY (guild_id, dimensao)
+);
+CREATE TABLE reis_historico (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id    INTEGER NOT NULL,
+    dimensao    TEXT    NOT NULL,
+    nome_norm   TEXT    NOT NULL,
+    nome        TEXT    NOT NULL,
+    coroado_em  INTEGER NOT NULL,
+    fim         INTEGER NOT NULL,
+    duracao_s   INTEGER NOT NULL,
+    maximo_s    INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_reis_historico ON reis_historico (guild_id, fim DESC);
+CREATE TABLE reis_roubos (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id      INTEGER NOT NULL,
+    em            INTEGER NOT NULL,
+    dimensao      TEXT    NOT NULL,
+    matador_norm  TEXT    NOT NULL,
+    matador       TEXT    NOT NULL,
+    vitima_norm   TEXT    NOT NULL,
+    vitima        TEXT    NOT NULL,
+    segundos      INTEGER NOT NULL
+);
+CREATE INDEX idx_reis_roubos_par ON reis_roubos (guild_id, matador_norm, vitima_norm, em);
+CREATE TABLE reis_skins (
+    guild_id     INTEGER NOT NULL,
+    nome_norm    TEXT    NOT NULL,
+    nome         TEXT    NOT NULL,
+    png          BLOB    NOT NULL,
+    user_id      INTEGER NOT NULL DEFAULT 0,
+    enviado_em   INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, nome_norm)
+);
+""",
+))

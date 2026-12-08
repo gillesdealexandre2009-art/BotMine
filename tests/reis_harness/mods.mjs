@@ -1,0 +1,14 @@
+import { T } from "./stubs.mjs";
+export const R = { jogadores: [], clas: {}, chamadas: [], respostaAbate: { status: 200, corpo: { ok: true, avisos: [] } }, marcas: [], atualizacoes: 0, minigame: new Set(), sons: [], erros: [], particulas: [] };
+export const registrarComando = (def, fn) => { (R.comandos ??= {})[def.nome] = { def, fn }; };
+export const online = () => R.jogadores.filter((p) => p.isValid);
+export const TAG_SUMIDO = "vulpus_sumido";
+export const chamar = async (m, c, b) => { R.chamadas.push([m, c, b]); return R.respostaAbate; };
+export const msg = (p, t) => p.recebidas.push(t);
+export const erro = (p, t) => p.recebidas.push("ERRO " + t);
+export const som = (p, id) => R.sons.push([p.name, id]);
+export const registrarErro = (n, e) => R.erros.push(`${n}: ${e}`);
+export const particula = (dim, id, pos) => R.particulas.push([dim.id, id, pos]);
+export const claDe = (p) => R.clas[p.id];
+export const atualizarIdentidade = () => { R.atualizacoes++; };
+export const registrarMarcaNome = (fn) => R.marcas.push(fn);

@@ -16,6 +16,7 @@ import { guerrasAtuais } from "./cla_guerra.js";
 import { emMinigame } from "./mg_estado.js";
 import { aoSubirNivel } from "./niveis.js";
 import { quemMatou } from "./placar_abates.js";
+import { aplicarReis, dimsAtivos, notificarAbate, registrarAtualizador } from "./reis.js";
 
 const DIM_MINIGAMES = "vulpus:minigames";
 /** Sequências que viram anúncio: 3, 5, 7, 10 e depois de 5 em 5. */
@@ -111,6 +112,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
       emitir("morte", ev);
     });
     if (!matador || matador.id === vitima.id || nosMinigames(matador)) return;
+    void notificarAbate(matador, vitima); // THE THREE CROWNS: se a vítima é rei, o bot tira metade do tempo dele
     if (antes >= 3) emitir("streak_fim", { nome: matador.name, vitima: vitima.name, n: antes });
     const n = (sequencias.get(matador.id) ?? 0) + 1;
     sequencias.set(matador.id, n);
@@ -136,13 +138,8 @@ async function enviarStatus() {
   try {
     const online = visiveis().filter((p) => !travados.has(p.id));
     const nomes = online.map((p) => p.name);
-    // THE THREE CROWNS: a dimensão de cada jogador (só as três do mundo; minigame e intro ficam de fora)
-    const DIMS = { "minecraft:overworld": "overworld", "minecraft:nether": "nether", "minecraft:the_end": "end" };
-    const dims = {};
-    for (const p of online) {
-      const d = DIMS[p.dimension?.id];
-      if (d) dims[p.name] = d;
-    }
+    // THE THREE CROWNS: só quem está ATIVO (AFK não soma) e numa das três dimensões do mundo, com a dimensão de cada um
+    const dims = dimsAtivos(online);
     // os selos Kitsune com prazo vão junto (também de quem está offline): o cargo do Discord segue o jogo
     const clas = todosClas()
       .filter((c) => c.membros.length > 0)
@@ -157,6 +154,8 @@ async function enviarStatus() {
     });
     // a resposta traz a lista única de banidos (Discord e Minecraft): o ban do jogo é um kick repetido (sistemas/banimento.js)
     if (r.status === 200 && Array.isArray(r.corpo?.banidos)) aplicarListaDoBot(r.corpo.banidos);
+    // os reis atuais, a configuração e os avisos de coroação/roubo (THE THREE CROWNS)
+    if (r.status === 200 && r.corpo?.reis) aplicarReis(r.corpo.reis);
   } catch (e) {
     registrarErro("Ponte: status", e);
   } finally {
@@ -167,5 +166,6 @@ async function enviarStatus() {
 aoEvento((tipo) => {
   if (tipo === "entrada" || tipo === "saida") system.runTimeout(() => void enviarStatus(), 20);
 });
+registrarAtualizador(() => system.runTimeout(() => void enviarStatus(), 10));
 system.runTimeout(() => void enviarStatus(), 200);
 system.runInterval(() => void enviarStatus(), TICKS_STATUS);

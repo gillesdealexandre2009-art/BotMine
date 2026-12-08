@@ -124,6 +124,8 @@ import "./sistemas/dono.js";
 import "./sistemas/boas_vindas.js";
 import "./sistemas/ponte_chat.js";
 import "./sistemas/ponte_eventos.js";
+import "./sistemas/reis.js";
+import "./sistemas/reis_coroa.js";
 import "./sistemas/proximidade.js";
 import "./sistemas/vinculo.js";
 import "./sistemas/privacidade.js";

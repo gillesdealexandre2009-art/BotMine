@@ -154,18 +154,23 @@ class Placares(commands.Cog):
         return await self._linhas_do_jogo(guild, await banco.abates_ranking(guild.id, n), lambda r: f"{r['kills']} kill(s)", kitsunes, privados)
 
     async def _linhas_dos_reis(self, guild: discord.Guild, kitsunes: set[int], privados: frozenset[int] | set[int] = frozenset()) -> str:
-        """O texto do placar dos reis: uma entrada por dimensão (rei + desafiante). Sem dados: trono vazio."""
+        """O texto do placar dos reis: uma entrada por dimensão (rei + desafiante). O rei é o que está no trono (cogs/reis.py); sem trono ainda,
+        o primeiro colocado. Sem dados: trono vazio."""
         banco = self.bot.banco
+        estado = await banco.rei_estado(guild.id)
         blocos: list[str] = []
         for dim, emoji, nome_dim, coroa in textos.PLACAR_REIS_DIMENSOES:
-            rows = await banco.rei_topo(guild.id, dim, 9 if privados else 3)
+            rows = list(await banco.rei_topo(guild.id, dim, 9 if privados else 4))
+            rei = estado.get(dim)
+            if rei is not None:  # o rei coroado vem primeiro (num empate ele fica no trono); o resto segue a ordem do ranking
+                rows = [{"nome": rei["nome"], "segundos": rei["segundos"]}] + [r for r in rows if r["nome_norm"] != rei["nome_norm"]]
             itens = await self._linhas_do_jogo(guild, rows, lambda r: duracao(int(r["segundos"])), kitsunes, privados)
             titulo = f"{emoji} **{nome_dim}** · *{coroa}*"
             if not itens:
                 blocos.append(f"{titulo}\n♛ {textos.PLACAR_REIS_VAGO}")
                 continue
-            rei, tempo = itens[0]
-            linha = f"{titulo}\n♛ **{rei}**: {tempo}"
+            rei_nome, tempo_rei = itens[0]
+            linha = f"{titulo}\n♛ **{rei_nome}**: {tempo_rei}"
             if len(itens) > 1:
                 linha += "\n" + textos.PLACAR_REIS_DESAFIANTE.format(nome=itens[1][0], tempo=itens[1][1])
             blocos.append(linha)

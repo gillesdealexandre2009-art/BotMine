@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.48.6"
+VERSAO = "1.49.0"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -123,6 +123,7 @@ COGS_PADRAO = [
     "apoio",
     "convites",
     "placares",
+    "reis",
     "kitsune_extras",
     "engajamento",
     "feedback",
@@ -231,6 +232,7 @@ CANAIS_CONFIG = {
     "novato": "Guia do novato (só quem tem o cargo Novato vê; a Kiza publica o passo a passo)",
     "changelog": "Changelog (novidades da Kiza)",
     "placares": "Placares (ranking de call, maior sessão de jogo e mais tempo de jogo)",
+    "reis": "Reis (anúncios de coroação e de roubo de tempo do THE THREE CROWNS; sem canal, uso o de placares)",
     "comandos": "Comandos (guia dos comandos)",
     "duvidas": "Dúvidas (fórum ou texto: perguntas frequentes)",
     "chat": "Chat principal (pergunta do dia, drops, conversa)",
@@ -271,6 +273,7 @@ CANAIS_POR_NOME = {
     "kitsune": "kitsune",
     "lore": "lore",
     "novato": "novato",
+    "reis": "reis",
     "apresentacoes": "apresentacoes",
     "changelog": "changelog",
     "comandos": "comandos",
@@ -473,6 +476,11 @@ AJUSTES = {
     "inatividade_aviso": (1, 0, 1, "1 = avisa por DM quem está inativo (toda segunda-feira)"),
     "inatividade_rebaixar": (0, 0, 1, "1 = remove o cargo de Membro de quem for avisado (volta a Visitante)"),
     "placares_ligado": (1, 0, 1, "1 = placares de call e de tempo de jogo ligados"),
+    "reis_ligado": (1, 0, 1, "THE THREE CROWNS: 1 = monarquia dimensional ligada (tempo por dimensão, reis, cargos e roubo de tempo)"),
+    "reis_afk_s": (300, 60, 3600, "THE THREE CROWNS: segundos sem atividade (andar, olhar, bater, construir, falar) para o jogador contar como AFK e parar de somar tempo"),
+    "reis_coroas": (1, 0, 1, "THE THREE CROWNS: 1 = a coroa cosmética aparece flutuando sobre a cabeça dos reis"),
+    "reis_particulas": (1, 0, 1, "THE THREE CROWNS: 1 = partículas discretas ao redor das coroas"),
+    "reis_sync_min": (10, 1, 120, "THE THREE CROWNS: de quantos em quantos minutos o bot reconcilia a coroação e os cargos do Discord"),
     "placares_respeitar_privacidade": (0, 0, 1, "1 = os placares do Discord também escondem quem desligou o perfil público no site (0 = só o site esconde)"),
     "convite_ligado": (1, 0, 1, "1 = programa Convide um amigo ligado"),
     "convite_premio": (150, 0, 100000, "Caudas para quem convidou (por amigo que cumprir o caminho)"),

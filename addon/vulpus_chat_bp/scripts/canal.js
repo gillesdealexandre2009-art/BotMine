@@ -22,6 +22,8 @@ const TAG_EMO = /^vulpus:emo:(e[4-5][0-9a-f]{2})$/;
 const TAG_TEMA = /^vulpus:tema:([a-z]{1,16})$/;
 /** "vulpus:msgcor:b": cor da mensagem do Kitsune (só uma das CORES_MENSAGEM vale; qualquer outra coisa é ignorada). */
 const TAG_MSGCOR = /^vulpus:msgcor:([0-9a-hxy])$/;
+/** "vulpus:rei:on": THE THREE CROWNS, as dimensões que o jogador governa (o = Overworld, n = Nether, e = End; sem repetir, nessa ordem). */
+const TAG_REI = /^vulpus:rei:([one]{1,3})$/;
 /** As 8 cores que o Kitsune escolhe para a mensagem (cópia de CORES_MENSAGEM em vulpus_bp/scripts/sistemas/kitsune_extras.js). */
 const CORES_MENSAGEM = Object.freeze(["b", "a", "e", "d", "c", "6", "9", "3"]);
 const APELIDO_MAX = 16;
@@ -33,7 +35,7 @@ const LETRAS_APELIDO = /^[A-Za-z0-9À-ÖØ-öø-ÿ _.-]+$/;
  * ou tema liberado para todos, ou apelido de um dono; "" = nenhum); msgCor = cor da mensagem (só com o selo; "" = branco).
  * recompensa = Caudas na cabeça (Caçada; 0 = nenhuma).
  * @typedef {{ nivel: number, rank: number, cargo: number, recompensa: number, kitsune: boolean,
- *   cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, emoji?: string, booster?: boolean }} Identidade
+ *   cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, emoji?: string, booster?: boolean, reis?: string }} Identidade
  */
 
 /**
@@ -135,11 +137,11 @@ export function temCargo(player) {
  * @param {string[]} tags
  * @param {boolean} kitsune
  * @param {boolean} [booster]  o Booster também escolhe a cor da mensagem (e só ele pode a "h", o branco rosado/quartzo)
- * @returns {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, emoji: string }}
+ * @returns {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, emoji: string, reis: string }}
  */
 export function lerTags(tags, kitsune, booster = false) {
-  /** @type {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, emoji: string }} */
-  const saida = { cla: null, apelido: "", tema: "", msgCor: "", emoji: "" };
+  /** @type {{ cla: { tag: string, cor: string, tema: string } | null, apelido: string, tema: string, msgCor: string, emoji: string, reis: string }} */
+  const saida = { cla: null, apelido: "", tema: "", msgCor: "", emoji: "", reis: "" };
   for (const tag of tags) {
     const cla = TAG_CLA.exec(tag);
     if (cla) saida.cla = { tag: cla[1], cor: cla[2], tema: cla[3] ?? "" };
@@ -151,6 +153,8 @@ export function lerTags(tags, kitsune, booster = false) {
     const tema = TAG_TEMA.exec(tag);
     if (tema) saida.tema = tema[1];
     // A cor da mensagem é só do selo e só entre as fixas: o texto de quem fala nunca vira código de cor.
+    const rei = TAG_REI.exec(tag);
+    if (rei) saida.reis = ["o", "n", "e"].filter((d) => rei[1].includes(d)).join(""); // só as três letras, na ordem: nada de texto livre no chat
     const cor = TAG_MSGCOR.exec(tag);
     if (cor && (kitsune || booster) && (CORES_MENSAGEM.includes(cor[1]) || (booster && (cor[1] === "h" || cor[1] === "x" || cor[1] === "y")))) saida.msgCor = cor[1];
   }

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vulpus:coroa_rei",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "verdant": "textures/vulpus/entidades/coroa_verdant",
+        "infernal": "textures/vulpus/entidades/coroa_infernal",
+        "void": "textures/vulpus/entidades/coroa_void"
+      },
+      "geometry": {
+        "verdant": "geometry.vulpus.coroa_verdant_vestivel",
+        "infernal": "geometry.vulpus.coroa_infernal_vestivel",
+        "void": "geometry.vulpus.coroa_void_vestivel"
+      },
+      "scale": "0.9375",
+      "render_controllers": [
+        "controller.render.vulpus.coroa_rei"
+      ]
+    }
+  }
+}

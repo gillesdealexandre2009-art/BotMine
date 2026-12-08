@@ -445,6 +445,34 @@ VASSOURA = """
 yYyYy..
 """
 
+# THE THREE CROWNS (linha 3, colunas 8 a 10): a coroa de cada dimensão no prefixo do chat e no nome dos reis. Três silhuetas diferentes.
+CORONA_VERDE = """
+g..l..g
+g.glg.g
+gGgGgGg
+yyyyyyy
+yyytyyy
+.yyyyy.
+"""
+
+CORONA_RUBI = """
+r..R..r
+rR.RR.R
+RrRrRrR
+nbbbbbn
+bbjjjbb
+.bbbbb.
+"""
+
+CORONA_VAZIO = """
+.v.u.v.
+.v.u.v.
+vvVuVvv
+aaaaaaa
+aAipiAa
+.aaaaa.
+"""
+
 # (linha, coluna) na folha E2 -> nome da constante em glyphs.js
 ICONES: dict[tuple[int, int], str] = {
     (0, 0): "BROTO",
@@ -478,6 +506,9 @@ ICONES: dict[tuple[int, int], str] = {
     (3, 5): "GUERRA",
     (3, 6): "CAVEIRA",
     (3, 7): "VASSOURA",
+    (3, 8): "CORONA_VERDE",
+    (3, 9): "CORONA_RUBI",
+    (3, 10): "CORONA_VAZIO",
 }
 
 DESENHOS = {
@@ -512,6 +543,9 @@ DESENHOS = {
     "GUERRA": GUERRA,
     "CAVEIRA": CAVEIRA,
     "VASSOURA": VASSOURA,
+    "CORONA_VERDE": CORONA_VERDE,
+    "CORONA_RUBI": CORONA_RUBI,
+    "CORONA_VAZIO": CORONA_VAZIO,
 }
 
 SEM_CONTORNO = {"BARRA_CHEIA", "BARRA_VAZIA"}

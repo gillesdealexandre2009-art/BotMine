@@ -864,6 +864,20 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.49.0",
+        "THE THREE CROWNS: os reis das três dimensões",
+        [
+            "👑 **Monarquia Dimensional:** em cada dimensão (Overworld, Nether e The End) reina quem acumulou **mais tempo ativo** nela desde o lançamento. O tempo parado (AFK) não conta",
+            "⚔️ **Roube a coroa:** matar um rei, em qualquer lugar, leva **metade do tempo dele** naquela dimensão. Só vale se quem mata for outro jogador **de fora do time** dele, e a mesma dupla só repete depois de 6 horas",
+            "🎖️ Cada rei ganha o **cargo no Discord** (Rei do Overworld, Rei do Nether, Rei do End), um **anúncio** quando o trono muda de mãos e a menção no placar de reis",
+            "⌨️ Comandos novos: `/reis tronos`, `/reis meu-tempo`, `/reis top`, `/reis historico` (e `/reis sincronizar`, só para a equipe)",
+            "🖼️ **`/reis skin enviar`:** mande o PNG da sua skin do Minecraft. Ela vira a sua cara no site e, se você for rei, na exposição dos reis (precisa da conta ligada com `/minecraft vincular`)",
+            "🌐 O site ganhou a página **The Three Crowns** com os três tronos, a vitrine de cada coroa e a galeria **Legacy of Kings** com os reinados passados",
+            "🎛️ Ajustes da equipe em `/ajustes`: `reis_ligado`, `reis_afk_s`, `reis_coroas`, `reis_particulas` e `reis_sync_min`",
+            "⏳ A contagem de tempo, o roubo e a coroa no jogo começam quando o addon novo estiver no servidor; até lá os tronos aparecem vazios",
+        ],
+    ),
+    (
         "1.48.6",
         "Placar dos Três Reis",
         [
@@ -3013,7 +3027,7 @@ PLACAR_ABATES_DESC = "Os mesmos números do placar de kills do jogo: quem mais v
 PLACAR_REIS_TITULO = "👑 Os Três Reis"
 PLACAR_REIS_DESC = (
     "O rei de cada dimensão é quem mais acumulou tempo nela desde o lançamento. "
-    "**Mate um rei na dimensão dele e roube metade do tempo dele.**"
+    "**Mate um rei (outro jogador, fora do time dele) e roube metade do tempo dele.**"
 )
 PLACAR_REIS_DIMENSOES = (
     ("overworld", "🌿", "Overworld", "Verdant Regalia"),

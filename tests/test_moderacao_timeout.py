@@ -357,7 +357,7 @@ def test_comandos_de_nivel_raiz_cabem_no_limite_do_discord():
                 if isinstance(c, type) and issubclass(c, commands.Cog) and c.__module__ == mod.__name__:
                     nomes += [cmd.name for cmd in c.__cog_app_commands__]
     assert len(nomes) == len(set(nomes)), "nome de comando repetido"
-    assert len(nomes) < 100, f"{len(nomes)} comandos de nível raiz (o Discord aceita 100; passando disso o sync falha para TODOS)"
+    assert len(nomes) <= 100, f"{len(nomes)} comandos de nível raiz (o Discord aceita 100; passando disso o sync falha para TODOS). Já está no teto: novo comando só dentro de um grupo existente"
     assert {"timeout", "mutar", "silenciar", "remover-timeout"} <= set(nomes)
 
 

@@ -12,7 +12,12 @@ const G = Object.freeze({
   BROTO: "\uE200", RAPOSA: "\uE201", FOLHA: "\uE202", LUA: "\uE203", BRILHO: "\uE204",
   ADMIN: "\uE205", STAFF: "\uE206", HELPER: "\uE207", KITSUNE: "\uE208",
   CAVEIRA: "\uE236",
+  CORONA_VERDE: "\uE238", CORONA_RUBI: "\uE239", CORONA_VAZIO: "\uE23A",
 });
+
+/** THE THREE CROWNS: glyph da coroa de cada dimens\u00E3o (o = Overworld, n = Nether, e = End). Nunca o caractere de coroa Unicode: o Minecraft n\u00E3o o desenha. */
+/** @type {Readonly<Record<string, string>>} */
+const CORONA = Object.freeze({ o: G.CORONA_VERDE, n: G.CORONA_RUBI, e: G.CORONA_VAZIO });
 
 /** Glyph do rank pelo índice (tabela 8.1): Filhote, Raposinha, Raposa Andarilha, Raposa Lunar, Raposa de Nove Caudas. */
 const GLYPH_RANK = Object.freeze([G.BROTO, G.RAPOSA, G.FOLHA, G.LUA, G.BRILHO]);
@@ -217,7 +222,8 @@ export function montarLinha(nome, identidade, mensagem, marca = "") {
     : "";
   const gradienteMsg = /** @type {Record<string, string>} */ (GRADIENTE_MSG)[identidade.msgCor];
   const corMensagem = identidade.msgCor && !gradienteMsg ? `§${identidade.msgCor}` : "§f";
+  const coroas = [...(identidade.reis ?? "")].map((d) => (CORONA[d] ? ` ${glyph(CORONA[d])}` : "")).join(""); // quem é rei de uma dimensão leva a coroa dela depois do selo
   const recompensa = identidade.recompensa > 0 ? `§8[${glyph(G.CAVEIRA)}§c${curto(identidade.recompensa)}§8] ` : "";
   // emojis do servidor (:nome:) viram glyph DEPOIS do saneamento: ninguém cola glyph à mão, só os da tabela gerada
-  return `${marca}${selo}${kitsune} ${recompensa}${cla}${nomeFinal}§8 » ${corMensagem}${gradienteMsg ? pintarTexto(comEmojis(mensagem, corMensagem), gradienteMsg, Math.floor(Date.now() / 250)) : comEmojis(mensagem, corMensagem)}`;
+  return `${marca}${selo}${kitsune}${coroas} ${recompensa}${cla}${nomeFinal}§8 » ${corMensagem}${gradienteMsg ? pintarTexto(comEmojis(mensagem, corMensagem), gradienteMsg, Math.floor(Date.now() / 250)) : comEmojis(mensagem, corMensagem)}`;
 }

@@ -371,6 +371,7 @@ class Ponte(commands.Cog):
                 web.post("/mc/sync", self.rota_sync),
                 web.post("/mc/eventos", self.rota_eventos),
                 web.post("/mc/status", self.rota_status),
+                web.post("/mc/reis/abate", self.rota_reis_abate),
                 web.post("/mc/prox", self.rota_prox),
                 web.post("/mc/codigo", self.rota_codigo),
                 web.post("/mc/incidentes", self.rota_incidente),
@@ -1148,25 +1149,32 @@ class Ponte(commands.Cog):
             log.exception("Erro ao processar %s vindo do jogo (%s)", ev["t"], ev.get("nome"))
             return False
 
-    DIMENSOES_DOS_REIS = ("overworld", "nether", "end")
-    REIS_LACUNA_S = 240  # entre dois status passou mais que isto (servidor caiu): não soma o intervalo
-
     async def _somar_reis(self, gid: int, nomes: list[str], dims: Any) -> None:
-        """THE THREE CROWNS: soma o tempo desde o último status a cada jogador, na dimensão em que ele está (o addon manda `dims`: nick -> dimensão).
-        Addon antigo (sem `dims`) ou jogador em lugar especial (minigame, intro): não soma nada."""
-        agora = time.time()
-        antes, self._reis_ts = getattr(self, "_reis_ts", None), agora
-        if not isinstance(dims, dict) or antes is None:
+        """THE THREE CROWNS: o addon manda `dims` (nick -> dimensão) só de quem está ATIVO e em uma das três dimensões do mundo.
+        Addon antigo (sem `dims`) ou jogador AFK / em minigame / na introdução: não soma nada. Quem decide e soma é cogs/reis.py."""
+        reis = self.bot.get_cog("Reis")
+        if reis is None:
             return
-        delta = int(agora - antes)
-        if not 0 < delta <= self.REIS_LACUNA_S:
-            return
-        banco = self.bot.banco
-        itens = [(dims[n], banco.norm_mc(n), n) for n in nomes if dims.get(n) in self.DIMENSOES_DOS_REIS]
+        ativos = [(n, dims[n]) for n in nomes if isinstance(dims, dict) and isinstance(dims.get(n), str)]
         try:
-            await banco.rei_somar(gid, itens, delta)
+            await reis.registrar_status(gid, ativos)  # type: ignore[attr-defined]
         except Exception:
             log.exception("Erro ao somar o tempo dos reis")
+
+    async def rota_reis_abate(self, request: web.Request) -> web.Response:
+        """O jogo avisa: um jogador de FORA do time matou outro jogador (minigames e duelos já ficaram de fora). Se a vítima é rei, leva a metade do tempo."""
+        corpo = await self._json(request)
+        matador, vitima = limpar_texto(corpo.get("matador"), 40), limpar_texto(corpo.get("vitima"), 40)
+        gid = self.guild_id()
+        reis = self.bot.get_cog("Reis")
+        if not matador or not vitima or gid is None or reis is None:
+            return web.json_response({"ok": False, "erro": "dados_invalidos"}, status=400)
+        try:
+            r = await reis.abate(gid, matador, vitima)  # type: ignore[attr-defined]
+        except Exception:
+            log.exception("Erro ao processar o abate de rei")
+            return web.json_response({"ok": False, "erro": "interno"}, status=500)
+        return web.json_response({"ok": True, **r})
 
     async def rota_status(self, request: web.Request) -> web.Response:
         corpo = await self._json(request)
@@ -1204,6 +1212,12 @@ class Ponte(commands.Cog):
                 resposta["banidos"] = await self.bot.banco.ban_lista_jogo(gid)
             except Exception:
                 log.exception("Erro ao montar a lista de banidos do jogo")
+            reis = self.bot.get_cog("Reis")
+            if reis is not None:  # THE THREE CROWNS: reis atuais, configuração e avisos de coroação/roubo para o chat do jogo
+                try:
+                    resposta["reis"] = await reis.para_o_jogo(gid)  # type: ignore[attr-defined]
+                except Exception:
+                    log.exception("Erro ao montar o estado dos reis para o jogo")
         return web.json_response(resposta)
 
     async def rota_cla_discord(self, request: web.Request) -> web.Response:

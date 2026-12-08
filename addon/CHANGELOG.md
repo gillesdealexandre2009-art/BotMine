@@ -4,6 +4,18 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 08/12/2026: THE THREE CROWNS, os reis das três dimensões
+
+👑 **Reis das dimensões:** em cada dimensão (Overworld, Nether e The End) reina quem acumulou **mais tempo ativo** nela desde o lançamento. Parado (AFK) por mais de 5 min não conta. Quem é rei ganha uma **coroa flutuando sobre a cabeça** (cada dimensão tem a sua: Verdant Regalia, Infernal Sovereign e Void Emperor), a linha **REI** em cima do nome e o ícone da coroa no chat. A coroa some na sua própria tela, para não atrapalhar a visão.
+⚔️ **Roube a coroa:** matar um rei, em qualquer lugar, leva **metade do tempo dele** naquela dimensão. Só vale se quem mata for outro jogador **de fora do time** dele, e a mesma dupla só repete depois de 6 h. Minigame, duelo e morte por mob não contam.
+📣 **Avisos no chat:** quando o trono muda de mãos (coroação ou roubo), o servidor inteiro vê.
+⌨️ **`/king`** mostra quem reina em cada dimensão (e se você é rei). `/king top` mostra o top 3 de cada dimensão e `/king historico`, os últimos reinados. Também funciona como `/rei`.
+✨ A staff liga e desliga a coroa e as partículas pelos ajustes do bot.
+
+🧪 Testado: checagem de tipos, testes de fiação em Python e um mundo falso no Node para a lógica. **Não testado dentro do jogo e ainda não enviado ao servidor** (a coroa, o brilho e a posição na cabeça precisam de conferência no jogo). Addon BP 0.3.172.
+
+---
+
 ## 08/12/2026: o status do servidor informa a dimensão de cada jogador
 
 👑 **Os Três Reis:** o aviso que o jogo manda ao Discord a cada minuto agora inclui em qual dimensão (Overworld, Nether ou The End) cada jogador está. É com isso que o bot soma o tempo de cada um por dimensão e mostra o rei de cada uma no placar. Quem está em minigame ou na introdução não conta.
