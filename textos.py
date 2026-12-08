@@ -1583,6 +1583,13 @@ CHANGELOG = [
 # (chave única, título, texto pronto). O texto NÃO passa por .format (pode ter chaves). Espelha addon/CHANGELOG.md.
 CHANGELOG_MC = [
     (
+        "mc_2026_12_08_intro_primeiro_passo",
+        "🦊 Minecraft · 08/12/2026: a introdução da Kiza espera o seu primeiro passo",
+        "🎙️ **Introdução:** a primeira fala da Kiza (e a música de fundo) agora só começam quando você **dá o primeiro passo**. Antes elas disparavam com o jogo ainda carregando e a primeira mensagem se perdia.\n"
+        "⏳ Se você ficar parado, a introdução começa sozinha depois de 30 segundos.\n\n"
+        "🔄 Saia e entre de novo no servidor para o jogo baixar o pacote atualizado.",
+    ),
+    (
         "mc_2026_12_02_combate_pocoes_pets",
         "⚔️ Minecraft · 02/12/2026: combate de 30 s, pólvora de Blaze, carinho nos pets e manual de poções",
         "⚔️ **Etiqueta de combate:** bateu em outro jogador ou levou golpe dele? Os dois ficam **em combate por 30 s** (cada golpe reinicia a contagem) e **não dá para teleportar** (casa, spawn, tpa, rtp). A contagem aparece na barra de baixo. Duelos e minijogos ficam de fora, e só vale jogador contra jogador.\n\n"

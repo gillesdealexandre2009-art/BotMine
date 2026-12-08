@@ -134,6 +134,8 @@ export const PAUSA_MUSICA_S = 1.5;
 // ---- teste definitivo
 export const BOTAO_DEFINITIVO = "Testar DEFINITIVO (como jogador novo)";
 export const DEFINITIVO_COMECOU = "§eTeste DEFINITIVO: você é tratado como um jogador novo (teletransporte, modo aventura, comandos bloqueados, música e falas). Para parar a qualquer hora: §f/vulpus:intro parar§e. Nada é gravado.";
+export const SIMULACAO_COMECOU = "§eVocê vai passar pela introdução como uma jogadora nova: modo aventura, comandos e teleportes bloqueados, música e falas da Kiza. No fim você vai ao spawn em sobrevivência (nada é gravado nem entregue).";
+export const RECADO_KOPE = "KOPE> eu te amo meu amor ksks, espero q tenha curtido OwO";
 export const DEFINITIVO_PARADO = "§7Teste definitivo encerrado. Você voltou ao spawn e ao seu modo de jogo.";
 export const DEFINITIVO_FIM = "§aTeste definitivo completo: um jogador novo teria visto a tela do código do vínculo agora (nada foi gravado nem entregue).";
 export const DEFINITIVO_JA = "§cVocê já está num teste definitivo. Use §f/vulpus:intro parar§c.";

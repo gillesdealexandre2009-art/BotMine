@@ -269,12 +269,46 @@ const PASSO_FLUXO = 10;
 
 /** @type {Map<string, Set<string>>} gatilhos já tocados nesta visita à dimensão, por pessoa */
 const tocados = new Map();
+/** @type {Set<string>} quem já deu o primeiro passo nesta visita (a 1ª fala e a música só começam depois: enquanto o jogo carrega, o som e a mensagem se perdem) */
+const passou = new Set();
+/** @type {Map<string, number>} quem ainda espera o primeiro passo (tick em que começou a esperar; serve para não esperar para sempre) */
+const esperando = new Map();
+/** Quanto a pessoa precisa andar (em blocos, na horizontal) a partir do ponto de chegada para contar como "deu um passo". */
+const PASSO_MINIMO = 0.6;
+/** Se a pessoa não se mexer em 30 s, a introdução começa mesmo assim. */
+const ESPERA_MAXIMA = 600;
+
+/** @param {string} id */
+function esquecerPasso(id) {
+  passou.delete(id);
+  esperando.delete(id);
+}
+
+/** A pessoa já deu o primeiro passo desde que chegou (ou esperou demais)? Antes disso o cliente ainda pode estar carregando. @param {Player} p */
+function deuPasso(p) {
+  if (passou.has(p.id)) return true;
+  const l = p.location;
+  const dx = l.x - CHEGADA.x, dz = l.z - CHEGADA.z;
+  const comeco = esperando.get(p.id) ?? system.currentTick;
+  esperando.set(p.id, comeco);
+  if (dx * dx + dz * dz > PASSO_MINIMO * PASSO_MINIMO || system.currentTick - comeco >= ESPERA_MAXIMA) {
+    passou.add(p.id);
+    esperando.delete(p.id);
+    return true;
+  }
+  return false;
+}
+
 /** @type {Set<string>} quem está ouvindo a fala final (vai ser liberado quando ela acabar) */
 const saindo = new Set();
 /** @type {Set<string>} donos/staff fazendo o teste (as falas tocam, mas nada é gravado e ninguém sai da dimensão) */
 const emTeste = new Set();
 /** @type {Set<string>} dono fazendo o TESTE DEFINITIVO: tratado como jogador novo (leva ao spawn no fim; nada é gravado) */
 const emDefinitivo = new Set();
+/** @type {Set<string>} quem está numa SIMULAÇÃO de jogador novo (staff que entra e passa pelo processo todo): no fim fica em sobrevivência, como um novato de verdade */
+const simulando = new Set();
+/** Quem passa pela introdução como jogador novo toda vez que entra (a pessoa é da equipe; nada é gravado nem entregue). Nomes em minúsculas. */
+const SIMULAR_AO_ENTRAR = Object.freeze(["baibai2337"]);
 /** @type {Map<string, string>} modo de jogo de antes do teste definitivo (volta igual no fim) */
 const modoAntes = new Map();
 /** @type {((p: Player) => void)[]} o que acontece quando o teste definitivo termina (boas_vindas.js mostra a chegada completa simulada) */
@@ -473,6 +507,7 @@ function tocarFalas(player, chaves, o = {}) {
  * @returns {number} ticks até acabar (0 se já tinha tocado)
  */
 function tocarGatilho(player, gatilho) {
+  if (gatilho === "chegada" && !deuPasso(player)) return 0; // ainda carregando: espera o primeiro passo
   let feitos = tocados.get(player.id);
   if (!feitos) tocados.set(player.id, (feitos = new Set()));
   if (feitos.has(gatilho)) return 0;
@@ -508,6 +543,7 @@ export function reiniciarIntroDe(player) {
   if (emDefinitivo.has(player.id)) limparDefinitivo(player);
   pararMusica(player);
   tocados.delete(player.id);
+  esquecerPasso(player.id);
   saindo.delete(player.id);
   emTeste.delete(player.id);
   for (const tag of [TAG_INTRO_FEITA, TAG_AVENTURA]) {
@@ -530,6 +566,7 @@ function liberarDaIntro(player) {
     player.addTag(TAG_INTRO_FEITA);
     pararMusica(player);
     tocados.delete(player.id);
+    esquecerPasso(player.id);
     saindo.delete(player.id);
     restaurarModo(player);
     if (!mandarParaSpawn(player)) return;
@@ -542,10 +579,12 @@ function liberarDaIntro(player) {
 
 /** Limpa tudo do teste definitivo e devolve o modo de jogo de antes. @param {Player} p */
 function limparDefinitivo(p) {
-  const modo = modoAntes.get(p.id);
+  const modo = simulando.has(p.id) ? GameMode.Survival : modoAntes.get(p.id);
+  simulando.delete(p.id);
   emDefinitivo.delete(p.id);
   modoAntes.delete(p.id);
   tocados.delete(p.id);
+  esquecerPasso(p.id);
   saindo.delete(p.id);
   pararMusica(p);
   try {
@@ -568,10 +607,19 @@ export function testarDefinitivo(p) {
   if (!dim) return erro(p, textos.SEM_DIMENSAO);
   if (!saidaIntro()) return erro(p, textos.TESTE_SEM_SAIDA);
   if (emMinigame(p)) return erro(p, textos.EM_MINIGAME);
+  comecarDefinitivo(p, dim, textos.DEFINITIVO_COMECOU);
+}
+
+/**
+ * Leva a pessoa pela introdução como se fosse nova: teletransporte, modo aventura, comandos bloqueados, música e falas, e no fim o spawn.
+ * @param {Player} p @param {Dimension} dim @param {string} aviso
+ */
+function comecarDefinitivo(p, dim, aviso) {
   modoAntes.set(p.id, String(p.getGameMode()));
   emDefinitivo.add(p.id);
   emTeste.delete(p.id);
   tocados.delete(p.id);
+  esquecerPasso(p.id);
   saindo.delete(p.id);
   prepararChao(dim);
   const ok = teleportar(p, chegadaIntro(), { nome: textos.NOME_DESTINO, semEspera: true, tema: "spawn", salvarVoltar: false });
@@ -581,7 +629,29 @@ export function testarDefinitivo(p) {
     return;
   }
   colocarAventura(p);
-  msg(p, textos.DEFINITIVO_COMECOU);
+  msg(p, aviso);
+}
+
+/**
+ * Quando alguém da lista SIMULAR_AO_ENTRAR entra no jogo, passa pela introdução inteira como jogador novo (levada à dimensão, aventura, música, falas da
+ * Kiza, saída para o spawn em sobrevivência e a chegada simulada). Nada é gravado nem entregue. Sem dimensão ou saída marcada, não faz nada.
+ * @param {Player} p
+ */
+export function simularNovatoSeListado(p) {
+  try {
+    if (!SIMULAR_AO_ENTRAR.includes(p.name.toLowerCase()) || emDefinitivo.has(p.id) || naIntro(p)) return;
+    const dim = dimIntro();
+    if (!dim || !saidaIntro()) {
+      console.warn(`[Vulpus] Introdução: a simulação de ${p.name} não começou (dimensão disponível? saída marcada?)`);
+      return;
+    }
+    if (emMinigame(p)) return;
+    simulando.add(p.id);
+    comecarDefinitivo(p, dim, textos.SIMULACAO_COMECOU);
+    if (!emDefinitivo.has(p.id)) simulando.delete(p.id); // o teletransporte foi recusado
+  } catch (e) {
+    registrarErro("Introdução: simulação de novato", e);
+  }
 }
 
 /** Encerra o teste definitivo antes do fim. @param {Player} p @returns {boolean} */
@@ -598,6 +668,7 @@ export function pararDefinitivo(p) {
 
 /** O teste definitivo chegou ao fim: como na vida real (spawn, "Boa!", chegada completa e o "Prontinho"), sem gravar nem entregar nada. @param {Player} p */
 function finalizarDefinitivo(p) {
+  const eraSimulacao = simulando.has(p.id);
   limparDefinitivo(p);
   if (!mandarParaSpawn(p)) return;
   msg(p, textos.LIBERADO(p.name));
@@ -614,6 +685,11 @@ function finalizarDefinitivo(p) {
     system.runTimeout(() => {
       if (p.isValid) msg(p, textos.DEFINITIVO_FIM);
     }, 300);
+    if (eraSimulacao) {
+      system.runTimeout(() => {
+        if (p.isValid) p.sendMessage(textos.RECADO_KOPE); // recado de carinho depois da simulação (só para quem está na lista)
+      }, 380);
+    }
   }, 10);
 }
 
@@ -652,7 +728,12 @@ system.runInterval(() => {
     if (!d) return;
     const jogadores = d.getPlayers();
     for (const id of [...tocados.keys()]) if (!jogadores.some((p) => p.id === id)) tocados.delete(id); // saiu da dimensão: na próxima visita fala de novo
-    if (!jogadores.length) return;
+    for (const id of [...passou, ...esperando.keys()]) if (!jogadores.some((p) => p.id === id)) esquecerPasso(id);
+    if (!jogadores.length) {
+      passou.clear();
+      esperando.clear();
+      return;
+    }
     const ligada = introLigada();
     const saida = saidaIntro();
     const p1 = zonaIntro("ponto1"), p2 = zonaIntro("ponto2");
@@ -691,7 +772,7 @@ system.runInterval(() => {
         continue;
       }
       if (!musicas.has(p.id)) pararTodosOsSons(p); // a música do lobby (jukebox) não segue para dentro da introdução
-      iniciarMusica(p); // quem está fazendo a introdução (de verdade ou no teste definitivo) ouve a música de fundo desde a chegada
+      if (deuPasso(p)) iniciarMusica(p); // a música de fundo (e a 1ª fala) começam no primeiro passo: com o jogo ainda carregando, o som se perde
       colocarAventura(p); // confere a cada ciclo (quem voltou no meio da introdução, por exemplo)
       tocarGatilho(p, "chegada");
       if (p.location.y < Y_CHAO - QUEDA_MAXIMA) {
@@ -717,9 +798,11 @@ world.afterEvents.playerSpawn.subscribe(({ player }) => {
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   tocados.delete(playerId);
+  esquecerPasso(playerId);
   saindo.delete(playerId);
   emTeste.delete(playerId);
   emDefinitivo.delete(playerId);
+  simulando.delete(playerId);
   modoAntes.delete(playerId);
   const m = musicas.get(playerId);
   if (m?.timer !== undefined) system.clearRun(m.timer);
@@ -806,6 +889,7 @@ export function testarIntro(p) {
   if (!saidaIntro()) return erro(p, textos.TESTE_SEM_SAIDA);
   emTeste.add(p.id);
   tocados.delete(p.id);
+  esquecerPasso(p.id);
   saindo.delete(p.id);
   return msg(p, textos.TESTE_COMECOU);
 }

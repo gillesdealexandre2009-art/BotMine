@@ -4,6 +4,15 @@ Textos prontos para colar no canal de changelog do Discord. O changelog da Kiza 
 
 ---
 
+## 08/12/2026: a introdução da Kiza espera o primeiro passo
+
+🎙️ **Introdução:** a primeira fala da Kiza (e a música de fundo) só começam quando a pessoa **dá o primeiro passo** (a 0,6 bloco do ponto de chegada). Antes disparavam com o jogo carregando e a primeira mensagem se perdia. Se ficar parada, começa sozinha depois de 30 s.
+🧪 **Simulação de novata:** quando a jogadora **BaiBai2337** (equipe) entra, passa pela introdução inteira como jogadora nova: levada à dimensão, modo aventura, comandos e teleportes bloqueados, música e falas, saída ao spawn **em sobrevivência** e a chegada simulada. Nada é gravado nem entregue. No fim aparece o recado do KOPE no chat. A lista fica em `SIMULAR_AO_ENTRAR` (`sistemas/intro_dimensao.js`).
+
+🧪 Testado: checagem de tipos e testes de fiação em Python. **Não testado dentro do jogo ainda.** Addon BP 0.3.170.
+
+---
+
 ## 02/12/2026: combate de 30 s, pólvora de Blaze, carinho nos pets e manual de poções
 
 ⚔️ **Etiqueta de combate:** bateu em outro jogador ou levou golpe dele? Os dois ficam **em combate por 30 s** (cada golpe reinicia a contagem) e **não dá para teleportar** (casa, spawn, tpa, rtp). A contagem aparece na barra de baixo. Duelos, minijogos e modo staff ficam de fora, e só vale jogador contra jogador (mob e ambiente não marcam). Ajuste da staff: `combatePvpSegundos` (padrão 30; 0 desliga).

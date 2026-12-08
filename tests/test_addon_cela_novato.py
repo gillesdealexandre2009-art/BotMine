@@ -109,3 +109,23 @@ def test_limparitem_so_do_dono_conta_antes_e_cobre_armadura_e_mao_esquerda():
     assert "EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet, EquipmentSlot.Offhand" in t
     assert "const n = itemDe(j, id, confirmou)" in t  # sem confirmar: só conta
     assert "sistemas/limpar_item.js" in ler("main.js").replace('"./', '"')
+
+
+def test_primeira_fala_e_musica_esperam_o_primeiro_passo_da_pessoa():
+    i = ler("sistemas/intro_dimensao.js")
+    assert "function deuPasso(p)" in i and "PASSO_MINIMO" in i and "ESPERA_MAXIMA" in i  # sem andar, começa sozinho depois de 30 s
+    assert 'if (gatilho === "chegada" && !deuPasso(player)) return 0;' in i  # a fala da chegada não é marcada como tocada antes do passo
+    assert "if (deuPasso(p)) iniciarMusica(p);" in i  # a música também se perdia com o jogo carregando
+    assert "esquecerPasso(id)" in i and "esquecerPasso(playerId)" in i  # a próxima visita espera de novo
+
+
+def test_staff_da_lista_passa_pela_introducao_como_jogador_novo_e_recebe_o_recado():
+    i = ler("sistemas/intro_dimensao.js")
+    assert 'SIMULAR_AO_ENTRAR = Object.freeze(["baibai2337"])' in i
+    corpo = i[i.index("export function simularNovatoSeListado"):i.index("/** Encerra o teste definitivo antes do fim.")]
+    assert "comecarDefinitivo(p, dim, textos.SIMULACAO_COMECOU)" in corpo and "emMinigame(p)" in corpo
+    assert "setBalance" not in corpo and "adicionarCaudas" not in corpo  # nada é entregue nem gravado
+    assert "simulando.has(p.id) ? GameMode.Survival" in i  # no fim, sobrevivência como um novato de verdade
+    assert "textos.RECADO_KOPE" in i and "KOPE> eu te amo meu amor ksks, espero q tenha curtido OwO" in ler("textos/intro.js")
+    b = ler("sistemas/boas_vindas.js")
+    assert "simularNovatoSeListado(player)" in b and "if (initialSpawn)" in b

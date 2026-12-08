@@ -13,7 +13,7 @@ import { diaBrasilia, erro, msg, ok, registrarErro, som } from "../core/util.js"
 import * as textos from "../textos/boas_vindas.js";
 import * as textosNovato from "../textos/novato.js";
 import { adicionarCaudas } from "./caudas.js";
-import { aoLiberarIntro, aoTesteDefinitivo, falaProntinho, iniciarIntro, naIntro } from "./intro_dimensao.js";
+import { aoLiberarIntro, aoTesteDefinitivo, falaProntinho, iniciarIntro, naIntro, simularNovatoSeListado } from "./intro_dimensao.js";
 
 /** @typedef {import("@minecraft/server").Player} Player */
 /** @typedef {"entregue" | "tinha" | "cheio"} ResultadoItem */
@@ -260,8 +260,10 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   system.runTimeout(() => {
     if (!player.isValid) return;
     try {
-      if (initialSpawn) receber(player);
-      else garantirItem(player);
+      if (initialSpawn) {
+        receber(player);
+        system.runTimeout(() => player.isValid && simularNovatoSeListado(player), 20); // staff da lista passa pela introdução como jogador novo
+      } else garantirItem(player);
     } catch (e) {
       registrarErro("Boas-vindas", e);
     }
