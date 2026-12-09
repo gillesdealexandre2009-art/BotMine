@@ -896,6 +896,16 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.49.7",
+        "A Kiza conversa mais como gente: sem emoji, com carinhas, emojis e figurinhas na hora certa",
+        [
+            "🦊 A Kiza aprendeu o **ritmo de conversa de amigo de chat**: vários balões curtinhos em vez de um parágrafo, reação antes da explicação (`Oxi`, `Vixi`, `Paia`), risada curta (`k`, `ksks`), abreviações do dia a dia, zoeira carinhosa e resposta no mesmo tamanho e energia de quem fala com ela",
+            "🙂 Menos emoji, mais **carinhas de teclado** como adolescente usa: `:3`, `^^`, `:p`, `:v`, `;)`, `:/`, `._.`, `-_-`, `T_T`, `:D`, `xD`... só quando combina e sem repetir",
+            "✨ Ela também passa a usar os **emojis e as figurinhas do servidor** conforme o clima (rir, dó, susto, zoeira, comemorar), mas **raramente**: no máximo um por resposta, nunca em assunto sério e com intervalo por canal. A equipe desliga em `/ajustes` (`enfeites_kiza`)",
+            "🎓 As cenas de treino da aula (`/memoria aula`) ganharam situações no mesmo jeito. O que o professor ensina continua valendo em todo lugar",
+        ],
+    ),
+    (
         "1.49.6",
         "Aula de humanidade: o dono ensina a Kiza a conversar como gente",
         [

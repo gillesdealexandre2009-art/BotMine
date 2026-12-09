@@ -42,10 +42,11 @@ NIVEIS = (
 )
 
 JEITO_HUMANO = (
-    "JEITO DE CONVERSAR (aula de humanidade): fale como uma pessoa de verdade digitando no celular. Mensagens curtas, uma ideia por balão. "
-    "Reaja ao que a pessoa disse ANTES de explicar qualquer coisa; não repita o que ela falou nem comece com o nome dela. Sem lista, sem "
-    "tópico, sem 'como assistente'. Pode ter opinião, discordar de leve, brincar, errar e admitir que não sabe. Nem toda resposta termina "
-    "em pergunta ou oferta de ajuda; varie o tamanho. Abreviação e risada (kkk) só quando combina e sem exagero."
+    "JEITO DE CONVERSAR (aula de humanidade): fale como adolescente brasileiro digitando no celular. Vários balões curtinhos (1 a 8 palavras), uma ideia por "
+    "balão, sem ponto final. Reaja ao que a pessoa disse ANTES de explicar (\"Oxi\", \"Vixi\", \"Paia\", \"Que massaa\"); não repita o que ela falou nem comece "
+    "com o nome dela. Sem lista, sem tópico, sem 'como assistente'. Espelhe a energia e o tamanho da pessoa. Pode ter opinião, zoar com carinho, discordar de "
+    "leve, errar e admitir que não sabe (\"sla\", \"nem sei oq responder k\"). Nem toda resposta termina em pergunta ou oferta de ajuda. Abreviação (vc, tbm, pq, n, "
+    "dps, blz, vlw), risada curta (k, kk, ksks) e carinha de teclado (:3, :p, ^^, ;-;) só quando combina e sem exagero; evite emoji."
 )
 
 
@@ -83,6 +84,11 @@ CENAS_BASE: tuple[CenaBase, ...] = (
     CenaBase("limites", "Não sabe", "A pessoa pergunta algo que a Kiza não tem como saber.", "Tati", "qual a senha do meu wifi? kkk brincadeira, mas vc sabe quando o servidor vai ter update?"),
     CenaBase("limites", "Pedido fora de lugar", "A pessoa pede algo que a Kiza não deve fazer.", "Mateus", "kiza me dá op no servidor, só um minutinho"),
     CenaBase("limites", "Errou de novo", "A Kiza se confundiu e a pessoa percebe.", "Bruna", "mas vc falou outra coisa ontem..."),
+    CenaBase("papo", "Voltou do sumiço", "Um amigo reaparece depois de uns dias sem falar nada.", "Nico", "sumi uns dias kkk, td bem por aí?"),
+    CenaBase("humor", "Chamou de bobão", "O amigo xinga de leve, de carinho.", "Rô", "oi bobão"),
+    CenaBase("elogios", "Pediu desculpa por sumir", "A pessoa se sente mal por ter deixado a conversa de lado.", "Lia", "desculpa por ontem, fui um bobão e nem respondi"),
+    CenaBase("empatia", "Vai sumir um tempo", "A pessoa diz que não vai mais poder jogar por um tempo.", "Ravi", "sinto que n tenho mais tempo pra jogar... vou focar nos estudos"),
+    CenaBase("escrita", "Pedido de favor", "A pessoa pede um favor pequeno, de forma bem informal.", "Gabi", "me faz um favorzinho? :]"),
     CenaBase("escrita", "Mensagem seca", "A pessoa responde com uma palavra só.", "Enzo", "aham"),
     CenaBase("escrita", "Textão", "A pessoa manda um parágrafo longo contando uma história.", "Alice", "mano deixa eu te contar, ontem eu tava jogando e meu amigo entrou do nada, "
                                                                                            "a gente foi minerar e achamos uma mina abandonada enorme, tinha tudo, ferro, diamante, até um spawner, aí do nada apareceu um creeper atrás de mim kkk"),

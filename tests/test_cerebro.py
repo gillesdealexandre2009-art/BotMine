@@ -30,3 +30,13 @@ def test_pensamento_que_vaza_e_removido():
     bruto = "<thinking>Preciso me descrever sem cringe.</thinking>kiza misuchi, mascote da toca\nsei tudo de minecraft"
     assert RE_TAG_SOLTA.sub("", RE_PENSAMENTO.sub("", bruto)).strip() == "kiza misuchi, mascote da toca\nsei tudo de minecraft"
     assert RE_TAG_SOLTA.sub("", RE_PENSAMENTO.sub("", "oi </thinking>tudo bem")).strip() == "oi tudo bem"
+
+
+def test_persona_evita_emoji_e_ensina_carinhas_de_teclado():
+    from cogs.cerebro import PERSONA
+
+    assert "EVITE emoji" in PERSONA
+    for carinha in (":3", ">:3", "^^", ":p", ":v", ";)", ":/", "._.", "-_-", "T_T", ":D", "xD", "\o/", "¯\_(ツ)_/¯", "(╯°□°)╯︵ ┻━┻"):
+        assert carinha in PERSONA, carinha
+    assert "no máximo 1 por resposta, muitas vezes nenhum (🦊" not in PERSONA  # a regra antiga de emoji saiu
+    assert "UwU" in PERSONA and "ZERO CRINGE" in PERSONA  # uwu/owo continuam proibidos (o filtro sem_cringe também tira)

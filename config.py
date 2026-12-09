@@ -30,7 +30,7 @@ def _inteiro(nome: str, padrao: int) -> int:
         return padrao
 
 
-VERSAO = "1.49.6"
+VERSAO = "1.49.7"
 
 # --------------------------------------------------------------------------- ambiente
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "")
@@ -536,6 +536,7 @@ AJUSTES = {
     "seguranca_kick1mes_dias": (30, 7, 90, "Idade mínima da conta do Discord para entrar (dias), com o anti-alt /kick1mes ligado"),
     "publicacoes_video": (1, 0, 1, "1 = no canal de publicações, o link de vídeo (YouTube, TikTok, Instagram...) é baixado e compartilhado pela Kiza, e só vale se o vídeo falar da VULPUS"),
     "publicacoes_video_mb": (50, 5, 100, "Tamanho máximo (MB) do vídeo que a Kiza baixa e compartilha (limitado também pelo que o servidor aceita)"),
+    "enfeites_kiza": (1, 0, 1, "1 = a Kiza usa, raramente e conforme o clima, os emojis e as figurinhas do servidor nas conversas"),
     "aula_aplicar": (1, 0, 1, "1 = a Kiza usa o que o professor ensinou na aula de humanidade (/memoria aula) ao conversar"),
     "publicacoes_video_min": (5, 1, 30, "Duração máxima (minutos) do vídeo que a Kiza baixa e compartilha"),
     "seguranca_golpe": (1, 0, 1, "1 = apaga links de golpe (falso nitro/presente/Steam) e dá timeout curto"),
