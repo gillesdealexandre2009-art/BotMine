@@ -122,3 +122,17 @@ def test_pensamento_que_vaza_no_texto_e_removido():
 
     r = P.Roteador(P.montar_cadeia(env), env, postar=so_pensou)
     assert rodar(r) is None and r.contagem["google"]["vazio"] == 1  # nada de pensamento cru para o chat
+
+
+def test_timeout_por_provedor_e_painel_booster_formata():
+    from cerebro import provedores as P
+
+    assert P.timeout_para("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions") == 10.0
+    assert P.timeout_para("https://integrate.api.nvidia.com/v1/chat/completions") == 25.0
+    assert P.timeout_para("https://outro.exemplo/x") == P.TIMEOUT_S
+    # o painel do booster mostra {user} literal (o texto explica o marcador) e não pode quebrar o .format do painel
+    import textos
+
+    for nome, valor in textos.BOOSTER_PAINEL_CAMPOS:
+        nome.format(), valor.format()
+    assert "{user}" in "".join(v.format() for _n, v in textos.BOOSTER_PAINEL_CAMPOS)

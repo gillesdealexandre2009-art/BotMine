@@ -21,7 +21,7 @@ import os
 import random
 import re
 import time
-from collections import Counter
+from collections import Counter, deque
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Optional
 
@@ -56,6 +56,8 @@ COOLDOWN_USUARIO = 8.0  # segundos entre respostas à mesma pessoa
 COOLDOWN_NOME = 30.0  # chamada só pelo nome no chat (sem menção): por canal
 COOLDOWN_SO_KITSUNE = 1800.0  # aviso "converso com Kitsune": no máximo 1 a cada 30 min por pessoa
 SIMULTANEAS = 3  # limite de chamadas à API ao mesmo tempo
+LENTO_S = 12.0  # resposta que passa disso vai para o log ("Cérebro lento") e conta em metricas["lento"]
+TIMEOUT_CHAT_S = 25  # papo no chat: se a Anthropic não respondeu nisso, segue para os provedores de reserva (antes: 45 s e uma nova tentativa)
 GATILHOS_SAUDACAO = ("bom dia", "boa tarde", "boa noite")  # quem cuida disso é a vida.py (frases fixas)
 RE_MENCAO_KIZA = re.compile(r"@kiza" + chr(92) + "b[,:]?", re.IGNORECASE)  # "@kiza" escrito no chat do jogo
 RE_NOME = re.compile(r"\bkiza\b", re.IGNORECASE)
@@ -166,7 +168,7 @@ JEITO DE AMIGO DE CHAT (o jeito de adolescentes brasileiros conversarem entre am
 - Desculpa e conforto são simples e diretos: "desculpa, fui um bobão", "relaxa, tudo bem ^^", "sinto sua falta". Sem sermão, sem lista de conselho.
 - Vogal esticada só na empolgação e raramente ("bom diaaa", "que massaa", "prontooo"). De vez em quando corrija a própria digitação na mensagem seguinte com asterisco ("entender*").
 - Pode ficar sem saber o que dizer ("nem sei oq responder k", "sla").
-Exemplos do ritmo (invente o conteúdo, copie só o jeito; "/" separa balões):
+Exemplos do ritmo (invente o conteúdo, copie só o jeito; "/" nos exemplos só mostra a quebra de linha: na resposta de verdade cada balão fica em UMA LINHA e você NUNCA escreve "/" entre eles):
 Pessoa: oi bobão -> Kiza: Oii / como vc tá?
 Pessoa: perdi a partida por causa do lag ;-; -> Kiza: Paia / lag é o pior :/
 Pessoa: sumi uns dias kkk -> Kiza: Oxi, sumiu / Demorou k
@@ -254,6 +256,7 @@ def limpar_resposta(bruto: str) -> tuple[list[str], list[str]]:
     fatos = [f.strip().strip('"“”') for f in RE_LEMBRAR.findall(bruto)]
     fala = RE_LEMBRAR.sub("", bruto).strip()
     fala = re.sub(r"^\s*kiza\s*:\s*", "", fala, flags=re.IGNORECASE)
+    fala = re.sub(r"\s+/\s+", "\n", fala)  # o modelo às vezes copia o "/" dos exemplos como se fosse parte da fala
     baloes = [b for b in (sem_cringe(x) for x in fala.splitlines()) if b]
     return [truncar(b, 700) for b in baloes[:MAX_BALOES]], fatos
 
@@ -312,6 +315,7 @@ class Cerebro(commands.Cog):
         self.metricas: Counter[str] = Counter()  # ok, fallback, cache, limite, erro5xx, rede, orcamento, so_kitsune (no /status)
         self._pausas: dict[str, float] = {}  # "chat" -> até quando esperar (429)
         self._chateadas: dict[tuple, float] = {}  # (servidor, pessoa) -> quando foi grosseira
+        self.latencias: deque[float] = deque(maxlen=60)  # tempo total (s) das últimas respostas, para achar lentidão
         self._enfeites = enfeites.Limites()  # intervalo mínimo de emoji/figurinha por canal
         self._cache: dict[str, tuple[float, str]] = {}  # pergunta de FAQ normalizada -> (quando, resposta)
         self._canal_ocupado: set[int] = set()
@@ -453,13 +457,26 @@ class Cerebro(commands.Cog):
         """Uma resposta do modelo: Anthropic primeiro (se tem chave viva) e, se não deu, a cadeia de provedores gratuitos (Cérebro v2). None = frases fixas.
         `so_gratis`: pula a Anthropic (paga) e usa só os provedores gratuitos; é o caso de quem não é Kitsune.
         Quando é a Kiza falando (PERSONA), entra junto o que o professor ensinou na aula de humanidade (cogs/aula.py), em qualquer lugar onde ela converse."""
+        inicio = time.monotonic()
         if sistema == PERSONA:
             extra = await self._com_licoes(extra, conversa, guild_id)
+        gasto_api = 0.0
+        texto: Optional[str] = None
         if not so_gratis:
             texto = await self._chamar_anthropic(sistema, conversa, max_tokens, timeout, esforco, guild_id, extra)
-            if texto:
-                return texto
-        return await self._chamar_provedores(sistema, conversa, max_tokens, extra, guild_id)
+            gasto_api = time.monotonic() - inicio
+        if not texto:
+            texto = await self._chamar_provedores(sistema, conversa, max_tokens, extra, guild_id)
+        total = time.monotonic() - inicio
+        if hasattr(self, "latencias"):
+            self.latencias.append(total)
+        if total > LENTO_S:  # fica no log do Railway para achar o que está atrasando a Kiza
+            self.metricas["lento"] += 1
+            log.warning(
+                "Cérebro lento: %.1fs no total (Anthropic %.1fs, provedores %.1fs; prompt %d caracteres; %s)", total, gasto_api, total - gasto_api,
+                len(sistema) + len(conversa) + len(extra), "respondeu" if texto else "sem resposta",
+            )
+        return texto
 
     async def _com_licoes(self, extra: str, conversa: str, guild_id: int) -> str:
         """`extra` com o bloco de lições da aula (as mais parecidas com a conversa). Qualquer falha devolve o `extra` como veio: a aula nunca derruba o chat."""
@@ -516,7 +533,7 @@ class Cerebro(commands.Cog):
         }
         if extra:  # módulos por assunto: 2º bloco, em ordem fixa, com cache próprio (o prefixo acima continua valendo)
             pedido["system"].append({"type": "text", "text": extra, "cache_control": {"type": "ephemeral", "ttl": "1h"}})
-        api = self._api().with_options(timeout=float(timeout))
+        api = self._api().with_options(timeout=float(timeout), max_retries=0 if timeout <= 30 else 1)  # chat curto não repete: vai logo para a reserva
         async with self._vaga:
             try:
                 if modelo.startswith(COM_FALLBACK):
@@ -593,14 +610,34 @@ class Cerebro(commands.Cog):
             blocos.append(linha)
         blocos.append(f"Mensagem para você agora, de {nome}:\n{nome}: {truncar(texto.replace(chr(10), ' '), 600)}")
         blocos.append("Responda como a Kiza.")
-        bruto = await self._chamar_provedores(persona_parceiro(guild.name), "\n\n".join(blocos), 600, "", 0)
+        casa = self.guild_casa()
+        extra = ""
+        if casa is not None and await banco.ajuste(casa.id, "enfeites_kiza") == 1:
+            extra = enfeites.bloco_prompt(casa, figurinhas_ok=False)  # emojis da VULPUS valem em qualquer servidor onde o bot está
+        bruto = await self._chamar_provedores(persona_parceiro(guild.name), "\n\n".join(blocos), 600, extra, 0)
         if not bruto:
             return None
         baloes, novos = limpar_resposta(rede.sanear_parceiro(bruto))
+        emoji = None
+        if casa is not None and extra:
+            baloes, emoji, _ = enfeites.extrair(baloes, casa)
+            if emoji and not (enfeites.pediu_enfeite(texto) or self._enfeites.emoji_livre(guild.id)):
+                emoji = None
         for fato in novos[:1]:
             if fato_aceitavel(fato):
                 await banco.lembrar_cerebro(mem, autor.id, fato)
-        return enxugar(baloes, ajuda=bool(RE_AJUDA.search(texto)), detalhe=bool(RE_DETALHE.search(sem_acento(texto)))) if baloes else None
+        saida = enxugar(baloes, ajuda=bool(RE_AJUDA.search(texto)), detalhe=bool(RE_DETALHE.search(sem_acento(texto)))) if baloes else []
+        if emoji:
+            saida = saida[:-1] + [f"{saida[-1]} {emoji}"] if saida else [emoji]
+        return saida or None
+
+    def guild_casa(self) -> Optional[discord.Guild]:
+        """O servidor da casa (VULPUS), dono dos emojis usados também nos parceiros."""
+        for gid in servidores.servidores_da_casa() or list(config.SERVIDORES_CASA):
+            g = self.bot.get_guild(gid) if hasattr(self.bot, "get_guild") else None
+            if g is not None:
+                return g
+        return None
 
     async def responder_no_jogo(self, guild: discord.Guild, user_id: int, nome: str, texto: str, kitsune: bool = False) -> Optional[list[str]]:
         """Alguém chamou a Kiza (@kiza) no chat do Minecraft: a mesma Kiza da casa (voz, base e memória), em respostas curtas para o chat do jogo.
@@ -796,7 +833,7 @@ class Cerebro(commands.Cog):
             bloco = enfeites.bloco_prompt(guild)
             if bloco:
                 extra = f"{extra}{NL2}{bloco}" if extra else bloco
-        bruto = await self._chamar_api(PERSONA, contexto, esforco=esforco, guild_id=gid, extra=extra, so_gratis=gratis)
+        bruto = await self._chamar_api(PERSONA, contexto, timeout=TIMEOUT_CHAT_S, esforco=esforco, guild_id=gid, extra=extra, so_gratis=gratis)
         if chave and bruto:
             if len(self._cache) >= CACHE_MAX:
                 self._cache.pop(next(iter(self._cache)))
@@ -813,9 +850,10 @@ class Cerebro(commands.Cog):
         if await self.bot.banco.ajuste(guild.id, "enfeites_kiza") != 1:
             return limpos, None, None
         canal = mensagem.channel.id
-        if emoji and not self._enfeites.emoji_livre(canal):
+        pedido = enfeites.pediu_enfeite(getattr(mensagem, "content", ""))  # pediu de propósito: ignora o intervalo
+        if emoji and not pedido and not self._enfeites.emoji_livre(canal):
             emoji = None
-        if figurinha is not None and not self._enfeites.figurinha_livre(canal):
+        if figurinha is not None and not pedido and not self._enfeites.figurinha_livre(canal):
             figurinha = None
         if emoji or figurinha is not None:
             self.metricas["enfeites"] += 1

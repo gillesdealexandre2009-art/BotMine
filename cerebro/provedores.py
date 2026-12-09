@@ -23,7 +23,10 @@ from typing import Any, Awaitable, Callable, Mapping, Optional
 
 log = logging.getLogger("kiza.cerebro.provedores")
 
-TIMEOUT_S = 30.0
+TIMEOUT_S = 30.0  # padrão para endereço que não é de nenhum provedor conhecido
+# Tempo máximo por provedor no papo do chat. Antes era 30 s para todos: um provedor fora do ar segurava a resposta da Kiza meio minuto antes de passar
+# para o próximo. Os rápidos (Google, Groq) desistem em 10 s; os modelos grandes ganham mais folga.
+TIMEOUT_POR_PROVEDOR = {"google": 10.0, "groq": 10.0, "nvidia": 25.0, "openrouter": 20.0, "vercel": 20.0}
 RE_PENSAMENTO = re.compile(r"<(thought|thinking|think|reasoning)>.*?(</\1>|$)\s*", re.IGNORECASE | re.DOTALL)  # Gemma e outros devolvem o pensamento no texto
 
 
@@ -124,11 +127,19 @@ class Disjuntor:
 Postar = Callable[[str, dict, dict], Awaitable[tuple[int, Mapping[str, str], Optional[dict]]]]
 
 
+def timeout_para(url: str) -> float:
+    """Tempo limite (s) da chamada, pelo provedor dono do endereço."""
+    for nome, p in PROVEDORES.items():
+        if url.startswith(p.base_url):
+            return TIMEOUT_POR_PROVEDOR.get(nome, TIMEOUT_S)
+    return TIMEOUT_S
+
+
 async def postar_http(url: str, cabecalhos: dict, corpo: dict) -> tuple[int, Mapping[str, str], Optional[dict]]:
     import aiohttp  # import tardio: os testes não precisam
 
     try:
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=TIMEOUT_S)) as s:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=timeout_para(url))) as s:
             async with s.post(url, headers=cabecalhos, json=corpo) as r:
                 try:
                     dados = await r.json(content_type=None)

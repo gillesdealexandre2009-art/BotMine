@@ -173,3 +173,19 @@ def test_persona_tem_o_jeito_de_amigo_de_chat_e_as_carinhas():
     bloco = PERSONA[PERSONA.index("JEITO DE AMIGO DE CHAT"):PERSONA.index("LIMITES (sempre")]
     assert not re.search(r"\d{15,}|@\w", bloco), "sem ids nem menções"
     assert "Roblox" not in bloco
+
+
+def test_codigo_cru_de_emoji_nunca_vaza_e_pedido_libera():
+    from types import SimpleNamespace as N
+
+    from utils import enfeites
+
+    guild = N(emojis=[N(name="freddy_chocado", id=111111111111111111, animated=False, available=True)], stickers=[])
+    b, e, f = enfeites.extrair(["oxe <1579518710601748520>"], guild)
+    assert b == ["oxe"] and e is None  # ID inventado some
+    b, e, f = enfeites.extrair(["oxe <111111111111111111>"], guild)
+    assert e == "<:freddy_chocado:111111111111111111>"
+    b, e, f = enfeites.extrair(["oxe <:freddy_chocado:999999999999999999>"], guild)
+    assert b == ["oxe"] and e is None
+    assert enfeites.pediu_enfeite("Usa uma figurinha/emoji para mim") and enfeites.pediu_enfeite("Usa o do freddy assustado")
+    assert not enfeites.pediu_enfeite("oi kiza")

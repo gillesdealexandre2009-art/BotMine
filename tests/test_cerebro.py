@@ -40,3 +40,38 @@ def test_persona_evita_emoji_e_ensina_carinhas_de_teclado():
         assert carinha in PERSONA, carinha
     assert "no máximo 1 por resposta, muitas vezes nenhum (🦊" not in PERSONA  # a regra antiga de emoji saiu
     assert "UwU" in PERSONA and "ZERO CRINGE" in PERSONA  # uwu/owo continuam proibidos (o filtro sem_cringe também tira)
+
+
+def test_resposta_lenta_vai_para_o_log_e_conta(monkeypatch, caplog):
+    import asyncio
+    import logging
+    import types
+
+    from cogs import cerebro as c
+
+    async def rodar():
+        k = c.Cerebro(types.SimpleNamespace(banco=None, guilds=[], get_cog=lambda n: None))
+        relogio = iter([0.0, 0.0, 30.0, 30.0, 30.0, 30.0])  # início, ..., Anthropic levou 30 s
+        monkeypatch.setattr(c.time, "monotonic", lambda: next(relogio, 30.0))
+
+        async def anthropic(*a, **kw):
+            return None  # Anthropic não respondeu
+
+        async def provedores(*a, **kw):
+            return "oi :3"
+
+        k._chamar_anthropic = anthropic  # type: ignore[assignment]
+        k._chamar_provedores = provedores  # type: ignore[assignment]
+        with caplog.at_level(logging.WARNING, logger="kiza.cerebro"):
+            assert await k._chamar_api("sistema qualquer", "oi", guild_id=1) == "oi :3"
+        assert k.metricas["lento"] == 1 and len(k.latencias) == 1
+        assert any("Cérebro lento" in r.message for r in caplog.records)
+
+    asyncio.run(rodar())
+
+
+def test_barra_entre_baloes_vira_quebra_de_linha():
+    baloes, _ = limpar_resposta("Oi, pai / funcionando certinho :3")
+    assert baloes == ["Oi, pai", "funcionando certinho :3"]
+    baloes, _ = limpar_resposta("e/ou isso, 24/7")  # barra colada em palavra/número não separa
+    assert len(baloes) == 1

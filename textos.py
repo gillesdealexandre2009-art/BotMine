@@ -896,6 +896,17 @@ KIZA_BIO_SITE = "Site: {site}"  # linha que a Kiza acrescenta na bio (Sobre mim)
 
 CHANGELOG = [
     (
+        "1.49.8",
+        "Kiza: menos espera quando o cérebro demora",
+        [
+            "⏱️ Quando a resposta principal da Kiza demora, ela agora troca para o cérebro de reserva em **25 segundos** (antes esperava até 90 s no pior caso) e não repete a tentativa no papo curto",
+            "⚡ Os cérebros de reserva (Google e Groq) desistem em **10 segundos** quando estão fora do ar, em vez de segurar a resposta por 30",
+            "🦊 A Kiza usa **emojis da VULPUS também em servidores parceiros** e, quando você pede um emoji ou figurinha, manda na hora (sem esperar o intervalo)",
+            "🐛 Corrigido: a Kiza às vezes mandava um número solto (`<1579...>`) no lugar do emoji e uma `/` no meio das mensagens; também corrigido o painel de Booster que falhava ao publicar",
+            "🔎 Respostas lentas passam a ficar registradas no log (`Cérebro lento`) com o tempo de cada etapa, para a equipe achar o que está atrasando",
+        ],
+    ),
+    (
         "1.49.7",
         "A Kiza conversa mais como gente: sem emoji, com carinhas, emojis e figurinhas na hora certa",
         [
@@ -3415,7 +3426,7 @@ BOOSTER_PAINEL_DESC = (
     "Impulsionou o servidor? Obrigada! Os Boosters ajudam a toca a ficar de pé e ganham mimos, **sem nenhuma vantagem em combate ou na economia**."
 )
 BOOSTER_PAINEL_CAMPOS = [
-    ("✨ No Minecraft", "• Selo **✦ Booster** rosa no chat e mensagem em **branco rosado**\n• **2 cores de nome** e **2 de clã**, animadas, sem precisar de nível\n• **Bandeira Booster** para o seu clã\n• **Frase de chegada** escrita por você (com {user} para o seu nome)\n• **+2 casas** salvas e chegada com brilho\n• **Moldura Booster** (borda rosa exclusiva) na loja decorativa\nTudo no **Cantinho Booster**: `/vulpus:booster` ou Ajustes."),
+    ("✨ No Minecraft", "• Selo **✦ Booster** rosa no chat e mensagem em **branco rosado**\n• **2 cores de nome** e **2 de clã**, animadas, sem precisar de nível\n• **Bandeira Booster** para o seu clã\n• **Frase de chegada** escrita por você (com {{user}} para o seu nome)\n• **+2 casas** salvas e chegada com brilho\n• **Moldura Booster** (borda rosa exclusiva) na loja decorativa\nTudo no **Cantinho Booster**: `/vulpus:booster` ou Ajustes."),
     ("💬 No Discord", "• Anúncio de boas-vindas no canal dos apoiadores\n• Cargo de Booster em destaque\n• Prioridade nas sugestões de decoração e de itens"),
     ("🎁 Uma peça sob medida", "Uma vez por mês o Booster pode pedir **um cosmético feito para ele** (uma moldura, um bloco de decoração ou um tema de bandeira). Abra um ticket de **Dúvida** com o pedido e a ideia."),
     ("🔗 Como receber no jogo", "Ligue a conta do Minecraft com `/minecraft vincular`. O selo e os mimos chegam sozinhos em até 1 minuto, e saem sozinhos se o boost acabar."),

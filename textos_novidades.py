@@ -4,8 +4,8 @@ Cada seção vira um embed (até ~3500 caracteres). Para a próxima atualizaçã
 """
 from __future__ import annotations
 
-VERSAO_INFO = "1.49.7"
-MANCHETE_INFO = "Kiza conversa mais como gente: carinhas, emojis e figurinhas na hora certa"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
+VERSAO_INFO = "1.49.8"
+MANCHETE_INFO = "Kiza responde com menos espera e conversa mais como gente"  # frase curta enviada ao mural da Matriz (sem @ < > nem links, até 80 caracteres)
 SITE = "https://site-production-f47b.up.railway.app"
 
 # (chave, rótulo do menu, descrição curta do menu, título do embed, texto)
@@ -172,7 +172,9 @@ SECOES: list[tuple[str, str, str, str, str]] = [
     ),
     (
         "resumo", "Resumo", "O que mudou, em uma tela", f"🆕 Última atualização · v{VERSAO_INFO}",
-        "**Última versão (1.49.7)**\n"
+        "**Última versão (1.49.8)**\n"
+        "• **Menos espera:** se o cérebro principal da Kiza demora mais de 25 s no chat, ela troca para o de reserva (antes até 90 s). Respostas acima de 12 s aparecem no log do Railway como `Cérebro lento`, com o tempo de cada etapa.\n\n"
+        "**Antes (1.49.7)**\n"
         "• **Kiza mais gente:** persona nova com o jeito de amigo de chat (balões curtos, reação antes da explicação, k/ksks, abreviações, zoeira carinhosa), carinhas de teclado no lugar de emoji e uso **raro e contextual** dos emojis e figurinhas da VULPUS (no máximo 1 por resposta, intervalo por canal; ajuste `enfeites_kiza`). Só vale no servidor VULPUS; no Minecraft e nos parceiros não há emoji do servidor.\n\n"
         "**Antes (1.49.6)**\n"
         "• **Aula de humanidade da Kiza:** o dono ensina a Kiza a conversar como gente, no privado, com cenas infinitas, correção, edição, dicas, prova de aprendizado e imagem de progresso (`/memoria aula`). O que ela aprende vale em todo lugar.\n\n"

@@ -46,6 +46,8 @@ FIGURINHAS_POR_REACAO: dict[str, tuple[str, ...]] = {
 INTERVALO_EMOJI_S = 90.0
 INTERVALO_FIGURINHA_S = 600.0
 RE_EMOJI = re.compile(r":([A-Za-z0-9_]{2,32}):")
+RE_CODIGO_CRU = re.compile(r"<(a?):([A-Za-z0-9_]{2,32}):(\d{15,25})>|<(\d{15,25})>")  # código de emoji escrito à mão pelo modelo (nome/ID chutado)
+RE_PEDIDO = re.compile(r"\b(emoji|emote|figurinha|sticker)s?\b", re.IGNORECASE)
 RE_FIGURINHA = re.compile(r"\[\s*figurinha\s*:\s*([^\]\n]{1,60}?)\s*\]", re.IGNORECASE)
 
 
@@ -65,9 +67,16 @@ def catalogo(guild: Any) -> tuple[dict[str, str], dict[str, Any]]:
     return emojis, figurinhas
 
 
-def bloco_prompt(guild: Any) -> str:
+def pediu_enfeite(texto: str) -> bool:
+    """A pessoa pediu emoji/figurinha de forma explícita: aí vale mesmo dentro do intervalo mínimo."""
+    return bool(RE_PEDIDO.search(texto or "")) or bool(re.search(r"\busa o d[oa]\b", normalizar(texto)))
+
+
+def bloco_prompt(guild: Any, figurinhas_ok: bool = True) -> str:
     """Instruções + catálogo curado para o prompt. Vazio quando o servidor não tem nenhum (parceiros, testes)."""
     emojis, figurinhas = catalogo(guild)
+    if not figurinhas_ok:  # em outro servidor o bot só manda emoji (figurinha só vale no servidor dono dela)
+        figurinhas = {}
     linhas_e = []
     for reacao, nomes in EMOJIS_POR_REACAO.items():
         achados = [n for n in nomes if n.lower() in emojis]
@@ -82,7 +91,8 @@ def bloco_prompt(guild: Any) -> str:
         return ""
     partes = [
         "ENFEITES DO SERVIDOR (emojis e figurinhas da VULPUS). Use RARAMENTE e só quando combina de verdade com o clima: a grande maioria das respostas vai sem nenhum. "
-        "Nunca em assunto sério, bronca, desabafo pesado ou dúvida técnica; nunca mais de 1 por resposta; não repita o mesmo seguido."
+        "Nunca em assunto sério, bronca, desabafo pesado ou dúvida técnica; nunca mais de 1 por resposta; não repita o mesmo seguido. "
+        "Se a pessoa PEDIR um emoji ou figurinha, use na hora o da lista que mais combina com o pedido (ex.: \"freddy assustado\" = :freddy_chocado:). Nunca escreva códigos <...> nem números: só :nome: da lista."
     ]
     if linhas_e:
         partes.append("Emojis (escreva exatamente :nome: no fim do último balão):\n" + "\n".join(linhas_e))
@@ -97,6 +107,7 @@ def bloco_prompt(guild: Any) -> str:
 def extrair(baloes: list[str], guild: Any) -> tuple[list[str], Optional[str], Optional[Any]]:
     """Tira os marcadores dos balões. Devolve (balões limpos, texto do emoji ou None, figurinha ou None). Só vale o 1º de cada tipo e só se existir no servidor."""
     emojis, figurinhas = catalogo(guild)
+    ids_validos = {m.group(1): t for t in emojis.values() if (m := re.search(r":(\d+)>$", t))}
     emoji: Optional[str] = None
     figurinha: Optional[Any] = None
     saida: list[str] = []
@@ -117,6 +128,14 @@ def extrair(baloes: list[str], guild: Any) -> tuple[list[str], Optional[str], Op
                 figurinha = achada
             return ""  # marcador de figurinha nunca aparece como texto, exista ou não
 
+        def troca_cru(m: re.Match) -> str:
+            nonlocal emoji
+            achado = ids_validos.get(m.group(3) or m.group(4))
+            if achado is not None and emoji is None:
+                emoji = achado  # ID de verdade do servidor: vira o emoji certo; ID inventado some, nunca aparece como código
+            return ""
+
+        balao = RE_CODIGO_CRU.sub(troca_cru, balao)
         texto = RE_FIGURINHA.sub(troca_figurinha, RE_EMOJI.sub(troca_emoji, balao))
         texto = re.sub(r"[ \t]{2,}", " ", texto).strip()
         if texto:
